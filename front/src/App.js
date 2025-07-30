@@ -28,6 +28,15 @@ import MyService from './Vendor/ParlorVendor/dashboard/MyService';
 import AddServices from './Vendor/ParlorVendor/serviceManagement/AddServices';
 import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
+
+import VendorLogin from './Vendor/VendorAuthentication/VendorLogin';
+import VendorSignup from './Vendor/VendorAuthentication/VendorSignup';
+import Otp from './Vendor/VendorAuthentication/Otp';
+
+
+
+
+import VendorDetailPage from './Vendor/VendorAuthentication/VendorDetailPage';
 // Admin Components
 import AdminDashboard from './Admin/AdminDashboard';
 import VendorRequests from './Admin/VendorRequests';
