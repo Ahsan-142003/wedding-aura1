@@ -1,0 +1,64 @@
+const express = require('express');
+const router = express.Router();
+const Vendor = require('../models/Vendor'); // Vendor model
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+
+// POST /api/vendor/signup
+router.post('/signup', async (req, res) => {
+  try {
+    const { firstName, lastName, email, phone, password, role } = req.body;
+
+    const existingVendor = await Vendor.findOne({ email });
+    if (existingVendor) {
+      return res.status(400).json({ message: 'Vendor already exists' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newVendor = new Vendor({
+      firstName,
+      lastName,
+      email,
+      phone,
+      password: hashedPassword,
+      role
+    });
+
+    await newVendor.save();
+
+    res.status(201).json({ message: 'Vendor registered successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// POST /api/vendor/login
+router.post('/login', async (req, res) => {
+  const { phone, password } = req.body;
+
+  try {
+    const vendor = await Vendor.findOne({ phone });
+    if (!vendor) {
+      return res.status(400).json({ error: 'Invalid phone number' });
+    }
+
+    const isMatch = await bcrypt.compare(password, vendor.password);
+    if (!isMatch) {
+      return res.status(400).json({ error: 'Invalid password' });
+    }
+
+    const token = jwt.sign(
+      { id: vendor._id, role: vendor.role },
+      'your_jwt_secret', // Use process.env.JWT_SECRET in production
+      { expiresIn: '7d' }
+    );
+
+    res.json({ token, vendor });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+module.exports = router;
