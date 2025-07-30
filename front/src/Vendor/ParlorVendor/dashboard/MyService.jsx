@@ -1,0 +1,322 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import Sidebar from '../sidebar/Sidebar';
+import { useNavigate } from 'react-router-dom';
+import { FiRefreshCw, FiPlus, FiFilter, FiX, FiEye, FiEdit, FiTrash2, FiMapPin, FiGrid, FiList } from 'react-icons/fi';
+
+import styles from './MyService.module.css';
+
+const getImageUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http')) return path;
+  return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+};
+
+const MyService = () => {
+  const [services, setServices] = useState([]);
+  const [filteredServices, setFilteredServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [viewMode, setViewMode] = useState('card'); // 'card' or 'table'
+  const navigate = useNavigate();
+
+  const categories = [
+    'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
+    'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
+  ];
+
+  const fetchServices = async () => {
+    try {
+      setIsRefreshing(true);
+      const response = await axios.get('http://localhost:5000/api/services');
+      setServices(response.data);
+      setFilteredServices(response.data);
+      setError(null);
+    } catch (err) {
+      setError('Failed to fetch services');
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchServices();
+  }, []);
+
+  const applyFilters = () => {
+    let filtered = [...services];
+    if (categoryFilter) {
+      filtered = filtered.filter(service =>
+        service.category.toLowerCase() === categoryFilter.toLowerCase()
+      );
+    }
+    if (minPrice) {
+      filtered = filtered.filter(service => parseFloat(service.price) >= parseFloat(minPrice));
+    }
+    if (maxPrice) {
+      filtered = filtered.filter(service => parseFloat(service.price) <= parseFloat(maxPrice));
+    }
+    setFilteredServices(filtered);
+    localStorage.setItem("serviceCount", filtered.length);
+  };
+
+  const resetFilters = () => {
+    setCategoryFilter('');
+    setMinPrice('');
+    setMaxPrice('');
+    setFilteredServices(services);
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this service?')) return;
+    try {
+      await axios.delete(`http://localhost:5000/api/services/${id}`);
+      const updated = services.filter(service => service._id !== id);
+      setServices(updated);
+      setFilteredServices(updated);
+    } catch (err) {
+      alert('Failed to delete service.');
+    }
+  };
+
+  return (
+    <div className={styles.containerGrid}>
+      <div className={styles.sidebarWrapper}>
+        <Sidebar />
+      </div>
+      <main className={styles.mainContent}>
+        <div className={styles.header}>
+          <div className={styles.headerLeft}>
+            <h2>Our Services</h2>
+            <button 
+              className={styles.refreshBtn}
+              onClick={fetchServices}
+              disabled={isRefreshing}
+            >
+              <FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
+              {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
+            </button>
+          </div>
+          <div className={styles.userInfo}>
+            <img src="https://i.pravatar.cc/40" alt="Parlor Owner" className={styles.userAvatar} />
+            <span className={styles.userName}>Sofia - Parlor Owner</span>
+          </div>
+        </div>
+
+        <div className={styles.filters}>
+          <button className={styles.addBtn} onClick={() => navigate('/add-service')}>
+            <FiPlus className={styles.btnIcon} />
+            Add Service
+          </button>
+          
+          <div className={styles.filterGroup}>
+            <FiFilter className={styles.filterIcon} />
+            <select 
+              value={categoryFilter} 
+              onChange={(e) => setCategoryFilter(e.target.value)} 
+              className={styles.select}
+            >
+              <option value="">All Categories</option>
+              {categories.map((cat, i) => <option key={i} value={cat}>{cat}</option>)}
+            </select>
+          </div>
+          
+          <div className={styles.priceFilter}>
+            <input 
+              type="number" 
+              placeholder="Min Price" 
+              value={minPrice} 
+              onChange={(e) => setMinPrice(e.target.value)} 
+              className={styles.input} 
+            />
+            <span className={styles.priceSeparator}>-</span>
+            <input 
+              type="number" 
+              placeholder="Max Price" 
+              value={maxPrice} 
+              onChange={(e) => setMaxPrice(e.target.value)} 
+              className={styles.input} 
+            />
+          </div>
+          
+          <button className={styles.applyBtn} onClick={applyFilters}>
+            <FiFilter className={styles.btnIcon} />
+            Apply
+          </button>
+          <button className={styles.resetBtn} onClick={resetFilters}>
+            <FiX className={styles.btnIcon} />
+            Reset
+          </button>
+          View:
+          <button
+            className={viewMode === 'card' ? styles.toggleViewBtnActive : styles.toggleViewBtn}
+            title="Card View"
+            onClick={() => setViewMode('card')}
+            style={{marginLeft: '8px'}}
+          >
+            <FiGrid />
+          </button>
+          <button
+            className={viewMode === 'table' ? styles.toggleViewBtnActive : styles.toggleViewBtn}
+            title="Table View"
+            onClick={() => setViewMode('table')}
+          >
+            <FiList />
+            
+          </button>
+        </div>
+
+        {loading ? (
+          <div className={styles.loadingContainer}>
+            <div className={styles.loadingSpinner}></div>
+            <p>Loading services...</p>
+          </div>
+        ) : error ? (
+          <div className={styles.errorContainer}>
+            <p className={styles.errorText}>{error}</p>
+            <button className={styles.retryBtn} onClick={fetchServices}>Retry</button>
+          </div>
+        ) : filteredServices.length === 0 ? (
+          <div className={styles.emptyState}>
+            <img src="/empty-state.svg" alt="No services found" className={styles.emptyStateImg} />
+            <h3>No services found</h3>
+            <p>Try adjusting your filters or add a new service</p>
+            <button className={styles.addBtn} onClick={() => navigate('/add-service')}>
+              <FiPlus className={styles.btnIcon} />
+              Add Service
+            </button>
+          </div>
+        ) : (
+          viewMode === 'card' ? (
+            <div className={styles.servicesList}>
+              {filteredServices.map(service => (
+                <div key={service._id} className={styles.serviceCard}>
+                  {service.image && (
+                    <div className={styles.imageContainer}>
+                      <img 
+                        src={getImageUrl(service.image)} 
+                        alt={service.name} 
+                        className={styles.serviceImg} 
+                      />
+                      <span className={styles.serviceRating}>
+                        {service.rating || '4.5'} ★
+                      </span>
+                    </div>
+                  )}
+                  <div className={styles.serviceContent}>
+                    <div className={styles.serviceHeader}>
+                      <h3 className={styles.serviceTitle}>{service.name}</h3>
+                      <span className={styles.servicePrice}>Rs {service.price}</span>
+                    </div>
+                    <div className={styles.serviceMeta}>
+                      <span className={styles.serviceCategory}>{service.category}</span>
+                      <span className={styles.serviceDuration}>{service.duration} hr</span>
+                      <span className={styles.serviceLocation}>
+                        <FiMapPin className={styles.locationIcon} />
+                        {service.location}
+                      </span>
+                    </div>
+                    <p className={styles.serviceDescription}>{service.description}</p>
+                    {Array.isArray(service.slots) && (
+                      <div className={styles.serviceSlots}>
+                        <h4>Available Slots:</h4>
+                        <div className={styles.slotsGrid}>
+                          {service.slots.map((slot, index) => (
+                            <div key={index} className={styles.slotItem}>
+                              <span className={styles.slotTime}>{slot.time || `Slot ${index + 1}`}</span>
+                              <span className={styles.slotAvailability}>({slot.maxBookings ?? 'N/A'} left)</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {service.gallery?.length > 0 && (
+                      <div className={styles.galleryPreview}>
+                        <h4>Gallery:</h4>
+                        <div className={styles.galleryGrid}>
+                          {service.gallery.map((img, i) => (
+                            <img 
+                              key={i} 
+                              src={getImageUrl(img)} 
+                              alt={`gallery-${i}`} 
+                              className={styles.galleryImg} 
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.serviceActions}>
+                    <button 
+                      className={styles.viewBtn} 
+                      onClick={() => navigate(`/view-service/${service._id}`)}
+                    >
+                      <FiEye className={styles.actionIcon} />
+                      View
+                    </button>
+                    <button 
+                      className={styles.editBtn} 
+                      onClick={() => navigate(`/edit-service/${service._id}`)}
+                    >
+                      <FiEdit className={styles.actionIcon} />
+                      Edit
+                    </button>
+                    <button 
+                      className={styles.deleteBtn} 
+                      onClick={() => handleDelete(service._id)}
+                    >
+                      <FiTrash2 className={styles.actionIcon} />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.tableWrapper}>
+              <table className={styles.servicesTable}>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Duration</th>
+                    <th>Location</th>
+                    <th>Slots</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredServices.map(service => (
+                    <tr key={service._id}>
+                      <td>{service.image && <img src={getImageUrl(service.image)} alt={service.name} style={{width:'50px',height:'50px',objectFit:'cover',borderRadius:'6px'}} />}</td>
+                      <td>{service.name}</td>
+                      <td>{service.category}</td>
+                      <td>Rs {service.price}</td>
+                      <td>{service.duration} hr</td>
+                      <td>{service.location}</td>
+                      <td>{Array.isArray(service.slots) ? service.slots.length : 0}</td>
+                      <td>
+                        <button className={styles.viewBtn} onClick={() => navigate(`/view-service/${service._id}`)}><FiEye /></button>
+                        <button className={styles.editBtn} onClick={() => navigate(`/edit-service/${service._id}`)}><FiEdit /></button>
+                        <button className={styles.deleteBtn} onClick={() => handleDelete(service._id)}><FiTrash2 /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default MyService;

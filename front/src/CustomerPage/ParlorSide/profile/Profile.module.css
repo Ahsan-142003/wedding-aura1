@@ -1,0 +1,357 @@
+
+
+.profilePageContainer {
+  min-height: 100vh;
+  background-color: #faf5f9;
+  position: relative;
+  overflow: hidden;
+}
+
+.profileCover {
+  height: 280px;
+  background: linear-gradient(135deg, #D51C5C 0%, #EE2B4C 100%);
+  position: relative;
+}
+
+.coverGradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 60%, #faf5f9 100%);
+}
+
+.decorativeIcons {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.beautyIcon {
+  position: absolute;
+  opacity: 0.15;
+  font-size: 5rem;
+  color: white;
+}
+
+.iconLipstick {
+  top: 20%;
+  left: 5%;
+  animation: float 4s ease-in-out infinite;
+}
+
+.iconRing {
+  top: 40%;
+  right: 10%;
+  animation: spin 12s linear infinite;
+}
+
+.iconShirt {
+  top: 65%;
+  left: 20%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.iconDress {
+  top: 40%;
+  right: 30%;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.profileMainContent {
+  position: relative;
+  max-width: 1200px;
+  margin: -120px auto 0;
+  padding: 0 2rem;
+}
+
+.profileHeader {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.profileAvatar {
+  position: relative;
+  display: inline-block;
+}
+
+.profileAvatar img {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid white;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+}
+
+.profileAvatar img:hover {
+  transform: scale(1.05);
+}
+
+.profileAvatar h2 {
+  margin-top: 1rem;
+  color: #2d2d2d;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.btnUpdateProfile {
+  background: #EE2B4C;
+  color: white;
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 30px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  box-shadow: 0 4px 15px rgba(238, 43, 76, 0.3);
+}
+
+.btnUpdateProfile:hover {
+  background: #D51C5C;
+  transform: translateY(-2px);
+}
+
+.profileStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.statCard {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.statIcon {
+  font-size: 2rem;
+  color: #EE2B4C;
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(238, 43, 76, 0.1);
+}
+
+.statContent h3 {
+  color: #2d2d2d;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.count {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #EE2B4C;
+}
+
+.profileGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  padding-bottom: 4rem;
+}
+
+.profileCard {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profileCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cardIcon {
+  font-size: 1.5rem;
+  color: #EE2B4C;
+  padding: 0.8rem;
+  border-radius: 50%;
+  background: rgba(238, 43, 76, 0.1);
+}
+
+.infoItem {
+  margin-bottom: 1.2rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid #eedde7;
+}
+
+.infoItem:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.infoItem span {
+  color: #666;
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.infoItem p {
+  color: #2d2d2d;
+  font-weight: 500;
+}
+
+.addressInput {
+  width: 100%;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  border: 1px solid #D51C5C;
+  font-size: 0.9rem;
+  transition: border-color 0.3s ease;
+}
+
+.addressInput:focus {
+  outline: none;
+  border-color: #EE2B4C;
+  box-shadow: 0 0 0 2px rgba(238, 43, 76, 0.2);
+}
+
+.addressContent {
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  color: #2d2d2d;
+}
+
+.btnGroup {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btnPrimary {
+  background: #EE2B4C;
+  color: white;
+  padding: 0.7rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.btnPrimary:hover {
+  background: #D51C5C;
+  transform: translateY(-2px);
+}
+
+.btnGhost {
+  background: none;
+  color: #EE2B4C;
+  border: 1px solid #EE2B4C;
+  padding: 0.7rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.btnGhost:hover {
+  background: rgba(238, 43, 76, 0.1);
+}
+
+.btnDanger {
+  background: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  cursor: pointer;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.btnDanger:hover {
+  background: #cc0000;
+  transform: translateY(-2px);
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+}
+
+.emptyState p {
+  margin-bottom: 1.5rem;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 1.2rem;
+  color: #2d2d2d;
+}
+
+@media (max-width: 768px) {
+  .profileMainContent {
+    margin-top: -160px;
+    padding: 0 1rem;
+  }
+
+  .profileAvatar img {
+    width: 120px;
+    height: 120px;
+  }
+
+  .profileStats {
+    grid-template-columns: 1fr;
+  }
+
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+

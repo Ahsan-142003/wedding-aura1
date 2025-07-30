@@ -1,0 +1,271 @@
+import React, { useEffect, useState, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import styles from './Appointment.module.css';
+import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { ParlorNavbar } from '../home/ParlorNavbar';
+
+const Appointment = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [service, setService] = useState(null);
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [date, setDate] = useState('');
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: ''
+  });
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [phoneError, setPhoneError] = useState('');
+  const [formErrors, setFormErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Helper to get full image URL from relative path
+  const getImageUrl = (path) => {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+  };
+
+  useEffect(() => {
+    const fetchService = async () => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/services/${id}`);
+        const data = await res.json();
+        if (data.image) {
+          data.image = getImageUrl(data.image);
+        }
+        if (data.gallery && Array.isArray(data.gallery)) {
+          data.gallery = data.gallery.map(img => getImageUrl(img));
+        }
+        setService(data);
+      } catch (error) {
+        console.error('Failed to fetch service details:', error);
+      }
+    };
+
+    fetchService();
+  }, [id]);
+
+  // Combine main image and gallery images
+  const images = useMemo(() => {
+    if (!service) return [];
+    return [service.image, ...(Array.isArray(service.gallery) ? service.gallery : [])].filter(Boolean);
+  }, [service]);
+
+  // Carousel navigation functions
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
+  const validatePhone = (phone) => {
+    if (!phone) return 'Phone number is required';
+    const digitsOnly = phone.replace(/\D/g, '');
+    if (digitsOnly.length < 11) return 'Phone number too short';
+    if (digitsOnly.length > 12) return 'Phone number too long';
+    if (!digitsOnly.match(/^(92|0)/)) return 'Must start with 92 or 0';
+    return '';
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    
+    if (name === 'phone') {
+      const error = validatePhone(value);
+      setPhoneError(error);
+      setFormErrors(prev => ({ ...prev, phone: error }));
+    }
+    
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    
+    if (!date) errors.date = 'Please select a date';
+    if (!selectedSlot) errors.slot = 'Please select a time slot';
+    if (!formData.name.trim()) errors.name = 'Name is required';
+    if (!formData.email.trim()) errors.email = 'Email is required';
+    
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) errors.phone = phoneError;
+    
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    if (!validateForm()) {
+      setIsSubmitting(false);
+      return;
+    }
+    
+    try {
+      navigate('/confirmation', { 
+        state: { 
+          booking: {
+            ...formData,
+            serviceId: service._id,
+            serviceName: service.name,
+            date,
+            time: selectedSlot.time,
+            price: service.price
+          },
+          service 
+        } 
+      });
+    } catch (error) {
+      console.error('Booking failed:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!service) return <div className={styles.loading}>Loading...</div>;
+
+  return (
+    <>
+      <ParlorNavbar/>
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <h1>Book Your Appointment</h1>
+          <p>Fill in your details to secure your booking</p>
+        </div>
+
+        <div className={styles.content}>
+          <div className={styles.serviceCard}>
+            {/* Image Carousel Section */}
+            <div className={styles.imageCarousel}>
+              {images.length > 1 && (
+                <button className={styles.carouselBtn} onClick={prevImage}>
+                  &lt;
+                </button>
+              )}
+              
+              <div className={styles.serviceImage}>
+                {images.length > 0 && (
+                  <img 
+                    src={images[currentImageIndex]} 
+                    alt={`${service.name} - Image ${currentImageIndex + 1}`}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://via.placeholder.com/400x300?text=Image+Not+Available';
+                    }}
+                  />
+                )}
+              </div>
+
+              {images.length > 1 && (
+                <button className={styles.carouselBtn} onClick={nextImage}>
+                  &gt;
+                </button>
+              )}
+            </div>
+
+            <div className={styles.serviceInfo}>
+              <h2>{service.name}</h2>
+              <div className={styles.meta}>
+                <span><FiTag /> {service.category}</span>
+                <span><FiMapPin /> {service.location}</span>
+                <span><FiClock /> {service.duration || 'Flexible'}</span>
+              </div>
+              <p className={styles.description}>{service.description}</p>
+              <div className={styles.price}>Rs {service.price}</div>
+            </div>
+          </div>
+
+          <form className={styles.bookingForm} onSubmit={handleSubmit}>
+            <div className={styles.formGroup}>
+              <label><FiCalendar /> Appointment Date</label>
+              <input 
+                type="date" 
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                min={new Date().toISOString().split('T')[0]}
+                required
+                className={formErrors.date ? styles.errorInput : ''}
+              />
+              {formErrors.date && <span className={styles.error}>{formErrors.date}</span>}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label><FiClock /> Available Slots</label>
+              <div className={styles.slots}>
+                {service.slots.map((slot, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    className={`${styles.slot} ${selectedSlot?.time === slot.time ? styles.active : ''} ${slot.maxBookings === 0 ? styles.disabled : ''}`}
+                    onClick={() => slot.maxBookings > 0 && setSelectedSlot(slot)}
+                    disabled={slot.maxBookings === 0}
+                  >
+                    {slot.time} {slot.maxBookings === 0 ? '(Full)' : ''}
+                  </button>
+                ))}
+              </div>
+              {formErrors.slot && <span className={styles.error}>{formErrors.slot}</span>}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label><FiUser /> Full Name</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                required
+                className={formErrors.name ? styles.errorInput : ''}
+              />
+              {formErrors.name && <span className={styles.error}>{formErrors.name}</span>}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label><FiMail /> Email Address</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                className={formErrors.email ? styles.errorInput : ''}
+              />
+              {formErrors.email && <span className={styles.error}>{formErrors.email}</span>}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label><FiPhone /> Phone Number 🇵🇰</label>
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+                placeholder="923001234567 or 03001234567"
+                maxLength="12"
+                required
+                className={formErrors.phone ? styles.errorInput : ''}
+              />
+              {formErrors.phone && <span className={styles.error}>{formErrors.phone}</span>}
+            </div>
+
+            <button 
+              type="submit" 
+              className={styles.submitBtn}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Processing...' : 'Confirm Booking'}
+            </button>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Appointment;

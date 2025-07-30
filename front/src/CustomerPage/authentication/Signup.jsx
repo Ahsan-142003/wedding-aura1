@@ -1,0 +1,195 @@
+import React, { useState } from 'react';
+import { FiUser, FiMail, FiCalendar, FiLock } from 'react-icons/fi';
+import style from './Signup.module.css';
+import signupSvg from './images/login.svg';
+import logo from './images/logo.png';
+import { useNavigate } from 'react-router-dom';
+
+const Signup = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    dob: '',
+    gender: '',
+    password: '',
+    confirmPassword: '',
+  });
+
+  const handleChange = (e) => {
+    const { id, value } = e.target;
+    setFormData({ ...formData, [id]: value });
+  };
+
+  const handleGenderChange = (gender) => {
+    setFormData({ ...formData, gender });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (formData.password !== formData.confirmPassword) {
+      alert("Passwords don't match");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:5000/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: formData.name,
+          email: formData.email,
+          dob: formData.dob,
+          gender: formData.gender,
+          password: formData.password
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/");
+      } else {
+        alert(data.message || "Signup failed");
+      }
+    } catch (error) {
+      console.error("Signup error:", error);
+      alert("Signup failed. Please try again.");
+    }
+  };
+
+  return (
+    <div className={style.container}>
+      <div className={style.wrapper}>
+        <div className={style.formContainer}>
+          <div className={style.header}>
+            <img src={logo} alt="Logo" className={style.logo} />
+            <h1>Create Account</h1>
+            <p>Begin your journey with us</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className={style.form}>
+            <div className={style.inputGroup}>
+              <label htmlFor="name">
+                <FiUser className={style.icon} />
+                Full Name
+              </label>
+              <input
+                type="text"
+                id="name"
+                placeholder="John & Jane"
+                value={formData.name}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className={style.inputGroup}>
+              <label htmlFor="email">
+                <FiMail className={style.icon} />
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                placeholder="couple@example.com"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className={style.inputGroup}>
+              <label htmlFor="dob">
+                <FiCalendar className={style.icon} />
+                Date of Birth
+              </label>
+              <input
+                type="date"
+                id="dob"
+                value={formData.dob}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className={style.inputGroup}>
+              <label>Gender</label>
+              <div className={style.genderOptions}>
+                <button
+                  type="button"
+                  className={`${style.genderButton} ${formData.gender === 'male' ? style.active : ''}`}
+                  onClick={() => handleGenderChange('male')}
+                >
+                  Male
+                </button>
+                <button
+                  type="button"
+                  className={`${style.genderButton} ${formData.gender === 'female' ? style.active : ''}`}
+                  onClick={() => handleGenderChange('female')}
+                >
+                  Female
+                </button>
+              </div>
+            </div>
+
+            <div className={style.inputGroup}>
+              <label htmlFor="password">
+                <FiLock className={style.icon} />
+                Password
+              </label>
+              <input
+                type="password"
+                id="password"
+                placeholder="••••••••"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className={style.inputGroup}>
+              <label htmlFor="confirmPassword">
+                <FiLock className={style.icon} />
+                Confirm Password
+              </label>
+              <input
+                type="password"
+                id="confirmPassword"
+                placeholder="••••••••"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className={style.terms}>
+              <input type="checkbox" id="terms" required />
+              <label htmlFor="terms">I agree to terms & conditions</label>
+            </div>
+
+            <button type="submit" className={style.submitButton}>
+              Create Account
+            </button>
+
+            <p className={style.loginLink}>
+              Already have an account?{' '}
+              <button type="button" onClick={() => navigate('/login')}>
+                Login
+              </button>
+            </p>
+          </form>
+        </div>
+
+        <div className={style.illustration}>
+          <img src={signupSvg} alt="Signup illustration" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Signup;

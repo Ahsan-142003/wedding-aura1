@@ -1,0 +1,133 @@
+/* Reset & Global Styling */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  color: #333;
+  background-color: #fff9fb; /* Updated background */
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+}
+
+/* Hero Section */
+.hero-main {
+  height: 500px;
+  background: linear-gradient(rgba(0, 0, 0, 0.685), rgba(245, 245, 245, 0.597)),
+      url("/src/CustomerPage/ParlorSide/assets/images/parlor1.webp");
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  padding: 0 20px;
+  position: relative;
+}
+
+.hero-main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(213, 28, 92, 0.4), rgba(238, 43, 76, 0.4));
+  z-index: 1;
+}
+
+.hero-main h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 62px;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.hero-main p {
+  font-size: 22px;
+  margin-bottom: 30px;
+  max-width: 600px;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.cta-button {
+  background: linear-gradient(135deg, #D51C5C, #EE2B4C);
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  font-size: 18px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cta-button:hover {
+  background: linear-gradient(135deg, #EE2B4C, #D51C5C);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(213, 28, 92, 0.6);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .hero-main h1 {
+      font-size: 56px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-main {
+      height: 400px;
+      padding: 50px 20px;
+  }
+
+  .hero-main h1 {
+      font-size: 45px;
+  }
+
+  .hero-main p {
+      font-size: 20px;
+  }
+
+  .cta-button {
+      font-size: 16px;
+      padding: 12px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-main h1 {
+      font-size: 36px;
+  }
+
+  .hero-main p {
+      font-size: 18px;
+  }
+
+  .cta-button {
+      font-size: 14px;
+      padding: 12px 25px;
+  }
+}

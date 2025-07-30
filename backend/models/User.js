@@ -1,0 +1,17 @@
+const mongoose = require('mongoose');
+
+
+const userSchema = new mongoose.Schema({
+  fullName: String,
+  email: { type: String, unique: true },
+  dob: String,
+  gender: String,
+  address: { type: String, default: '' },
+  password: String,
+  UserImage: { type: String, default: '/uploads/userProfileImages/profile.avif' }, 
+}, { timestamps: true });
+
+
+
+
+module.exports = mongoose.model('User', userSchema);

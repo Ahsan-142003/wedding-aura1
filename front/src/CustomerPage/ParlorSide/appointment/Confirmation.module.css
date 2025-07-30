@@ -1,0 +1,125 @@
+.confirmationContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background-color: #fff9fb;
+  font-family: 'Poppins', sans-serif;
+}
+
+.confirmationCard {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  padding: 40px;
+  max-width: 700px;
+  width: 100%;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.checkIcon {
+  font-size: 60px;
+  color: #4CAF50;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-size: 28px;
+  color: #D51C5C;
+  margin-bottom: 10px;
+}
+
+.header p {
+  color: #666;
+  font-size: 16px;
+}
+
+.bookingDetails, .customerInfo {
+  margin-bottom: 30px;
+}
+
+.bookingDetails h2, .customerInfo h2 {
+  font-size: 20px;
+  color: #333;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.detailItem {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.icon {
+  font-size: 24px;
+  color: #D51C5C;
+  margin-right: 20px;
+  min-width: 24px;
+}
+
+.detailItem h3 {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.detailItem p {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.infoGrid h3 {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.infoGrid p {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+.homeButton {
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.homeButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(213, 28, 92, 0.3);
+}
+
+@media (max-width: 600px) {
+  .confirmationCard {
+    padding: 30px 20px;
+  }
+  
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+}
