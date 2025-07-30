@@ -28,7 +28,12 @@ import MyService from './Vendor/ParlorVendor/dashboard/MyService';
 import AddServices from './Vendor/ParlorVendor/serviceManagement/AddServices';
 import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
-
+// Admin Components
+import AdminDashboard from './Admin/AdminDashboard';
+import VendorRequests from './Admin/VendorRequests';
+import AllVendors from './Admin/AllVendors';
+import AdminSidebar from './Admin/AdminSidebar';
+// import RevenueReport from './Admin/RevenueReport';
 
 
 
@@ -62,6 +67,30 @@ function App() {
           <Route path="/add-service" element={<AddServices />} /> 
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />
+
+
+
+ {/* vendor Authorization */}
+          <Route path="/vendor/login" element={<VendorLogin/>} />
+          <Route path="/vendor/signup" element={<VendorSignup/>} />
+
+          {/* otp */}
+          <Route path="/vendor/VendorAuthentication/Otp" element={<Otp />} />
+
+         
+
+          {/* Vendor Detail Form */}
+        <Route path="/vendor/details" element={<VendorDetailPage />} />
+
+
+{/* Admin Routes */}
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/vendors" element={<VendorRequests />} />
+        <Route path="/admin/all-vendors" element={<AllVendors />} />
+        {/* <Route path="/admin/revenue" element={<RevenueReport />} /> */}
+
+{/* <Route path="/admin/sidebar" element={<AdminSidebar />} /> */}
+
 
         </Routes>
     </div>

@@ -16,6 +16,23 @@ app.use(express.json());
 // Routes for authentication
 app.use('/api/auth', require('./routes/auth'));
 
+// Admin routes
+const adminRoutes = require('./routes/adminRoutes');
+app.use('/api/admin', adminRoutes);
+
+
+// vendor authentication
+
+const vendorAuthRoutes = require('./routes/VendorAuth'); 
+ 
+app.use('/api/vendor', vendorAuthRoutes); 
+
+// vendor details page
+
+app.use('/api/vendor', require('./routes/vendorDetailRoutes'));
+
+
+
 const serviceRoutes = require('./routes/serviceRoutes');
 // Serve uploads folder statically (using absolute path)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
