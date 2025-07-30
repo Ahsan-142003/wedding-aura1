@@ -368,3 +368,231 @@
     width: 100%;
   }
 }
+
+/* Schedule Section */
+.scheduleSection {
+  background-color: #f5f5f5;
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+
+.daySchedule {
+  margin-bottom: 1rem;
+}
+
+.dayLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.dayLabel input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+
+.daySlots {
+  margin-left: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.dateRangeInputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.radioGroup label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Schedule Type Toggle */
+.scheduleTypeToggle {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.scheduleTypeBtn {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.scheduleTypeBtn.active {
+  background: #6c5ce7;
+  color: white;
+  border-color: #6c5ce7;
+}
+
+/* Schedule Section */
+.scheduleSection {
+  background-color: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-top: 1rem;
+  border: 1px solid #e0e0e0;
+}
+
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: #2d3436;
+}
+
+/* Days Grid */
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.dayCard {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.dayHeader {
+  padding: 0.8rem;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dayHeader:hover {
+  background: #eeeeee;
+}
+
+.dayHeader.activeDay {
+  background: #6c5ce7;
+  color: white;
+}
+
+.checkIcon {
+  font-size: 0.8rem;
+}
+
+.daySlots {
+  padding: 0.8rem;
+}
+
+/* Day Pills */
+.daysSelection {
+  margin: 1rem 0;
+}
+
+.dayPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 20px;
+  background: #f5f5f5;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.8rem;
+  min-width: 40px;
+}
+
+.dayPill.activeDay {
+  background: #6c5ce7;
+  color: white;
+}
+
+/* Slot Rows */
+.slotRow {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+  align-items: center;
+}
+
+.slotInput {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.slotInput:focus {
+  outline: none;
+  border-color: #6c5ce7;
+}
+
+.removeSlotBtn {
+  background: #ff5252;
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.removeSlotBtn:hover {
+  background: #e53935;
+}
+
+.addSlotBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 0.5rem;
+}
+
+.addSlotBtn:hover {
+  background: #5649c0;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .daysGrid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+  
+  .slotRow {
+    flex-direction: column;
+  }
+  
+  .removeSlotBtn {
+    width: 100%;
+  }
+}
