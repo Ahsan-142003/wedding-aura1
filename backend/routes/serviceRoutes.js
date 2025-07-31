@@ -5,7 +5,6 @@ const router = express.Router();
 const path = require('path');
 const fs = require('fs');
 
-
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, 'uploads/');
@@ -27,6 +26,7 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({ storage, fileFilter });
 
+// Add new service
 router.post(
   '/add',
   upload.fields([
@@ -41,7 +41,23 @@ router.post(
       const coverImageUrl = coverImage ? `/uploads/${coverImage}` : '';
       const galleryUrls = galleryImages.map(fname => `/uploads/${fname}`);
 
-      const slots = req.body.slots ? JSON.parse(req.body.slots) : [];
+      // Parse schedule data
+      const scheduleType = req.body.scheduleType;
+      let weeklySchedule, dateRange;
+
+      if (scheduleType === 'weekly') {
+        weeklySchedule = {
+          days: JSON.parse(req.body.weeklyScheduleDays),
+          commonSlots: JSON.parse(req.body.weeklyScheduleCommonSlots)
+        };
+      } else {
+        dateRange = {
+          startDate: req.body.startDate,
+          endDate: req.body.endDate,
+          days: JSON.parse(req.body.dateRangeDays),
+          commonSlots: JSON.parse(req.body.dateRangeCommonSlots)
+        };
+      }
 
       const newService = new Service({
         name: req.body.name,
@@ -52,7 +68,9 @@ router.post(
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        slots: slots
+        scheduleType: scheduleType,
+        weeklySchedule: weeklySchedule,
+        dateRange: dateRange
       });
 
       await newService.save();
@@ -64,7 +82,7 @@ router.post(
   }
 );
 
-
+// Get all services
 router.get('/', async (req, res) => {
   try {
     const services = await Service.find({});
@@ -75,10 +93,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-
 // Get services by category
 router.get('/category/:category', async (req, res) => {
-  
   try {
     const category = req.params.category;
     const services = await Service.find({ category });
@@ -88,24 +104,6 @@ router.get('/category/:category', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
-
-// DELETE service by ID
-router.delete('/:id', async (req, res) => {
-  try {
-    const service = await Service.findByIdAndDelete(req.params.id);
-    if (!service) {
-      return res.status(404).json({ message: 'Service not found' });
-    }
-    res.status(200).json({ message: 'Service deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting service:', error);
-    res.status(500).json({ message: 'Server error', error: error.message });
-  }
-});
-
-
-
 
 // Get service by ID
 router.get('/:id', async (req, res) => {
@@ -129,17 +127,30 @@ router.put('/:id', upload.fields([
     const service = await Service.findById(serviceId);
     if (!service) return res.status(404).json({ message: 'Service not found' });
 
-    // Update text fields
+    // Update basic fields
     service.name = req.body.name || service.name;
     service.category = req.body.category || service.category;
     service.price = req.body.price || service.price;
     service.duration = req.body.duration || service.duration;
     service.description = req.body.description || service.description;
     service.location = req.body.location || service.location;
+    service.scheduleType = req.body.scheduleType || service.scheduleType;
 
-    // Slots comes as JSON string - parse it
-    if (req.body.slots) {
-      service.slots = JSON.parse(req.body.slots);
+    // Update schedule data
+    if (req.body.scheduleType === 'weekly') {
+      service.weeklySchedule = {
+        days: JSON.parse(req.body.weeklyScheduleDays),
+        commonSlots: JSON.parse(req.body.weeklyScheduleCommonSlots)
+      };
+      service.dateRange = undefined;
+    } else {
+      service.dateRange = {
+        startDate: req.body.startDate,
+        endDate: req.body.endDate,
+        days: JSON.parse(req.body.dateRangeDays),
+        commonSlots: JSON.parse(req.body.dateRangeCommonSlots)
+      };
+      service.weeklySchedule = undefined;
     }
 
     // Update images if new files uploaded
@@ -147,7 +158,6 @@ router.put('/:id', upload.fields([
       service.image = '/uploads/' + req.files['image'][0].filename;
     }
     if (req.files['gallery']) {
-      // Replace existing gallery with new uploads
       service.gallery = req.files['gallery'].map(file => '/uploads/' + file.filename);
     }
 
@@ -159,5 +169,18 @@ router.put('/:id', upload.fields([
   }
 });
 
+// DELETE service by ID
+router.delete('/:id', async (req, res) => {
+  try {
+    const service = await Service.findByIdAndDelete(req.params.id);
+    if (!service) {
+      return res.status(404).json({ message: 'Service not found' });
+    }
+    res.status(200).json({ message: 'Service deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting service:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
 
-module.exports = router;
+module.exports = router;s
