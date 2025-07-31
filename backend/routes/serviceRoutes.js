@@ -41,22 +41,21 @@ router.post(
       const coverImageUrl = coverImage ? `/uploads/${coverImage}` : '';
       const galleryUrls = galleryImages.map(fname => `/uploads/${fname}`);
 
-      // Parse schedule data
-      const scheduleType = req.body.scheduleType;
-      let weeklySchedule, dateRange;
 
-      if (scheduleType === 'weekly') {
-        weeklySchedule = {
-          days: JSON.parse(req.body.weeklyScheduleDays),
-          commonSlots: JSON.parse(req.body.weeklyScheduleCommonSlots)
-        };
-      } else {
-        dateRange = {
-          startDate: req.body.startDate,
-          endDate: req.body.endDate,
-          days: JSON.parse(req.body.dateRangeDays),
-          commonSlots: JSON.parse(req.body.dateRangeCommonSlots)
-        };
+      // Parse new fields
+      let startDate = req.body.startDate;
+      let endDate = req.body.endDate;
+      let weeklyTimeSlots = {};
+      try {
+        weeklyTimeSlots = req.body.weeklyTimeSlots ? JSON.parse(req.body.weeklyTimeSlots) : {};
+      } catch (e) {
+        weeklyTimeSlots = {};
+      }
+      let slots = [];
+      try {
+        slots = req.body.slots ? JSON.parse(req.body.slots) : [];
+      } catch (e) {
+        slots = [];
       }
 
       const newService = new Service({
@@ -68,9 +67,10 @@ router.post(
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        scheduleType: scheduleType,
-        weeklySchedule: weeklySchedule,
-        dateRange: dateRange
+        startDate: startDate,
+        endDate: endDate,
+        weeklyTimeSlots: weeklyTimeSlots,
+        slots: slots
       });
 
       await newService.save();
@@ -134,23 +134,18 @@ router.put('/:id', upload.fields([
     service.duration = req.body.duration || service.duration;
     service.description = req.body.description || service.description;
     service.location = req.body.location || service.location;
-    service.scheduleType = req.body.scheduleType || service.scheduleType;
-
-    // Update schedule data
-    if (req.body.scheduleType === 'weekly') {
-      service.weeklySchedule = {
-        days: JSON.parse(req.body.weeklyScheduleDays),
-        commonSlots: JSON.parse(req.body.weeklyScheduleCommonSlots)
-      };
-      service.dateRange = undefined;
-    } else {
-      service.dateRange = {
-        startDate: req.body.startDate,
-        endDate: req.body.endDate,
-        days: JSON.parse(req.body.dateRangeDays),
-        commonSlots: JSON.parse(req.body.dateRangeCommonSlots)
-      };
-      service.weeklySchedule = undefined;
+    // Update new schedule fields
+    if (req.body.startDate) service.startDate = req.body.startDate;
+    if (req.body.endDate) service.endDate = req.body.endDate;
+    if (req.body.weeklyTimeSlots) {
+      try {
+        service.weeklyTimeSlots = JSON.parse(req.body.weeklyTimeSlots);
+      } catch (e) {}
+    }
+    if (req.body.slots) {
+      try {
+        service.slots = JSON.parse(req.body.slots);
+      } catch (e) {}
     }
 
     // Update images if new files uploaded
@@ -183,4 +178,4 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-module.exports = router;s
+module.exports = router;

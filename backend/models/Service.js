@@ -9,37 +9,24 @@ const serviceSchema = new mongoose.Schema({
   location: { type: String, required: true },
   image: { type: String, required: true },
   gallery: [{ type: String }],
-  scheduleType: { type: String, enum: ['weekly', 'dateRange'], required: true },
-  weeklySchedule: {
-    days: [{
-      day: { type: String, enum: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] },
-      available: Boolean,
-      slots: [{
-        time: String,
-        maxBookings: Number
-      }]
-    }],
-    commonSlots: [{
-      time: String,
-      maxBookings: Number
-    }]
+  startDate: String, // 'YYYY-MM-DD'
+  endDate: String,   // 'YYYY-MM-DD'
+  weeklyTimeSlots: {
+    mon: { start: String, end: String },
+    tue: { start: String, end: String },
+    wed: { start: String, end: String },
+    thu: { start: String, end: String },
+    fri: { start: String, end: String },
+    sat: { start: String, end: String },
+    sun: { start: String, end: String }
   },
-  dateRange: {
-    startDate: String, // 'YYYY-MM-DD'
-    endDate: String,  // 'YYYY-MM-DD'
-    days: [{
-      day: { type: String, enum: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] },
-      available: Boolean,
-      slots: [{
-        time: String,
-        maxBookings: Number
-      }]
-    }],
-    commonSlots: [{
+  slots: [
+    { 
+      date: String, // 'YYYY-MM-DD'
       time: String,
       maxBookings: Number
-    }]
-  }
+    }
+  ],
 }, { timestamps: true });
 
 module.exports = mongoose.model('Service', serviceSchema);
