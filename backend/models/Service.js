@@ -9,24 +9,51 @@ const serviceSchema = new mongoose.Schema({
   location: { type: String, required: true },
   image: { type: String, required: true },
   gallery: [{ type: String }],
-  startDate: String, // 'YYYY-MM-DD'
-  endDate: String,   // 'YYYY-MM-DD'
-  weeklyTimeSlots: {
-    mon: { start: String, end: String },
-    tue: { start: String, end: String },
-    wed: { start: String, end: String },
-    thu: { start: String, end: String },
-    fri: { start: String, end: String },
-    sat: { start: String, end: String },
-    sun: { start: String, end: String }
+  startDate: { type: String, required: true },
+  endDate: { type: String, required: true },
+  commonDays: {
+    mon: Boolean,
+    tue: Boolean,
+    wed: Boolean,
+    thu: Boolean,
+    fri: Boolean,
+    sat: Boolean,
+    sun: Boolean
   },
-  slots: [
-    { 
-      date: String, // 'YYYY-MM-DD'
+  commonSlots: [{
+    time: String,
+    maxBookings: Number
+  }],
+  customDaySlots: {
+    mon: [{
       time: String,
       maxBookings: Number
-    }
-  ],
+    }],
+    tue: [{
+      time: String,
+      maxBookings: Number
+    }],
+    wed: [{
+      time: String,
+      maxBookings: Number
+    }],
+    thu: [{
+      time: String,
+      maxBookings: Number
+    }],
+    fri: [{
+      time: String,
+      maxBookings: Number
+    }],
+    sat: [{
+      time: String,
+      maxBookings: Number
+    }],
+    sun: [{
+      time: String,
+      maxBookings: Number
+    }]
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Service', serviceSchema);

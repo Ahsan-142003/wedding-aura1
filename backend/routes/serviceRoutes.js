@@ -41,22 +41,9 @@ router.post(
       const coverImageUrl = coverImage ? `/uploads/${coverImage}` : '';
       const galleryUrls = galleryImages.map(fname => `/uploads/${fname}`);
 
-
-      // Parse new fields
-      let startDate = req.body.startDate;
-      let endDate = req.body.endDate;
-      let weeklyTimeSlots = {};
-      try {
-        weeklyTimeSlots = req.body.weeklyTimeSlots ? JSON.parse(req.body.weeklyTimeSlots) : {};
-      } catch (e) {
-        weeklyTimeSlots = {};
-      }
-      let slots = [];
-      try {
-        slots = req.body.slots ? JSON.parse(req.body.slots) : [];
-      } catch (e) {
-        slots = [];
-      }
+      const commonDays = req.body.commonDays ? JSON.parse(req.body.commonDays) : {};
+      const commonSlots = req.body.commonSlots ? JSON.parse(req.body.commonSlots) : [];
+      const customDaySlots = req.body.customDaySlots ? JSON.parse(req.body.customDaySlots) : {};
 
       const newService = new Service({
         name: req.body.name,
@@ -67,10 +54,11 @@ router.post(
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        startDate: startDate,
-        endDate: endDate,
-        weeklyTimeSlots: weeklyTimeSlots,
-        slots: slots
+        startDate: req.body.startDate,
+        endDate: req.body.endDate,
+        commonDays,
+        commonSlots,
+        customDaySlots
       });
 
       await newService.save();
@@ -90,18 +78,6 @@ router.get('/', async (req, res) => {
   } catch (err) {
     console.error('Error fetching services:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
-  }
-});
-
-// Get services by category
-router.get('/category/:category', async (req, res) => {
-  try {
-    const category = req.params.category;
-    const services = await Service.find({ category });
-    res.status(200).json(services);
-  } catch (error) {
-    console.error('Error fetching services by category:', error);
-    res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -134,21 +110,15 @@ router.put('/:id', upload.fields([
     service.duration = req.body.duration || service.duration;
     service.description = req.body.description || service.description;
     service.location = req.body.location || service.location;
-    // Update new schedule fields
+    
+    // Update schedule fields
     if (req.body.startDate) service.startDate = req.body.startDate;
     if (req.body.endDate) service.endDate = req.body.endDate;
-    if (req.body.weeklyTimeSlots) {
-      try {
-        service.weeklyTimeSlots = JSON.parse(req.body.weeklyTimeSlots);
-      } catch (e) {}
-    }
-    if (req.body.slots) {
-      try {
-        service.slots = JSON.parse(req.body.slots);
-      } catch (e) {}
-    }
+    if (req.body.commonDays) service.commonDays = JSON.parse(req.body.commonDays);
+    if (req.body.commonSlots) service.commonSlots = JSON.parse(req.body.commonSlots);
+    if (req.body.customDaySlots) service.customDaySlots = JSON.parse(req.body.customDaySlots);
 
-    // Update images if new files uploaded
+    // Update images
     if (req.files['image']) {
       service.image = '/uploads/' + req.files['image'][0].filename;
     }
@@ -164,7 +134,7 @@ router.put('/:id', upload.fields([
   }
 });
 
-// DELETE service by ID
+// Delete service by ID
 router.delete('/:id', async (req, res) => {
   try {
     const service = await Service.findByIdAndDelete(req.params.id);

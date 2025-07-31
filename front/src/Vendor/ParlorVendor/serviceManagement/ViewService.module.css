@@ -117,6 +117,22 @@
   gap: 0.8rem;
   overflow-x: auto;
   padding: 0.5rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: #6c5ce7 #f5f5f5;
+}
+
+.thumbnailStrip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.thumbnailStrip::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 10px;
+}
+
+.thumbnailStrip::-webkit-scrollbar-thumb {
+  background-color: #6c5ce7;
+  border-radius: 10px;
 }
 
 .thumbnailItem {
@@ -162,6 +178,10 @@
   gap: 0.5rem;
 }
 
+.sectionIcon {
+  color: #6c5ce7;
+}
+
 /* Detail Items */
 .detailItem {
   display: flex;
@@ -189,29 +209,98 @@
   display: block;
   color: #2d3436;
   font-size: 1rem;
+  line-height: 1.5;
 }
 
-/* Slots List */
-.slotsList {
+/* Date Range */
+.dateRange {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dateRangeItem {
+  background: #f5f5f5;
+  padding: 0.8rem;
+  border-radius: 8px;
+}
+
+.dateRangeLabel {
+  display: block;
+  font-size: 0.8rem;
+  color: #636e72;
+  margin-bottom: 0.3rem;
+}
+
+.dateRangeValue {
+  font-weight: 500;
+  color: #2d3436;
+}
+
+/* Weekly Slots */
+.weeklySlots {
+  margin-top: 1rem;
+}
+
+.weeklySlotsTitle {
+  font-size: 1rem;
+  color: #636e72;
+  margin: 0 0 1rem 0;
+  font-weight: 500;
+}
+
+.weeklySlotsList {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 0.8rem;
 }
 
-.slotItem {
-  background: #f5f5f5;
-  padding: 0.8rem;
-  border-radius: 8px;
+.weeklySlotItem {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.weeklySlotDay {
+  font-weight: 500;
+  color: #2d3436;
+}
+
+.weeklySlotTime {
+  color: #636e72;
+  font-size: 0.9rem;
+}
+
+/* Specific Slots */
+.slotsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.slotCard {
+  background: #f5f5f5;
+  padding: 0.8rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.slotDate {
+  font-weight: 500;
+  margin-bottom: 0.3rem;
 }
 
 .slotTime {
-  font-weight: 500;
+  font-size: 0.9rem;
+  color: #6c5ce7;
+  margin-bottom: 0.3rem;
 }
 
 .slotBookings {
@@ -226,6 +315,10 @@
   font-size: 1.2rem;
 }
 
+.loading {
+  color: #6c5ce7;
+}
+
 .error {
   color: #ff5252;
 }
@@ -233,6 +326,10 @@
 /* Responsive Design */
 @media (max-width: 1024px) {
   .contentWrapper {
+    grid-template-columns: 1fr;
+  }
+  
+  .weeklySlotsList {
     grid-template-columns: 1fr;
   }
 }
@@ -261,10 +358,14 @@
   .carouselItem {
     height: 300px;
   }
+
+  .dateRange {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 480px) {
-  .slotsList {
+  .slotsGrid {
     grid-template-columns: 1fr;
   }
 }
