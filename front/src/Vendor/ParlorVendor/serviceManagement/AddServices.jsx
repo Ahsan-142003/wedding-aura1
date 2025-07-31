@@ -6,7 +6,15 @@ import { FaArrowLeft, FaPlus, FaImage, FaImages, FaClock, FaTrash, FaCalendarAlt
 import style from './AddServices.module.css';
 import Sidebar from '../sidebar/Sidebar';
 
-const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const daysOfWeek = [
+  { id: 'monday', name: 'Monday' },
+  { id: 'tuesday', name: 'Tuesday' },
+  { id: 'wednesday', name: 'Wednesday' },
+  { id: 'thursday', name: 'Thursday' },
+  { id: 'friday', name: 'Friday' },
+  { id: 'saturday', name: 'Saturday' },
+  { id: 'sunday', name: 'Sunday' }
+];
 
 const AddServices = ({ onServiceAdded = () => {} }) => {
   const navigate = useNavigate();
@@ -15,7 +23,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
   const [newService, setNewService] = useState({
     name: '',
     price: '',
-    duration: '',
+    duration: '60',
     description: '',
     location: '',
     category: '',
@@ -24,21 +32,23 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
     gallery: [],
     galleryCount: 0,
     scheduleType: 'weekly',
-    weeklySchedule: daysOfWeek.reduce((acc, day) => ({
-      ...acc,
-      [day]: {
-        available: day !== 'saturday' && day !== 'sunday', // Default weekdays available
-        slots: [{ time: '9:00 AM - 5:00 PM', maxBookings: null }] // Default slot
-      }
-    }), {}),
+    weeklySchedule: {
+      days: daysOfWeek.map(day => ({
+        day: day.id,
+        available: day.id !== 'saturday' && day.id !== 'sunday',
+        slots: []
+      })),
+      commonSlots: [{ time: '9:00 AM - 5:00 PM', maxBookings: '' }]
+    },
     dateRange: {
       startDate: today,
       endDate: '',
-      selectedDays: daysOfWeek.reduce((acc, day) => ({
-        ...acc,
-        [day]: day !== 'saturday' && day !== 'sunday'
-      }), {}),
-      slots: [{ time: '9:00 AM - 5:00 PM', maxBookings: null }]
+      days: daysOfWeek.map(day => ({
+        day: day.id,
+        available: day.id !== 'saturday' && day.id !== 'sunday',
+        slots: []
+      })),
+      commonSlots: [{ time: '9:00 AM - 5:00 PM', maxBookings: '' }]
     }
   });
 
@@ -56,59 +66,109 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
   };
 
   // Weekly Schedule Handlers
-  const toggleDayAvailability = (day) => {
+  const toggleDayAvailability = (dayId) => {
     setNewService(prev => ({
       ...prev,
       weeklySchedule: {
         ...prev.weeklySchedule,
-        [day]: {
-          ...prev.weeklySchedule[day],
-          available: !prev.weeklySchedule[day].available
-        }
+        days: prev.weeklySchedule.days.map(day => 
+          day.day === dayId ? { ...day, available: !day.available } : day
+        )
       }
     }));
   };
 
-  const handleWeeklySlotChange = (day, index, field, value) => {
-    const updatedSlots = [...newService.weeklySchedule[day].slots];
+  const handleCommonSlotChange = (index, field, value, isWeekly) => {
+    const scheduleKey = isWeekly ? 'weeklySchedule' : 'dateRange';
+    const updatedSlots = [...newService[scheduleKey].commonSlots];
     updatedSlots[index][field] = value === '' ? null : value;
     
     setNewService(prev => ({
       ...prev,
-      weeklySchedule: {
-        ...prev.weeklySchedule,
-        [day]: {
-          ...prev.weeklySchedule[day],
-          slots: updatedSlots
-        }
+      [scheduleKey]: {
+        ...prev[scheduleKey],
+        commonSlots: updatedSlots
       }
     }));
   };
 
-  const addWeeklySlot = (day) => {
+  const addCommonSlot = (isWeekly) => {
+    const scheduleKey = isWeekly ? 'weeklySchedule' : 'dateRange';
     setNewService(prev => ({
       ...prev,
-      weeklySchedule: {
-        ...prev.weeklySchedule,
-        [day]: {
-          ...prev.weeklySchedule[day],
-          slots: [...prev.weeklySchedule[day].slots, { time: '', maxBookings: null }]
-        }
+      [scheduleKey]: {
+        ...prev[scheduleKey],
+        commonSlots: [...prev[scheduleKey].commonSlots, { time: '', maxBookings: '' }]
       }
     }));
   };
 
-  const removeWeeklySlot = (day, index) => {
-    const updatedSlots = newService.weeklySchedule[day].slots.filter((_, i) => i !== index);
+  const removeCommonSlot = (index, isWeekly) => {
+    const scheduleKey = isWeekly ? 'weeklySchedule' : 'dateRange';
+    const updatedSlots = newService[scheduleKey].commonSlots.filter((_, i) => i !== index);
     
     setNewService(prev => ({
       ...prev,
-      weeklySchedule: {
-        ...prev.weeklySchedule,
-        [day]: {
-          ...prev.weeklySchedule[day],
-          slots: updatedSlots
-        }
+      [scheduleKey]: {
+        ...prev[scheduleKey],
+        commonSlots: updatedSlots
+      }
+    }));
+  };
+
+  const handleDaySlotChange = (dayId, index, field, value, isWeekly) => {
+    const scheduleKey = isWeekly ? 'weeklySchedule' : 'dateRange';
+    const updatedDays = newService[scheduleKey].days.map(day => {
+      if (day.day === dayId) {
+        const updatedSlots = [...day.slots];
+        updatedSlots[index][field] = value === '' ? null : value;
+        return { ...day, slots: updatedSlots };
+      }
+      return day;
+    });
+    
+    setNewService(prev => ({
+      ...prev,
+      [scheduleKey]: {
+        ...prev[scheduleKey],
+        days: updatedDays
+      }
+    }));
+  };
+
+  const addDaySlot = (dayId, isWeekly) => {
+    const scheduleKey = isWeekly ? 'weeklySchedule' : 'dateRange';
+    const updatedDays = newService[scheduleKey].days.map(day => {
+      if (day.day === dayId) {
+        return { ...day, slots: [...day.slots, { time: '', maxBookings: '' }] };
+      }
+      return day;
+    });
+    
+    setNewService(prev => ({
+      ...prev,
+      [scheduleKey]: {
+        ...prev[scheduleKey],
+        days: updatedDays
+      }
+    }));
+  };
+
+  const removeDaySlot = (dayId, index, isWeekly) => {
+    const scheduleKey = isWeekly ? 'weeklySchedule' : 'dateRange';
+    const updatedDays = newService[scheduleKey].days.map(day => {
+      if (day.day === dayId) {
+        const updatedSlots = day.slots.filter((_, i) => i !== index);
+        return { ...day, slots: updatedSlots };
+      }
+      return day;
+    });
+    
+    setNewService(prev => ({
+      ...prev,
+      [scheduleKey]: {
+        ...prev[scheduleKey],
+        days: updatedDays
       }
     }));
   };
@@ -124,50 +184,14 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
     }));
   };
 
-  const toggleDateRangeDay = (day) => {
+  const toggleDateRangeDay = (dayId) => {
     setNewService(prev => ({
       ...prev,
       dateRange: {
         ...prev.dateRange,
-        selectedDays: {
-          ...prev.dateRange.selectedDays,
-          [day]: !prev.dateRange.selectedDays[day]
-        }
-      }
-    }));
-  };
-
-  const handleDateRangeSlotChange = (index, field, value) => {
-    const updatedSlots = [...newService.dateRange.slots];
-    updatedSlots[index][field] = value === '' ? null : value;
-    
-    setNewService(prev => ({
-      ...prev,
-      dateRange: {
-        ...prev.dateRange,
-        slots: updatedSlots
-      }
-    }));
-  };
-
-  const addDateRangeSlot = () => {
-    setNewService(prev => ({
-      ...prev,
-      dateRange: {
-        ...prev.dateRange,
-        slots: [...prev.dateRange.slots, { time: '', maxBookings: null }]
-      }
-    }));
-  };
-
-  const removeDateRangeSlot = (index) => {
-    const updatedSlots = newService.dateRange.slots.filter((_, i) => i !== index);
-    
-    setNewService(prev => ({
-      ...prev,
-      dateRange: {
-        ...prev.dateRange,
-        slots: updatedSlots
+        days: prev.dateRange.days.map(day => 
+          day.day === dayId ? { ...day, available: !day.available } : day
+        )
       }
     }));
   };
@@ -215,8 +239,45 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
 
   const handleAddService = async (e) => {
     e.preventDefault();
-    // Validation and submission logic would go here
-    // Similar to previous implementation
+    
+    try {
+      const formData = new FormData();
+      formData.append('name', newService.name);
+      formData.append('category', newService.category);
+      formData.append('price', newService.price);
+      formData.append('duration', newService.duration);
+      formData.append('description', newService.description);
+      formData.append('location', newService.location);
+      formData.append('scheduleType', newService.scheduleType);
+      
+      // Append schedule data
+      if (newService.scheduleType === 'weekly') {
+        formData.append('weeklySchedule[days]', JSON.stringify(newService.weeklySchedule.days));
+        formData.append('weeklySchedule[commonSlots]', JSON.stringify(newService.weeklySchedule.commonSlots));
+      } else {
+        formData.append('dateRange[startDate]', newService.dateRange.startDate);
+        formData.append('dateRange[endDate]', newService.dateRange.endDate);
+        formData.append('dateRange[days]', JSON.stringify(newService.dateRange.days));
+        formData.append('dateRange[commonSlots]', JSON.stringify(newService.dateRange.commonSlots));
+      }
+      
+      // Append images
+      formData.append('image', newService.image);
+      newService.gallery.forEach(file => formData.append('gallery', file));
+
+      const response = await axios.post(
+        'http://localhost:5000/api/services/add',
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+
+      alert("Service added successfully!");
+      onServiceAdded(response.data);
+      navigate('/services');
+    } catch (error) {
+      console.error("Error saving service:", error);
+      alert("Failed to add service. Please check all fields and try again.");
+    }
   };
 
   return (
@@ -241,7 +302,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
             {/* Service Name */}
             <div className={style.formGroup}>
               <label className={style.label}>
-                <span>Service Name</span>
+                Service Name*
               </label>
               <input 
                 type="text" 
@@ -250,13 +311,14 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 value={newService.name} 
                 onChange={handleChange} 
                 required 
+                placeholder="e.g. Bridal Makeup Package"
               />
             </div>
 
             {/* Category */}
             <div className={style.formGroup}>
               <label className={style.label}>
-                <span>Category</span>
+                Category*
               </label>
               <select 
                 className={style.select}
@@ -265,7 +327,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 onChange={handleChange} 
                 required
               >
-                <option value="">-- Select a Category --</option>
+                <option value="">Select a category</option>
                 <option value="Manicure">Manicure</option>
                 <option value="Pedicure">Pedicure</option>
                 <option value="Bridal Makeup">Bridal Makeup</option>
@@ -281,7 +343,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
             {/* Price */}
             <div className={style.formGroup}>
               <label className={style.label}>
-                <span>Price (Rs)</span>
+                Price (Rs)*
               </label>
               <input 
                 type="number" 
@@ -291,13 +353,14 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 onChange={handleChange} 
                 min="1" 
                 required 
+                placeholder="e.g. 2500"
               />
             </div>
 
             {/* Duration */}
             <div className={style.formGroup}>
               <label className={style.label}>
-                <span>Duration (minutes)</span>
+                Duration (minutes)*
               </label>
               <input 
                 type="number" 
@@ -308,13 +371,14 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 min="15" 
                 step="15"
                 required 
+                placeholder="e.g. 60"
               />
             </div>
 
             {/* Description */}
             <div className={style.formGroup}>
               <label className={style.label}>
-                <span>Description</span>
+                Description*
               </label>
               <textarea 
                 className={style.textarea}
@@ -322,16 +386,14 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 value={newService.description} 
                 onChange={handleChange} 
                 required 
+                placeholder="Describe the service in detail..."
               />
             </div>
-          </div>
 
-          {/* Right Column - Images and Scheduling */}
-          <div className={style.formRight}>
             {/* Location */}
             <div className={style.formGroup}>
               <label className={style.label}>
-                <span>Location</span>
+                Location*
               </label>
               <input 
                 type="text" 
@@ -340,6 +402,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 value={newService.location} 
                 onChange={handleChange} 
                 required 
+                placeholder="e.g. Main Branch, Gulshan"
               />
             </div>
 
@@ -347,7 +410,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
             <div className={style.formGroup}>
               <label className={style.label}>
                 <FaImage className={style.labelIcon} />
-                <span>Cover Image</span>
+                Cover Image*
               </label>
               <label className={style.uploadLabel}>
                 <input 
@@ -372,7 +435,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
             <div className={style.formGroup}>
               <label className={style.label}>
                 <FaImages className={style.labelIcon} />
-                <span>Gallery Images (max 10)</span>
+                Gallery Images (max 10)
               </label>
               <label className={style.uploadLabel}>
                 <input 
@@ -398,12 +461,15 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 </div>
               )}
             </div>
+          </div>
 
+          {/* Right Column - Scheduling */}
+          <div className={style.formRight}>
             {/* Schedule Type Selection */}
             <div className={style.formGroup}>
               <label className={style.label}>
                 <FaCalendarAlt className={style.labelIcon} />
-                <span>Schedule Type</span>
+                Schedule Type*
               </label>
               <div className={style.scheduleTypeToggle}>
                 <button
@@ -418,89 +484,150 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                   className={`${style.scheduleTypeBtn} ${newService.scheduleType === 'dateRange' ? style.active : ''}`}
                   onClick={() => handleScheduleTypeChange('dateRange')}
                 >
-                  Date Range
+                  Specific Dates
                 </button>
               </div>
             </div>
 
             {/* Weekly Schedule Section */}
             {newService.scheduleType === 'weekly' && (
-              <div className={`${style.formGroup} ${style.scheduleSection}`}>
-                <label className={style.sectionLabel}>
-                  <FaClock className={style.labelIcon} />
-                  <span>Weekly Availability</span>
-                </label>
-                
-                <div className={style.daysGrid}>
-                  {daysOfWeek.map(day => (
-                    <div key={day} className={style.dayCard}>
-                      <div 
-                        className={`${style.dayHeader} ${newService.weeklySchedule[day].available ? style.activeDay : ''}`}
-                        onClick={() => toggleDayAvailability(day)}
-                      >
-                        <span>{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-                        {newService.weeklySchedule[day].available && (
-                          <FaCheck className={style.checkIcon} />
-                        )}
+              <div className={style.scheduleSection}>
+                <div className={style.scheduleHeader}>
+                  <h3>Weekly Availability</h3>
+                  <p>Set your regular weekly schedule for this service</p>
+                </div>
+
+                {/* Common Slots */}
+                <div className={style.commonSlotsSection}>
+                  <h4>Common Time Slots (applies to all selected days)</h4>
+                  {newService.weeklySchedule.commonSlots.map((slot, index) => (
+                    <div key={`common-${index}`} className={style.slotRow}>
+                      <div className={style.slotInputGroup}>
+                        <input
+                          type="text"
+                          className={style.slotInput}
+                          placeholder="e.g. 9:00 AM - 5:00 PM"
+                          value={slot.time}
+                          onChange={(e) => handleCommonSlotChange(index, 'time', e.target.value, true)}
+                          required
+                        />
                       </div>
-                      
-                      {newService.weeklySchedule[day].available && (
-                        <div className={style.daySlots}>
-                          {newService.weeklySchedule[day].slots.map((slot, index) => (
-                            <div key={index} className={style.slotRow}>
-                              <input
-                                type="text"
-                                className={style.slotInput}
-                                placeholder="e.g. 9:00 AM - 5:00 PM"
-                                value={slot.time}
-                                onChange={(e) => handleWeeklySlotChange(day, index, 'time', e.target.value)}
-                                required
-                              />
-                              <input
-                                type="number"
-                                className={style.slotInput}
-                                placeholder="Max bookings (optional)"
-                                value={slot.maxBookings || ''}
-                                min="1"
-                                onChange={(e) => handleWeeklySlotChange(day, index, 'maxBookings', e.target.value)}
-                              />
-                              <button
-                                type="button"
-                                className={style.removeSlotBtn}
-                                onClick={() => removeWeeklySlot(day, index)}
-                                aria-label="Remove slot"
-                              >
-                                <FaTrash />
-                              </button>
-                            </div>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => addWeeklySlot(day)}
-                            className={style.addSlotBtn}
-                          >
-                            <FaPlus /> Add Time Slot
-                          </button>
-                        </div>
-                      )}
+                      <div className={style.slotInputGroup}>
+                        <input
+                          type="number"
+                          className={style.slotInput}
+                          placeholder="Max bookings (leave empty for unlimited)"
+                          value={slot.maxBookings || ''}
+                          min="1"
+                          onChange={(e) => handleCommonSlotChange(index, 'maxBookings', e.target.value, true)}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className={style.removeSlotBtn}
+                        onClick={() => removeCommonSlot(index, true)}
+                      >
+                        <FaTrash />
+                      </button>
                     </div>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => addCommonSlot(true)}
+                    className={style.addSlotBtn}
+                  >
+                    <FaPlus /> Add Common Time Slot
+                  </button>
+                </div>
+
+                {/* Day-specific slots */}
+                <div className={style.daysSection}>
+                  <h4>Customize Time Slots for Specific Days</h4>
+                  <p>Override common slots for particular days if needed</p>
+                  
+                  {daysOfWeek.map(day => {
+                    const dayData = newService.weeklySchedule.days.find(d => d.day === day.id);
+                    return (
+                      <div key={day.id} className={`${style.dayCard} ${day.id === 'monday' ? style.singleLineDay : ''}`}>
+                        <div className={style.dayHeader}>
+                          <label className={style.dayCheckbox}>
+                            <input
+                              type="checkbox"
+                              checked={dayData?.available || false}
+                              onChange={() => toggleDayAvailability(day.id)}
+                            />
+                            <span>{day.name}</span>
+                          </label>
+                        </div>
+                        
+                        {dayData?.available && (
+                          <div className={style.daySlots}>
+                            {dayData.slots.length > 0 ? (
+                              dayData.slots.map((slot, index) => (
+                                <div key={index} className={style.slotRow}>
+                                  <div className={style.slotInputGroup}>
+                                    <input
+                                      type="text"
+                                      className={style.slotInput}
+                                      placeholder="e.g. 10:00 AM - 2:00 PM"
+                                      value={slot.time}
+                                      onChange={(e) => handleDaySlotChange(day.id, index, 'time', e.target.value, true)}
+                                      required
+                                    />
+                                  </div>
+                                  <div className={style.slotInputGroup}>
+                                    <input
+                                      type="number"
+                                      className={style.slotInput}
+                                      placeholder="Max bookings"
+                                      value={slot.maxBookings || ''}
+                                      min="1"
+                                      onChange={(e) => handleDaySlotChange(day.id, index, 'maxBookings', e.target.value, true)}
+                                    />
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className={style.removeSlotBtn}
+                                    onClick={() => removeDaySlot(day.id, index, true)}
+                                  >
+                                    <FaTrash />
+                                  </button>
+                                </div>
+                              ))
+                            ) : (
+                              <div className={style.noSlotsMessage}>
+                                <p>Using common time slots for {day.name}</p>
+                                <button
+                                  type="button"
+                                  onClick={() => addDaySlot(day.id, true)}
+                                  className={style.addCustomSlotBtn}
+                                >
+                                  <FaPlus /> Add Custom Time Slot
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {/* Date Range Schedule Section */}
             {newService.scheduleType === 'dateRange' && (
-              <div className={`${style.formGroup} ${style.scheduleSection}`}>
-                <label className={style.sectionLabel}>
-                  <FaClock className={style.labelIcon} />
-                  <span>Date Range Availability</span>
-                </label>
-                
+              <div className={style.scheduleSection}>
+                <div className={style.scheduleHeader}>
+                  <h3>Specific Date Range Availability</h3>
+                  <p>Set availability for a specific period</p>
+                </div>
+
+                {/* Date Range Inputs */}
                 <div className={style.dateRangeInputs}>
                   <div className={style.formGroup}>
                     <label className={style.label}>
-                      <span>Start Date</span>
+                      Start Date*
                     </label>
                     <input
                       type="date"
@@ -514,7 +641,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                   
                   <div className={style.formGroup}>
                     <label className={style.label}>
-                      <span>End Date</span>
+                      End Date*
                     </label>
                     <input
                       type="date"
@@ -527,53 +654,35 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                   </div>
                 </div>
 
-                <div className={style.daysSelection}>
-                  <label className={style.label}>
-                    <span>Available Days</span>
-                  </label>
-                  <div className={style.daysGrid}>
-                    {daysOfWeek.map(day => (
-                      <div 
-                        key={day}
-                        className={`${style.dayPill} ${newService.dateRange.selectedDays[day] ? style.activeDay : ''}`}
-                        onClick={() => toggleDateRangeDay(day)}
-                      >
-                        {day.substring(0, 3)}
-                        {newService.dateRange.selectedDays[day] && (
-                          <FaCheck className={style.checkIcon} />
-                        )}
+                {/* Common Slots */}
+                <div className={style.commonSlotsSection}>
+                  <h4>Common Time Slots (applies to all selected days)</h4>
+                  {newService.dateRange.commonSlots.map((slot, index) => (
+                    <div key={`common-${index}`} className={style.slotRow}>
+                      <div className={style.slotInputGroup}>
+                        <input
+                          type="text"
+                          className={style.slotInput}
+                          placeholder="e.g. 9:00 AM - 5:00 PM"
+                          value={slot.time}
+                          onChange={(e) => handleCommonSlotChange(index, 'time', e.target.value, false)}
+                          required
+                        />
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={style.slotsContainer}>
-                  <label className={style.label}>
-                    <span>Time Slots</span>
-                  </label>
-                  {newService.dateRange.slots.map((slot, index) => (
-                    <div key={index} className={style.slotRow}>
-                      <input
-                        type="text"
-                        className={style.slotInput}
-                        placeholder="e.g. 9:00 AM - 5:00 PM"
-                        value={slot.time}
-                        onChange={(e) => handleDateRangeSlotChange(index, 'time', e.target.value)}
-                        required
-                      />
-                      <input
-                        type="number"
-                        className={style.slotInput}
-                        placeholder="Max bookings (optional)"
-                        value={slot.maxBookings || ''}
-                        min="1"
-                        onChange={(e) => handleDateRangeSlotChange(index, 'maxBookings', e.target.value)}
-                      />
+                      <div className={style.slotInputGroup}>
+                        <input
+                          type="number"
+                          className={style.slotInput}
+                          placeholder="Max bookings (leave empty for unlimited)"
+                          value={slot.maxBookings || ''}
+                          min="1"
+                          onChange={(e) => handleCommonSlotChange(index, 'maxBookings', e.target.value, false)}
+                        />
+                      </div>
                       <button
                         type="button"
                         className={style.removeSlotBtn}
-                        onClick={() => removeDateRangeSlot(index)}
-                        aria-label="Remove slot"
+                        onClick={() => removeCommonSlot(index, false)}
                       >
                         <FaTrash />
                       </button>
@@ -581,28 +690,103 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                   ))}
                   <button
                     type="button"
-                    onClick={addDateRangeSlot}
+                    onClick={() => addCommonSlot(false)}
                     className={style.addSlotBtn}
                   >
-                    <FaPlus /> Add Time Slot
+                    <FaPlus /> Add Common Time Slot
                   </button>
+                </div>
+
+                {/* Day-specific slots */}
+                <div className={style.daysSection}>
+                  <h4>Customize Time Slots for Specific Days</h4>
+                  <p>Override common slots for particular days if needed</p>
+                  
+                  <div className={style.daysGrid}>
+                    {daysOfWeek.map(day => {
+                      const dayData = newService.dateRange.days.find(d => d.day === day.id);
+                      return (
+                        <div key={day.id} className={`${style.dayCard} ${day.id === 'monday' ? style.singleLineDay : ''}`}>
+                          <div className={style.dayHeader}>
+                            <label className={style.dayCheckbox}>
+                              <input
+                                type="checkbox"
+                                checked={dayData?.available || false}
+                                onChange={() => toggleDateRangeDay(day.id)}
+                              />
+                              <span>{day.name}</span>
+                            </label>
+                          </div>
+                          
+                          {dayData?.available && (
+                            <div className={style.daySlots}>
+                              {dayData.slots.length > 0 ? (
+                                dayData.slots.map((slot, index) => (
+                                  <div key={index} className={style.slotRow}>
+                                    <div className={style.slotInputGroup}>
+                                      <input
+                                        type="text"
+                                        className={style.slotInput}
+                                        placeholder="e.g. 10:00 AM - 2:00 PM"
+                                        value={slot.time}
+                                        onChange={(e) => handleDaySlotChange(day.id, index, 'time', e.target.value, false)}
+                                        required
+                                      />
+                                    </div>
+                                    <div className={style.slotInputGroup}>
+                                      <input
+                                        type="number"
+                                        className={style.slotInput}
+                                        placeholder="Max bookings"
+                                        value={slot.maxBookings || ''}
+                                        min="1"
+                                        onChange={(e) => handleDaySlotChange(day.id, index, 'maxBookings', e.target.value, false)}
+                                      />
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className={style.removeSlotBtn}
+                                      onClick={() => removeDaySlot(day.id, index, false)}
+                                    >
+                                      <FaTrash />
+                                    </button>
+                                  </div>
+                                ))
+                              ) : (
+                                <div className={style.noSlotsMessage}>
+                                  <p>Using common time slots for {day.name}</p>
+                                  <button
+                                    type="button"
+                                    onClick={() => addDaySlot(day.id, false)}
+                                    className={style.addCustomSlotBtn}
+                                  >
+                                    <FaPlus /> Add Custom Time Slot
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}
           </div>
 
-          <button type="submit" className={style.submitButton}>Add Service</button>
+          <div className={style.formFooter}>
+            <button type="submit" className={style.submitButton}>
+              Save Service
+            </button>
+            <p className={style.formHint}>
+              * Required fields. Make sure to review all information before saving.
+            </p>
+          </div>
         </form>
-
-        <div className={style.decorativeBg}>
-          <div className={style.deco1}>✨</div>
-          <div className={style.deco2}>💅</div>
-          <div className={style.deco3}>💄</div>
-        </div>
       </div>
     </div>
   );
 };
 
 export default AddServices;
-
