@@ -29,6 +29,7 @@ const serviceSchema = new mongoose.Schema({
       time: String,
       maxBookings: Number
     }],
+  
     tue: [{
       time: String,
       maxBookings: Number

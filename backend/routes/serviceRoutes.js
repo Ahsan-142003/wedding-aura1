@@ -26,7 +26,8 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({ storage, fileFilter });
 
-// Add new service
+
+// In your services route file (where you have the /add endpoint)
 router.post(
   '/add',
   upload.fields([
@@ -41,9 +42,37 @@ router.post(
       const coverImageUrl = coverImage ? `/uploads/${coverImage}` : '';
       const galleryUrls = galleryImages.map(fname => `/uploads/${fname}`);
 
-      const commonDays = req.body.commonDays ? JSON.parse(req.body.commonDays) : {};
-      const commonSlots = req.body.commonSlots ? JSON.parse(req.body.commonSlots) : [];
-      const customDaySlots = req.body.customDaySlots ? JSON.parse(req.body.customDaySlots) : {};
+      // Parse the slots data more carefully
+      let commonDays = {};
+      let commonSlots = [];
+      let customDaySlots = {
+        mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: []
+      };
+
+      try {
+        commonDays = req.body.commonDays ? JSON.parse(req.body.commonDays) : {};
+        commonSlots = req.body.commonSlots ? JSON.parse(req.body.commonSlots) : [];
+        customDaySlots = req.body.customDaySlots ? JSON.parse(req.body.customDaySlots) : {
+          mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: []
+        };
+      } catch (parseError) {
+        console.error('Error parsing slots data:', parseError);
+        return res.status(400).json({ error: 'Invalid slots data format' });
+      }
+
+      // Validate and clean the slots data
+      commonSlots = commonSlots.map(slot => ({
+        time: slot.time || '',
+        maxBookings: slot.maxBookings ? parseInt(slot.maxBookings) : null
+      }));
+
+      // Process custom day slots
+      for (const day in customDaySlots) {
+        customDaySlots[day] = customDaySlots[day].map(slot => ({
+          time: slot.time || '',
+          maxBookings: slot.maxBookings ? parseInt(slot.maxBookings) : null
+        }));
+      }
 
       const newService = new Service({
         name: req.body.name,
@@ -69,6 +98,7 @@ router.post(
     }
   }
 );
+
 
 // Get all services
 router.get('/', async (req, res) => {

@@ -173,43 +173,58 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
   };
 
   const handleAddService = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
+  
+  try {
+    const formData = new FormData();
+    // Add basic fields
+    formData.append('name', newService.name);
+    formData.append('category', newService.category);
+    formData.append('price', newService.price);
+    formData.append('duration', newService.duration);
+    formData.append('description', newService.description);
+    formData.append('location', newService.location);
+    formData.append('startDate', newService.startDate);
+    formData.append('endDate', newService.endDate);
     
-    try {
-      const formData = new FormData();
-      // Add basic fields
-      formData.append('name', newService.name);
-      formData.append('category', newService.category);
-      formData.append('price', newService.price);
-      formData.append('duration', newService.duration);
-      formData.append('description', newService.description);
-      formData.append('location', newService.location);
-      formData.append('startDate', newService.startDate);
-      formData.append('endDate', newService.endDate);
-      
-      // Add schedule data
-      formData.append('commonDays', JSON.stringify(newService.commonDays));
-      formData.append('commonSlots', JSON.stringify(newService.commonSlots));
-      formData.append('customDaySlots', JSON.stringify(newService.customDaySlots));
-      
-      // Add images
-      formData.append('image', newService.image);
-      newService.gallery.forEach(file => formData.append('gallery', file));
+    // Add schedule data - ensure proper stringification
+    formData.append('commonDays', JSON.stringify(newService.commonDays));
+    
+    // Process common slots to ensure proper format
+    const processedCommonSlots = newService.commonSlots.map(slot => ({
+      time: slot.time || '',
+      maxBookings: slot.maxBookings || null
+    }));
+    formData.append('commonSlots', JSON.stringify(processedCommonSlots));
+    
+    // Process custom day slots
+    const processedCustomSlots = {};
+    Object.keys(newService.customDaySlots).forEach(day => {
+      processedCustomSlots[day] = newService.customDaySlots[day].map(slot => ({
+        time: slot.time || '',
+        maxBookings: slot.maxBookings || null
+      }));
+    });
+    formData.append('customDaySlots', JSON.stringify(processedCustomSlots));
+    
+    // Add images
+    formData.append('image', newService.image);
+    newService.gallery.forEach(file => formData.append('gallery', file));
 
-      const response = await axios.post(
-        'http://localhost:5000/api/services/add',
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
+    const response = await axios.post(
+      'http://localhost:5000/api/services/add',
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
 
-      alert("Service added successfully!");
-      onServiceAdded(response.data);
-      navigate('/services');
-    } catch (error) {
-      console.error("Error saving service:", error);
-      alert("Failed to add service. Please check all fields and try again.");
-    }
-  };
+    alert("Service added successfully!");
+    onServiceAdded(response.data);
+    navigate('/services');
+  } catch (error) {
+    console.error("Error saving service:", error);
+    alert("Failed to add service. Please check all fields and try again.");
+  }
+};
 
   return (
     <div className={style.container}>
