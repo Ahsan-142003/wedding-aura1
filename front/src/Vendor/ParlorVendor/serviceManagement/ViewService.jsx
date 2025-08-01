@@ -11,7 +11,9 @@ import {
   FaMapMarkerAlt, 
   FaInfoCircle, 
   FaTags,
-  FaCalendarAlt
+  FaCalendarAlt,
+  FaCheck,
+  FaTimes
 } from 'react-icons/fa';
 
 import Sidebar from '../sidebar/Sidebar';
@@ -49,14 +51,13 @@ const ViewService = () => {
         setService(res.data);
       } catch (err) {
         setError('Failed to fetch service data.');
+        console.error('Error fetching service:', err);
       } finally {
         setLoading(false);
       }
     };
     fetchService();
   }, [id]);
-
-
 
   if (loading) return <div className={styles.loading}>Loading service details...</div>;
   if (error) return <div className={styles.error}>{error}</div>;
@@ -69,6 +70,33 @@ const ViewService = () => {
       images.push({ src: getImageUrl(img), label: `Gallery Image ${idx + 1}` });
     });
   }
+
+  // Format date for display
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Not specified';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
+  // Get active days for common slots
+  const getActiveDaysForCommonSlots = () => {
+    if (!service.commonDays) return [];
+    return Object.entries(service.commonDays)
+      .filter(([_, isActive]) => isActive)
+      .map(([day]) => daysMap[day]);
+  };
+
+  // Check if there are any common slots
+  const hasCommonSlots = service.commonSlots?.length > 0;
+
+  // Check if there are any custom slots
+  const hasCustomSlots = Object.values(service.customDaySlots || {}).some(
+    daySlots => daySlots?.length > 0
+  );
 
   return (
     <div className={styles.container}>
@@ -93,47 +121,49 @@ const ViewService = () => {
         </div>
 
         <div className={styles.contentWrapper}>
-          <div className={styles.imageSection}>
-            <Carousel
-              selectedItem={selectedIndex}
-              onChange={(index) => setSelectedIndex(index)}
-              showThumbs={false}
-              infiniteLoop
-              useKeyboardArrows
-              autoPlay
-              dynamicHeight
-              emulateTouch
-              showStatus={false}
-              className={styles.carousel}
-            >
-              {images.map((img, idx) => (
-                <div key={idx} className={styles.carouselItem}>
-                  <img
-                    src={img.src}
-                    alt={`${service.name} ${img.label}`}
-                    className={styles.carouselImage}
-                  />
-                </div>
-              ))}
-            </Carousel>
-
-            {images.length > 1 && (
-              <div className={styles.thumbnailStrip}>
+          <div className={styles.leftColumn}>
+            {/* Image Section */}
+            <div className={styles.imageSection}>
+              <Carousel
+                selectedItem={selectedIndex}
+                onChange={(index) => setSelectedIndex(index)}
+                showThumbs={false}
+                infiniteLoop
+                useKeyboardArrows
+                autoPlay
+                dynamicHeight
+                emulateTouch
+                showStatus={false}
+                className={styles.carousel}
+              >
                 {images.map((img, idx) => (
-                  <div
-                    key={idx}
-                    className={`${styles.thumbnailItem} ${idx === selectedIndex ? styles.active : ''}`}
-                    onClick={() => setSelectedIndex(idx)}
-                    title={img.label}
-                  >
-                    <img src={img.src} alt={img.label} className={styles.thumbnailImage} />
+                  <div key={idx} className={styles.carouselItem}>
+                    <img
+                      src={img.src}
+                      alt={`${service.name} ${img.label}`}
+                      className={styles.carouselImage}
+                    />
                   </div>
                 ))}
-              </div>
-            )}
-          </div>
+              </Carousel>
 
-          <div className={styles.detailsSection}>
+              {images.length > 1 && (
+                <div className={styles.thumbnailStrip}>
+                  {images.map((img, idx) => (
+                    <div
+                      key={idx}
+                      className={`${styles.thumbnailItem} ${idx === selectedIndex ? styles.active : ''}`}
+                      onClick={() => setSelectedIndex(idx)}
+                      title={img.label}
+                    >
+                      <img src={img.src} alt={img.label} className={styles.thumbnailImage} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Service Details Section */}
             <div className={styles.detailCard}>
               <h2 className={styles.sectionTitle}>Service Details</h2>
               
@@ -177,43 +207,88 @@ const ViewService = () => {
                 </div>
               </div>
             </div>
+          </div>
 
-            {service.startDate && service.endDate && (
+          {/* Right Column - Availability and Time Slots */}
+          <div className={styles.rightColumn}>
+            {/* Availability Section */}
+            <div className={styles.detailCard}>
+              <h2 className={styles.sectionTitle}>
+                <FaCalendarAlt className={styles.sectionIcon} />
+                Availability
+              </h2>
+              <div className={styles.dateRange}>
+                <div className={styles.dateRangeItem}>
+                  <span className={styles.dateRangeLabel}>From:</span>
+                  <span className={styles.dateRangeValue}>{formatDate(service.startDate)}</span>
+                </div>
+                <div className={styles.dateRangeItem}>
+                  <span className={styles.dateRangeLabel}>To:</span>
+                  <span className={styles.dateRangeValue}>{formatDate(service.endDate)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Common Slots Section */}
+            {hasCommonSlots && (
               <div className={styles.detailCard}>
-                <h2 className={styles.sectionTitle}>
-                  <FaCalendarAlt className={styles.sectionIcon} />
-                  Availability
-                </h2>
-                <div className={styles.dateRange}>
-                  <div className={styles.dateRangeItem}>
-                    <span className={styles.dateRangeLabel}>From:</span>
-                    <span className={styles.dateRangeValue}>{new Date(service.startDate).toLocaleDateString()}</span>
+                <h2 className={styles.sectionTitle}>Common Time Slots</h2>
+                <div className={styles.activeDays}>
+                  <span className={styles.activeDaysLabel}>Active Days:</span>
+                  <div className={styles.activeDaysList}>
+                    {getActiveDaysForCommonSlots().map((day, index) => (
+                      <span key={index} className={styles.activeDay}>
+                        {day}
+                      </span>
+                    ))}
                   </div>
-                  <div className={styles.dateRangeItem}>
-                    <span className={styles.dateRangeLabel}>To:</span>
-                    <span className={styles.dateRangeValue}>{new Date(service.endDate).toLocaleDateString()}</span>
-                  </div>
+                </div>
+                <div className={styles.slotsGrid}>
+                  {service.commonSlots.map((slot, idx) => (
+                    <div key={`common-${idx}`} className={styles.slotCard}>
+                      <div className={styles.slotTime}>
+                        {slot.time || 'No time specified'}
+                      </div>
+                      <div className={styles.slotBookings}>
+                        Max bookings: {slot.maxBookings || 'Unlimited'}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
-            {service.slots?.length > 0 && (
+            {/* Custom Day Slots Section */}
+            {hasCustomSlots && (
               <div className={styles.detailCard}>
-                <h2 className={styles.sectionTitle}>Specific Date Slots</h2>
-                <div className={styles.slotsGrid}>
-                  {service.slots.map((slot, idx) => (
-                    <div key={idx} className={styles.slotCard}>
-                      <div className={styles.slotDate}>
-                        {new Date(slot.date).toLocaleDateString()}
+                <h2 className={styles.sectionTitle}>Custom Day Slots</h2>
+                <div className={styles.customSlotsContainer}>
+                  {Object.entries(service.customDaySlots || {}).map(([dayKey, slots]) => {
+                    if (!slots || slots.length === 0) return null;
+                    
+                    return (
+                      <div key={dayKey} className={styles.daySlotGroup}>
+                        <h3 className={styles.daySlotTitle}>
+                          {daysMap[dayKey]}
+                          {service.commonDays?.[dayKey] && (
+                            <span className={styles.dayNote}> (Overrides common slots)</span>
+                          )}
+                        </h3>
+                        <div className={styles.slotsGrid}>
+                          {slots.map((slot, idx) => (
+                            <div key={`${dayKey}-${idx}`} className={styles.slotCard}>
+                              <div className={styles.slotTime}>
+                                {slot.time || 'No time specified'}
+                              </div>
+                              <div className={styles.slotBookings}>
+                                Max bookings: {slot.maxBookings || 'Unlimited'}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className={styles.slotTime}>
-                        {slot.time}
-                      </div>
-                      <div className={styles.slotBookings}>
-                        Max: {slot.maxBookings}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
