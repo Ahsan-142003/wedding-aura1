@@ -14,7 +14,7 @@ const ParlorFooter = () => {
         <div className={style.footerLinks}>
           <h4>Quick Links</h4>
           <ul>
-            <li><a href="/">Home</a></li>
+            <li><a href="/parlor/home">Home</a></li>
             <li><a href="/shop">Shop</a></li>
             <li><a href="/beauty-services">Beauty Services</a></li>
             <li><a href="/rental-dresses">Rental Dresses</a></li>

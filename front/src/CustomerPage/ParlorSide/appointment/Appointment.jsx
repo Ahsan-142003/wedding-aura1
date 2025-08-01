@@ -124,35 +124,60 @@ const Appointment = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
+  
+  if (!validateForm()) {
+    setIsSubmitting(false);
+    return;
+  }
+  
+  try {
+    if (!selectedSlot) {
+      throw new Error('Please select a time slot');
+    }
+
+    const bookingData = {
+      serviceId: id,
+      customerName: formData.name.trim(),
+      customerEmail: formData.email.trim(),
+      customerPhone: formData.phone.trim(),
+      date: date,
+      timeSlot: selectedSlot.time
+    };
+
+
+    const response = await fetch('http://localhost:5000/api/bookings', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(bookingData)
+    });
+
+    const data = await response.json();
     
-    if (!validateForm()) {
-      setIsSubmitting(false);
-      return;
+    if (!response.ok) {
+      console.error('Server response error:', data);
+      throw new Error(data.message || 'Booking failed');
     }
     
-    try {
-      navigate('/confirmation', { 
-        state: { 
-          booking: {
-            ...formData,
-            serviceId: service._id,
-            serviceName: service.name,
-            date,
-            time: selectedSlot.time,
-            price: service.price
-          },
-          service 
-        } 
-      });
-    } catch (error) {
-      console.error('Booking failed:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    navigate('/confirmation', { 
+      state: { 
+        booking: data.booking,
+        service 
+      } 
+    });
+  } catch (error) {
+    console.error('Booking error:', error);
+    alert(`Booking failed: ${error.message}`);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+
 
   if (!service) return <div className={styles.loading}>Loading...</div>;
 
@@ -179,7 +204,7 @@ const Appointment = () => {
                 {images.length > 0 && (
                   <img 
                     src={images[currentImageIndex]} 
-                    alt={`${service.name} - Image ${currentImageIndex + 1}`}
+                    alt={`${service.name} -  ${currentImageIndex + 1}`}
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src = 'https://via.placeholder.com/400x300?text=Image+Not+Available';

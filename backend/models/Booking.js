@@ -1,16 +1,24 @@
 const mongoose = require('mongoose');
 
-// models/Booking.js
 const bookingSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   serviceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Service' },
-  date: String,
-  timeSlot: String,
+  customerName: { type: String, required: true },
+  customerEmail: { type: String, required: true },
+  customerPhone: { type: String, required: true },
+  date: { type: String, required: true },
+  timeSlot: { type: String, required: true },
   status: {
     type: String,
-    enum: ['Booked', 'Cancelled', 'Done'],
-    default: 'Booked'
-  }
+    enum: ['Pending', 'Confirmed', 'Cancelled', 'Completed'],
+    default: 'Pending'
+  },
+  price: { type: Number, required: true },
+  serviceName: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now }
 });
+
+
+
 
 module.exports = mongoose.model('Booking', bookingSchema);

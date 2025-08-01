@@ -10,6 +10,7 @@ import { ParlorHome } from './CustomerPage/ParlorSide/home/ParlorHome';
 import ServiceDetailsPage from './CustomerPage/ParlorSide/servicesPages/ServiceDetailsPage';
 import Appointment from './CustomerPage/ParlorSide/appointment/Appointment';
 import Confirmation from './CustomerPage/ParlorSide/appointment/Confirmation';
+import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/AppointmentsSidebar';
 
 // import CheckoutPage from './CustomerPage/ParlorSide/checkout/CheckoutPage';
 
@@ -54,23 +55,36 @@ function App() {
  
     <Routes>
           {/* Home Route */}
-          <Route path="/"element={<ParlorHome />} />
-          
-          <Route path="/services/:category" element={<ServiceDetailsPage />} />
-   
+          {/* <Route path='/' element={<HomePage />} /> */}
 
-
-
+          {/* Authentication Routes */}
           <Route path='/login' element={<Login />}/>
           <Route path='/signup' element={<Signup />}/>
+
+
+          {/* Profile Routes */} 
           <Route path='/profile' element={<Profile />}/>
           <Route path='/update-profile' element={<UpdateProfile />}/>
+
+
+
+          {/* Parlor Routes */}
+          <Route path="/parlor/home" element={<ParlorHome />} />  
+          <Route path="/services/:category" element={<ServiceDetailsPage />} />
           <Route path="/appointment/:id" element={<Appointment />} />
           <Route path="/confirmation" element={<Confirmation />} />
+          <Route path="/appointments/sidebar" element={<AppointmentsSidebar />} />
 
 
 
+          
+          
+          
 
+
+
+          {/* parlor Dashboard Routes */}
+          <Route path="/vendor/dashboard" element={<ParlorDashboard />} />
           <Route path="/dashboard" element={<ParlorDashboard />} />
           <Route path="/services" element={<MyService />} /> 
           <Route path="/add-service" element={<AddServices />} /> 
@@ -79,7 +93,7 @@ function App() {
 
 
 
- {/* vendor Authorization */}
+          {/* vendor Authentication */}
           <Route path="/vendor/login" element={<VendorLogin/>} />
           <Route path="/vendor/signup" element={<VendorSignup/>} />
 

@@ -218,7 +218,7 @@ const Profile = () => {
                 <p>No upcoming appointments</p>
                 <button 
                   className={styles.btnPrimary} 
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/parlor/home')}
                 >
                   Book New Service
                 </button>

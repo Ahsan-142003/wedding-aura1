@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { ParlorNavbar } from '../home/ParlorNavbar';
 import styles from './Confirmation.module.css';
-import { FaCheckCircle, FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTag } from 'react-icons/fa';
 
 const Confirmation = () => {
   const { state } = useLocation();
@@ -9,90 +9,78 @@ const Confirmation = () => {
   const { booking, service } = state || {};
 
   if (!booking || !service) {
-    navigate('/');
+    navigate('/parlor/home');
     return null;
   }
 
   return (
-    <div className={styles.confirmationContainer}>
-      <div className={styles.confirmationCard}>
-        <div className={styles.header}>
-          <FaCheckCircle className={styles.checkIcon} />
-          <h1>Appointment Confirmed!</h1>
-          <p>Your booking has been successfully scheduled</p>
+    <>
+      <ParlorNavbar />
+      <div className={styles.container}>
+        <div className={styles.confirmationCard}>
+          <div className={styles.header}>
+            <h1>Thank You for Your Appointment!</h1>
+            <p>Your booking is pending confirmation from the parlor.</p>
+          </div>
+
+          <div className={styles.bookingDetails}>
+            <h2>Booking Summary</h2>
+            <div className={styles.detailItem}>
+              <span>Service:</span>
+              <span>{service.name}</span>
+            </div>
+            <div className={styles.detailItem}>
+              <span>Date:</span>
+              <span>{new Date(booking.date).toLocaleDateString()}</span>
+            </div>
+            <div className={styles.detailItem}>
+              <span>Time:</span>
+              <span>{booking.timeSlot}</span>
+            </div>
+            <div className={styles.detailItem}>
+              <span>Price:</span>
+              <span>Rs {service.price}</span>
+            </div>
+            <div className={styles.detailItem}>
+              <span>Status:</span>
+              <span className={styles.pendingStatus}>Pending Confirmation</span>
+            </div>
+          </div>
+
+          <div className={styles.customerDetails}>
+            <h2>Your Information</h2>
+            <div className={styles.detailItem}>
+              <span>Name:</span>
+              <span>{booking.customerName}</span>
+            </div>
+            <div className={styles.detailItem}>
+              <span>Phone:</span>
+              <span>{booking.customerPhone}</span>
+            </div>
+            {booking.customerEmail && (
+              <div className={styles.detailItem}>
+                <span>Email:</span>
+                <span>{booking.customerEmail}</span>
+              </div>
+            )}
+          </div>
+
+          <div className={styles.note}>
+            <p>
+              We'll contact you shortly to confirm your appointment. 
+              You can check your booking status in your profile.
+            </p>
+          </div>
+
+          <button 
+            className={styles.homeButton}
+            onClick={() => navigate('/parlor/home')}
+          >
+            Back to Home
+          </button>
         </div>
-
-        <div className={styles.bookingDetails}>
-          <h2>Booking Details</h2>
-          
-          <div className={styles.detailItem}>
-            <FaCalendarAlt className={styles.icon} />
-            <div>
-              <h3>Date</h3>
-              <p>{new Date(booking.date).toLocaleDateString('en-US', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })}</p>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <FaClock className={styles.icon} />
-            <div>
-              <h3>Time</h3>
-              <p>{booking.time}</p>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <FaTag className={styles.icon} />
-            <div>
-              <h3>Service</h3>
-              <p>{booking.serviceName}</p>
-            </div>
-          </div>
-
-          <div className={styles.detailItem}>
-            <FaMapMarkerAlt className={styles.icon} />
-            <div>
-              <h3>Location</h3>
-              <p>{service.location}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.customerInfo}>
-          <h2>Your Information</h2>
-          <div className={styles.infoGrid}>
-            <div>
-              <h3>Name</h3>
-              <p>{booking.customerName}</p>
-            </div>
-            <div>
-              <h3>Email</h3>
-              <p>{booking.customerEmail}</p>
-            </div>
-            <div>
-              <h3>Phone</h3>
-              <p>{booking.customerPhone}</p>
-            </div>
-            <div>
-              <h3>Total Amount</h3>
-              <p>Rs {booking.price}</p>
-            </div>
-          </div>
-        </div>
-
-        <button 
-          className={styles.homeButton}
-          onClick={() => navigate('/')}
-        >
-          Back to Home
-        </button>
       </div>
-    </div>
+    </>
   );
 };
 
