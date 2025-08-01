@@ -12,8 +12,7 @@ import {
   FaInfoCircle, 
   FaTags,
   FaCalendarAlt,
-  FaCheck,
-  FaTimes
+  
 } from 'react-icons/fa';
 
 import Sidebar from '../sidebar/Sidebar';
