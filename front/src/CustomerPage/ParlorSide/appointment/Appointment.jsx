@@ -10,6 +10,7 @@ const Appointment = () => {
   const [service, setService] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [date, setDate] = useState('');
+  const [availableSlots, setAvailableSlots] = useState([]);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,6 +26,13 @@ const Appointment = () => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
     return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+  };
+
+  // Get day name from date string (e.g., 'mon', 'tue')
+  const getDayName = (dateString) => {
+    const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const date = new Date(dateString);
+    return days[date.getDay()];
   };
 
   useEffect(() => {
@@ -46,6 +54,24 @@ const Appointment = () => {
 
     fetchService();
   }, [id]);
+
+  // Update available slots when date changes
+  useEffect(() => {
+    if (date && service) {
+      const dayName = getDayName(date);
+      
+      // First check if there are custom slots for this day
+      const daySlots = service.customDaySlots?.[dayName] || [];
+      
+      // If no custom slots, use common slots if this day is marked as common
+      const slotsToShow = daySlots.length > 0 
+        ? daySlots 
+        : (service.commonDays?.[dayName] ? service.commonSlots : []);
+      
+      setAvailableSlots(slotsToShow);
+      setSelectedSlot(null); // Reset selected slot when date changes
+    }
+  }, [date, service]);
 
   // Combine main image and gallery images
   const images = useMemo(() => {
@@ -198,17 +224,25 @@ const Appointment = () => {
             <div className={styles.formGroup}>
               <label><FiClock /> Available Slots</label>
               <div className={styles.slots}>
-                {service.slots.map((slot, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    className={`${styles.slot} ${selectedSlot?.time === slot.time ? styles.active : ''} ${slot.maxBookings === 0 ? styles.disabled : ''}`}
-                    onClick={() => slot.maxBookings > 0 && setSelectedSlot(slot)}
-                    disabled={slot.maxBookings === 0}
-                  >
-                    {slot.time} {slot.maxBookings === 0 ? '(Full)' : ''}
-                  </button>
-                ))}
+                {date ? (
+                  availableSlots.length > 0 ? (
+                    availableSlots.map((slot, i) => (
+                      <button
+                        type="button"
+                        key={i}
+                        className={`${styles.slot} ${selectedSlot?.time === slot.time ? styles.active : ''} ${slot.maxBookings === 0 ? styles.disabled : ''}`}
+                        onClick={() => slot.maxBookings > 0 && setSelectedSlot(slot)}
+                        disabled={slot.maxBookings === 0}
+                      >
+                        {slot.time} {slot.maxBookings === 0 ? '(Full)' : ''}
+                      </button>
+                    ))
+                  ) : (
+                    <p className={styles.noSlots}>No available slots for this day</p>
+                  )
+                ) : (
+                  <p className={styles.noSlots}>Please select a date to see available slots</p>
+                )}
               </div>
               {formErrors.slot && <span className={styles.error}>{formErrors.slot}</span>}
             </div>
