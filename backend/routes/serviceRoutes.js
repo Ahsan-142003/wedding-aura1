@@ -178,4 +178,17 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+
+// Add this to your services routes (server-side)
+router.get('/category/:category', async (req, res) => {
+  try {
+    const category = decodeURIComponent(req.params.category);
+    const services = await Service.find({ category });
+    res.json(services);
+  } catch (err) {
+    console.error('Error fetching services by category:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
 module.exports = router;

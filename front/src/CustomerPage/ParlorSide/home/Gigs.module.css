@@ -119,6 +119,8 @@
   color: #333;
   margin-bottom: 10px;
   font-weight: 600;
+   text-align: left; /* Add this line to left-align the text */
+  padding-left: 0; /* Ensure there's no padding pushing it right */
 }
 
 .priceLocation {
