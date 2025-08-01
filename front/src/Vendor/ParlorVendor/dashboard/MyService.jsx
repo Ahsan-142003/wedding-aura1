@@ -277,7 +277,7 @@ const MyService = () => {
                     <div className={styles.cardHeader}>
                       <h3 className={styles.serviceTitle}>{service.name}</h3>
                       <span className={styles.servicePrice}>
-                         {service.price}
+                         Rs. {service.price}
                       </span>
                     </div>
                     
