@@ -1,4 +1,5 @@
 import React from 'react';
+import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import styles from './ParlorHome.module.css';
 import ParlorServices from './ParlorServices';
 import Gigs from './Gigs';
@@ -28,6 +29,7 @@ export const ParlorHome = () => {
       </div>
 
       <ParlorFooter />
+    <AppointmentsSidebar />
     </>
   );
 };

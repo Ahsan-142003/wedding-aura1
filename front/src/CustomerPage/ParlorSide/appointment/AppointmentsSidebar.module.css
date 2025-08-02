@@ -1,5 +1,3 @@
-/* AppointmentsSidebar.module.css */
-
 /* Sidebar container */
 .appointmentsPanel {
   position: fixed;
@@ -25,7 +23,7 @@
   top: 50%;
   right: 0;
   transform: translateY(-50%);
-  background-color: #e63946; /* Vibrant red */
+  background-color: #D51C5C;
   color: white;
   padding: 1rem 0.6rem;
   border-radius: 8px 0 0 8px;
@@ -42,7 +40,7 @@
 }
 
 .panelTrigger:hover {
-  background-color: #d62839; /* Darker red on hover */
+  background-color: #EE2B4C;
   padding-right: 0.8rem;
 }
 
@@ -66,7 +64,7 @@
 }
 
 .panelCloseBtn:hover {
-  color: #e63946;
+  color: #D51C5C;
   background-color: #f8f9fa;
 }
 
@@ -105,7 +103,7 @@
 .bookNowBtn {
   margin-top: 1rem;
   padding: 0.8rem 1.8rem;
-  background-color: #e63946;
+  background-color: #D51C5C;
   color: white;
   border: none;
   border-radius: 8px;
@@ -113,15 +111,15 @@
   font-weight: 600;
   font-size: 0.95rem;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 5px rgba(230, 57, 70, 0.3);
+  box-shadow: 0 2px 5px rgba(213, 28, 92, 0.3);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .bookNowBtn:hover {
-  background-color: #d62839;
+  background-color: #EE2B4C;
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(230, 57, 70, 0.3);
+  box-shadow: 0 4px 8px rgba(238, 43, 76, 0.3);
 }
 
 .bookNowBtn:active {
@@ -134,7 +132,7 @@
     width: 100%;
     max-width: 300px;
   }
-  
+
   .panelTrigger {
     padding: 0.8rem 0.5rem;
     font-size: 0.8rem;

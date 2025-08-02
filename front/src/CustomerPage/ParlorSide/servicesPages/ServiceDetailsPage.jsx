@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt, FaStar, FaStarHalfAlt, FaRegStar, FaCalendarAlt } from 'react-icons/fa';
 import { ParlorNavbar } from '../home/ParlorNavbar';
@@ -110,6 +111,7 @@ const ServiceDetailsPage = () => {
       </section>
 
       <ParlorFooter />
+      <AppointmentsSidebar />
     </div>
   );
 };

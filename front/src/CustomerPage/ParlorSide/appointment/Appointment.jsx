@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import AppointmentsSidebar from './AppointmentsSidebar';
 import { useParams, useNavigate } from 'react-router-dom';
 import styles from './Appointment.module.css';
 import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
@@ -323,6 +324,8 @@ const handleSubmit = async (e) => {
           </form>
         </div>
       </div>
+    {/* ...existing code... */}
+    <AppointmentsSidebar />
     </>
   );
 };
