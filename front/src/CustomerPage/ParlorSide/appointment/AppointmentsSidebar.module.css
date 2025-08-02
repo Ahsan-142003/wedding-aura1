@@ -1,9 +1,11 @@
+/* AppointmentsSidebar.module.css */
+
 /* Sidebar container */
 .appointmentsPanel {
   position: fixed;
   top: 0;
   right: 0;
-  width: 320px;
+  width: 380px;
   height: 100vh;
   background-color: #ffffff;
   box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
@@ -11,6 +13,8 @@
   padding: 1.5rem;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   transform: translateX(100%);
+  display: flex;
+  flex-direction: column;
 }
 
 .appointmentsPanelOpen {
@@ -71,7 +75,7 @@
 /* Header */
 .panelHeader {
   margin-top: 2rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid #e9ecef;
 }
@@ -91,12 +95,44 @@
   justify-content: center;
   padding: 2rem 0;
   text-align: center;
+  flex-grow: 1;
+}
+
+.calendarIcon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
 }
 
 .emptyText {
   color: #6c757d;
   margin-bottom: 1.5rem;
   font-size: 1rem;
+}
+
+/* Loading state */
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+  padding: 2rem 0;
+}
+
+.spinner {
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  border-top: 4px solid #D51C5C;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* Book Now button */
@@ -126,15 +162,143 @@
   transform: translateY(0);
 }
 
+/* Bookings container */
+.bookingsContainer {
+  flex-grow: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bookingsList {
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  flex-grow: 1;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bookingsList::-webkit-scrollbar {
+  display: none;
+}
+
+/* Booking card */
+.bookingCard {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+  border-left: 4px solid #D51C5C;
+  transition: all 0.2s ease;
+}
+
+.bookingCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.bookingHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.8rem;
+}
+
+.serviceName {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #212529;
+  font-weight: 600;
+  max-width: 70%;
+}
+
+/* Status badges */
+.statusBadge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.pending {
+  background-color: #FFF3CD;
+  color: #856404;
+}
+
+.confirmed {
+  background-color: #D4EDDA;
+  color: #155724;
+}
+
+.cancelled {
+  background-color: #F8D7DA;
+  color: #721C24;
+}
+
+.completed {
+  background-color: #E2E3E5;
+  color: #383D41;
+}
+
+/* Booking details */
+.bookingDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailLabel {
+  font-size: 0.8rem;
+  color: #6c757d;
+  margin-bottom: 0.2rem;
+}
+
+/* View Service button */
+.viewServiceBtn {
+  margin-top: 0.8rem;
+  padding: 0.6rem 1rem;
+  background-color: transparent;
+  color: #D51C5C;
+  border: 1px solid #D51C5C;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.viewServiceBtn:hover {
+  background-color: #D51C5C;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(213, 28, 92, 0.2);
+}
+
+.viewServiceBtn:active {
+  transform: translateY(0);
+}
+
 /* Responsive adjustments */
 @media (max-width: 480px) {
   .appointmentsPanel {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
   }
 
   .panelTrigger {
     padding: 0.8rem 0.5rem;
     font-size: 0.8rem;
+  }
+  
+  .bookingDetails {
+    grid-template-columns: 1fr;
   }
 }

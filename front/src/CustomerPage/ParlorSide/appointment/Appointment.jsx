@@ -12,11 +12,25 @@ const Appointment = () => {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [date, setDate] = useState('');
   const [availableSlots, setAvailableSlots] = useState([]);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: ''
-  });
+  // Pre-fill formData if user is logged in
+  const getInitialFormData = () => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      const user = JSON.parse(userData);
+      return {
+        fullName: user.fullName || '',
+        email: user.email || '',
+        phone: user.phone || ''
+      };
+    }
+    return {
+      fullName: '',
+      email: '',
+      phone: ''
+    };
+  };
+
+  const [formData, setFormData] = useState(getInitialFormData());
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [phoneError, setPhoneError] = useState('');
   const [formErrors, setFormErrors] = useState({});
@@ -100,13 +114,13 @@ const Appointment = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    
+
     if (name === 'phone') {
       const error = validatePhone(value);
       setPhoneError(error);
       setFormErrors(prev => ({ ...prev, phone: error }));
     }
-    
+
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -115,7 +129,7 @@ const Appointment = () => {
     
     if (!date) errors.date = 'Please select a date';
     if (!selectedSlot) errors.slot = 'Please select a time slot';
-    if (!formData.name.trim()) errors.name = 'Name is required';
+    if (!formData.fullName.trim()) errors.fullName = 'Name is required';
     if (!formData.email.trim()) errors.email = 'Email is required';
     
     const phoneError = validatePhone(formData.phone);
@@ -128,12 +142,20 @@ const Appointment = () => {
 const handleSubmit = async (e) => {
   e.preventDefault();
   setIsSubmitting(true);
-  
+
+  // Check if user is logged in
+  const userData = localStorage.getItem('user');
+  if (!userData) {
+    setIsSubmitting(false);
+    navigate('/login');
+    return;
+  }
+
   if (!validateForm()) {
     setIsSubmitting(false);
     return;
   }
-  
+
   try {
     if (!selectedSlot) {
       throw new Error('Please select a time slot');
@@ -141,13 +163,12 @@ const handleSubmit = async (e) => {
 
     const bookingData = {
       serviceId: id,
-      customerName: formData.name.trim(),
+      customerName: formData.fullName.trim(),
       customerEmail: formData.email.trim(),
       customerPhone: formData.phone.trim(),
       date: date,
       timeSlot: selectedSlot.time
     };
-
 
     const response = await fetch('http://localhost:5000/api/bookings', {
       method: 'POST',
@@ -158,17 +179,17 @@ const handleSubmit = async (e) => {
     });
 
     const data = await response.json();
-    
+
     if (!response.ok) {
       console.error('Server response error:', data);
       throw new Error(data.message || 'Booking failed');
     }
-    
-    navigate('/confirmation', { 
-      state: { 
+
+    navigate('/confirmation', {
+      state: {
         booking: data.booking,
-        service 
-      } 
+        service
+      }
     });
   } catch (error) {
     console.error('Booking error:', error);
@@ -277,13 +298,13 @@ const handleSubmit = async (e) => {
               <label><FiUser /> Full Name</label>
               <input
                 type="text"
-                name="name"
-                value={formData.name}
+                name="fullName"
+                value={formData.fullName}
                 onChange={handleInputChange}
                 required
-                className={formErrors.name ? styles.errorInput : ''}
+                className={formErrors.fullName ? styles.errorInput : ''}
               />
-              {formErrors.name && <span className={styles.error}>{formErrors.name}</span>}
+              {formErrors.fullName && <span className={styles.error}>{formErrors.fullName}</span>}
             </div>
 
             <div className={styles.formGroup}>

@@ -51,7 +51,7 @@ const Signup = () => {
       if (response.ok) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/");
+        navigate("/parlor/home");
       } else {
         alert(data.message || "Signup failed");
       }

@@ -132,6 +132,19 @@ function getDayName(dateString) {
 
 // ... (keep all your other existing routes like GET, status update, etc.)
 
+
+// Get bookings for a specific user by email
+router.get('/user/:email', async (req, res) => {
+  try {
+    const bookings = await Booking.find({ customerEmail: req.params.email })
+      .sort({ createdAt: -1 });
+    res.json(bookings);
+  } catch (err) {
+    console.error('Error fetching user bookings:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // Get all bookings
 router.get('/', async (req, res) => {
   try {
