@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppointmentServiceModal from './AppointmentServiceModal';
+// import AppointmentServiceModal from './AppointmentServiceModal';
 import styles from './AppointmentsSidebar.module.css';
 
 const AppointmentsSidebar = () => {
@@ -8,8 +8,8 @@ const AppointmentsSidebar = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const [modalService, setModalService] = useState(null);
-  const [modalError, setModalError] = useState('');
+  // const [modalService, setModalService] = useState(null);
+  // const [modalError, setModalError] = useState('');
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -43,18 +43,8 @@ const AppointmentsSidebar = () => {
     return new Date(dateString).toLocaleDateString('en-US', options);
   };
 
-  const handleViewService = async (serviceId) => {
-    try {
-      setModalError('');
-      setModalService(null);
-      const res = await fetch(`http://localhost:5000/api/services/${serviceId}`);
-      if (!res.ok) throw new Error('Service not found');
-      const data = await res.json();
-      setModalService(data);
-    } catch (err) {
-      setModalError('Service not found or deleted by admin.');
-      setModalService(null);
-    }
+  const handleViewService = (serviceId) => {
+    navigate(`/appointment/${serviceId}`);
   };
 
   return (
@@ -92,7 +82,10 @@ const AppointmentsSidebar = () => {
               <p className={styles.emptyText}>No appointments scheduled</p>
               <button
                 className={styles.bookNowBtn}
-                onClick={() => navigate('/parlor/home')}
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate('/parlor/home');
+                }}
               >
                 Book Now
               </button>
@@ -131,16 +124,6 @@ const AppointmentsSidebar = () => {
                   </div>
                 ))}
               </div>
-              {/* Modal for service details or error */}
-              {modalService && (
-                <AppointmentServiceModal service={modalService} onClose={() => setModalService(null)} />
-              )}
-              {modalError && (
-                <div className={styles.modalError}>
-                  <div className={styles.errorBox}>{modalError}</div>
-                  <button className={styles.closeErrorBtn} onClick={() => setModalError('')}>Close</button>
-                </div>
-              )}
             </div>
           )}
         </div>

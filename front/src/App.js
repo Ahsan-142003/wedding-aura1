@@ -25,7 +25,8 @@ import {UpdateProfile} from './CustomerPage/ParlorSide/profile/UpdateProfile';
 
 
 import ParlorDashboard from './Vendor/ParlorVendor/dashboard/ParlorDasboard';
-import MyService from './Vendor/ParlorVendor/dashboard/MyService';
+import MyService  from './Vendor/ParlorVendor/dashboard/my services/MyService';
+import AppointmentPage from './Vendor/ParlorVendor/dashboard/appointments/AppointmentPage';
 import AddServices from './Vendor/ParlorVendor/serviceManagement/AddServices';
 import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
@@ -77,16 +78,11 @@ function App() {
 
 
 
-          
-          
-          
-
-
 
           {/* parlor Dashboard Routes */}
-          <Route path="/vendor/dashboard" element={<ParlorDashboard />} />
-          <Route path="/dashboard" element={<ParlorDashboard />} />
-          <Route path="/services" element={<MyService />} /> 
+          <Route path="/parlor/dashboard" element={<ParlorDashboard />} />
+          <Route path="/parlor/appointments" element={<AppointmentPage />} />
+          <Route path="/parlor/services" element={<MyService />} /> 
           <Route path="/add-service" element={<AddServices />} /> 
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />
@@ -103,10 +99,10 @@ function App() {
          
 
           {/* Vendor Detail Form */}
-        <Route path="/vendor/details" element={<VendorDetailPage />} />
+          <Route path="/vendor/details" element={<VendorDetailPage />} />
 
 
-{/* Admin Routes */}
+          { /* Admin Routes */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/vendors" element={<VendorRequests />} />
         <Route path="/admin/all-vendors" element={<AllVendors />} />
