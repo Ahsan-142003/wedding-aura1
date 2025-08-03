@@ -334,39 +334,32 @@ const AppointmentPage = () => {
                       </td>
                       <td>
                         <div className={styles.actionButtons}>
-                          <button 
-                            className={styles.confirmBtn}
-                            onClick={() => initiateStatusChange(booking._id, 'confirm')}
-                            disabled={updatingId === booking._id}
-                          >
-                            {updatingId === booking._id ? (
-                              <FaSpinner className={styles.spinnerIcon} />
-                            ) : (
-                              <FaCheck />
-                            )} Confirm
-                          </button>
-                          <button 
-                            className={styles.cancelBtn}
-                            onClick={() => initiateStatusChange(booking._id, 'cancel')}
-                            disabled={updatingId === booking._id}
-                          >
-                            {updatingId === booking._id ? (
-                              <FaSpinner className={styles.spinnerIcon} />
-                            ) : (
-                              <FaTimes />
-                            )} Cancel
-                          </button>
-                          <button 
-                            className={styles.pendingBtn}
-                            onClick={() => initiateStatusChange(booking._id, 'pending')}
-                            disabled={updatingId === booking._id}
-                          >
-                            {updatingId === booking._id ? (
-                              <FaSpinner className={styles.spinnerIcon} />
-                            ) : (
-                              <FaCheck />
-                            )} Pending
-                          </button>
+                          {booking.status === 'Pending' && (
+                            <>
+                              <button 
+                                className={styles.confirmBtn}
+                                onClick={() => initiateStatusChange(booking._id, 'confirm')}
+                                disabled={updatingId === booking._id}
+                              >
+                                {updatingId === booking._id ? (
+                                  <FaSpinner className={styles.spinnerIcon} />
+                                ) : (
+                                  <FaCheck />
+                                )} Confirm
+                              </button>
+                              <button 
+                                className={styles.cancelBtn}
+                                onClick={() => initiateStatusChange(booking._id, 'cancel')}
+                                disabled={updatingId === booking._id}
+                              >
+                                {updatingId === booking._id ? (
+                                  <FaSpinner className={styles.spinnerIcon} />
+                                ) : (
+                                  <FaTimes />
+                                )} Cancel
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
