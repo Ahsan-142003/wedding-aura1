@@ -15,6 +15,7 @@ const bookingSchema = new mongoose.Schema({
   },
   price: { type: Number, required: true },
   serviceName: { type: String, required: true },
+  serviceCategory: { type: String },
   createdAt: { type: Date, default: Date.now }
 });
 

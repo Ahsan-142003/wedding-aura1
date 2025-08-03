@@ -46,7 +46,8 @@ router.post('/', async (req, res) => {
       date,
       timeSlot,
       price: service.price,
-      serviceName: service.name
+      serviceName: service.name,
+      serviceCategory: service.category
     });
 
     await newBooking.save();
@@ -65,63 +66,89 @@ router.post('/', async (req, res) => {
 });
 
 
-// Confirm a booking (vendor action)
-router.put('/:id/confirm', async (req, res) => {
+// Status update endpoint (for Confirm/Cancel buttons)
+router.put('/:id/status', async (req, res) => {
   try {
-    const booking = await Booking.findById(req.params.id);
-    if (!booking) {
-      return res.status(404).json({ message: 'Booking not found' });
-    }
-
-    // Check if the booking is already confirmed or cancelled
-    if (booking.status !== 'Pending') {
+    const { id } = req.params;
+    const { status } = req.body;
+    
+    // Only allow these status changes from the frontend buttons
+    const allowedStatuses = ['Confirmed', 'Cancelled'];
+    if (!allowedStatuses.includes(status)) {
       return res.status(400).json({ 
-        message: `Booking is already ${booking.status.toLowerCase()}`
+        success: false,
+        message: 'Invalid status for this operation' 
       });
     }
 
-    // Find the service and check slot availability
-    const service = await Service.findById(booking.serviceId);
-    if (!service) {
-      return res.status(404).json({ message: 'Service not found' });
+    const booking = await Booking.findById(id);
+    if (!booking) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Booking not found' 
+      });
     }
 
-    const dayName = getDayName(booking.date);
-    let slots = [];
-    
-    // Get the correct slots for the day
-    if (service.customDaySlots?.[dayName]?.length > 0) {
-      slots = service.customDaySlots[dayName];
-    } else if (service.commonDays?.[dayName]) {
-      slots = service.commonSlots;
+    // Only allow status change from Pending
+    if (booking.status !== 'Pending') {
+      return res.status(400).json({ 
+        success: false,
+        message: `Booking is already ${booking.status}`
+      });
     }
 
-    const slot = slots.find(s => s.time === booking.timeSlot);
-    if (!slot) {
-      return res.status(400).json({ message: 'Time slot no longer available' });
-    }
+    // Special handling for confirmation
+    if (status === 'Confirmed') {
+      const service = await Service.findById(booking.serviceId);
+      if (!service) {
+        return res.status(404).json({ 
+          success: false,
+          message: 'Service not found' 
+        });
+      }
 
-    if (slot.maxBookings <= 0) {
-      return res.status(400).json({ message: 'This time slot is fully booked' });
-    }
+      const dayName = getDayName(booking.date);
+      let slots = [];
+      
+      if (service.customDaySlots?.[dayName]?.length > 0) {
+        slots = service.customDaySlots[dayName];
+      } else if (service.commonDays?.[dayName]) {
+        slots = service.commonSlots;
+      }
 
-    // Update the slot availability
-    slot.maxBookings -= 1;
-    await service.save();
+      const slot = slots.find(s => s.time === booking.timeSlot);
+      if (!slot || slot.maxBookings <= 0) {
+        return res.status(400).json({ 
+          success: false,
+          message: 'Time slot no longer available' 
+        });
+      }
+
+      // Update slot availability
+      slot.maxBookings -= 1;
+      await service.save();
+    }
 
     // Update booking status
-    booking.status = 'Confirmed';
+    booking.status = status;
     await booking.save();
 
     res.json({ 
-      message: 'Booking confirmed successfully',
+      success: true,
+      message: `Booking ${status === 'Confirmed' ? 'confirmed' : 'cancelled'} successfully`,
       booking 
     });
+
   } catch (error) {
-    console.error('Error confirming booking:', error);
-    res.status(500).json({ message: 'Server error while confirming booking' });
+    console.error('Error updating booking status:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Server error while updating booking status',
+      error: error.message 
+    });
   }
 });
+
 
 // Helper function to get day name
 function getDayName(dateString) {

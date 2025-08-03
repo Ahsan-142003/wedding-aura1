@@ -119,7 +119,7 @@ const AppointmentsSidebar = () => {
                       className={styles.viewServiceBtn}
                       onClick={() => navigate(`/appointment/${booking.serviceId}`)}
                     >
-                      View Service Details
+                      View Service 
                     </button>
                   </div>
                 ))}

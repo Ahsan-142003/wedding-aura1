@@ -72,6 +72,7 @@ function App() {
           {/* Parlor Routes */}
           <Route path="/parlor/home" element={<ParlorHome />} />  
           <Route path="/services/:category" element={<ServiceDetailsPage />} />
+          <Route path="/service/:id" element={<ViewService />} />
           <Route path="/appointment/:id" element={<Appointment />} />
           <Route path="/confirmation" element={<Confirmation />} />
           <Route path="/appointments/sidebar" element={<AppointmentsSidebar />} />

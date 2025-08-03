@@ -100,6 +100,7 @@ router.post(
 );
 
 
+
 // Get all services
 router.get('/', async (req, res) => {
   try {
@@ -107,6 +108,17 @@ router.get('/', async (req, res) => {
     res.json(services);
   } catch (err) {
     console.error('Error fetching services:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// Get all categories (move this above /:id to avoid CastError)
+router.get('/categories', async (req, res) => {
+  try {
+    const categories = await Service.distinct('category');
+    res.json(categories);
+  } catch (err) {
+    console.error('Error fetching categories:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
