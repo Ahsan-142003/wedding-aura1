@@ -13,6 +13,8 @@ const VendorDetailsForm = () => {
     phone: '',
     role: '',
     cnicNumber: '',
+    dob: '',
+    gender: '',
     shopName: '',
     address: '',
     city: '',
@@ -53,6 +55,15 @@ const VendorDetailsForm = () => {
   const handleFileChange = (e) => {
     const { name, files } = e.target;
     setVendor(prev => ({ ...prev, [name]: files[0] }));
+    
+    // Show preview for profile picture
+    if (name === 'profilePicture' && files[0]) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        document.getElementById('profilePreview').src = event.target.result;
+      };
+      reader.readAsDataURL(files[0]);
+    }
   };
 
   const formatCNIC = (value) => {
@@ -74,11 +85,20 @@ const VendorDetailsForm = () => {
     setVendor(prev => ({ ...prev, cnicNumber: formattedValue }));
   };
 
+  const calculateAge = (dob) => {
+    if (!dob) return '';
+    const birthDate = new Date(dob);
+    const difference = Date.now() - birthDate.getTime();
+    const ageDate = new Date(difference);
+    return Math.abs(ageDate.getUTCFullYear() - 1970);
+  };
+
   const validateForm = () => {
     const newErrors = {};
     const requiredFields = [
       'fullName', 'email', 'phone', 'role', 
-      'cnicNumber', 'shopName', 'address', 'city'
+      'cnicNumber', 'dob', 'gender',
+      'shopName', 'address', 'city'
     ];
     
     requiredFields.forEach(field => {
@@ -91,49 +111,58 @@ const VendorDetailsForm = () => {
       newErrors.cnicNumber = 'CNIC must be 13 digits';
     }
 
+    if (vendor.dob && new Date(vendor.dob) > new Date()) {
+      newErrors.dob = 'Date of birth cannot be in future';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    if (!validateForm()) {
-      setIsSubmitting(false);
-      return;
-    }
+ const handleSave = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
+  
+  if (!validateForm()) {
+    setIsSubmitting(false);
+    return;
+  }
 
-    try {
-      const formData = new FormData();
-      Object.keys(vendor).forEach(key => {
-        if (vendor[key] !== null && vendor[key] !== '') {
-          formData.append(key, vendor[key]);
-        }
-      });
+  try {
+    const formData = new FormData();
+    Object.keys(vendor).forEach(key => {
+      if (vendor[key] !== null && vendor[key] !== '') {
+        formData.append(key, vendor[key]);
+      }
+    });
 
-      const config = {
-        onUploadProgress: progressEvent => {
-          const percentCompleted = Math.round(
-            (progressEvent.loaded * 100) / progressEvent.total
-          );
-          setProgress(percentCompleted);
-        }
-      };
+    const config = {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      },
+      onUploadProgress: progressEvent => {
+        const percentCompleted = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+        setProgress(percentCompleted);
+      }
+    };
 
-      await axios.post('/api/vendor/details/upload', formData, config);
-      setIsSaved(true);
-      alert('Details saved successfully!');
-    } catch (err) {
-      console.error('Error saving vendor details:', err);
-      alert('Failed to save details. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-      setProgress(0);
-    }
-  };
+    // Update this line to use the correct endpoint
+    await axios.post('http://localhost:5000/api/vendor/details/upload', formData, config);
+    setIsSaved(true);
+    alert('Details saved successfully!');
+  } catch (err) {
+    console.error('Error saving vendor details:', err);
+    alert('Failed to save details. Please try again.');
+  } finally {
+    setIsSubmitting(false);
+    setProgress(0);
+  }
+};
 
   const handleSubmitRequest = () => {
+    // Here you would typically make an API call to submit for approval
     alert('Request submitted for admin approval');
     navigate('/vendor/dashboard');
   };
@@ -145,173 +174,114 @@ const VendorDetailsForm = () => {
   };
 
   return (
-    <div className={`container-fluid ${styles.container}`}>
-      <div className="row">
-        {/* Sidebar with basic info */}
-        <div className={`col-md-3 p-4 ${styles.sidebar}`}>
-          <div className={`text-center mb-4 ${styles.profileSection}`}>
-            {vendor.profilePicture ? (
-              <img 
-                src={URL.createObjectURL(vendor.profilePicture)} 
-                alt="Profile" 
-                className={styles.profileImage}
+    <div className={styles.container}>
+      <div className={styles.sidebar}>
+        <div className={styles.profileSection}>
+          <div className={styles.profileImageContainer}>
+            <img 
+              id="profilePreview"
+              src={vendor.profilePicture ? URL.createObjectURL(vendor.profilePicture) : '/default-profile.png'}
+              alt="Profile" 
+              className={styles.profileImage}
+            />
+            <label className={styles.profileUploadLabel}>
+              <i className="fas fa-camera"></i>
+              <input
+                type="file"
+                name="profilePicture"
+                onChange={handleFileChange}
+                accept="image/*"
+                className={styles.profileUploadInput}
               />
-            ) : (
-              <div className={styles.profilePlaceholder}>
-                <i className="fas fa-user"></i>
-              </div>
-            )}
-            <h4 className={styles.profileName}>{vendor.fullName || 'Vendor Name'}</h4>
-            <p className={styles.profileRole}>{vendor.role || 'Vendor Type'}</p>
+            </label>
           </div>
-
-          <div className={`mb-4 ${styles.infoSection}`}>
-            <h5 className={styles.infoHeading}>Basic Information</h5>
-            <div className={styles.infoItem}>
-              <small className={styles.infoLabel}>Email:</small>
-              <p className={styles.infoValue}>{vendor.email || 'Not provided'}</p>
-            </div>
-            <div className={styles.infoItem}>
-              <small className={styles.infoLabel}>Phone:</small>
-              <p className={styles.infoValue}>{vendor.phone || 'Not provided'}</p>
-            </div>
-            <div className={styles.infoItem}>
-              <small className={styles.infoLabel}>CNIC:</small>
-              <p className={styles.infoValue}>{vendor.cnicNumber || 'Not provided'}</p>
-            </div>
-          </div>
-
-          <button 
-            className={`btn w-100 mb-3 ${styles.logoutButton}`}
-            onClick={handleLogout}
-          >
-            <i className="fas fa-sign-out-alt me-2"></i> Logout
-          </button>
+          <h3 className={styles.profileName}>{vendor.fullName || 'Vendor Name'}</h3>
+          <p className={styles.profileRole}>{vendor.role || 'Vendor Type'}</p>
+          <p className={styles.profileAge}>
+            {vendor.dob ? `${calculateAge(vendor.dob)} years` : 'Age not provided'}
+          </p>
         </div>
 
-        {/* Main form area */}
-        <div className={`col-md-9 p-4 ${styles.mainContent}`}>
-          <div className={`d-flex justify-content-between align-items-center mb-4 ${styles.header}`}>
-            <h2 className={styles.title}>Vendor Registration</h2>
-            <div>
-              <button 
-                className={`btn me-2 ${styles.saveButton}`}
-                onClick={handleSave}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2"></span>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <i className="fas fa-save me-2"></i>
-                    Save Draft
-                  </>
-                )}
-              </button>
-              <button 
-                className={`btn ${styles.submitButton}`}
-                onClick={handleSubmitRequest}
-                disabled={!isSaved}
-              >
-                <i className="fas fa-paper-plane me-2"></i>
-                Submit for Approval
-              </button>
+        <div className={styles.infoSection}>
+          <h4 className={styles.infoHeading}>Contact Information</h4>
+          <div className={styles.infoItem}>
+            <i className="fas fa-envelope"></i>
+            <span>{vendor.email || 'Not provided'}</span>
+          </div>
+          <div className={styles.infoItem}>
+            <i className="fas fa-phone"></i>
+            <span>{vendor.phone || 'Not provided'}</span>
+          </div>
+          <div className={styles.infoItem}>
+            <i className="fas fa-id-card"></i>
+            <span>{vendor.cnicNumber || 'Not provided'}</span>
+          </div>
+        </div>
+
+        <button 
+          className={styles.logoutButton}
+          onClick={handleLogout}
+        >
+          <i className="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+
+      <div className={styles.mainContent}>
+        <div className={styles.header}>
+          <div>
+            <h1 className={styles.title}>Vendor Registration</h1>
+            <p className={styles.subtitle}>Complete your profile to start your business</p>
+          </div>
+          <div className={styles.actionButtons}>
+            <button 
+              className={styles.saveButton}
+              onClick={handleSave}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2"></span>
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <i className="fas fa-save me-2"></i>
+                  Save Draft
+                </>
+              )}
+            </button>
+            <button 
+              className={styles.submitButton}
+              onClick={handleSubmitRequest}
+              disabled={!isSaved}
+            >
+              <i className="fas fa-paper-plane me-2"></i>
+              Submit for Approval
+            </button>
+          </div>
+        </div>
+
+        {progress > 0 && progress < 100 && (
+          <div className={styles.progressBar}>
+            <div 
+              className={styles.progressFill} 
+              style={{ width: `${progress}%` }}
+            >
+              {progress}%
             </div>
           </div>
+        )}
 
-          {progress > 0 && progress < 100 && (
-            <div className={`progress mb-4 ${styles.progressBar}`}>
-              <div 
-                className={`progress-bar progress-bar-striped progress-bar-animated ${styles.progressFill}`} 
-                role="progressbar" 
-                style={{ width: `${progress}%` }}
-              >
-                {progress}%
-              </div>
-            </div>
-          )}
-
-          <form className={styles.form}>
-            <fieldset className={styles.fieldset}>
-              <legend className={styles.legend}>Shop Information</legend>
-              
-              <div className="row">
-                <div className="col-md-6">
-                  <label className={styles.label}>Shop Name *</label>
-                  <input
-                    type="text"
-                    name="shopName"
-                    value={vendor.shopName}
-                    onChange={handleChange}
-                    className={`${styles.input} ${errors.shopName ? styles.invalid : ''}`}
-                    required
-                  />
-                  {errors.shopName && <div className={styles.error}>{errors.shopName}</div>}
-                </div>
-                <div className="col-md-6">
-                  <label className={styles.label}>Vendor Type *</label>
-                  <select
-                    name="role"
-                    value={vendor.role}
-                    onChange={handleChange}
-                    className={`${styles.select} ${errors.role ? styles.invalid : ''}`}
-                    required
-                  >
-                    <option value="">Select Type</option>
-                    <option value="Parlor">Parlor</option>
-                    <option value="Wedding Shop">Wedding Shop</option>
-                  </select>
-                  {errors.role && <div className={styles.error}>{errors.role}</div>}
-                </div>
-              </div>
-
-              <div className="row mt-3">
-                <div className="col-md-6">
-                  <label className={styles.label}>Address *</label>
-                  <input
-                    type="text"
-                    name="address"
-                    value={vendor.address}
-                    onChange={handleChange}
-                    className={`${styles.input} ${errors.address ? styles.invalid : ''}`}
-                    required
-                  />
-                  {errors.address && <div className={styles.error}>{errors.address}</div>}
-                </div>
-                <div className="col-md-6">
-                  <label className={styles.label}>City *</label>
-                  <input
-                    type="text"
-                    name="city"
-                    value={vendor.city}
-                    onChange={handleChange}
-                    className={`${styles.input} ${errors.city ? styles.invalid : ''}`}
-                    required
-                  />
-                  {errors.city && <div className={styles.error}>{errors.city}</div>}
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <label className={styles.label}>Shop Description</label>
-                <textarea
-                  name="description"
-                  value={vendor.description}
-                  onChange={handleChange}
-                  className={styles.textarea}
-                  rows="3"
-                />
-              </div>
-            </fieldset>
-
-            <fieldset className={`${styles.fieldset} ${styles.fieldsetMargin}`}>
-              <legend className={styles.legend}>Personal Information</legend>
-              
-              <div className="row">
-                <div className="col-md-6">
+        <form className={styles.form}>
+          {/* Personal Information Section */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>
+              <i className="fas fa-user me-2"></i>
+              Personal Information
+            </h2>
+            <div className={styles.sectionContent}>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
                   <label className={styles.label}>Full Name *</label>
                   <input
                     type="text"
@@ -323,7 +293,7 @@ const VendorDetailsForm = () => {
                   />
                   {errors.fullName && <div className={styles.error}>{errors.fullName}</div>}
                 </div>
-                <div className="col-md-6">
+                <div className={styles.formGroup}>
                   <label className={styles.label}>CNIC Number *</label>
                   <input
                     type="text"
@@ -337,63 +307,191 @@ const VendorDetailsForm = () => {
                   {errors.cnicNumber && <div className={styles.error}>{errors.cnicNumber}</div>}
                 </div>
               </div>
-            </fieldset>
 
-            <fieldset className={`${styles.fieldset} ${styles.fieldsetMargin}`}>
-              <legend className={styles.legend}>Document Uploads</legend>
-              
-              <div className="row">
-                <div className="col-md-6">
-                  <label className={styles.label}>Profile Picture</label>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Date of Birth *</label>
                   <input
-                    type="file"
-                    name="profilePicture"
-                    onChange={handleFileChange}
-                    className={styles.fileInput}
-                    accept="image/*"
+                    type="date"
+                    name="dob"
+                    value={vendor.dob}
+                    onChange={handleChange}
+                    className={`${styles.input} ${errors.dob ? styles.invalid : ''}`}
+                    max={new Date().toISOString().split('T')[0]}
+                    required
                   />
+                  {errors.dob && <div className={styles.error}>{errors.dob}</div>}
                 </div>
-                <div className="col-md-6">
-                  <label className={styles.label}>Cover Image</label>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Gender *</label>
+                  <select
+                    name="gender"
+                    value={vendor.gender}
+                    onChange={handleChange}
+                    className={`${styles.select} ${errors.gender ? styles.invalid : ''}`}
+                    required
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  {errors.gender && <div className={styles.error}>{errors.gender}</div>}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Shop Information Section */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>
+              <i className="fas fa-store me-2"></i>
+              Shop Information
+            </h2>
+            <div className={styles.sectionContent}>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Shop Name *</label>
                   <input
-                    type="file"
-                    name="coverImage"
-                    onChange={handleFileChange}
-                    className={styles.fileInput}
-                    accept="image/*"
+                    type="text"
+                    name="shopName"
+                    value={vendor.shopName}
+                    onChange={handleChange}
+                    className={`${styles.input} ${errors.shopName ? styles.invalid : ''}`}
+                    required
                   />
+                  {errors.shopName && <div className={styles.error}>{errors.shopName}</div>}
+                </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Business Type *</label>
+                  <select
+                    name="role"
+                    value={vendor.role}
+                    onChange={handleChange}
+                    className={`${styles.select} ${errors.role ? styles.invalid : ''}`}
+                    required
+                  >
+                    <option value="">Select Type</option>
+                    <option value="Parlor">Parlor</option>
+                    <option value="Wedding Shop">Wedding Shop</option>
+                    <option value="Bridal Wear">Bridal Wear</option>
+                    <option value="Jewelry">Jewelry</option>
+                  </select>
+                  {errors.role && <div className={styles.error}>{errors.role}</div>}
                 </div>
               </div>
 
-              <div className="row mt-3">
-                <div className="col-md-6">
-                  <label className={styles.label}>CNIC Front *</label>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Address *</label>
                   <input
-                    type="file"
-                    name="cnicFront"
-                    onChange={handleFileChange}
-                    className={`${styles.fileInput} ${errors.cnicFront ? styles.invalid : ''}`}
-                    accept="image/*"
+                    type="text"
+                    name="address"
+                    value={vendor.address}
+                    onChange={handleChange}
+                    className={`${styles.input} ${errors.address ? styles.invalid : ''}`}
                     required
                   />
+                  {errors.address && <div className={styles.error}>{errors.address}</div>}
+                </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>City *</label>
+                  <input
+                    type="text"
+                    name="city"
+                    value={vendor.city}
+                    onChange={handleChange}
+                    className={`${styles.input} ${errors.city ? styles.invalid : ''}`}
+                    required
+                  />
+                  {errors.city && <div className={styles.error}>{errors.city}</div>}
+                </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.label}>Shop Description</label>
+                <textarea
+                  name="description"
+                  value={vendor.description}
+                  onChange={handleChange}
+                  className={styles.textarea}
+                  rows="4"
+                  placeholder="Tell us about your shop, services, and specialties..."
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Documents Section */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>
+              <i className="fas fa-file-alt me-2"></i>
+              Documents & Media
+            </h2>
+            <div className={styles.sectionContent}>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>CNIC Front Image *</label>
+                  <div className={styles.fileUploadWrapper}>
+                    <label className={styles.fileUploadLabel}>
+                      <i className="fas fa-upload me-2"></i>
+                      {vendor.cnicFront ? vendor.cnicFront.name : 'Choose File'}
+                      <input
+                        type="file"
+                        name="cnicFront"
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className={styles.fileInput}
+                        required
+                      />
+                    </label>
+                  </div>
                   {errors.cnicFront && <div className={styles.error}>{errors.cnicFront}</div>}
+                  <small className={styles.helpText}>Clear image of CNIC front side</small>
                 </div>
-                <div className="col-md-6">
-                  <label className={styles.label}>CNIC Back *</label>
-                  <input
-                    type="file"
-                    name="cnicBack"
-                    onChange={handleFileChange}
-                    className={`${styles.fileInput} ${errors.cnicBack ? styles.invalid : ''}`}
-                    accept="image/*"
-                    required
-                  />
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>CNIC Back Image *</label>
+                  <div className={styles.fileUploadWrapper}>
+                    <label className={styles.fileUploadLabel}>
+                      <i className="fas fa-upload me-2"></i>
+                      {vendor.cnicBack ? vendor.cnicBack.name : 'Choose File'}
+                      <input
+                        type="file"
+                        name="cnicBack"
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className={styles.fileInput}
+                        required
+                      />
+                    </label>
+                  </div>
                   {errors.cnicBack && <div className={styles.error}>{errors.cnicBack}</div>}
+                  <small className={styles.helpText}>Clear image of CNIC back side</small>
                 </div>
               </div>
-            </fieldset>
-          </form>
-        </div>
+
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Cover Image</label>
+                  <div className={styles.fileUploadWrapper}>
+                    <label className={styles.fileUploadLabel}>
+                      <i className="fas fa-upload me-2"></i>
+                      {vendor.coverImage ? vendor.coverImage.name : 'Choose File'}
+                      <input
+                        type="file"
+                        name="coverImage"
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className={styles.fileInput}
+                      />
+                    </label>
+                  </div>
+                  <small className={styles.helpText}>Shop banner or cover photo</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   );
