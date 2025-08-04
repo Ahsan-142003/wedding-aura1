@@ -3,18 +3,31 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const VendorDetails = require('../models/VendorDetails');
+const fs = require('fs');
+
+// Ensure uploads directory exists
+const uploadDir = path.join(__dirname, '../uploads/vendorProfiles');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 // Multer setup for image storage
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'uploads/'); // folder must exist
+    cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
-    cb(null, `${Date.now()}-${file.originalname}`);
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
   }
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({ 
+  storage: storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB limit
+  }
+});
 
 // Route: POST /api/vendor/details/upload
 router.post('/details/upload', upload.fields([
@@ -24,32 +37,75 @@ router.post('/details/upload', upload.fields([
   { name: 'coverImage', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    const {
-      fullName, email, phone, role,
-      cnicNumber, shopName, address, city, description
-    } = req.body;
+    // Validate required fields
+    const requiredFields = [
+      'fullName', 'email', 'phone', 'role',
+      'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
+      'dob', 'gender', 'shopName', 'address', 'city'
+    ];
+    
+    const missingFields = requiredFields.filter(field => !req.body[field]);
+    if (missingFields.length > 0) {
+      return res.status(400).json({ 
+        error: 'Missing required fields',
+        missingFields: missingFields 
+      });
+    }
 
-    const newVendor = new VendorDetails({
-      fullName,
-      email,
-      phone,
-      role,
-      cnicNumber,
-      cnicFront: req.files.cnicFront?.[0].filename || '',
-      cnicBack: req.files.cnicBack?.[0].filename || '',
-      profilePicture: req.files.profilePicture?.[0].filename || '',
-      coverImage: req.files.coverImage?.[0].filename || '',
-      shopName,
-      address,
-      city,
-      description
+    // Validate required files
+    if (!req.files?.cnicFront || !req.files?.cnicBack) {
+      return res.status(400).json({ 
+        error: 'CNIC front and back images are required' 
+      });
+    }
+
+    // Create vendor details object
+    const vendorData = {
+      fullName: req.body.fullName,
+      email: req.body.email,
+      phone: req.body.phone,
+      role: req.body.role,
+      cnicNumber: req.body.cnicNumber,
+      cnicIssueDate: req.body.cnicIssueDate,
+      cnicExpiryDate: req.body.cnicExpiryDate,
+      dob: req.body.dob,
+      gender: req.body.gender,
+      shopName: req.body.shopName,
+      address: req.body.address,
+      city: req.body.city,
+      description: req.body.description || '',
+      cnicFront: req.files.cnicFront[0].filename,
+      cnicBack: req.files.cnicBack[0].filename,
+      profilePicture: req.files.profilePicture?.[0]?.filename || null,
+      coverImage: req.files.coverImage?.[0]?.filename || null
+    };
+
+    const newVendor = new VendorDetails(vendorData);
+    await newVendor.save();
+
+    res.status(201).json({ 
+      success: true,
+      message: 'Vendor details submitted successfully.',
+      vendor: newVendor
     });
 
-    await newVendor.save();
-    res.status(201).json({ message: 'Vendor details submitted successfully.' });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error while uploading vendor details.' });
+    console.error('Error saving vendor details:', err);
+    
+    // Clean up uploaded files if error occurs
+    if (req.files) {
+      Object.values(req.files).forEach(files => {
+        files.forEach(file => {
+          fs.unlink(path.join(uploadDir, file.filename), () => {});
+        });
+      });
+    }
+    
+    res.status(500).json({ 
+      success: false,
+      error: 'Server error while uploading vendor details.',
+      details: err.message 
+    });
   }
 });
 

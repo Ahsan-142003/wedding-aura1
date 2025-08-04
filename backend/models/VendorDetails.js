@@ -1,19 +1,81 @@
 const mongoose = require('mongoose');
 
 const vendorDetailsSchema = new mongoose.Schema({
-  fullName: String,
-  email: String,
-  phone: String,
-  role: String,
-  cnicNumber: String,
-  shopName: String,
-  address: String,
-  city: String,
+  fullName: {
+    type: String,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true
+  },
+  phone: {
+    type: String,
+    required: true
+  },
+  role: {
+    type: String,
+    required: true,
+    enum: ['Parlor', 'Wedding Shop'] // Assuming these are the only options
+  },
+  cnicNumber: {
+    type: String,
+    required: true
+  },
+  cnicIssueDate: {
+    type: Date,
+    required: true
+  },
+  cnicExpiryDate: {
+    type: Date,
+    required: true
+  },
+  dob: {
+    type: Date,
+    required: true
+  },
+  gender: {
+    type: String,
+    required: true,
+    enum: ['Male', 'Female', 'Other']
+  },
+  shopName: {
+    type: String,
+    required: true
+  },
+  address: {
+    type: String,
+    required: true
+  },
+  city: {
+    type: String,
+    required: true
+  },
   description: String,
-  cnicFront: String,
-  cnicBack: String,
+  cnicFront: {
+    type: String,
+    required: true
+  },
+  cnicBack: {
+    type: String,
+    required: true
+  },
   profilePicture: String,
   coverImage: String,
-}, { timestamps: true });
+  // Additional fields that might be useful
+  isApproved: {
+    type: Boolean,
+    default: false
+  },
+  approvedAt: Date,
+  approvedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Admin'
+  }
+}, { 
+  timestamps: true 
+});
+
+
 
 module.exports = mongoose.model('VendorDetails', vendorDetailsSchema);
