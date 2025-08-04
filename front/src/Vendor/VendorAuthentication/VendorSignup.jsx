@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import styles from './VendorSignup.module.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import 'intl-tel-input/build/css/intlTelInput.css';
-import intlTelInput from 'intl-tel-input';
 
 import logo from './images/logo.png';
 
@@ -15,19 +13,7 @@ const Signup = () => {
   const [role, setRole] = useState('');
 
 
-  useEffect(() => {
-  const input = document.querySelector('#phone');
-  if (input) {
-    intlTelInput(input, {
-      utilsScript: 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js',
-      initialCountry: 'pk',
-      onlyCountries: ['pk'], // ✅ Restrict to Pakistan only
-      separateDialCode: true,
-      customPlaceholder: () => '',
-      dropdownContainer: document.body,
-    });
-  }
-}, []);
+  // No flag or intl-tel-input needed
 
 
   const evaluatePassword = (value) => {
@@ -60,10 +46,8 @@ const Signup = () => {
     return;
   }
   const phone = document.querySelector('#phone').value.trim();
-  const phoneDigitsOnly = phone.replace(/\D/g, ''); // Remove non-digit characters
-
-  if (!/^\d{11}$/.test(phoneDigitsOnly)) {
-    alert('❌ Phone number must be exactly 11 digits.');
+  if (!/^0\d{10}$/.test(phone)) {
+    alert('❌ Phone number must start with 0 and be exactly 11 digits.');
     return;
   }
 
@@ -141,8 +125,8 @@ const Signup = () => {
 
           <div className="mb-3">
             <div className="form-floating">
-              <input type="tel" className="form-control" id="phone" placeholder="Phone Number" style={{ paddingLeft: '85px' }} />
-              <label htmlFor="phone"></label>
+              <input type="text" className="form-control" id="phone" placeholder="Phone Number (e.g. 03XXXXXXXXX)" required maxLength={11} pattern="0[0-9]{10}" />
+              <label htmlFor="phone"><i className="fas fa-phone me-2"></i>Phone Number</label>
             </div>
           </div>
 
@@ -220,10 +204,10 @@ const Signup = () => {
         <div className={`${styles.bubble} ${styles.bubble3}`}></div>
         <div className="text-white text-center px-4">
           <img
-  src={logo}
-  alt="Wedding Aura Logo"
-  className={styles.logo}
-/>
+            src={logo}
+            alt="Wedding Aura Logo"
+            className={styles.logo}
+          />
           <h2 className="mb-3">Welcome to Our Community</h2>
           <p>Join thousands of happy users enjoying our premium services</p>
         </div>
