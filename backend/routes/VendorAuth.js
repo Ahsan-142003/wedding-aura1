@@ -9,9 +9,15 @@ router.post('/signup', async (req, res) => {
   try {
     const { firstName, lastName, email, phone, password, role } = req.body;
 
-    const existingVendor = await Vendor.findOne({ email });
-    if (existingVendor) {
-      return res.status(400).json({ message: 'Vendor already exists' });
+    // Check for existing email
+    const existingEmail = await Vendor.findOne({ email });
+    if (existingEmail) {
+      return res.status(400).json({ message: 'Email already exists' });
+    }
+    // Check for existing phone
+    const existingPhone = await Vendor.findOne({ phone });
+    if (existingPhone) {
+      return res.status(400).json({ message: 'Phone number already exists' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -29,6 +35,11 @@ router.post('/signup', async (req, res) => {
 
     res.status(201).json({ message: 'Vendor registered successfully' });
   } catch (err) {
+    // Handle duplicate key error from MongoDB
+    if (err.code === 11000) {
+      const field = Object.keys(err.keyValue)[0];
+      return res.status(400).json({ message: `${field.charAt(0).toUpperCase() + field.slice(1)} already exists` });
+    }
     console.error(err);
     res.status(500).json({ message: 'Server error' });
   }

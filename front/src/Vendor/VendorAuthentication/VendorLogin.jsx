@@ -27,8 +27,8 @@ const Login = () => {
       localStorage.setItem('vendorInfo', JSON.stringify(response.data.vendor));
 
       alert('Login successful!');
-      // Redirect or refresh
-      window.location.href = '/vendor/dashboard';
+      // Redirect to VendorDetailPage
+      window.location.href = '/vendor/details';
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed');
     } finally {

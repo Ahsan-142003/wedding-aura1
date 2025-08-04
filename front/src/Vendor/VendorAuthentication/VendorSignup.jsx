@@ -202,11 +202,13 @@ const Signup = () => {
         <div className={`${styles.bubble} ${styles.bubble1}`}></div>
         <div className={`${styles.bubble} ${styles.bubble2}`}></div>
         <div className={`${styles.bubble} ${styles.bubble3}`}></div>
-        <div className="text-white text-center px-4">
+        <div className="text-white text-center px-4" style={{position: 'relative'}}>
+          <div className={styles.logoBubble}></div>
           <img
             src={logo}
             alt="Wedding Aura Logo"
             className={styles.logo}
+            style={{position: 'relative', zIndex: 2}}
           />
           <h2 className="mb-3">Welcome to Our Community</h2>
           <p>Join thousands of happy users enjoying our premium services</p>
