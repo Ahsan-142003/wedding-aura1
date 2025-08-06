@@ -219,7 +219,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
 
     alert("Service added successfully!");
     onServiceAdded(response.data);
-    navigate('/services');
+    navigate('/parlor/services');
   } catch (error) {
     console.error("Error saving service:", error);
     alert("Failed to add service. Please check all fields and try again.");
@@ -234,7 +234,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
 
       <div className={style.mainContent}>
         <div className={style.header}>
-          <button onClick={() => navigate('/services')} className={style.backButton}>
+          <button onClick={() => navigate('/parlor/services')} className={style.backButton}>
             <FaArrowLeft className={style.backIcon} /> Back to My Services
           </button>
           <h1 className={style.heading}>

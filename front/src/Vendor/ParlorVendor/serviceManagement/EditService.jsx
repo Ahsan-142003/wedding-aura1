@@ -268,7 +268,7 @@ const EditService = () => {
         }
       });
 
-      navigate('/services');
+      navigate('/parlor/services');
     } catch (err) {
       console.error('Error updating service:', err);
       alert('Failed to update service. Please try again.');
@@ -285,7 +285,7 @@ const EditService = () => {
       </div>
       <div className={styles.mainContent}>
         <div className={styles.header}>
-          <button onClick={() => navigate('/services')} className={styles.backButton}>
+          <button onClick={() => navigate('/parlor/services')} className={styles.backButton}>
             <FiArrowLeft className={styles.backIcon} /> Back to My Services
           </button>
           <h1 className={styles.heading}>
