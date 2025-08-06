@@ -74,16 +74,16 @@ const Appointment = () => {
   useEffect(() => {
     if (date && service) {
       const dayName = getDayName(date);
-      
-      // First check if there are custom slots for this day
-      const daySlots = service.customDaySlots?.[dayName] || [];
-      
-      // If no custom slots, use common slots if this day is marked as common
-      const slotsToShow = daySlots.length > 0 
-        ? daySlots 
-        : (service.commonDays?.[dayName] ? service.commonSlots : []);
-      
-      setAvailableSlots(slotsToShow);
+      const customSlots = service.customDaySlots?.[dayName] || [];
+      const commonSlots = service.commonDays?.[dayName] ? (service.commonSlots || []) : [];
+      // Merge custom and common slots, avoid duplicates by time
+      const allSlots = [...customSlots];
+      commonSlots.forEach(cs => {
+        if (!allSlots.some(s => s.time === cs.time)) {
+          allSlots.push(cs);
+        }
+      });
+      setAvailableSlots(allSlots);
       setSelectedSlot(null); // Reset selected slot when date changes
     }
   }, [date, service]);
@@ -277,11 +277,10 @@ const handleSubmit = async (e) => {
                       <button
                         type="button"
                         key={i}
-                        className={`${styles.slot} ${selectedSlot?.time === slot.time ? styles.active : ''} ${slot.maxBookings === 0 ? styles.disabled : ''}`}
-                        onClick={() => slot.maxBookings > 0 && setSelectedSlot(slot)}
-                        disabled={slot.maxBookings === 0}
+                        className={`${styles.slot} ${selectedSlot?.time === slot.time ? styles.active : ''}`}
+                        onClick={() => setSelectedSlot(slot)}
                       >
-                        {slot.time} {slot.maxBookings === 0 ? '(Full)' : ''}
+                        {slot.time}
                       </button>
                     ))
                   ) : (
@@ -345,7 +344,7 @@ const handleSubmit = async (e) => {
           </form>
         </div>
       </div>
-    {/* ...existing code... */}
+    
     <AppointmentsSidebar />
     </>
   );
