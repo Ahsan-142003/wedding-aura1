@@ -59,7 +59,7 @@ router.post('/details/upload', upload.fields([
       });
     }
 
-    // Create vendor details object
+    // Prepare vendor details object
     const vendorData = {
       fullName: req.body.fullName,
       email: req.body.email,
@@ -80,18 +80,30 @@ router.post('/details/upload', upload.fields([
       coverImage: req.files.coverImage?.[0]?.filename || null
     };
 
-    const newVendor = new VendorDetails(vendorData);
-    await newVendor.save();
-
-    res.status(201).json({ 
-      success: true,
-      message: 'Vendor details submitted successfully.',
-      vendor: newVendor
-    });
+    // Check if vendor details already exist for this email
+    let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
+    if (vendorDetails) {
+      // Update existing record
+      Object.assign(vendorDetails, vendorData);
+      await vendorDetails.save();
+      return res.status(200).json({
+        success: true,
+        message: 'Vendor details updated successfully.',
+        vendor: vendorDetails
+      });
+    } else {
+      // Create new record
+      const newVendor = new VendorDetails(vendorData);
+      await newVendor.save();
+      return res.status(201).json({
+        success: true,
+        message: 'Vendor details submitted successfully.',
+        vendor: newVendor
+      });
+    }
 
   } catch (err) {
     console.error('Error saving vendor details:', err);
-    
     // Clean up uploaded files if error occurs
     if (req.files) {
       Object.values(req.files).forEach(files => {
@@ -100,7 +112,6 @@ router.post('/details/upload', upload.fields([
         });
       });
     }
-    
     res.status(500).json({ 
       success: false,
       error: 'Server error while uploading vendor details.',
