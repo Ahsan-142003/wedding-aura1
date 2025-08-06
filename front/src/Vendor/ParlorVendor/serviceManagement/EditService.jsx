@@ -51,7 +51,7 @@ const EditService = () => {
       sat: false,
       sun: false
     },
-    commonSlots: [{ time: '9:00 AM - 5:00 PM', maxBookings: '' }],
+    commonSlots: [{ time: '9:00 AM - 5:00 PM' }],
     customDaySlots: {
       mon: [],
       tue: [],
@@ -142,16 +142,16 @@ const EditService = () => {
   };
 
   // Common slot handlers
-  const handleCommonSlotChange = (index, field, value) => {
+  const handleCommonSlotChange = (index, value) => {
     const updatedSlots = [...formData.commonSlots];
-    updatedSlots[index][field] = value === '' ? null : value;
+    updatedSlots[index].time = value;
     setFormData(prev => ({ ...prev, commonSlots: updatedSlots }));
   };
 
   const addCommonSlot = () => {
     setFormData(prev => ({
       ...prev,
-      commonSlots: [...prev.commonSlots, { time: '', maxBookings: '' }]
+      commonSlots: [...prev.commonSlots, { time: '' }]
     }));
   };
 
@@ -161,9 +161,9 @@ const EditService = () => {
   };
 
   // Custom day slot handlers
-  const handleDaySlotChange = (day, index, field, value) => {
+  const handleDaySlotChange = (day, index, value) => {
     const updatedSlots = [...formData.customDaySlots[day]];
-    updatedSlots[index][field] = value === '' ? null : value;
+    updatedSlots[index].time = value;
     setFormData(prev => ({
       ...prev,
       customDaySlots: {
@@ -178,7 +178,7 @@ const EditService = () => {
       ...prev,
       customDaySlots: {
         ...prev.customDaySlots,
-        [day]: [...prev.customDaySlots[day], { time: '', maxBookings: '' }]
+        [day]: [...prev.customDaySlots[day], { time: '' }]
       }
     }));
   };
@@ -254,8 +254,19 @@ const EditService = () => {
       formDataToSend.append('startDate', formData.startDate);
       formDataToSend.append('endDate', formData.endDate);
       formDataToSend.append('commonDays', JSON.stringify(formData.commonDays));
-      formDataToSend.append('commonSlots', JSON.stringify(formData.commonSlots));
-      formDataToSend.append('customDaySlots', JSON.stringify(formData.customDaySlots));
+      // Remove maxBookings from slots before sending
+      const processedCommonSlots = formData.commonSlots.map(slot => ({
+        time: slot.time || ''
+      }));
+      formDataToSend.append('commonSlots', JSON.stringify(processedCommonSlots));
+
+      const processedCustomSlots = {};
+      Object.keys(formData.customDaySlots).forEach(day => {
+        processedCustomSlots[day] = formData.customDaySlots[day].map(slot => ({
+          time: slot.time || ''
+        }));
+      });
+      formDataToSend.append('customDaySlots', JSON.stringify(processedCustomSlots));
       
       if (formData.image) {
         formDataToSend.append('image', formData.image);
@@ -447,18 +458,8 @@ const EditService = () => {
                       className={styles.slotInput}
                       placeholder="e.g. 9:00 AM - 5:00 PM"
                       value={slot.time}
-                      onChange={(e) => handleCommonSlotChange(index, 'time', e.target.value)}
+                      onChange={(e) => handleCommonSlotChange(index, e.target.value)}
                       required
-                    />
-                  </div>
-                  <div className={styles.slotInputGroup}>
-                    <input
-                      type="number"
-                      className={styles.slotInput}
-                      placeholder="Max bookings"
-                      value={slot.maxBookings || ''}
-                      min="1"
-                      onChange={(e) => handleCommonSlotChange(index, 'maxBookings', e.target.value)}
                     />
                   </div>
                   <button
@@ -497,18 +498,8 @@ const EditService = () => {
                             className={styles.slotInput}
                             placeholder="e.g. 10:00 AM - 2:00 PM"
                             value={slot.time}
-                            onChange={(e) => handleDaySlotChange(day.id, index, 'time', e.target.value)}
+                            onChange={(e) => handleDaySlotChange(day.id, index, e.target.value)}
                             required
-                          />
-                        </div>
-                        <div className={styles.slotInputGroup}>
-                          <input
-                            type="number"
-                            className={styles.slotInput}
-                            placeholder="Max bookings"
-                            value={slot.maxBookings || ''}
-                            min="1"
-                            onChange={(e) => handleDaySlotChange(day.id, index, 'maxBookings', e.target.value)}
                           />
                         </div>
                         <button

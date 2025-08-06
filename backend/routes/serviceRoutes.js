@@ -60,17 +60,15 @@ router.post(
         return res.status(400).json({ error: 'Invalid slots data format' });
       }
 
-      // Validate and clean the slots data
+      // Validate and clean the slots data (remove maxBookings)
       commonSlots = commonSlots.map(slot => ({
-        time: slot.time || '',
-        maxBookings: slot.maxBookings ? parseInt(slot.maxBookings) : null
+        time: slot.time || ''
       }));
 
-      // Process custom day slots
+      // Process custom day slots (remove maxBookings)
       for (const day in customDaySlots) {
         customDaySlots[day] = customDaySlots[day].map(slot => ({
-          time: slot.time || '',
-          maxBookings: slot.maxBookings ? parseInt(slot.maxBookings) : null
+          time: slot.time || ''
         }));
       }
 

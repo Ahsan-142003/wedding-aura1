@@ -21,38 +21,29 @@ const serviceSchema = new mongoose.Schema({
     sun: Boolean
   },
   commonSlots: [{
-    time: String,
-    maxBookings: Number
+    time: String
   }],
   customDaySlots: {
     mon: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }],
-  
     tue: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }],
     wed: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }],
     thu: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }],
     fri: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }],
     sat: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }],
     sun: [{
-      time: String,
-      maxBookings: Number
+      time: String
     }]
   }
 }, { timestamps: true });

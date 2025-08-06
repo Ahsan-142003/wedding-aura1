@@ -75,6 +75,7 @@ export const ParlorNavbar = () => {
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu>
+                  
                   <Dropdown.Item onClick={() => navigate("/profile")}>My Profile</Dropdown.Item>
                   <Dropdown.Divider />
                   <Dropdown.Item onClick={handleLogout}>Logout</Dropdown.Item>

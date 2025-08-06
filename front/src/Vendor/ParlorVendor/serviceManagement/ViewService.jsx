@@ -248,9 +248,6 @@ const ViewService = () => {
                       <div className={styles.slotTime}>
                         {slot.time || 'No time specified'}
                       </div>
-                      <div className={styles.slotBookings}>
-                        Max bookings: {slot.maxBookings || 'Unlimited'}
-                      </div>
                     </div>
                   ))}
                 </div>
@@ -278,9 +275,6 @@ const ViewService = () => {
                             <div key={`${dayKey}-${idx}`} className={styles.slotCard}>
                               <div className={styles.slotTime}>
                                 {slot.time || 'No time specified'}
-                              </div>
-                              <div className={styles.slotBookings}>
-                                Max bookings: {slot.maxBookings || 'Unlimited'}
                               </div>
                             </div>
                           ))}
