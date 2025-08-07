@@ -3,6 +3,7 @@ const router = express.Router();
 const Vendor = require('../models/Vendor'); // Vendor model
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const VendorDetails = require('../models/VendorDetails');
 
 // POST /api/vendor/signup
 router.post('/signup', async (req, res) => {
@@ -31,7 +32,18 @@ router.post('/signup', async (req, res) => {
       role
     });
 
+    const newVendorDetails = new VendorDetails({
+      firstName,
+      lastName,
+      email,
+      phone,
+      
+      role
+    });
+
+
     await newVendor.save();
+    await newVendorDetails.save();
 
     res.status(201).json({ message: 'Vendor registered successfully' });
   } catch (err) {
@@ -42,6 +54,17 @@ router.post('/signup', async (req, res) => {
     }
     console.error(err);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /api/vendor/:id
+router.get('/:id', async (req, res) => {
+  try {
+    const vendor = await Vendor.findById(req.params.id).select('-password');
+    if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
+    res.json(vendor);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
   }
 });
 

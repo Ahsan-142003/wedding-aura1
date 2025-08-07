@@ -1,10 +1,8 @@
 const mongoose = require('mongoose');
 
 const vendorDetailsSchema = new mongoose.Schema({
-  fullName: {
-    type: String,
-    required: true
-  },
+  firstName: { type: String, required: true },
+  lastName:  { type: String, required: true },
   email: {
     type: String,
     required: true
@@ -20,45 +18,45 @@ const vendorDetailsSchema = new mongoose.Schema({
   },
   cnicNumber: {
     type: String,
-    required: true
+    // required: true
   },
   cnicIssueDate: {
     type: Date,
-    required: true
+    // required: true
   },
   cnicExpiryDate: {
     type: Date,
-    required: true
+    // required: true
   },
   dob: {
     type: Date,
-    required: true
+    // required: true
   },
   gender: {
     type: String,
-    required: true,
+    // required: true,
     enum: ['Male', 'Female', 'Other']
   },
   shopName: {
     type: String,
-    required: true
+    // required: true
   },
   address: {
     type: String,
-    required: true
+    // required: true
   },
   city: {
     type: String,
-    required: true
+    // required: true
   },
   description: String,
   cnicFront: {
     type: String,
-    required: true
+    // required: true
   },
   cnicBack: {
     type: String,
-    required: true
+    // required: true
   },
   profilePicture: String,
   coverImage: String,

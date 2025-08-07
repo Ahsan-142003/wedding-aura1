@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const VendorDetails = require('../models/VendorDetails');
+const Vendor = require('../models/Vendor');
 const fs = require('fs');
 
 // Ensure uploads directory exists
@@ -39,7 +40,7 @@ router.post('/details/upload', upload.fields([
   try {
     // Validate required fields
     const requiredFields = [
-      'fullName', 'email', 'phone', 'role',
+      'firstName','lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city'
     ];
@@ -61,7 +62,9 @@ router.post('/details/upload', upload.fields([
 
     // Prepare vendor details object
     const vendorData = {
-      fullName: req.body.fullName,
+      
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
       email: req.body.email,
       phone: req.body.phone,
       role: req.body.role,
@@ -80,12 +83,38 @@ router.post('/details/upload', upload.fields([
       coverImage: req.files.coverImage?.[0]?.filename || null
     };
 
+    const vendor1 = {
+      
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
+      email: req.body.email,
+      phone: req.body.phone,
+      role: req.body.role,
+
+      
+    };
+
+
+
     // Check if vendor details already exist for this email
     let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
+    let vendorExists = await Vendor.findOne({ email: req.body.email });
+
     if (vendorDetails) {
       // Update existing record
       Object.assign(vendorDetails, vendorData);
       await vendorDetails.save();
+
+      // Also update Vendor basic info
+      if (vendorExists) {
+        vendorExists.firstName = req.body.firstName;
+        vendorExists.lastName = req.body.lastName;
+        vendorExists.email = req.body.email;
+        vendorExists.phone = req.body.phone;
+        vendorExists.role = req.body.role;
+        await vendorExists.save();
+      }
+
       return res.status(200).json({
         success: true,
         message: 'Vendor details updated successfully.',

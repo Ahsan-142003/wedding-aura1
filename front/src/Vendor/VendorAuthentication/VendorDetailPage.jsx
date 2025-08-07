@@ -8,7 +8,8 @@ import styles from './VendorDetailPage.module.css';
 const VendorDetailsForm = () => {
   const navigate = useNavigate();
   const [vendor, setVendor] = useState({
-    fullName: '',
+    firstName: '',
+    lastName: '',
     email: '',
     phone: '',
     role: '',
@@ -32,16 +33,24 @@ const VendorDetailsForm = () => {
   const [isSaved, setIsSaved] = useState(false);
   const [progress, setProgress] = useState(0);
 
+
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-    if (vendorInfo) {
-      setVendor(prev => ({
-        ...prev,
-        fullName: vendorInfo.firstName + ' ' + vendorInfo.lastName,
-        email: vendorInfo.email,
-        phone: vendorInfo.phone,
-        role: vendorInfo.role
-      }));
+    if (vendorInfo && vendorInfo._id) {
+      axios.get(`http://localhost:5000/api/vendor/${vendorInfo._id}`)
+        .then(res => {
+          setVendor(prev => ({
+            ...prev,
+            firstName: res.data.firstName || '',
+            lastName: res.data.lastName || '',
+            email: res.data.email || '',
+            phone: res.data.phone || '',
+            role: res.data.role || ''
+          }));
+        })
+        .catch(err => {
+          // Optionally handle error
+        });
     }
   }, []);
 
@@ -98,7 +107,7 @@ const VendorDetailsForm = () => {
   const validateForm = () => {
     const newErrors = {};
     const requiredFields = [
-      'fullName', 'email', 'phone', 'role', 
+      'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city'
     ];
@@ -137,14 +146,12 @@ const VendorDetailsForm = () => {
 
   try {
     const formData = new FormData();
-    
     // Append all text fields
     const textFields = [
-      'fullName', 'email', 'phone', 'role',
+      'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city', 'description'
     ];
-    
     textFields.forEach(field => {
       formData.append(field, vendor[field]);
     });
@@ -232,7 +239,7 @@ const VendorDetailsForm = () => {
               />
             </label>
           </div>
-          <h3 className={styles.profileName}>{vendor.fullName || 'Vendor Name'}</h3>
+          <h3 className={styles.profileName}>{(vendor.firstName || '') + ' ' + (vendor.lastName || '') || 'Vendor Name'}</h3>
           <p className={styles.profileRole}>{vendor.role || 'Vendor Type'}</p>
           <p className={styles.profileAge}>
             {vendor.dob ? `${calculateAge(vendor.dob)} years` : 'Age not provided'}
@@ -319,16 +326,28 @@ const VendorDetailsForm = () => {
             <div className={styles.sectionContent}>
               <div className={styles.formRow}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>Full Name *</label>
+                  <label className={styles.label}>First Name *</label>
                   <input
                     type="text"
-                    name="fullName"
-                    value={vendor.fullName}
+                    name="firstName"
+                    value={vendor.firstName}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.fullName ? styles.invalid : ''}`}
+                    className={`${styles.input} ${errors.firstName ? styles.invalid : ''}`}
                     required
                   />
-                  {errors.fullName && <div className={styles.error}>{errors.fullName}</div>}
+                  {errors.firstName && <div className={styles.error}>{errors.firstName}</div>}
+                </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Last Name *</label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={vendor.lastName}
+                    onChange={handleChange}
+                    className={`${styles.input} ${errors.lastName ? styles.invalid : ''}`}
+                    required
+                  />
+                  {errors.lastName && <div className={styles.error}>{errors.lastName}</div>}
                 </div>
                 <div className={styles.formGroup}>
                   <label className={styles.label}>Gender *</label>
