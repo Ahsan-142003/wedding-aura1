@@ -1,20 +1,20 @@
 import React from 'react';
-import style from './ParlorFooter.module.css';
+import style from './WeddingFooter.module.css';
 import logo from '../assets/images/wa_without.png';
 
-const ParlorFooter = () => {
+const WeddingFooter = () => {
   return (
     <footer className={style.footer}>
       <div className={style.footerContainer}>
         <div className={style.footerAbout}>
-          <img src={logo} alt="Wedding Aura Logo" className={style.footerLogo} />
+              <img src={logo} alt="Wedding Aura Logo" className={style.footerLogo} />
           <p>Your one-stop destination for wedding shopping and beauty services. Celebrate your big day with ease and elegance.</p>
         </div>
 
         <div className={style.footerLinks}>
           <h4>Quick Links</h4>
           <ul>
-            <li><a href="/parlor/home">Home</a></li>
+            <li><a href="/wedding/home">Home</a></li>
             <li><a href="/shop">Shop</a></li>
             <li><a href="/beauty-services">Beauty Services</a></li>
             <li><a href="/rental-dresses">Rental Dresses</a></li>
@@ -46,4 +46,4 @@ const ParlorFooter = () => {
   );
 };
 
-export default ParlorFooter;
+export default WeddingFooter;

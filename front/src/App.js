@@ -12,7 +12,13 @@ import Appointment from './CustomerPage/ParlorSide/appointment/Appointment';
 import Confirmation from './CustomerPage/ParlorSide/appointment/Confirmation';
 import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/AppointmentsSidebar';
 
-// import CheckoutPage from './CustomerPage/ParlorSide/checkout/CheckoutPage';
+
+
+
+import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
+
+
+
 
 
 import Login from './CustomerPage/authentication/Login';
@@ -43,6 +49,7 @@ import AdminDashboard from './Admin/AdminDashboard';
 import VendorRequests from './Admin/VendorRequests';
 import AllVendors from './Admin/AllVendors';
 import AdminSidebar from './Admin/AdminSidebar';
+
 // import RevenueReport from './Admin/RevenueReport';
 // abc
 
@@ -76,6 +83,11 @@ function App() {
           <Route path="/appointment/:id" element={<Appointment />} />
           <Route path="/confirmation" element={<Confirmation />} />
           <Route path="/appointments/sidebar" element={<AppointmentsSidebar />} />
+
+          {/* Wedding Routes */}
+          
+          <Route path="/wedding/home" element={<WeddingHome />} />  
+
 
 
 

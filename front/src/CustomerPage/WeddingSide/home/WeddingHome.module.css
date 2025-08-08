@@ -24,8 +24,9 @@ body {
 /* Hero Section */
 .hero-main {
   height: 500px;
-  background: linear-gradient(rgba(0, 0, 0, 0.685), rgba(245, 245, 245, 0.597)),
-      url("/src/CustomerPage/ParlorSide/assets/images/parlor1.webp");
+  /* yeh abhi krna hai theek */
+  /* background: linear-gradient(rgba(0, 0, 0, 0.685), rgba(245, 245, 245, 0.597)),
+      url("/src/CustomerPage/ParlorSide/assets/images/parlor1.webp"); */
   background-size: cover;
   background-position: center;
   display: flex;
