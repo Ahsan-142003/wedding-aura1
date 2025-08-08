@@ -1,5 +1,5 @@
 /* 🌸 Navbar Styles */
-.parlorNavbar {
+.weddingNavbar {
   background-color: #ffffff !important;
   box-shadow: 0 4px 6px rgba(213, 28, 92, 0.1);
   position: sticky;
@@ -203,7 +203,7 @@
     max-height: 50px;
   }
 
-  .parlorNavbar {
+  .weddingNavbar {
     padding: 0.25rem 0.5rem;
   }
 }

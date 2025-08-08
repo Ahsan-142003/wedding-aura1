@@ -1,16 +1,16 @@
 import React from 'react';
-import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
-import styles from './ParlorHome.module.css';
-import ParlorServices from './ParlorServices';
-import Gigs from './Gigs';
-import { ParlorNavbar } from './WeddingNavbar';
-import ParlorFooter from './WeddingFooter';
+// import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
+import styles from './WeddingHome.module.css';
 
-export const ParlorHome = () => {
+
+import { WeddingNavbar } from './WeddingNavbar';
+import WeddingFooter from './WeddingFooter';
+
+export const WeddingHome = () => {
   return (
     <>
       <div className={styles.content}>
-        <ParlorNavbar />
+        <WeddingNavbar />
 
         {/* Hero Section */}
         <section className={`${styles.hero} ${styles['hero-main']}`}>
@@ -21,15 +21,12 @@ export const ParlorHome = () => {
           </button>
         </section>
 
-        {/* Parlor Services */}
-        <ParlorServices />
+        
 
-        {/* Gigs Section */}
-        <Gigs />
       </div>
 
-      <ParlorFooter />
-    <AppointmentsSidebar />
+      <WeddingFooter />
+      {/* <AppointmentsSidebar /> */}
     </>
   );
 };
