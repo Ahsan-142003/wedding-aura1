@@ -149,8 +149,15 @@ const VendorDetailsForm = () => {
       newErrors.cnicNumber = 'CNIC must be 13 digits';
     }
 
-    if (vendor.dob && new Date(vendor.dob) > new Date()) {
-      newErrors.dob = 'Date of birth cannot be in future';
+    if (vendor.dob) {
+      const dobDate = new Date(vendor.dob);
+      const today = new Date();
+      const minAgeDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+      if (dobDate > today) {
+        newErrors.dob = 'Date of birth cannot be in future';
+      } else if (dobDate > minAgeDate) {
+        newErrors.dob = 'You must be at least 18 years old';
+      }
     }
 
     if (vendor.cnicIssueDate && vendor.cnicExpiryDate && 
@@ -247,61 +254,64 @@ const VendorDetailsForm = () => {
   return (
     <div className={styles.container}>
       <div className={styles.sidebar}>
-        <div className={styles.profileSection}>
-          <div className={styles.profileImageContainer}>
-            <img 
-              id="profilePreview"
-              src={vendor.profilePicture
-                ? URL.createObjectURL(vendor.profilePicture)
-                : savedImages.profilePicture
-                  ? `http://localhost:5000/uploads/vendorProfiles/${savedImages.profilePicture}`
-                  : 'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
-              alt="Profile" 
-              className={styles.profileImage}
-            />
-            <label className={styles.profileUploadLabel}>
-              <i className="fas fa-camera"></i>
-              <input
-                type="file"
-                name="profilePicture"
-                onChange={handleFileChange}
-                accept="image/*"
-                className={styles.profileUploadInput}
-              />
-            </label>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+          <div>
+            <div className={styles.profileSection}>
+              <div className={styles.profileImageContainer}>
+                <img 
+                  id="profilePreview"
+                  src={vendor.profilePicture
+                    ? URL.createObjectURL(vendor.profilePicture)
+                    : savedImages.profilePicture
+                      ? `http://localhost:5000/uploads/vendorProfiles/${savedImages.profilePicture}`
+                      : 'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
+                  alt="Profile" 
+                  className={styles.profileImage}
+                />
+                <label className={styles.profileUploadLabel}>
+                  <i className="fas fa-camera"></i>
+                  <input
+                    type="file"
+                    name="profilePicture"
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    className={styles.profileUploadInput}
+                  />
+                </label>
+              </div>
+              <h3 className={styles.profileName}>{(vendor.firstName || '') + ' ' + (vendor.lastName || '') || 'Vendor Name'}</h3>
+              <p className={styles.profileRole}>{vendor.role || 'Vendor Type'}</p>
+              <p className={styles.profileAge}>
+                {vendor.dob ? `${calculateAge(vendor.dob)} years` : 'Age not provided'}
+              </p>
+            </div>
+            <div className={styles.infoSection}>
+              <h4 className={styles.infoHeading}>Contact Information</h4>
+              <div className={styles.infoItem}>
+                <i className="fas fa-envelope"></i>
+                <span>{vendor.email || 'Not provided'}</span>
+              </div>
+              <div className={styles.infoItem}>
+                <i className="fas fa-phone"></i>
+                <span>{vendor.phone || 'Not provided'}</span>
+              </div>
+              <div className={styles.infoItem}>
+                <i className="fas fa-id-card"></i>
+                <span>{vendor.cnicNumber || 'Not provided'}</span>
+              </div>
+            </div>
           </div>
-          <h3 className={styles.profileName}>{(vendor.firstName || '') + ' ' + (vendor.lastName || '') || 'Vendor Name'}</h3>
-          <p className={styles.profileRole}>{vendor.role || 'Vendor Type'}</p>
-          <p className={styles.profileAge}>
-            {vendor.dob ? `${calculateAge(vendor.dob)} years` : 'Age not provided'}
-          </p>
+          <div style={{ flex: 1 }} />
+          <button 
+            className={styles.logoutButton}
+            onClick={handleLogout}
+          >
+            <i className="fas fa-sign-out-alt"></i> Logout
+          </button>
         </div>
-
-        <div className={styles.infoSection}>
-          <h4 className={styles.infoHeading}>Contact Information</h4>
-          <div className={styles.infoItem}>
-            <i className="fas fa-envelope"></i>
-            <span>{vendor.email || 'Not provided'}</span>
-          </div>
-          <div className={styles.infoItem}>
-            <i className="fas fa-phone"></i>
-            <span>{vendor.phone || 'Not provided'}</span>
-          </div>
-          <div className={styles.infoItem}>
-            <i className="fas fa-id-card"></i>
-            <span>{vendor.cnicNumber || 'Not provided'}</span>
-          </div>
-        </div>
-
-        <button 
-          className={styles.logoutButton}
-          onClick={handleLogout}
-        >
-          <i className="fas fa-sign-out-alt"></i> Logout
-        </button>
       </div>
 
-      <div className={styles.mainContent}>
+      <div className={styles.mainContent} style={{ marginLeft: 300 }}>
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>Vendor Registration</h1>
@@ -392,7 +402,7 @@ const VendorDetailsForm = () => {
                     <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
-                    <option value="Other">Other</option>
+                    {/* <option value="Other">Other</option> */}
                   </select>
                   {errors.gender && <div className={styles.error}>{errors.gender}</div>}
                 </div>
@@ -407,7 +417,11 @@ const VendorDetailsForm = () => {
                     value={vendor.dob}
                     onChange={handleChange}
                     className={`${styles.input} ${errors.dob ? styles.invalid : ''}`}
-                    max={new Date().toISOString().split('T')[0]}
+                    max={(function() {
+                      const today = new Date();
+                      const minAgeDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+                      return minAgeDate.toISOString().split('T')[0];
+                    })()}
                     required
                   />
                   {errors.dob && <div className={styles.error}>{errors.dob}</div>}
