@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -5,6 +6,17 @@ const path = require('path');
 const VendorDetails = require('../models/VendorDetails');
 const Vendor = require('../models/Vendor');
 const fs = require('fs');
+
+// Route: GET /api/vendor/details/:email
+router.get('/details/:email', async (req, res) => {
+  try {
+    const details = await VendorDetails.findOne({ email: req.params.email });
+    if (!details) return res.status(404).json({ error: 'Vendor details not found' });
+    res.json(details);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
 
 // Ensure uploads directory exists
 const uploadDir = path.join(__dirname, '../uploads/vendorProfiles');
@@ -34,8 +46,7 @@ const upload = multer({
 router.post('/details/upload', upload.fields([
   { name: 'cnicFront', maxCount: 1 },
   { name: 'cnicBack', maxCount: 1 },
-  { name: 'profilePicture', maxCount: 1 },
-  { name: 'coverImage', maxCount: 1 }
+  { name: 'profilePicture', maxCount: 1 }
 ]), async (req, res) => {
   try {
     // Validate required fields
@@ -53,16 +64,20 @@ router.post('/details/upload', upload.fields([
       });
     }
 
-    // Validate required files
-    if (!req.files?.cnicFront || !req.files?.cnicBack) {
-      return res.status(400).json({ 
-        error: 'CNIC front and back images are required' 
-      });
+    // Check if vendor details already exist for this email
+    let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
+
+    // Validate required files only if not already present in DB
+    if (!vendorDetails) {
+      if (!req.files?.cnicFront || !req.files?.cnicBack) {
+        return res.status(400).json({ 
+          error: 'CNIC front and back images are required' 
+        });
+      }
     }
 
     // Prepare vendor details object
     const vendorData = {
-      
       firstName: req.body.firstName,
       lastName: req.body.lastName,
       email: req.body.email,
@@ -77,10 +92,9 @@ router.post('/details/upload', upload.fields([
       address: req.body.address,
       city: req.body.city,
       description: req.body.description || '',
-      cnicFront: req.files.cnicFront[0].filename,
-      cnicBack: req.files.cnicBack[0].filename,
-      profilePicture: req.files.profilePicture?.[0]?.filename || null,
-      coverImage: req.files.coverImage?.[0]?.filename || null
+      cnicFront: req.files?.cnicFront?.[0]?.filename || (vendorDetails ? vendorDetails.cnicFront : undefined),
+      cnicBack: req.files?.cnicBack?.[0]?.filename || (vendorDetails ? vendorDetails.cnicBack : undefined),
+      profilePicture: req.files?.profilePicture?.[0]?.filename || (vendorDetails ? vendorDetails.profilePicture : null)
     };
 
     const vendor1 = {
@@ -96,8 +110,7 @@ router.post('/details/upload', upload.fields([
 
 
 
-    // Check if vendor details already exist for this email
-    let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
+    // Check if vendor exists for this email
     let vendorExists = await Vendor.findOne({ email: req.body.email });
 
     if (vendorDetails) {

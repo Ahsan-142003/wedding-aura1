@@ -25,7 +25,14 @@ const VendorDetailsForm = () => {
     cnicFront: null,
     cnicBack: null,
     profilePicture: null,
-    coverImage: null
+    // coverImage: null
+  });
+  // For showing already uploaded images
+  const [savedImages, setSavedImages] = useState({
+    cnicFront: '',
+    cnicBack: '',
+    profilePicture: ''
+    // coverImage: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -36,20 +43,40 @@ const VendorDetailsForm = () => {
 
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-    if (vendorInfo && vendorInfo._id) {
-      axios.get(`http://localhost:5000/api/vendor/${vendorInfo._id}`)
+    if (vendorInfo && vendorInfo.email) {
+      axios.get(`http://localhost:5000/api/vendor/details/${vendorInfo.email}`)
         .then(res => {
+          const data = res.data;
           setVendor(prev => ({
             ...prev,
-            firstName: res.data.firstName || '',
-            lastName: res.data.lastName || '',
-            email: res.data.email || '',
-            phone: res.data.phone || '',
-            role: res.data.role || ''
+            ...data,
+            dob: data.dob ? data.dob.substring(0, 10) : '',
+            cnicIssueDate: data.cnicIssueDate ? data.cnicIssueDate.substring(0, 10) : '',
+            cnicExpiryDate: data.cnicExpiryDate ? data.cnicExpiryDate.substring(0, 10) : '',
+            cnicFront: null,
+            cnicBack: null,
+            profilePicture: null,
+            // coverImage: null
           }));
+          setSavedImages({
+            cnicFront: data.cnicFront || '',
+            cnicBack: data.cnicBack || '',
+            profilePicture: data.profilePicture || ''
+            // coverImage: data.coverImage || ''
+          });
         })
-        .catch(err => {
-          // Optionally handle error
+        .catch(() => {
+          axios.get(`http://localhost:5000/api/vendor/${vendorInfo._id}`)
+            .then(res2 => {
+              setVendor(prev => ({
+                ...prev,
+                firstName: res2.data.firstName || '',
+                lastName: res2.data.lastName || '',
+                email: res2.data.email || '',
+                phone: res2.data.phone || '',
+                role: res2.data.role || ''
+              }));
+            });
         });
     }
   }, []);
@@ -160,7 +187,7 @@ const VendorDetailsForm = () => {
     if (vendor.cnicFront) formData.append('cnicFront', vendor.cnicFront);
     if (vendor.cnicBack) formData.append('cnicBack', vendor.cnicBack);
     if (vendor.profilePicture) formData.append('profilePicture', vendor.profilePicture);
-    if (vendor.coverImage) formData.append('coverImage', vendor.coverImage);
+    // if (vendor.coverImage) formData.append('coverImage', vendor.coverImage);
 
     const config = {
       headers: {
@@ -443,7 +470,11 @@ const VendorDetailsForm = () => {
                   <div className={styles.fileUploadWrapper}>
                     <label className={styles.fileUploadLabel}>
                       <i className="fas fa-upload me-2"></i>
-                      {vendor.cnicFront ? vendor.cnicFront.name : 'Choose File'}
+                      {vendor.cnicFront
+                        ? vendor.cnicFront.name
+                        : savedImages.cnicFront
+                          ? <img src={`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicFront}`} alt="CNIC Front" style={{maxWidth: '100px'}} />
+                          : 'Choose File'}
                       <input
                         type="file"
                         name="cnicFront"
@@ -462,7 +493,11 @@ const VendorDetailsForm = () => {
                   <div className={styles.fileUploadWrapper}>
                     <label className={styles.fileUploadLabel}>
                       <i className="fas fa-upload me-2"></i>
-                      {vendor.cnicBack ? vendor.cnicBack.name : 'Choose File'}
+                      {vendor.cnicBack
+                        ? vendor.cnicBack.name
+                        : savedImages.cnicBack
+                          ? <img src={`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicBack}`} alt="CNIC Back" style={{maxWidth: '100px'}} />
+                          : 'Choose File'}
                       <input
                         type="file"
                         name="cnicBack"
@@ -556,36 +591,7 @@ const VendorDetailsForm = () => {
                 />
               </div>
 
-              <div className={styles.formGroup}>
-                <label className={styles.label}>Cover Image</label>
-                <div className={styles.fileUploadWrapper}>
-                  <label className={styles.fileUploadLabel}>
-                    <i className="fas fa-upload me-2"></i>
-                    {vendor.coverImage ? vendor.coverImage.name : 'Choose File'}
-                    <input
-                      type="file"
-                      name="coverImage"
-                      onChange={handleFileChange}
-                      accept="image/*"
-                      className={styles.fileInput}
-                    />
-                  </label>
-                </div>
-                <small className={styles.helpText}>Shop banner or cover photo</small>
-                {vendor.coverImage ? (
-                  <img
-                    src={URL.createObjectURL(vendor.coverImage)}
-                    alt="Cover Preview"
-                    style={{ width: '100%', maxHeight: '180px', objectFit: 'cover', marginTop: '10px', borderRadius: '8px' }}
-                  />
-                ) : (
-                  <img
-                    src={'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
-                    alt="Default Cover"
-                    style={{ width: '100%', maxHeight: '180px', objectFit: 'cover', marginTop: '10px', borderRadius: '8px' }}
-                  />
-                )}
-              </div>
+
             </div>
           </div>
         </form>
