@@ -59,7 +59,6 @@ const vendorDetailsSchema = new mongoose.Schema({
     // required: true
   },
   profilePicture: String,
-  coverImage: String,
   // Additional fields that might be useful
   isApproved: {
     type: Boolean,
