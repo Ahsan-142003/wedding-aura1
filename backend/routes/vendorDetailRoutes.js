@@ -18,16 +18,25 @@ router.get('/details/:email', async (req, res) => {
   }
 });
 
-// Ensure uploads directory exists
+// Ensure uploads directories exist
 const uploadDir = path.join(__dirname, '../uploads/vendorProfiles');
+const paymentDir = path.join(__dirname, '../uploads/vendorPayments');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
+if (!fs.existsSync(paymentDir)) {
+  fs.mkdirSync(paymentDir, { recursive: true });
+}
 
-// Multer setup for image storage
+// Multer setup for image storage (profile/cnic)
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, uploadDir);
+    // Save paymentProof in vendorPayments, others in vendorProfiles
+    if (file.fieldname === 'paymentProof') {
+      cb(null, paymentDir);
+    } else {
+      cb(null, uploadDir);
+    }
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -46,14 +55,16 @@ const upload = multer({
 router.post('/details/upload', upload.fields([
   { name: 'cnicFront', maxCount: 1 },
   { name: 'cnicBack', maxCount: 1 },
-  { name: 'profilePicture', maxCount: 1 }
+  { name: 'profilePicture', maxCount: 1 },
+  { name: 'paymentProof', maxCount: 1 }
 ]), async (req, res) => {
   try {
     // Validate required fields
     const requiredFields = [
       'firstName','lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
-      'dob', 'gender', 'shopName', 'address', 'city'
+      'dob', 'gender', 'shopName', 'address', 'city',
+      'transactionId'
     ];
     
     const missingFields = requiredFields.filter(field => !req.body[field]);
@@ -84,6 +95,15 @@ router.post('/details/upload', upload.fields([
       });
     }
 
+    // Transaction ID validation
+    const trx = req.body.transactionId || '';
+    if (trx.length < 10 || trx.length > 20) {
+      return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
+    }
+    if (!/^[a-zA-Z0-9]+$/.test(trx)) {
+      return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
+    }
+
     // Prepare vendor details object
     const vendorData = {
       firstName: req.body.firstName,
@@ -102,7 +122,9 @@ router.post('/details/upload', upload.fields([
       description: req.body.description || '',
       cnicFront: req.files?.cnicFront?.[0]?.filename || (vendorDetails ? vendorDetails.cnicFront : undefined),
       cnicBack: req.files?.cnicBack?.[0]?.filename || (vendorDetails ? vendorDetails.cnicBack : undefined),
-      profilePicture: req.files?.profilePicture?.[0]?.filename || (vendorDetails ? vendorDetails.profilePicture : null)
+      profilePicture: req.files?.profilePicture?.[0]?.filename || (vendorDetails ? vendorDetails.profilePicture : null),
+      paymentProof: req.files?.paymentProof?.[0]?.filename || (vendorDetails ? vendorDetails.paymentProof : undefined),
+      transactionId: req.body.transactionId
     };
 
     const vendor1 = {
@@ -163,9 +185,10 @@ router.post('/details/upload', upload.fields([
     console.error('Error saving vendor details:', err);
     // Clean up uploaded files if error occurs
     if (req.files) {
-      Object.values(req.files).forEach(files => {
+      Object.entries(req.files).forEach(([field, files]) => {
         files.forEach(file => {
-          fs.unlink(path.join(uploadDir, file.filename), () => {});
+          const dir = field === 'paymentProof' ? paymentDir : uploadDir;
+          fs.unlink(path.join(dir, file.filename), () => {});
         });
       });
     }

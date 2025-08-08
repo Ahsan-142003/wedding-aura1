@@ -26,12 +26,15 @@ const VendorDetailsForm = () => {
     cnicBack: null,
     profilePicture: null,
     // coverImage: null
+    paymentProof: null, // image file
+    transactionId: '', // text
   });
   // For showing already uploaded images
   const [savedImages, setSavedImages] = useState({
     cnicFront: '',
     cnicBack: '',
-    profilePicture: ''
+    profilePicture: '',
+    paymentProof: ''
     // coverImage: ''
   });
 
@@ -61,7 +64,8 @@ const VendorDetailsForm = () => {
           setSavedImages({
             cnicFront: data.cnicFront || '',
             cnicBack: data.cnicBack || '',
-            profilePicture: data.profilePicture || ''
+            profilePicture: data.profilePicture || '',
+            paymentProof: data.paymentProof || ''
             // coverImage: data.coverImage || ''
           });
         })
@@ -102,6 +106,15 @@ const VendorDetailsForm = () => {
       };
       reader.readAsDataURL(files[0]);
     }
+    // Show preview for payment proof
+    if (name === 'paymentProof' && files[0]) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = document.getElementById('paymentProofPreview');
+        if (img) img.src = event.target.result;
+      };
+      reader.readAsDataURL(files[0]);
+    }
   };
 
   const formatCNIC = (value) => {
@@ -136,7 +149,8 @@ const VendorDetailsForm = () => {
     const requiredFields = [
       'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
-      'dob', 'gender', 'shopName', 'address', 'city'
+      'dob', 'gender', 'shopName', 'address', 'city',
+      'transactionId', 'paymentProof'
     ];
     
     requiredFields.forEach(field => {
@@ -184,7 +198,8 @@ const VendorDetailsForm = () => {
     const textFields = [
       'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
-      'dob', 'gender', 'shopName', 'address', 'city', 'description'
+      'dob', 'gender', 'shopName', 'address', 'city', 'description',
+      'transactionId'
     ];
     textFields.forEach(field => {
       formData.append(field, vendor[field]);
@@ -194,7 +209,7 @@ const VendorDetailsForm = () => {
     if (vendor.cnicFront) formData.append('cnicFront', vendor.cnicFront);
     if (vendor.cnicBack) formData.append('cnicBack', vendor.cnicBack);
     if (vendor.profilePicture) formData.append('profilePicture', vendor.profilePicture);
-    // if (vendor.coverImage) formData.append('coverImage', vendor.coverImage);
+    if (vendor.paymentProof) formData.append('paymentProof', vendor.paymentProof);
 
     const config = {
       headers: {
@@ -528,6 +543,54 @@ const VendorDetailsForm = () => {
                   </div>
                   {errors.cnicBack && <div className={styles.error}>{errors.cnicBack}</div>}
                   <small className={styles.helpText}>Clear image of CNIC back side</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Payment Section */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>
+              <i className="fas fa-money-check-alt me-2"></i>
+              Payment (Rs. 1000)
+            </h2>
+            <div className={styles.sectionContent}>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Payment Proof Image *</label>
+                  <div className={styles.fileUploadWrapper}>
+                    <label className={styles.fileUploadLabel}>
+                      <i className="fas fa-upload me-2"></i>
+                      {vendor.paymentProof
+                        ? vendor.paymentProof.name
+                        : savedImages.paymentProof
+                          ? <img id="paymentProofPreview" src={`http://localhost:5000/uploads/vendorPayments/${savedImages.paymentProof}`} alt="Payment Proof" style={{maxWidth: '100px'}} />
+                          : 'Choose File'}
+                      <input
+                        type="file"
+                        name="paymentProof"
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className={styles.fileInput}
+                        required
+                      />
+                    </label>
+                  </div>
+                  <small className={styles.helpText}>Upload screenshot or photo of your payment transfer (Rs. 1000)</small>
+                </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Transaction ID *</label>
+                  <input
+                    type="text"
+                    name="transactionId"
+                    value={vendor.transactionId}
+                    onChange={handleChange}
+                    className={`${styles.input} ${errors.transactionId ? styles.invalid : ''}`}
+                    placeholder="Enter transaction/reference ID"
+                    required
+                  />
+                  {errors.transactionId && <div className={styles.error}>{errors.transactionId}</div>}
+                  <small className={styles.helpText}>Enter the transaction/reference ID from your payment receipt</small>
                 </div>
               </div>
             </div>
