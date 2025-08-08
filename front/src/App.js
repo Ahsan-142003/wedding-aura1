@@ -88,6 +88,9 @@ function App() {
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />
 
+          {/* Wedding Dashboard Routes */}  
+
+
 
 
           {/* vendor Authentication */}

@@ -7,7 +7,7 @@ const fs = require('fs');
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'uploads/');
+    cb(null, 'uploads/services/');
   },
   filename: function (req, file, cb) {
     cb(null, Date.now() + '-' + file.originalname);
@@ -39,8 +39,8 @@ router.post(
       const coverImage = req.files['image'] ? req.files['image'][0].filename : null;
       const galleryImages = req.files['gallery'] ? req.files['gallery'].map(f => f.filename) : [];
 
-      const coverImageUrl = coverImage ? `/uploads/${coverImage}` : '';
-      const galleryUrls = galleryImages.map(fname => `/uploads/${fname}`);
+      const coverImageUrl = coverImage ? `/uploads/services/${coverImage}` : '';
+      const galleryUrls = galleryImages.map(fname => `/uploads/services/${fname}`);
 
       // Parse the slots data more carefully
       let commonDays = {};
@@ -160,10 +160,10 @@ router.put('/:id', upload.fields([
 
     // Update images
     if (req.files['image']) {
-      service.image = '/uploads/' + req.files['image'][0].filename;
+      service.image = '/uploads/services/' + req.files['image'][0].filename;
     }
     if (req.files['gallery']) {
-      service.gallery = req.files['gallery'].map(file => '/uploads/' + file.filename);
+      service.gallery = req.files['gallery'].map(file => '/uploads/services/' + file.filename);
     }
 
     await service.save();
