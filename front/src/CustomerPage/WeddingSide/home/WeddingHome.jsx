@@ -1,5 +1,5 @@
 import React from 'react';
-// import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
+
 import styles from './WeddingHome.module.css';
 
 
