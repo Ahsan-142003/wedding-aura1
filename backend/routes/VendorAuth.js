@@ -1,9 +1,23 @@
+
 const express = require('express');
 const router = express.Router();
 const Vendor = require('../models/Vendor'); // Vendor model
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const VendorDetails = require('../models/VendorDetails');
+
+
+// GET /api/vendor/email/:email
+router.get('/email/:email', async (req, res) => {
+  try {
+    const vendor = await Vendor.findOne({ email: req.params.email }).select('-password');
+    if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
+    res.json({ vendor });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 
 // POST /api/vendor/signup
 router.post('/signup', async (req, res) => {

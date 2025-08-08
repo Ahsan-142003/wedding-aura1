@@ -121,9 +121,16 @@ router.post('/details/upload', upload.fields([
     // Check if vendor exists for this email
     let vendorExists = await Vendor.findOne({ email: req.body.email });
 
+
     if (vendorDetails) {
       // Update existing record
       Object.assign(vendorDetails, vendorData);
+      // Strict check: after merging, images must not be missing
+      if (!vendorDetails.cnicFront || !vendorDetails.cnicBack) {
+        return res.status(400).json({
+          error: 'CNIC front and back images are required'
+        });
+      }
       await vendorDetails.save();
 
       // Also update Vendor basic info

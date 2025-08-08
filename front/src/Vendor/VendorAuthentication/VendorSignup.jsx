@@ -82,6 +82,8 @@ const Signup = () => {
 
     if (res.status === 201) {
       alert('✅ Account created successfully!');
+      // Store email in localStorage for OTP step
+      localStorage.setItem('pendingVendorEmail', email);
       navigate('/vendor/VendorAuthentication/Otp');  // redirecting to Otp
     } else {
       alert(`❌ ${data.message}`);

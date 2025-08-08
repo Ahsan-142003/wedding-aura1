@@ -52,12 +52,35 @@ const Otp = () => {
     }
   }, [activeInput]);
 
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const enteredOtp = otp.join('');
 
     if (enteredOtp === '123456') {
       alert('OTP verified successfully!');
+      // Get email from localStorage
+      const email = localStorage.getItem('pendingVendorEmail');
+      if (email) {
+        try {
+          const res = await fetch(`http://localhost:5000/api/vendor/details/${email}`);
+          const data = await res.json();
+          if (res.ok && data.vendorDetails) {
+            localStorage.setItem('vendorInfo', JSON.stringify(data.vendorDetails));
+          } else {
+            // fallback: fetch basic vendor info by email if details not present
+            const res2 = await fetch(`http://localhost:5000/api/vendor/email/${email}`);
+            const data2 = await res2.json();
+            if (res2.ok && data2.vendor) {
+              localStorage.setItem('vendorInfo', JSON.stringify(data2.vendor));
+            }
+          }
+        } catch (err) {
+          // ignore fetch error, let page handle missing info
+        }
+      }
+      // Remove pending email from localStorage
+      localStorage.removeItem('pendingVendorEmail');
       navigate('/vendor/details');
     } else {
       setError('Invalid OTP. Please enter 123456 to continue.');
