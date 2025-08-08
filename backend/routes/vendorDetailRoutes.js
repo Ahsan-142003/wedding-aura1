@@ -76,6 +76,14 @@ router.post('/details/upload', upload.fields([
       }
     }
 
+    // CNIC uniqueness check (must not match any other vendor's CNIC)
+    const existingCnic = await VendorDetails.findOne({ cnicNumber: req.body.cnicNumber, email: { $ne: req.body.email } });
+    if (existingCnic) {
+      return res.status(400).json({
+        error: 'This CNIC number is already in use by another vendor.'
+      });
+    }
+
     // Prepare vendor details object
     const vendorData = {
       firstName: req.body.firstName,
