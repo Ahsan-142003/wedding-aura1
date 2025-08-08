@@ -251,7 +251,11 @@ const VendorDetailsForm = () => {
           <div className={styles.profileImageContainer}>
             <img 
               id="profilePreview"
-              src={vendor.profilePicture ? URL.createObjectURL(vendor.profilePicture) : 'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
+              src={vendor.profilePicture
+                ? URL.createObjectURL(vendor.profilePicture)
+                : savedImages.profilePicture
+                  ? `http://localhost:5000/uploads/vendorProfiles/${savedImages.profilePicture}`
+                  : 'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
               alt="Profile" 
               className={styles.profileImage}
             />
