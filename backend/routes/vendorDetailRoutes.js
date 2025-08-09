@@ -7,6 +7,21 @@ const VendorDetails = require('../models/VendorDetails');
 const Vendor = require('../models/Vendor');
 const fs = require('fs');
 
+// Route: POST /api/vendor/details/submit
+router.post('/details/submit', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ error: 'Email is required' });
+    const vendorDetails = await VendorDetails.findOne({ email });
+    if (!vendorDetails) return res.status(404).json({ error: 'Vendor details not found' });
+    vendorDetails.isSubmitted = true;
+    await vendorDetails.save();
+    res.json({ success: true, message: 'Vendor details submitted for approval.' });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // Route: GET /api/vendor/details/:email
 router.get('/details/:email', async (req, res) => {
   try {
@@ -124,7 +139,9 @@ router.post('/details/upload', upload.fields([
       cnicBack: req.files?.cnicBack?.[0]?.filename || (vendorDetails ? vendorDetails.cnicBack : undefined),
       profilePicture: req.files?.profilePicture?.[0]?.filename || (vendorDetails ? vendorDetails.profilePicture : null),
       paymentProof: req.files?.paymentProof?.[0]?.filename || (vendorDetails ? vendorDetails.paymentProof : undefined),
-      transactionId: req.body.transactionId
+      transactionId: req.body.transactionId,
+      // If not submitted, keep as false. If already submitted, preserve true.
+      isSubmitted: vendorDetails ? vendorDetails.isSubmitted : false
     };
 
     const vendor1 = {

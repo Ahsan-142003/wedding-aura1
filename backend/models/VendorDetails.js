@@ -62,6 +62,10 @@ const vendorDetailsSchema = new mongoose.Schema({
   paymentProof: String, // filename for payment image
   transactionId: String, // payment transaction/reference id
   // Additional fields that might be useful
+  isSubmitted: {
+    type: Boolean,
+    default: false
+  },
   isApproved: {
     type: Boolean,
     default: false
