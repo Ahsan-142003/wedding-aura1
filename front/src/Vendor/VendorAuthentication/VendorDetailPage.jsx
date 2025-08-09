@@ -346,38 +346,40 @@ const VendorDetailsForm = () => {
 
       <div className={styles.mainContent} style={{ marginLeft: 300 }}>
         <div className={styles.header}>
-          <div>
-            <h1 className={styles.title}>Vendor Registration</h1>
-            <p className={styles.subtitle}>Complete your profile to start your business</p>
-          </div>
           {!isSubmitted && (
-            <div className={styles.actionButtons}>
-              <button 
-                className={styles.saveButton}
-                onClick={handleSave}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2"></span>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <i className="fas fa-save me-2"></i>
-                    Save Draft
-                  </>
-                )}
-              </button>
-              <button 
-                className={styles.submitButton}
-                onClick={handleSubmitRequest}
-                disabled={!isSaved}
-              >
-                <i className="fas fa-paper-plane me-2"></i>
-                Submit for Approval
-              </button>
-            </div>
+            <>
+              <div>
+                <h1 className={styles.title}>Vendor Registration</h1>
+                <p className={styles.subtitle}>Complete your profile to start your business</p>
+              </div>
+              <div className={styles.actionButtons}>
+                <button 
+                  className={styles.saveButton}
+                  onClick={handleSave}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2"></span>
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-save me-2"></i>
+                      Save Draft
+                    </>
+                  )}
+                </button>
+                <button 
+                  className={styles.submitButton}
+                  onClick={handleSubmitRequest}
+                  disabled={!isSaved}
+                >
+                  <i className="fas fa-paper-plane me-2"></i>
+                  Submit for Approval
+                </button>
+              </div>
+            </>
           )}
         </div>
 
