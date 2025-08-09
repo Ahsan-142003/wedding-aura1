@@ -11,7 +11,7 @@
   margin-bottom: 40px;
 }
 
-.servicesHeader1 h1 {
+.servicesMainTitle {
   font-size: 36px;
   color: #D51C5C;
   text-transform: uppercase;
@@ -23,7 +23,7 @@
   -webkit-text-fill-color: transparent;
 }
 
-.servicesHeader1 h2 {
+.servicesSubTitle {
   font-size: 18px;
   color: #996888;
   letter-spacing: 5px;
@@ -34,7 +34,7 @@
 }
 
 .headerDivider {
-  width: 80px;
+  width: 100px;
   height: 2px;
   background: linear-gradient(to right, #D51C5C, #EE2B4C);
   margin: 0 auto;
@@ -169,12 +169,12 @@
     height: 320px;
   }
 
-  .servicesHeader1 h1 {
+  .servicesMainTitle {
     font-size: 28px;
     letter-spacing: 2px;
   }
 
-  .servicesHeader1 h2 {
+  .servicesSubTitle {
     font-size: 14px;
     letter-spacing: 3px;
   }

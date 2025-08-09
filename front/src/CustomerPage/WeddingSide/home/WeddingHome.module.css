@@ -82,9 +82,16 @@
 
 /* Wedding Collections Section */
 .weddingCollections {
-  padding: 80px 0;
+  padding-top: 60px;
   background-color: #fff9fb;
   font-family: 'Poppins', sans-serif;
+}
+
+.fullWidthContainer {
+  
+  max-width: 95%;
+  margin: 0 auto;
+  padding: 0 50px;
 }
 
 .collectionsHeader {
@@ -93,7 +100,7 @@
 }
 
 .collectionsTitle {
-  font-size: 36px;
+   font-size: 36px;
   color: #D51C5C;
   text-transform: uppercase;
   letter-spacing: 3px;
@@ -115,7 +122,7 @@
 }
 
 .headerDivider {
-  width: 80px;
+  width: 100px;
   height: 2px;
   background: linear-gradient(to right, #D51C5C, #EE2B4C);
   margin: 0 auto;
@@ -256,14 +263,23 @@
 
 /* Featured Products Section */
 .featuredProductsSection {
-  padding: 80px 0;
+  padding-top: 50px ;
+  
+}
+
+/* Custom wide container for Featured Products (1400px max width) */
+.wide1400Container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
 .sectionHeaderWithLink {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 3rem;
+  
 }
 
 .sectionHeaderWithLink .collectionsHeader {
@@ -311,20 +327,36 @@
 }
 
 /* Product Card Styles */
+/* Grid similar to Gigs */
+.productsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 25px;
+}
+
+@media (max-width: 1200px) {
+  .productsGrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media (max-width: 768px) {
+  .productsGrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+}
+@media (max-width: 480px) {
+  .productsGrid { grid-template-columns: 1fr; }
+}
+
 .productCard {
   position: relative;
   background: white;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  height: 100%;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  border: 1px solid #ffe6f2; /* match gigCard border */
 }
 
 .hoverEffect:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 40px rgba(213, 28, 92, 0.15);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(213, 28, 92, 0.15); /* match gigCard */
 }
 
 .wishlistBtn {

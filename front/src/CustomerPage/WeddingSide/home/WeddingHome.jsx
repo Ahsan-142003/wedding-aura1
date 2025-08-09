@@ -12,13 +12,66 @@ export const WeddingHome = () => {
   const [wishlist, setWishlist] = useState([]);
 
   const weddingCategories = [
-    { 
-      name: "Bridal Lehengas", 
-      subtitle: "Exquisite Designs", 
-      img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    {
+      name: "Bridal Lehengas",
+      subtitle: "Designer Lehengas",
+      img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
       items: "120+"
     },
-    // Add other categories...
+    {
+      name: "Sarees",
+      subtitle: "Traditional & Modern",
+      img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "90+"
+    },
+    {
+      name: "Groom Sherwanis",
+      subtitle: "Royal Sherwanis",
+      img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "80+"
+    },
+    {
+      name: "Bridal Jewelry",
+      subtitle: "Necklaces, Earrings & More",
+      img: "https://images.unsplash.com/photo-1519125323398-675f0ddb6308?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "200+"
+    },
+    {
+      name: "Footwear",
+      subtitle: "Heels & Juttis",
+      img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "70+"
+    },
+    {
+      name: "Clutches & Bags",
+      subtitle: "Wedding Accessories",
+      img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "40+"
+    },
+    {
+      name: "Wedding Gifts",
+      subtitle: "Unique Favors",
+      img: "https://images.unsplash.com/photo-1464983953574-0892a716854b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "60+"
+    },
+    {
+      name: "Wedding Decor Items",
+      subtitle: "Decorative Pieces",
+      img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "50+"
+    },
+    {
+      name: "Wedding Cakes",
+      subtitle: "Designer Cakes",
+      img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "25+"
+    },
+    {
+      name: "Wedding Invitations",
+      subtitle: "Creative Cards",
+      img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      items: "35+"
+    }
   ];
 
   const featuredItems = [
@@ -29,7 +82,7 @@ export const WeddingHome = () => {
       originalPrice: 1999,
       img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
       tag: "Bestseller",
-      rating: 4.9,
+      rating: 4.5,
       reviews: 142
     },
     // Add other products...
@@ -87,7 +140,7 @@ export const WeddingHome = () => {
 
       {/* Category Showcase */}
       <section className={styles.weddingCollections}>
-        <Container>
+        <Container fluid className={styles.fullWidthContainer}>
           <div className={styles.collectionsHeader}>
             <h2 className={styles.collectionsTitle}>Wedding Collections</h2>
             <h3 className={styles.collectionsSubtitle}>Everything for your perfect day</h3>
@@ -137,24 +190,20 @@ export const WeddingHome = () => {
 
       {/* Featured Products */}
       <section className={styles.featuredProductsSection}>
-        <Container>
+        <Container fluid className={styles.wide1400Container}>
           <div className={styles.sectionHeaderWithLink}>
             <div className={styles.collectionsHeader}>
               <h2 className={styles.collectionsTitle}>Featured Products</h2>
               <h3 className={styles.collectionsSubtitle}>Curated for your special day</h3>
               <div className={styles.headerDivider}></div>
             </div>
-            <Button variant="link" className={styles.viewAllLink}>View All</Button>
+            
           </div>
-          <Row>
+          <div className={styles.productsGrid}>
             {featuredItems.map((item) => (
-              <Col lg={3} md={6} key={item.id} className="mb-4">
-                <div className={`${styles.productCard} ${styles.hoverEffect}`}>
+              <div key={item.id} className={styles.productCard + ' ' + styles.hoverEffect}>
                   {/* Wishlist Button */}
-                  <button 
-                    className={`${styles.wishlistBtn} ${wishlist.includes(item.id) ? styles.activeWishlist : ''}`}
-                    onClick={() => toggleWishlist(item.id)}
-                  >
+                  <button className={`${styles.wishlistBtn} ${wishlist.includes(item.id) ? styles.activeWishlist : ''}`} onClick={() => toggleWishlist(item.id)}>
                     <FontAwesomeIcon icon={faHeart} />
                   </button>
                   
@@ -192,9 +241,9 @@ export const WeddingHome = () => {
                     
                     {/* Price Section */}
                     <div className={styles.priceWrapper}>
-                      <span className={styles.currentPrice}>${item.price.toFixed(2)}</span>
+                      <span className={styles.currentPrice}>Rs.{item.price}</span>
                       {item.originalPrice && (
-                        <span className={styles.originalPrice}>${item.originalPrice.toFixed(2)}</span>
+                        <span className={styles.originalPrice}>Rs.{item.originalPrice}</span>
                       )}
                       <div className={styles.discountBadge}>
                         {item.originalPrice && (
@@ -229,31 +278,13 @@ export const WeddingHome = () => {
                       </Button>
                     </div>
                   </div>
-                </div>
-              </Col>
+        </div>
             ))}
-          </Row>
+      </div>
         </Container>
       </section>
 
-      {/* Special Offer Banner */}
-      <section className={styles.specialOfferBanner}>
-        <Container>
-          <Row className="align-items-center">
-            <Col md={6}>
-              <h3 className={styles.offerTitle}>End of Season Sale</h3>
-              <p className={styles.offerText}>Up to 40% off premium collections</p>
-              <Button className={styles.offerButton}>Shop the Sale</Button>
-            </Col>
-            <Col md={6} className="text-center">
-              <div className={styles.discountCircle}>
-                <span className={styles.discountText}>Up to</span>
-                <span className={styles.discountAmount}>40% OFF</span>
-              </div>
-            </Col>
-          </Row>
-        </Container>
-      </section>
+      
 
       <WeddingFooter />
     </div>

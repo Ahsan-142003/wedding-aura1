@@ -5,18 +5,20 @@
   font-family: 'Poppins', sans-serif;
 }
 
-.gigsSection h1 {
+/* Updated to match WeddingHome collectionsTitle */
+.gigsMainTitle {
   font-size: 36px;
-  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+  font-weight: 700;
   background: linear-gradient(to right, #D51C5C, #EE2B4C);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  font-weight: 700;
 }
 
-
-.gigsSection h2
-{
+/* Updated to match WeddingHome collectionsSubtitle */
+.gigsSubTitle {
   font-size: 18px;
   color: #996888;
   letter-spacing: 5px;
@@ -24,15 +26,15 @@
   font-weight: 400;
   text-transform: uppercase;
   font-style: italic;
-
 }
 
+/* Divider aligned with WeddingHome headerDivider */
 .headerDivider {
   width: 80px;
-  height: 3px;
+  height: 2px;
   background: linear-gradient(to right, #D51C5C, #EE2B4C);
   margin: 0 auto 30px;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 .container {
@@ -194,7 +196,7 @@
   .gigImageWrapper {
     height: 240px;
   }
-  .gigsSection h2 {
+  .gigsSubTitle {
     font-size: 14px;
     letter-spacing: 3px;
   }

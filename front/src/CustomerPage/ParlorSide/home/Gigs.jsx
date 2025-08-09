@@ -53,8 +53,8 @@ const Gigs = () => {
 
   return (
     <section className={style.gigsSection}>
-      <h1>OUR LATEST SERVICES</h1>
-        <h2>Check Our Premium Beauty </h2>
+      <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
+        <h2 className={style.gigsSubTitle}>Check Our Premium Beauty </h2>
       <div className={style.headerDivider}></div>
       <div className={style.container}>
         <div className={style.gigsGrid}>

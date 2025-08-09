@@ -68,8 +68,8 @@ const ParlorServices = () => {
   return (
     <div className={style.servicesContainer1}>
       <div className={style.servicesHeader1}>
-        <h1>Our Services</h1>
-        <h2>Premium Beauty Treatments</h2>
+        <h1 className={style.servicesMainTitle}>Our Services</h1>
+        <h2 className={style.servicesSubTitle}>Premium Beauty Treatments</h2>
         <div className={style.headerDivider}></div>
       </div>
       
