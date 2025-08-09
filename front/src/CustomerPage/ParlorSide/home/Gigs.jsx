@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import style from './Gigs.module.css';
-import { FaMapMarkerAlt, FaStar, FaStarHalfAlt, FaRegStar, FaCalendarAlt } from 'react-icons/fa';
+import { FaStar, FaStarHalfAlt, FaRegStar, FaCalendarAlt, FaMapMarkerAlt } from 'react-icons/fa';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -27,6 +29,7 @@ const renderStars = (rating) => {
 const Gigs = () => {
   const navigate = useNavigate();
   const [gigsData, setGigsData] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
 
   useEffect(() => {
     const fetchGigs = async () => {
@@ -51,6 +54,21 @@ const Gigs = () => {
     navigate(`/appointment/${gig._id}`, { state: { gig } });
   };
 
+  const toggleWishlist = (id) => {
+    setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+  };
+
+  // Convert numeric rating to filled/empty star spans like WeddingHome
+  const renderSimpleStars = (ratingVal) => {
+    const starsArr = [];
+    for (let i = 1; i <= 5; i++) {
+      starsArr.push(
+        <span key={i} className={i <= Math.floor(ratingVal) ? style.filledStar : style.emptyStar}>★</span>
+      );
+    }
+    return starsArr;
+  };
+
   return (
     <section className={style.gigsSection}>
       <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
@@ -58,8 +76,19 @@ const Gigs = () => {
       <div className={style.headerDivider}></div>
       <div className={style.container}>
         <div className={style.productsGrid}>
-          {gigsData.map((gig, index) => (
-            <div className={style.productCard + ' ' + style.hoverEffect} key={index}>
+          {gigsData.map((gig) => (
+            <div key={gig._id} className={style.productCard + ' ' + style.hoverEffect}>
+              {/* Wishlist Button */}
+              <button
+                className={`${style.wishlistBtn} ${wishlist.includes(gig._id) ? style.activeWishlist : ''}`}
+                onClick={() => toggleWishlist(gig._id)}
+                type="button"
+              >
+                <FontAwesomeIcon icon={faHeart} />
+              </button>
+
+              {/* Removed product tag as requested */}
+
               <div className={style.productImageWrapper}>
                 <img src={getImageUrl(gig.image)} alt={gig.name} className={style.productImage} />
                 <div className={style.quickViewOverlay}>
@@ -68,20 +97,33 @@ const Gigs = () => {
                     className={style.quickViewBtn}
                     onClick={() => handleBookClick(gig)}
                   >
-                    <FaCalendarAlt style={{ marginRight: 6 }} /> Book Now
+                    <FontAwesomeIcon icon={faEye} /> Quick View
                   </button>
                 </div>
               </div>
               <div className={style.productInfo}>
                 <h4 className={style.productTitle}>{gig.name}</h4>
                 <div className={style.priceWrapper}>
-                  <span className={style.currentPrice}>Rs.{gig.price}</span>
-                  {gig.location && (
-                    <span className={style.discountBadge}>{gig.location}</span>
-                  )}
+                  {(() => {
+                    const original = 3000;
+                    const discountPercent = 20;
+                    const discounted = Math.round(original * (1 - discountPercent / 100));
+                    return (
+                      <>
+                        <span className={style.currentPrice}>Rs.{discounted}</span>
+                        <span className={style.originalPrice}>Rs.{original}</span>
+                        <div className={style.discountBadge}>{discountPercent}% OFF</div>
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className={style.ratingWrapper}>
-                  <div className={style.starRating}>{renderStars(gig.rating || 4.5)}</div>
+                  {gig.location && (
+                    <span className={style.locationInline}>
+                      <FaMapMarkerAlt className={style.locationIcon} /> {gig.location}
+                    </span>
+                  )}
+                  <div className={style.starRating}>{renderSimpleStars(gig.rating || 4.5)}</div>
                   <span className={style.reviewCount}>({gig.ratedBy || 120})</span>
                 </div>
                 <div className={style.cartBtnContainer}>
@@ -90,7 +132,7 @@ const Gigs = () => {
                     className={style.addToCartBtn}
                     onClick={() => handleBookClick(gig)}
                   >
-                    Book Appointment
+                    <FaCalendarAlt style={{ marginRight: 6 }} /> Book Appointment
                   </button>
                 </div>
               </div>

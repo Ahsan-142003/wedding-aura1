@@ -67,6 +67,46 @@
   gap: 25px;
 }
 
+/* New unified product grid/card styling */
+.productsGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:25px; }
+@media (max-width:1200px){ .productsGrid{ grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); } }
+@media (max-width:768px){ .productsGrid{ grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:20px;} }
+@media (max-width:480px){ .productsGrid{ grid-template-columns:1fr; } }
+
+.productCard { position:relative; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 5px 15px rgba(0,0,0,.08); transition:.3s ease; border:1px solid #ffe6f2; }
+.hoverEffect:hover { transform:translateY(-5px); box-shadow:0 15px 30px rgba(213,28,92,.15); }
+
+.productImageWrapper{ height:280px; position:relative; overflow:hidden; }
+.productImage{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+.productCard:hover .productImage{ transform:scale(1.05); }
+
+.quickViewOverlay{ position:absolute; bottom:0; left:0; width:100%; background:rgba(255,255,255,.9); padding:15px; transform:translateY(100%); transition:transform .4s ease; display:flex; justify-content:center; }
+.productCard:hover .quickViewOverlay{ transform:translateY(0); }
+.quickViewBtn{ font-size:12px; padding:8px 20px; border-radius:20px; font-weight:600; transition:.3s; border:none; background:#fff; }
+.quickViewBtn:hover{ background:#D51C5C; color:#fff; }
+
+.productInfo{ padding:20px; position:relative; text-align:left; }
+.productTitle{ font-size:16px; font-weight:600; margin-bottom:10px; color:#333; transition:color .3s; }
+.productCard:hover .productTitle{ color:#D51C5C; }
+
+.priceWrapper{ display:flex; align-items:center; flex-wrap:wrap; margin-bottom:12px; position:relative; }
+.currentPrice{ font-size:18px; font-weight:700; color:#D51C5C; margin-right:10px; }
+.originalPrice{ font-size:14px; color:#999; text-decoration:line-through; }
+.discountBadge{ background:#FFD700; color:#333; font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; margin-left:10px; }
+
+.ratingWrapper{ display:flex; align-items:center; margin-bottom:15px; }
+.locationInline{ display:flex; align-items:center; font-size:12px; color:#555; margin-right:8px; font-weight:500; }
+.starRating{ color:#FFD700; font-size:14px; letter-spacing:2px; }
+.filledStar{ color:#FFD700; }
+.emptyStar{ color:#DDD; }
+.reviewCount{ font-size:12px; color:#777; margin-left:5px; }
+
+.cartBtnContainer{ position:relative; overflow:hidden; border-radius:30px; }
+.addToCartBtn{ width:100%; background:linear-gradient(135deg,#D51C5C,#EE2B4C); border:none; padding:10px; font-size:14px; font-weight:600; color:#fff; transition:.4s; position:relative; overflow:hidden; border-radius:30px; }
+.addToCartBtn:hover{ background:linear-gradient(135deg,#EE2B4C,#D51C5C); }
+.addToCartBtn::after{ content:""; position:absolute; top:-100%; left:-100%; width:100%; height:100%; background:rgba(255,255,255,0.2); transform:rotate(45deg); transition:.6s; }
+.addToCartBtn:hover::after{ left:100%; top:100%; }
+
 .gigCard {
   background: white;
   border-radius: 12px;

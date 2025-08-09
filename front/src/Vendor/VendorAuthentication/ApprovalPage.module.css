@@ -1,57 +1,109 @@
-.container {
-  max-width: 900px;
+/* Base Styles */
+.approvalContainer {
+  max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #2d3748;
+  background-color: #f8fafc;
 }
 
-.header {
-  margin-bottom: 2rem;
-  text-align: center;
+/* Header Styles */
+.approvalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.header h1 {
-  font-size: 2rem;
-  color: #2c3e50;
+.headerContent {
+  flex: 1;
+}
+
+.headerTitle {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1a202c;
   margin-bottom: 0.5rem;
 }
 
-.subtitle {
-  color: #7f8c8d;
+.headerSubtitle {
   font-size: 1rem;
+  color: #718096;
+  font-weight: 400;
 }
 
-.card {
+/* Status Badge */
+.statusBadge {
+  padding: 0.5rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.statusText {
+  color: white;
+}
+
+.statusPending {
+  background: linear-gradient(135deg, #f6ad55, #f6871f);
+}
+
+.statusApproved {
+  background: linear-gradient(135deg, #68d391, #38a169);
+}
+
+.statusRejected {
+  background: linear-gradient(135deg, #fc8181, #e53e3e);
+}
+
+/* Card Styles */
+.detailCard {
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  margin-bottom: 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  margin-bottom: 2rem;
   overflow: hidden;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card:hover {
+.detailCard:hover {
   transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
 .cardHeader {
   display: flex;
   align-items: center;
-  padding: 1rem 1.5rem;
-  background: #f8f9fa;
-  border-bottom: 1px solid #e9ecef;
+  padding: 1.25rem 1.5rem;
+  background-color: #f7fafc;
+  border-bottom: 1px solid #edf2f7;
 }
 
-.cardHeader i {
-  font-size: 1.2rem;
-  margin-right: 0.75rem;
-  color: #3498db;
+.cardIcon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4299e1, #3182ce);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1rem;
+  color: white;
+  font-size: 1.1rem;
 }
 
-.cardHeader h2 {
+.cardTitle {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #2c3e50;
+  color: #2d3748;
   margin: 0;
 }
 
@@ -59,65 +111,208 @@
   padding: 1.5rem;
 }
 
-
-
-.statusRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
+/* Detail Grid Layout */
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
-.statusPending {
-  color: #fff;
-  background: linear-gradient(90deg, #ff9800 60%, #ffb74d 100%);
-  font-weight: bold;
-  font-size: 1.15em;
-  letter-spacing: 1px;
-  padding: 6px 28px;
-  border-radius: 20px;
-  box-shadow: 0 2px 8px rgba(255,152,0,0.10);
-  border: none;
-  display: inline-block;
-  text-align: right;
-  margin-left: 16px;
+.detailItem {
+  margin-bottom: 0.5rem;
 }
- 
+
+.detailLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #718096;
+  margin-bottom: 0.25rem;
+}
 
 .detailValue {
-  color: #2c3e50;
-  flex: 1;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #2d3748;
+  line-height: 1.5;
 }
 
-.imageRow {
-  display: flex;
+.detailDescription {
+  font-size: 1rem;
+  color: #4a5568;
+  line-height: 1.6;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+  border-radius: 0.5rem;
+  border-left: 3px solid #4299e1;
+}
+
+/* Document Styles */
+.documentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 2rem;
   margin-top: 1.5rem;
 }
 
-.imageContainer {
-  flex: 1;
+.documentItem {
+  margin-bottom: 1.5rem;
+}
+
+.documentLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #718096;
+  margin-bottom: 0.5rem;
+}
+
+.documentImageWrapper {
+  position: relative;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease;
+}
+
+.documentImageWrapper:hover {
+  transform: translateY(-2px);
 }
 
 .documentImage {
   width: 100%;
-  max-width: 300px;
-  border-radius: 6px;
-  border: 1px solid #e0e0e0;
-  margin-top: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  height: auto;
+  display: block;
 }
 
+/* Payment receipt image size reduction */
+.paymentReceiptWrapper .documentImage {
+  max-width: 240px;
+  height: auto;
+}
+
+/* Center the smaller receipt */
+.paymentReceiptWrapper {
+  display: inline-block;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.zoomButton {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: none;
+  color: #4299e1;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.zoomButton:hover {
+  background-color: #4299e1;
+  color: white;
+  transform: scale(1.1);
+}
+
+/* Image Zoom Modal */
+.imageModalOverlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 2rem;
+}
+.imageModalContent {
+  background: #fff;
+  border-radius: 12px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+.modalCloseBtn {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: #edf2f7;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#2d3748;
+  transition: background .2s;
+}
+.modalCloseBtn:hover { background:#e2e8f0; }
+.imageModalImage {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background:#000;
+}
+.imageModalCaption {
+  padding: .75rem 1rem 1rem;
+  font-size: .9rem;
+  color:#4a5568;
+  text-align:center;
+  background:#fff;
+}
+
+
+/* Responsive Styles */
 @media (max-width: 768px) {
-  .imageRow {
+  .approvalHeader {
     flex-direction: column;
+    align-items: flex-start;
     gap: 1rem;
   }
   
-  .detailRow {
-    flex-direction: column;
+  .statusBadge {
+    align-self: flex-start;
   }
   
-  .detailLabel {
-    margin-bottom: 0.25rem;
+  
+  .documentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .approvalContainer {
+    padding: 1rem;
+  }
+  
+  .cardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .cardIcon {
+    margin-right: 0;
+    margin-bottom: 0.5rem;
   }
 }

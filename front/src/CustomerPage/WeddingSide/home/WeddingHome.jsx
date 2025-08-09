@@ -6,6 +6,7 @@ import WeddingFooter from './WeddingFooter';
 import styles from './WeddingHome.module.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { FaMapMarkerAlt } from 'react-icons/fa';
 
 export const WeddingHome = () => {
   const scrollRef = useRef(null);
@@ -100,8 +101,7 @@ export const WeddingHome = () => {
       title: "Velvet Sherwani (Maroon)",
       price: 899,
       originalPrice: 1099,
-      img: "https://images.unsplash.com/photo-1607346256330-dee7af15f7d5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      tag: "New",
+      img: "https://images.unsplash.com/photo-1604014237800-1c9102c219da?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
       rating: 4.3,
       reviews: 56
     },
@@ -306,13 +306,7 @@ export const WeddingHome = () => {
                     <FontAwesomeIcon icon={faHeart} />
                   </button>
                   
-                  {/* Product Tag */}
-                  {item.tag && (
-                    <div className={styles.productTag}>
-                      <span>{item.tag}</span>
-                      <div className={styles.tagTriangle}></div>
-                    </div>
-                  )}
+                  {/* Removed product tag as requested */}
                   
                   {/* Product Image */}
                   <div className={styles.productImageWrapper}>
@@ -351,12 +345,15 @@ export const WeddingHome = () => {
                       </div>
                     </div>
                     
-                    {/* Rating */}
+                    {/* Location + Rating */}
                     <div className={styles.ratingWrapper}>
+                      <span className={styles.locationInline}>
+                        <FaMapMarkerAlt className={styles.locationIcon} /> Taxila
+                      </span>
                       <div className={styles.starRating}>
                         {[...Array(5)].map((_, i) => (
-                          <span 
-                            key={i} 
+                          <span
+                            key={i}
                             className={i < Math.floor(item.rating) ? styles.filledStar : styles.emptyStar}
                           >
                             ★
