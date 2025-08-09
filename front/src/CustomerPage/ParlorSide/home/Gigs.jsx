@@ -54,31 +54,44 @@ const Gigs = () => {
   return (
     <section className={style.gigsSection}>
       <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
-        <h2 className={style.gigsSubTitle}>Check Our Premium Beauty </h2>
+      <h2 className={style.gigsSubTitle}>Check Our Premium Beauty</h2>
       <div className={style.headerDivider}></div>
       <div className={style.container}>
-        <div className={style.gigsGrid}>
+        <div className={style.productsGrid}>
           {gigsData.map((gig, index) => (
-            <div className={style.gigCard} key={index}>
-              <div className={style.gigImageWrapper}>
-                <img src={getImageUrl(gig.image)} alt={gig.name} className={style.gigImage} />
-                <div className={style.hoverOverlay} onClick={() => handleBookClick(gig)}>
-                  <FaCalendarAlt className={style.overlayIcon} />
-                  <span className={style.overlayText}>Book Now</span>
+            <div className={style.productCard + ' ' + style.hoverEffect} key={index}>
+              <div className={style.productImageWrapper}>
+                <img src={getImageUrl(gig.image)} alt={gig.name} className={style.productImage} />
+                <div className={style.quickViewOverlay}>
+                  <button
+                    type="button"
+                    className={style.quickViewBtn}
+                    onClick={() => handleBookClick(gig)}
+                  >
+                    <FaCalendarAlt style={{ marginRight: 6 }} /> Book Now
+                  </button>
                 </div>
               </div>
-
-              <div className={style.gigDetails}>
-                <h3 className={style.serviceName}>{gig.name}</h3>
-                <p className={style.priceLocation}>
-                  <span className={style.price}>Rs {gig.price}</span>
-                  <span className={style.separator}> | </span>
-                  <FaMapMarkerAlt className={style.locationIcon} />
-                  <span>{gig.location}</span>
-                </p>
-                <div className={style.ratingContainer}>
-                  {renderStars(gig.rating || 4.5)}
-                  <span className={style.ratingCount}>({gig.ratedBy || 120})</span>
+              <div className={style.productInfo}>
+                <h4 className={style.productTitle}>{gig.name}</h4>
+                <div className={style.priceWrapper}>
+                  <span className={style.currentPrice}>Rs.{gig.price}</span>
+                  {gig.location && (
+                    <span className={style.discountBadge}>{gig.location}</span>
+                  )}
+                </div>
+                <div className={style.ratingWrapper}>
+                  <div className={style.starRating}>{renderStars(gig.rating || 4.5)}</div>
+                  <span className={style.reviewCount}>({gig.ratedBy || 120})</span>
+                </div>
+                <div className={style.cartBtnContainer}>
+                  <button
+                    type="button"
+                    className={style.addToCartBtn}
+                    onClick={() => handleBookClick(gig)}
+                  >
+                    Book Appointment
+                  </button>
                 </div>
               </div>
             </div>
