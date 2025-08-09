@@ -85,7 +85,106 @@ export const WeddingHome = () => {
       rating: 4.5,
       reviews: 142
     },
-    // Add other products...
+    {
+      id: 2,
+      title: "Kundan Bridal Necklace Set",
+      price: 249,
+      originalPrice: 329,
+      img: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Trending",
+      rating: 4.7,
+      reviews: 98
+    },
+    {
+      id: 3,
+      title: "Velvet Sherwani (Maroon)",
+      price: 899,
+      originalPrice: 1099,
+      img: "https://images.unsplash.com/photo-1607346256330-dee7af15f7d5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "New",
+      rating: 4.3,
+      reviews: 56
+    },
+    {
+      id: 4,
+      title: "Designer Bridal Heels",
+      price: 119,
+      originalPrice: 169,
+      img: "https://images.unsplash.com/photo-1514986888952-8cd320577b68?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Hot",
+      rating: 4.6,
+      reviews: 210
+    },
+    {
+      id: 5,
+      title: "Gold Embellished Clutch",
+      price: 75,
+      originalPrice: 99,
+      img: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Limited",
+      rating: 4.4,
+      reviews: 47
+    },
+    {
+      id: 6,
+      title: "Wedding Stage Decor Set",
+      price: 1299,
+      originalPrice: 1499,
+      img: "https://images.unsplash.com/photo-1604014237800-1c9102c219da?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Premium",
+      rating: 4.8,
+      reviews: 33
+    },
+    {
+      id: 7,
+      title: "Royal Groom Jutti",
+      price: 89,
+      originalPrice: 129,
+      img: "https://images.unsplash.com/photo-1600185365807-2a4e7b60d5c8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Offer",
+      rating: 4.2,
+      reviews: 62
+    },
+    {
+      id: 8,
+      title: "Floral Wedding Invitation Pack",
+      price: 49,
+      originalPrice: 69,
+      img: "https://images.unsplash.com/photo-1589212850457-cfea3639f371?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Popular",
+      rating: 4.5,
+      reviews: 88
+    },
+    {
+      id: 9,
+      title: "Tiered Fondant Wedding Cake",
+      price: 499,
+      originalPrice: 579,
+      img: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Chef Special",
+      rating: 4.9,
+      reviews: 41
+    },
+    {
+      id: 10,
+      title: "Bridal Makeup Full Kit",
+      price: 349,
+      originalPrice: 429,
+      img: "https://images.unsplash.com/photo-1602161088343-d6449be01269?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Bundle",
+      rating: 4.6,
+      reviews: 75
+    },
+    {
+      id: 11,
+      title: "Crystal Maang Tikka Set",
+      price: 59,
+      originalPrice: 85,
+      img: "https://images.unsplash.com/photo-1600185366000-3a2b5a77d7c9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+      tag: "Trending",
+      rating: 4.3,
+      reviews: 52
+    }
   ];
 
   const scrollLeft = () => {
@@ -284,8 +383,8 @@ export const WeddingHome = () => {
         </Container>
       </section>
 
-      
-
+            <br />
+            <br />
       <WeddingFooter />
     </div>
   );
