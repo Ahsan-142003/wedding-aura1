@@ -350,6 +350,7 @@ export const WeddingHome = () => {
                       <span className={styles.locationInline}>
                         <FaMapMarkerAlt className={styles.locationIcon} /> Taxila
                       </span>
+                      <span className={styles.inlineDivider}></span>
                       <div className={styles.starRating}>
                         {[...Array(5)].map((_, i) => (
                           <span

@@ -68,6 +68,8 @@
   box-shadow: 0 5px 15px rgba(0,0,0,0.08);
   transition: all 0.3s ease;
   border: 1px solid #ffe6f2;
+  display:flex;              /* make vertical layout */
+  flex-direction:column;      /* image + info stack */
 }
 .wishlistBtn {
   position: absolute;
@@ -107,7 +109,7 @@
 .quickViewBtn { font-size:12px; padding:8px 20px; border-radius:20px; font-weight:600; transition:all .3s; border:none; background:#fff; }
 .quickViewBtn:hover { background:#D51C5C; color:#fff; }
 
-.productInfo { padding:20px; position:relative; text-align:left; }
+.productInfo { padding:20px; position:relative; text-align:left; flex:1; display:flex; flex-direction:column; }
 .productTitle { font-size:16px; font-weight:600; margin-bottom:10px; color:#333; transition:color .3s; }
 .productCard:hover .productTitle { color:#D51C5C; }
 
@@ -122,9 +124,10 @@
 .emptyStar { color:#DDD; }
 .reviewCount { font-size:12px; color:#777; margin-left:5px; }
 .locationInline { display:flex; align-items:center; font-size:12px; color:#555; margin-right:8px; font-weight:500; }
+.inlineDivider { display:inline-block; width:1px; height:14px; background:#d0d0d0; margin:0 8px 0 4px; }
 .locationIcon { color:#EE2B4C; margin-right:4px; font-size:12px; }
 
-.cartBtnContainer { position:relative; overflow:hidden; border-radius:30px; }
+.cartBtnContainer { position:relative; overflow:hidden; border-radius:30px; margin-top:auto; }
 .addToCartBtn { width:100%; background:linear-gradient(135deg,#D51C5C,#EE2B4C); border:none; padding:10px; font-size:14px; font-weight:600; color:#fff; transition:all .4s; position:relative; overflow:hidden; border-radius:30px; }
 .addToCartBtn:hover { background:linear-gradient(135deg,#EE2B4C,#D51C5C); }
 .addToCartBtn::after { content:""; position:absolute; top:-100%; left:-100%; width:100%; height:100%; background:rgba(255,255,255,0.2); transform:rotate(45deg); transition:all .6s; }
