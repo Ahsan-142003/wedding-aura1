@@ -115,9 +115,9 @@ function App() {
           <Route path="/wedding/dashboard" element={<WeddingDashboard />} />
           <Route path='/wedding/orders' element={<Orders />} />
           <Route path='/wedding/products' element={<MyProducts />} />
-          <Route path='/wedding/add-product' element={<AddProducts />} />
-          <Route path='/wedding/edit-product/:productId' element={<EditProducts />} />
-          <Route path='/wedding/view-product/:id' element={<ViewProducts />} />
+          <Route path='/add-product' element={<AddProducts />} />
+          <Route path='/edit-product/:productId' element={<EditProducts />} />
+          <Route path='/view-product/:id' element={<ViewProducts />} />
 
 
 

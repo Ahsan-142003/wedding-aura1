@@ -154,7 +154,7 @@ const MyProducts = () => {
           
           <div className={styles.userInfo}>
             <img src="https://i.pravatar.cc/40" alt="Parlor Owner" className={styles.userAvatar} />
-            <span className={styles.userName}>Parlor Owner</span>
+            <span className={styles.userName}>Wedding Vendor</span>
           </div>
         </div>
 

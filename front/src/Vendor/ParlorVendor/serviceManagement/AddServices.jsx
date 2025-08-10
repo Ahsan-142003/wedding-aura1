@@ -56,6 +56,28 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
+  
+  const removeGalleryImage = (index) => {
+    // revoke the specific preview URL
+    const url = galleryPreviewUrls[index];
+    if (url) URL.revokeObjectURL(url);
+    const updatedPreviews = galleryPreviewUrls.filter((_, i) => i !== index);
+    const updatedFiles = Array.from(newService.gallery).filter((_, i) => i !== index);
+    setGalleryPreviewUrls(updatedPreviews);
+    setNewService(prev => ({ ...prev, gallery: updatedFiles, galleryCount: updatedFiles.length }));
+  };
+  
+  const removeCoverImage = () => {
+    if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    setImagePreviewUrl(null);
+    setNewService(prev => ({ ...prev, image: null, imageName: '' }));
+  };
+
+  const clearGallery = () => {
+    galleryPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+    setGalleryPreviewUrls([]);
+    setNewService(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -371,6 +393,14 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
               {imagePreviewUrl && (
                 <div className={style.imagePreview}>
                   <img src={imagePreviewUrl} alt="Cover Preview" />
+                  <button
+                    type="button"
+                    className={style.removeImageBtn}
+                    onClick={removeCoverImage}
+                    title="Remove cover image"
+                  >
+                    <FaTrash />
+                  </button>
                 </div>
               )}
             </div>
@@ -399,9 +429,26 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 <div className={style.galleryPreview}>
                   {Array.from(newService.gallery).map((file, index) => (
                     <div key={index} className={style.galleryImage}>
-                      <img src={URL.createObjectURL(file)} alt={`gallery-${index}`} />
+                      <img src={galleryPreviewUrls[index]} alt={`gallery-${index}`} />
+                      <button
+                        type="button"
+                        className={style.galleryDeleteBtn}
+                        onClick={() => removeGalleryImage(index)}
+                        title="Delete image"
+                      >
+                        <FaTrash />
+                      </button>
                     </div>
                   ))}
+                  <div className={style.galleryActionsRow}>
+                    <button
+                      type="button"
+                      className={style.clearGalleryBtn}
+                      onClick={clearGallery}
+                    >
+                      <FaTrash /> Remove All
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
