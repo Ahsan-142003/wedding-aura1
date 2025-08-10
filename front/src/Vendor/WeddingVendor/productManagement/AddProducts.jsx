@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash, FaCalendarAlt } from 'react-icons/fa';
 
-import style from './AddServices.module.css';
+import style from './AddProducts.module.css';
 import Sidebar from '../sidebar/Sidebar';
 
 const daysOfWeek = [
@@ -16,7 +16,7 @@ const daysOfWeek = [
   { id: 'sun', name: 'Sunday' }
 ];
 
-const AddServices = ({ onServiceAdded = () => {} }) => {
+const AddProducts = ({ onServiceAdded = () => {} }) => {
   const navigate = useNavigate();
   const today = new Date().toISOString().split('T')[0];
 
@@ -232,11 +232,11 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
 
       <div className={style.mainContent}>
         <div className={style.header}>
-          <button onClick={() => navigate('/parlor/services')} className={style.backButton}>
-            <FaArrowLeft className={style.backIcon} /> Back to My Services
+          <button onClick={() => navigate('/wedding/products')} className={style.backButton}>
+            <FaArrowLeft className={style.backIcon} /> Back to My Products
           </button>
           <h1 className={style.heading}>
-            <FaPlus className={style.headingIcon} /> Add New Service
+            <FaPlus className={style.headingIcon} /> Add New Product
           </h1>
         </div>
 
@@ -551,4 +551,4 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
   );
 };
 
-export default AddServices;
+export default AddProducts;

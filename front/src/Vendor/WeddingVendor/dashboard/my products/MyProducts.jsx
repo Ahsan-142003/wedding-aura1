@@ -10,7 +10,7 @@ import
   FiCalendar
 } from 'react-icons/fi';
 
-import styles from './MyService.module.css';
+import styles from './MyProducts.module.css';
 
 const getImageUrl = (path) => {
   if (!path) return '';
@@ -18,7 +18,7 @@ const getImageUrl = (path) => {
   return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
 };
 
-const MyService = () => {
+const MyProducts = () => {
   const [services, setServices] = useState([]);
   const [filteredServices, setFilteredServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -422,4 +422,4 @@ const MyService = () => {
   );
 };
 
-export default MyService;
+export default MyProducts;

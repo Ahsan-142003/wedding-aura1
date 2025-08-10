@@ -3,7 +3,7 @@ import axios from 'axios';
 import { FiArrowLeft, FiUpload, FiPlus, FiTrash2, FiClock, FiMapPin, FiDollarSign, FiEdit, FiCalendar } from 'react-icons/fi';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
-import styles from './EditService.module.css';
+import styles from './EditProducts.module.css';
 
 const daysOfWeek = [
   { id: 'mon', name: 'Monday' },
@@ -21,7 +21,7 @@ const getImageUrl = (path) => {
   return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
 };
 
-const EditService = () => {
+const EditProducts = () => {
   const { serviceId } = useParams();
   const navigate = useNavigate();
 
@@ -539,4 +539,4 @@ const EditService = () => {
   );
 };
 
-export default EditService;
+export default EditProducts;

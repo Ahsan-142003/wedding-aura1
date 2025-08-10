@@ -16,7 +16,7 @@ import {
 } from 'react-icons/fa';
 
 import Sidebar from '../sidebar/Sidebar';
-import styles from './ViewService.module.css';
+import styles from './ViewProducts.module.css';
 
 const daysMap = {
   mon: 'Monday',
@@ -34,7 +34,7 @@ const getImageUrl = (path) => {
   return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
 };
 
-const ViewService = () => {
+const ViewProducts = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -292,4 +292,4 @@ const ViewService = () => {
   );
 };
 
-export default ViewService;
+export default ViewProducts;

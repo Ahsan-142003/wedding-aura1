@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from '../sidebar/Sidebar';
-import style from './ParlorDashboard.module.css';
+import style from './WeddingDashboard.module.css';
 
 const ParlorDashboard = () => {
   const [serviceCount, setServiceCount] = useState(0);

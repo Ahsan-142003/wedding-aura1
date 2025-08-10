@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import styles from './CheckoutPage.module.css';
+import styles from './Orders.module.css';
 import Sidebar from '../../sidebar/Sidebar';
 import { 
   FaCheck, 
@@ -12,9 +12,38 @@ import {
   FaFilter
 } from 'react-icons/fa';
 
-const CheckoutPage = () => {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+const Orders = () => {
+  // Dummy static data (backend removed)
+  const dummyData = [
+    {
+      _id: '1', customerName: 'Ayesha Khan', customerPhone: '03001234567', customerEmail: 'ayesha@example.com',
+      serviceName: 'Bridal Makeup Deluxe', serviceId: 'svc1', serviceCategory: 'Bridal Makeup',
+      date: new Date().toISOString().split('T')[0], timeSlot: '10:00 AM - 11:30 AM', price: 15000, status: 'Pending'
+    },
+    {
+      _id: '2', customerName: 'Sara Malik', customerPhone: '03017654321', customerEmail: 'sara@example.com',
+      serviceName: 'Henna Art Full Hands', serviceId: 'svc2', serviceCategory: 'Henna',
+      date: new Date(Date.now()+86400000).toISOString().split('T')[0], timeSlot: '02:00 PM - 03:00 PM', price: 5000, status: 'Confirmed'
+    },
+    {
+      _id: '3', customerName: 'Usman Tariq', customerPhone: '03111234567', customerEmail: 'usman@example.com',
+      serviceName: 'Groom Makeup Basic', serviceId: 'svc3', serviceCategory: 'Groom Makeup',
+      date: new Date(Date.now()+2*86400000).toISOString().split('T')[0], timeSlot: '04:00 PM - 05:00 PM', price: 7000, status: 'Cancelled'
+    },
+    {
+      _id: '4', customerName: 'Hina Ali', customerPhone: '03219876543', customerEmail: 'hina@example.com',
+      serviceName: 'Facial Glow Treatment', serviceId: 'svc4', serviceCategory: 'Facial',
+      date: new Date().toISOString().split('T')[0], timeSlot: '12:00 PM - 01:00 PM', price: 4000, status: 'Pending'
+    },
+    {
+      _id: '5', customerName: 'Bilal Ahmed', customerPhone: '03335551234', customerEmail: 'bilal@example.com',
+      serviceName: 'Hair Treatment Keratin', serviceId: 'svc5', serviceCategory: 'Hair Treatment',
+      date: new Date(Date.now()+3*86400000).toISOString().split('T')[0], timeSlot: '11:00 AM - 12:30 PM', price: 9000, status: 'Pending'
+    }
+  ];
+
+  const [bookings, setBookings] = useState(dummyData);
+  const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('all');
   const [updatingId, setUpdatingId] = useState(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -36,63 +65,29 @@ const CheckoutPage = () => {
   ];
   const navigate = useNavigate();
 
+  // On mount we could clone dummy data (simulate fetch delay if desired)
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const bookingsRes = await fetch('http://localhost:5000/api/bookings');
-        const bookingsData = await bookingsRes.json();
-        setBookings(bookingsData);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        setLoading(false);
-      }
-    };
-    fetchData();
+    // Optional simulated loading
+    // setLoading(true);
+    // setTimeout(()=> setLoading(false), 400);
   }, []);
 
-  const refreshData = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('http://localhost:5000/api/bookings');
-      const data = await response.json();
-      setBookings(data);
-    } catch (error) {
-      console.error('Error refreshing data:', error);
-    } finally {
-      setLoading(false);
-    }
+  const refreshData = () => {
+    // Shuffle / rotate statuses locally to mimic refresh
+    setBookings(prev => prev.map(b => {
+      const cycle = ['Pending','Confirmed','Cancelled'];
+      if (b.status === 'Pending') return { ...b }; // leave as-is sometimes
+      return { ...b, status: b.status }; // noop (could randomize)
+    }));
   };
 
-  const handleStatusUpdate = async (bookingId, newStatus) => {
+  const handleStatusUpdate = (bookingId, newStatus) => {
     setUpdatingId(bookingId);
-    try {
-      const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/status`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus })
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Failed to update status:', errorData.message);
-        alert(`Failed to update status: ${errorData.message}`);
-        return;
-      }
-
-      const updatedData = await response.json();
-      setBookings(bookings.map(booking => 
-        booking._id === bookingId ? updatedData.booking : booking
-      ));
-    } catch (error) {
-      console.error('Error updating status:', error);
-      alert('Network error while updating status');
-    } finally {
+    setTimeout(() => {
+      setBookings(prev => prev.map(b => b._id === bookingId ? { ...b, status: newStatus } : b));
       setUpdatingId(null);
       setShowConfirmDialog(false);
-    }
+    }, 400); // simulate delay
   };
 
   const initiateStatusChange = (bookingId, action) => {
@@ -446,4 +441,4 @@ const CheckoutPage = () => {
   );
 };
 
-export default CheckoutPage;
+export default Orders;

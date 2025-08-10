@@ -38,6 +38,17 @@ import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
 
 
+
+import WeddingDashboard from './Vendor/WeddingVendor/dashboard/WeddingDashboard';
+import MyProducts from './Vendor/WeddingVendor/dashboard/my products/MyProducts';
+import Orders from './Vendor/WeddingVendor/dashboard/orders/Orders';
+import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
+import EditProducts from './Vendor/WeddingVendor/productManagement/EditProducts';
+import ViewProducts from './Vendor/WeddingVendor/productManagement/ViewProducts';
+
+
+
+
 import VendorLogin from './Vendor/VendorAuthentication/VendorLogin';
 import VendorSignup from './Vendor/VendorAuthentication/VendorSignup';
 import Otp from './Vendor/VendorAuthentication/Otp';
@@ -100,7 +111,16 @@ function App() {
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />
 
-          {/* Wedding Dashboard Routes */}  
+          {/* Wedding Dashboard Routes */} 
+          <Route path="/wedding/dashboard" element={<WeddingDashboard />} />
+          <Route path='/wedding/orders' element={<Orders />} />
+          <Route path='/wedding/products' element={<MyProducts />} />
+          <Route path='/wedding/add-product' element={<AddProducts />} />
+          <Route path='/wedding/edit-product/:productId' element={<EditProducts />} />
+          <Route path='/wedding/view-product/:id' element={<ViewProducts />} />
+
+
+
 
 
 
@@ -119,10 +139,12 @@ function App() {
 
 
           { /* Admin Routes */}
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/vendors" element={<VendorRequests />} />
-        <Route path="/admin/all-vendors" element={<AllVendors />} />
-        {/* <Route path="/admin/revenue" element={<RevenueReport />} /> */}
+          {/* Admin Dashboard with Nested Routes */}
+          <Route path="/admin/dashboard" element={<AdminDashboard />}>
+              <Route path="vendors" element={<VendorRequests />} />
+              <Route path="all-vendors" element={<AllVendors />} />
+            {/* <Route path="revenue" element={<RevenueReport />} /> */}
+          </Route>
 
 {/* <Route path="/admin/sidebar" element={<AdminSidebar />} /> */}
 
