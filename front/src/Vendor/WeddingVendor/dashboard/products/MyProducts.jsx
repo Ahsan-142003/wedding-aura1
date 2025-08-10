@@ -141,7 +141,7 @@ const MyProducts = () => {
       <main className={styles.mainContent}>
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <h2>My Services</h2>
+            <h2>My Products</h2>
             <button 
               className={styles.refreshBtn}
               onClick={fetchServices}
@@ -161,10 +161,10 @@ const MyProducts = () => {
         <div className={styles.filters}>
           <button 
             className={styles.addBtn} 
-            onClick={() => navigate('/add-service')}
+            onClick={() => navigate('/add-product')}
           >
             <FiPlus className={styles.btnIcon} />
-            Add Service
+            Add Product
           </button>
           
           <div className={styles.filterGroup}>

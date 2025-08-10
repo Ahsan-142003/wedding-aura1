@@ -19,7 +19,7 @@ const WeddingDashboard = () => {
 
         <div className={style.cards}>
           <div className={style.card}><h3>Orders</h3><p>2</p></div>
-          <div className={style.card}><h3>Products Listed</h3><p>4</p></div>
+          <div className={style.card}><h3>Products </h3><p>4</p></div>
           <div className={style.card}><h3>Clients</h3><p>4</p></div>
           <div className={style.card}><h3>Est. Revenue</h3><p>Rs. 3</p></div>
         </div>
