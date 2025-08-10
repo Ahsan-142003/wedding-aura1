@@ -31,7 +31,7 @@ import {UpdateProfile} from './CustomerPage/ParlorSide/profile/UpdateProfile';
 
 
 import ParlorDashboard from './Vendor/ParlorVendor/dashboard/ParlorDasboard';
-import MyService  from './Vendor/ParlorVendor/dashboard/my services/MyService';
+import MyService  from './Vendor/ParlorVendor/dashboard/services/MyService';
 import AppointmentPage from './Vendor/ParlorVendor/dashboard/appointments/AppointmentPage';
 import AddServices from './Vendor/ParlorVendor/serviceManagement/AddServices';
 import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
@@ -40,7 +40,7 @@ import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
 
 
 import WeddingDashboard from './Vendor/WeddingVendor/dashboard/WeddingDashboard';
-import MyProducts from './Vendor/WeddingVendor/dashboard/my products/MyProducts';
+import MyProducts from './Vendor/WeddingVendor/dashboard/products/MyProducts';
 import Orders from './Vendor/WeddingVendor/dashboard/orders/Orders';
 import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
 import EditProducts from './Vendor/WeddingVendor/productManagement/EditProducts';

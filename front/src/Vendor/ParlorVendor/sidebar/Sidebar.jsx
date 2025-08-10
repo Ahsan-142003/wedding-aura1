@@ -10,7 +10,7 @@ const Sidebar = () => {
 
       <nav className={styles.navLinks}>
         <Link to="/parlor/dashboard" className={styles.link}>Dashboard</Link>
-        <Link to="/parlor/services" className={styles.link}>Our Services</Link>
+        <Link to="/parlor/services" className={styles.link}>Services</Link>
         <Link to="/parlor/appointments" className={styles.link}>Appointments</Link>
         <Link to="/clients" className={styles.link}>Clients</Link>
         <Link to="/revenue" className={styles.link}>Revenue</Link>
