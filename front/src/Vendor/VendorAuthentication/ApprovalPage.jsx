@@ -7,6 +7,18 @@ const ApprovalPage = ({ vendor, savedImages }) => {
   const [zoomSrc, setZoomSrc] = useState('');
   const [zoomAlt, setZoomAlt] = useState('');
 
+  // One-time auto refresh on first arrival to ensure latest images/data
+  useEffect(() => {
+    const key = 'approvalReloaded:' + (vendor?.email || 'default');
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      // Small timeout so React initial paint completes (avoids flashing)
+      setTimeout(() => {
+        window.location.reload();
+      }, 50);
+    }
+  }, [vendor?.email]);
+
   const openZoom = (src, alt) => {
     setZoomSrc(src);
     setZoomAlt(alt);
@@ -31,6 +43,13 @@ const ApprovalPage = ({ vendor, savedImages }) => {
     Pending: styles.statusPending,
     Approved: styles.statusApproved,
     Rejected: styles.statusRejected
+  };
+
+  // Helper to build correct image src (savedImages may already hold full URL)
+  const buildSrc = (val, folder) => {
+    if (!val) return '';
+    if (val.startsWith('http://') || val.startsWith('https://')) return val;
+    return `http://localhost:5000/uploads/${folder}/${val}`;
   };
 
   return (
@@ -106,15 +125,16 @@ const ApprovalPage = ({ vendor, savedImages }) => {
                 <label className={styles.documentLabel}>CNIC Front</label>
                 {savedImages?.cnicFront && (
                   <div className={styles.documentImageWrapper + ' ' + styles.paymentReceiptWrapper}>
-                    <img 
-                      src={`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicFront}`}
+                    <img
+                      src={buildSrc(savedImages.cnicFront,'vendorProfiles')}
                       alt="CNIC Front"
                       className={styles.documentImage}
+                      onError={(e)=>{ if(!savedImages.cnicFront.startsWith('http')) e.currentTarget.src = buildSrc(savedImages.cnicFront,'vendorProfiles'); }}
                     />
                     <button
                       type="button"
                       className={styles.zoomButton}
-                      onClick={() => openZoom(`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicFront}`, 'CNIC Front')}
+                      onClick={() => openZoom(buildSrc(savedImages.cnicFront,'vendorProfiles'), 'CNIC Front')}
                       aria-label="Zoom CNIC Front"
                     >
                       <i className="fas fa-search-plus"></i>
@@ -126,15 +146,16 @@ const ApprovalPage = ({ vendor, savedImages }) => {
                 <label className={styles.documentLabel}>CNIC Back</label>
                 {savedImages?.cnicBack && (
                   <div className={styles.documentImageWrapper + ' ' + styles.paymentReceiptWrapper}>
-                    <img 
-                      src={`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicBack}`}
+                    <img
+                      src={buildSrc(savedImages.cnicBack,'vendorProfiles')}
                       alt="CNIC Back"
                       className={styles.documentImage}
+                      onError={(e)=>{ if(!savedImages.cnicBack.startsWith('http')) e.currentTarget.src = buildSrc(savedImages.cnicBack,'vendorProfiles'); }}
                     />
                     <button
                       type="button"
                       className={styles.zoomButton}
-                      onClick={() => openZoom(`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicBack}`, 'CNIC Back')}
+                      onClick={() => openZoom(buildSrc(savedImages.cnicBack,'vendorProfiles'), 'CNIC Back')}
                       aria-label="Zoom CNIC Back"
                     >
                       <i className="fas fa-search-plus"></i>
@@ -207,14 +228,15 @@ const ApprovalPage = ({ vendor, savedImages }) => {
               {savedImages?.paymentProof && (
                 <div className={styles.documentImageWrapper + ' ' + styles.paymentReceiptWrapper}>
                   <img
-                    src={`http://localhost:5000/uploads/vendorPayments/${savedImages.paymentProof}`}
+                    src={buildSrc(savedImages.paymentProof,'vendorPayments')}
                     alt="Payment Proof"
                     className={styles.documentImage}
+                    onError={(e)=>{ e.currentTarget.src = buildSrc(savedImages.paymentProof,'vendorProfiles'); }}
                   />
                   <button
                     type="button"
                     className={styles.zoomButton}
-                    onClick={() => openZoom(`http://localhost:5000/uploads/vendorPayments/${savedImages.paymentProof}`, 'Payment Receipt')}
+                    onClick={() => openZoom(buildSrc(savedImages.paymentProof,'vendorPayments'), 'Payment Receipt')}
                     aria-label="Zoom Payment Receipt"
                   >
                     <i className="fas fa-search-plus"></i>

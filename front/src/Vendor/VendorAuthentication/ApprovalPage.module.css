@@ -1,11 +1,18 @@
 /* Base Styles */
 .approvalContainer {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 2rem 2.5rem 3rem 2.5rem;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #2d3748;
   background-color: #f8fafc;
+  box-sizing: border-box;
+}
+
+/* If inside layout with fixed 300px sidebar, allow stretching */
+.fullWidthLayout & {
+  margin-left: 300px;
 }
 
 /* Header Styles */
@@ -72,6 +79,7 @@
   margin-bottom: 2rem;
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
 }
 
 .detailCard:hover {
@@ -283,6 +291,21 @@
 
 
 /* Responsive Styles */
+@media (min-width: 1600px) {
+  .approvalContainer {
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
+  }
+  .headerTitle { font-size: 2.2rem; }
+  .cardTitle { font-size: 1.35rem; }
+  .detailGrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .documentGrid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+  .approvalContainer { padding: 1.75rem 1.5rem 2.5rem; }
+}
+
 @media (max-width: 768px) {
   .approvalHeader {
     flex-direction: column;

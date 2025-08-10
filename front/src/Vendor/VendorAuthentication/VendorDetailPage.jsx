@@ -63,15 +63,17 @@ const VendorDetailsForm = () => {
             cnicFront: null,
             cnicBack: null,
             profilePicture: null,
-            // coverImage: null
+            paymentProof: null,
           }));
-          setSavedImages({
-            cnicFront: data.cnicFront || '',
-            cnicBack: data.cnicBack || '',
-            profilePicture: data.profilePicture || '',
-            paymentProof: data.paymentProof || ''
-            // coverImage: data.coverImage || ''
-          });
+          // Store full URLs directly (use imageUrls if provided, else build them)
+          const base = 'http://localhost:5000/uploads';
+          setSavedImages(prev => ({
+            ...prev,
+            cnicFront: data.imageUrls?.cnicFront || (data.cnicFront ? `${base}/vendorProfiles/${data.cnicFront}` : ''),
+            cnicBack: data.imageUrls?.cnicBack || (data.cnicBack ? `${base}/vendorProfiles/${data.cnicBack}` : ''),
+            profilePicture: data.imageUrls?.profilePicture || (data.profilePicture ? `${base}/vendorProfiles/${data.profilePicture}` : ''),
+            paymentProof: data.imageUrls?.paymentProof || (data.paymentProof ? `${base}/vendorPayments/${data.paymentProof}` : '')
+          }));
           setIsSubmitted(!!data.isSubmitted);
         })
         .catch(() => {
@@ -155,14 +157,26 @@ const VendorDetailsForm = () => {
       'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city',
-      'transactionId', 'paymentProof', 'bankName', 'accountOwner'
+  // paymentProof ko phir se required list me add kiya gaya (user request)
+  'transactionId', 'bankName', 'accountOwner', 'paymentProof'
     ];
     
     requiredFields.forEach(field => {
-      if (!vendor[field]) {
+      if (!vendor[field] || (typeof vendor[field] === 'string' && vendor[field].trim() === '')) {
         newErrors[field] = 'This field is required';
       }
     });
+
+    // Agar savedImages me already hai to error remove kar do
+    if (savedImages.paymentProof && newErrors.paymentProof) {
+      delete newErrors.paymentProof;
+    }
+  // CNIC images required overall (if not already saved)
+  if (!vendor.cnicFront && !savedImages.cnicFront) newErrors.cnicFront = 'This field is required';
+  if (!vendor.cnicBack && !savedImages.cnicBack) newErrors.cnicBack = 'This field is required';
+  // If savedImages has them, remove any accidental errors
+  if (savedImages.cnicFront && newErrors.cnicFront) delete newErrors.cnicFront;
+  if (savedImages.cnicBack && newErrors.cnicBack) delete newErrors.cnicBack;
 
     if (vendor.cnicNumber && vendor.cnicNumber.replace(/\D/g, '').length !== 13) {
       newErrors.cnicNumber = 'CNIC must be 13 digits';
@@ -184,17 +198,28 @@ const VendorDetailsForm = () => {
       newErrors.cnicExpiryDate = 'Expiry date must be after issue date';
     }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  setErrors(newErrors);
+  return { valid: Object.keys(newErrors).length === 0, newErrors };
   };
 
-  const handleSave = async (e) => {
+  const handleSave = async (e, isDraft = false) => {
   e.preventDefault();
   setIsSubmitting(true);
   
-  if (!validateForm()) {
-    setIsSubmitting(false);
-    return;
+  if (!isDraft) {
+    const { valid } = validateForm();
+    if (!valid) {
+      setIsSubmitting(false);
+      return;
+    }
+  } else {
+    // Draft me bhi paymentProof enforce
+    const hasProof = vendor.paymentProof || savedImages.paymentProof;
+    if (!hasProof) {
+      setIsSubmitting(false);
+      alert('Draft save ke liye payment proof required hai.');
+      return;
+    }
   }
 
   try {
@@ -228,6 +253,7 @@ const VendorDetailsForm = () => {
       }
     };
 
+    if (isDraft) formData.append('draft','true');
     const response = await axios.post(
       'http://localhost:5000/api/vendor/details/upload', 
       formData, 
@@ -236,7 +262,27 @@ const VendorDetailsForm = () => {
 
     if (response.data.success) {
       setIsSaved(true);
-      alert('Details saved successfully!');
+      alert(response.data.message || (isDraft ? 'Draft saved!' : 'Details saved successfully!'));
+      // Persist newly saved image filenames (including paymentProof) so they show after reload / submission
+      const savedVendor = response.data.vendor || {};
+      setSavedImages(prev => ({
+        ...prev,
+        cnicFront: savedVendor.cnicFront ? `http://localhost:5000/uploads/vendorProfiles/${savedVendor.cnicFront}` : prev.cnicFront,
+        cnicBack: savedVendor.cnicBack ? `http://localhost:5000/uploads/vendorProfiles/${savedVendor.cnicBack}` : prev.cnicBack,
+        profilePicture: savedVendor.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${savedVendor.profilePicture}` : prev.profilePicture,
+        paymentProof: savedVendor.paymentProof ? `http://localhost:5000/uploads/vendorPayments/${savedVendor.paymentProof}` : prev.paymentProof
+      }));
+      // Clear file objects so UI switches to showing saved (server) images instead of local File names
+      setVendor(prev => ({
+        ...prev,
+        cnicFront: null,
+        cnicBack: null,
+        profilePicture: null,
+        paymentProof: null
+      }));
+      if (isDraft) {
+        window.location.reload();
+      }
     } else {
       throw new Error(response.data.error || 'Failed to save details');
     }
@@ -261,13 +307,40 @@ const VendorDetailsForm = () => {
 };
 
   const handleSubmitRequest = async () => {
-    // Call backend to set isSubmitted true
+    // Validate all fields first (front-end)
+    const { valid, newErrors } = validateForm();
+    if (!valid) {
+      // Build a user-friendly message including which fields are flagged
+      const missing = Object.keys(newErrors).filter(k => newErrors[k]);
+      if (missing.length) {
+        alert('Please fill required / upload images: ' + missing.join(', '));
+      } else {
+        alert('Please fill all required fields before submission.');
+      }
+      return;
+    }
     try {
       const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
       if (!vendorInfo || !vendorInfo.email) {
         alert('Vendor info not found. Please login again.');
         return;
       }
+      // Perform a full save (non-draft) to ensure latest data & new files persisted
+      const formData = new FormData();
+      const textFields = [
+        'firstName','lastName','email','phone','role',
+        'cnicNumber','cnicIssueDate','cnicExpiryDate','dob','gender',
+        'shopName','address','city','description','transactionId','bankName','accountOwner'
+      ];
+      textFields.forEach(field => formData.append(field, vendor[field] || ''));
+      if (vendor.cnicFront) formData.append('cnicFront', vendor.cnicFront);
+      if (vendor.cnicBack) formData.append('cnicBack', vendor.cnicBack);
+      if (vendor.profilePicture) formData.append('profilePicture', vendor.profilePicture);
+      if (vendor.paymentProof) formData.append('paymentProof', vendor.paymentProof);
+
+      await axios.post('http://localhost:5000/api/vendor/details/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+
+      // Now mark submitted
       const res = await axios.post('http://localhost:5000/api/vendor/details/submit', { email: vendorInfo.email });
       if (res.data.success) {
         setIsSubmitted(true);
@@ -276,7 +349,14 @@ const VendorDetailsForm = () => {
         alert(res.data.error || 'Failed to submit for approval');
       }
     } catch (err) {
-      alert('Failed to submit for approval. Please try again.');
+      if (err.response?.data?.missingFields || err.response?.data?.missingImages) {
+        alert('Missing required: ' + [
+          ...(err.response.data.missingFields||[]),
+          ...(err.response.data.missingImages||[])
+        ].join(', '));
+      } else {
+        alert('Failed to submit for approval. Please try again.');
+      }
     }
   };
 
@@ -297,9 +377,11 @@ const VendorDetailsForm = () => {
                   id="profilePreview"
                   src={vendor.profilePicture
                     ? URL.createObjectURL(vendor.profilePicture)
-                    : savedImages.profilePicture
-                      ? `http://localhost:5000/uploads/vendorProfiles/${savedImages.profilePicture}`
-                      : 'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
+                    : (savedImages.profilePicture && savedImages.profilePicture.startsWith('http'))
+                      ? savedImages.profilePicture
+                      : savedImages.profilePicture
+                        ? `http://localhost:5000/uploads/vendorProfiles/${savedImages.profilePicture}`
+                        : 'http://localhost:5000/uploads/basic%20profile%20image/profile.avif'}
                   alt="Profile" 
                   className={styles.profileImage}
                 />
@@ -357,7 +439,7 @@ const VendorDetailsForm = () => {
               <div className={styles.actionButtons}>
                 <button 
                   className={styles.saveButton}
-                  onClick={handleSave}
+                  onClick={(e)=>handleSave(e,true)}
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -375,7 +457,7 @@ const VendorDetailsForm = () => {
                 <button 
                   className={styles.submitButton}
                   onClick={handleSubmitRequest}
-                  disabled={!isSaved}
+                  disabled={isSubmitting}
                 >
                   <i className="fas fa-paper-plane me-2"></i>
                   Submit for Approval
@@ -527,7 +609,7 @@ const VendorDetailsForm = () => {
                         {vendor.cnicFront
                           ? vendor.cnicFront.name
                           : savedImages.cnicFront
-                            ? <img src={`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicFront}`} alt="CNIC Front" style={{maxWidth: '100px'}} />
+                            ? <img src={savedImages.cnicFront.startsWith('http') ? savedImages.cnicFront : `http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicFront}`} alt="CNIC Front" style={{maxWidth: '100px'}} />
                             : 'Choose File'}
                         <input
                           type="file"
@@ -550,7 +632,7 @@ const VendorDetailsForm = () => {
                         {vendor.cnicBack
                           ? vendor.cnicBack.name
                           : savedImages.cnicBack
-                            ? <img src={`http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicBack}`} alt="CNIC Back" style={{maxWidth: '100px'}} />
+                            ? <img src={savedImages.cnicBack.startsWith('http') ? savedImages.cnicBack : `http://localhost:5000/uploads/vendorProfiles/${savedImages.cnicBack}`} alt="CNIC Back" style={{maxWidth: '100px'}} />
                             : 'Choose File'}
                         <input
                           type="file"
@@ -582,10 +664,10 @@ const VendorDetailsForm = () => {
                     <div className={styles.fileUploadWrapper}>
                       <label className={styles.fileUploadLabel}>
                         <i className="fas fa-upload me-2"></i>
-                        {vendor.paymentProof
+                        {vendor.paymentProof 
                           ? vendor.paymentProof.name
                           : savedImages.paymentProof
-                            ? <img id="paymentProofPreview" src={`http://localhost:5000/uploads/vendorPayments/${savedImages.paymentProof}`} alt="Payment Proof" style={{maxWidth: '100px'}} />
+                            ? <img id="paymentProofPreview" src={savedImages.paymentProof.startsWith('http') ? savedImages.paymentProof : `http://localhost:5000/uploads/vendorPayments/${savedImages.paymentProof}`} alt="Payment Proof" style={{maxWidth: '100px'}} />
                             : 'Choose File'}
                         <input
                           type="file"

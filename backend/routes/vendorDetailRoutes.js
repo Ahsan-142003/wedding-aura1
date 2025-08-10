@@ -14,6 +14,27 @@ router.post('/details/submit', async (req, res) => {
     if (!email) return res.status(400).json({ error: 'Email is required' });
     const vendorDetails = await VendorDetails.findOne({ email });
     if (!vendorDetails) return res.status(404).json({ error: 'Vendor details not found' });
+
+    // Enforce full required fields + images at submission time
+    const requiredFields = [
+      'firstName','lastName','email','phone','role',
+      'cnicNumber','cnicIssueDate','cnicExpiryDate',
+      'dob','gender','shopName','address','city',
+      'transactionId','bankName','accountOwner'
+    ];
+    const missingFields = requiredFields.filter(f => !vendorDetails[f]);
+    const missingImages = [];
+    if (!vendorDetails.cnicFront) missingImages.push('cnicFront');
+    if (!vendorDetails.cnicBack) missingImages.push('cnicBack');
+    if (!vendorDetails.paymentProof) missingImages.push('paymentProof');
+    if (missingFields.length || missingImages.length) {
+      return res.status(400).json({
+        error: 'All fields are required before submission.',
+        missingFields,
+        missingImages
+      });
+    }
+
     vendorDetails.isSubmitted = true;
     await vendorDetails.save();
     res.json({ success: true, message: 'Vendor details submitted for approval.' });
@@ -27,8 +48,39 @@ router.get('/details/:email', async (req, res) => {
   try {
     const details = await VendorDetails.findOne({ email: req.params.email });
     if (!details) return res.status(404).json({ error: 'Vendor details not found' });
-    res.json(details);
+
+    // Build dynamic URLs for each stored image and intelligently detect paymentProof folder
+    const baseUrl = `${req.protocol}://${req.get('host')}`; // e.g., http://localhost:5000
+    const uploadsRoot = path.join(__dirname, '../uploads');
+
+    const toUrl = (folder, file) => file ? `${baseUrl}/uploads/${folder}/${file}` : '';
+
+    // Determine in which folder paymentProof actually resides (vendorPayments OR vendorProfiles fallback)
+    let paymentProofFolder = '';
+    if (details.paymentProof) {
+      if (fs.existsSync(path.join(uploadsRoot, 'vendorPayments', details.paymentProof))) {
+        paymentProofFolder = 'vendorPayments';
+      } else if (fs.existsSync(path.join(uploadsRoot, 'vendorProfiles', details.paymentProof))) {
+        paymentProofFolder = 'vendorProfiles';
+      } else {
+        paymentProofFolder = 'vendorPayments'; // default expected
+      }
+    }
+
+    const response = {
+      ...details.toObject(),
+      imageUrls: {
+        cnicFront: toUrl('vendorProfiles', details.cnicFront),
+        cnicBack: toUrl('vendorProfiles', details.cnicBack),
+        profilePicture: toUrl('vendorProfiles', details.profilePicture),
+        paymentProof: details.paymentProof ? toUrl(paymentProofFolder, details.paymentProof) : ''
+      },
+      paymentProofFolder // expose chosen folder if frontend wants raw folder info
+    };
+
+    res.json(response);
   } catch (err) {
+    console.error('Error fetching vendor details:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -74,54 +126,73 @@ router.post('/details/upload', upload.fields([
   { name: 'paymentProof', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    // Validate required fields
-    const requiredFields = [
-      'firstName','lastName', 'email', 'phone', 'role',
-      'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
-      'dob', 'gender', 'shopName', 'address', 'city',
-      'transactionId', 'bankName', 'accountOwner'
-    ];
-    
-    const missingFields = requiredFields.filter(field => !req.body[field]);
-    if (missingFields.length > 0) {
-      return res.status(400).json({ 
-        error: 'Missing required fields',
-        missingFields: missingFields 
-      });
+    const isDraft = req.body.draft === 'true';
+    // Validate required fields only if NOT draft
+    if (!isDraft) {
+      const requiredFields = [
+        'firstName','lastName', 'email', 'phone', 'role',
+        'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
+        'dob', 'gender', 'shopName', 'address', 'city',
+        'transactionId', 'bankName', 'accountOwner'
+      ];
+      const missingFields = requiredFields.filter(field => !req.body[field]);
+      if (missingFields.length > 0) {
+        return res.status(400).json({ 
+          error: 'Missing required fields',
+          missingFields: missingFields 
+        });
+      }
     }
 
     // Check if vendor details already exist for this email
     let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
 
-    // Validate required files only if not already present in DB
-    if (!vendorDetails) {
-      if (!req.files?.cnicFront || !req.files?.cnicBack) {
-        return res.status(400).json({ 
-          error: 'CNIC front and back images are required' 
+    // For draft also enforce paymentProof presence (new requirement)
+    if (isDraft) {
+      const hasExistingPaymentProof = vendorDetails && vendorDetails.paymentProof;
+      const newPaymentProof = req.files?.paymentProof?.[0];
+      if (!hasExistingPaymentProof && !newPaymentProof) {
+        return res.status(400).json({
+          error: 'Payment proof image is required (even for draft).',
+          missingFields: ['paymentProof']
         });
       }
     }
 
+    // Validate required files only if not already present in DB
+    if (!isDraft) {
+      if (!vendorDetails) {
+        if (!req.files?.cnicFront || !req.files?.cnicBack) {
+          return res.status(400).json({ 
+            error: 'CNIC front and back images are required' 
+          });
+        }
+      }
+    }
+
     // CNIC uniqueness check (must not match any other vendor's CNIC)
-    const existingCnic = await VendorDetails.findOne({ cnicNumber: req.body.cnicNumber, email: { $ne: req.body.email } });
-    if (existingCnic) {
-      return res.status(400).json({
-        error: 'This CNIC number is already in use by another vendor.'
-      });
+    if (!isDraft && req.body.cnicNumber) {
+      const existingCnic = await VendorDetails.findOne({ cnicNumber: req.body.cnicNumber, email: { $ne: req.body.email } });
+      if (existingCnic) {
+        return res.status(400).json({
+          error: 'This CNIC number is already in use by another vendor.'
+        });
+      }
     }
 
     // Transaction ID validation
-    const trx = req.body.transactionId || '';
-    if (trx.length < 10 || trx.length > 20) {
-      return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
-    }
-    if (!/^[a-zA-Z0-9]+$/.test(trx)) {
-      return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
-    }
-    // Transaction ID uniqueness check (must not match any other vendor's transactionId)
-    const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
-    if (existingTrx) {
-      return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
+    if (!isDraft) {
+      const trx = req.body.transactionId || '';
+      if (trx.length < 10 || trx.length > 20) {
+        return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
+      }
+      if (!/^[a-zA-Z0-9]+$/.test(trx)) {
+        return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
+      }
+      const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
+      if (existingTrx) {
+        return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
+      }
     }
 
     // Prepare vendor details object
@@ -172,10 +243,12 @@ router.post('/details/upload', upload.fields([
       // Update existing record
       Object.assign(vendorDetails, vendorData);
       // Strict check: after merging, images must not be missing
-      if (!vendorDetails.cnicFront || !vendorDetails.cnicBack) {
-        return res.status(400).json({
-          error: 'CNIC front and back images are required'
-        });
+      if (!isDraft) {
+    if (!vendorDetails.cnicFront || !vendorDetails.cnicBack || !vendorDetails.paymentProof) {
+          return res.status(400).json({
+      error: 'CNIC front, back, and payment proof images are required'
+          });
+        }
       }
       await vendorDetails.save();
 
@@ -191,7 +264,8 @@ router.post('/details/upload', upload.fields([
 
       return res.status(200).json({
         success: true,
-        message: 'Vendor details updated successfully.',
+        draft: isDraft,
+        message: isDraft ? 'Draft saved successfully.' : 'Vendor details updated successfully.',
         vendor: vendorDetails
       });
     } else {
@@ -200,7 +274,8 @@ router.post('/details/upload', upload.fields([
       await newVendor.save();
       return res.status(201).json({
         success: true,
-        message: 'Vendor details submitted successfully.',
+        draft: isDraft,
+        message: isDraft ? 'Draft saved successfully.' : 'Vendor details submitted successfully.',
         vendor: newVendor
       });
     }
