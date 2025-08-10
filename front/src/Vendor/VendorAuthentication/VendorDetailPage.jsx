@@ -27,15 +27,17 @@ const VendorDetailsForm = () => {
     cnicBack: null,
     profilePicture: null,
     // coverImage: null
-    paymentProof: null, // image file
-    transactionId: '', // text
+  paymentProof: null, // image file
+  transactionId: '', // text
+  bankName: '',
+  accountOwner: '',
   });
   // For showing already uploaded images
   const [savedImages, setSavedImages] = useState({
     cnicFront: '',
     cnicBack: '',
     profilePicture: '',
-    paymentProof: ''
+  paymentProof: ''
     // coverImage: ''
   });
 
@@ -153,7 +155,7 @@ const VendorDetailsForm = () => {
       'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city',
-      'transactionId', 'paymentProof'
+      'transactionId', 'paymentProof', 'bankName', 'accountOwner'
     ];
     
     requiredFields.forEach(field => {
@@ -202,7 +204,7 @@ const VendorDetailsForm = () => {
       'firstName', 'lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city', 'description',
-      'transactionId'
+      'transactionId', 'bankName', 'accountOwner'
     ];
     textFields.forEach(field => {
       formData.append(field, vendor[field]);
@@ -610,6 +612,34 @@ const VendorDetailsForm = () => {
                     />
                     {errors.transactionId && <div className={styles.error}>{errors.transactionId}</div>}
                     <small className={styles.helpText}>Enter the transaction/reference ID from your payment receipt</small>
+                  </div>
+                </div>
+                <div className={styles.formRow}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.label}>Bank Name *</label>
+                    <input
+                      type="text"
+                      name="bankName"
+                      value={vendor.bankName}
+                      onChange={handleChange}
+                      className={`${styles.input} ${errors.bankName ? styles.invalid : ''}`}
+                      placeholder="Enter bank name"
+                      required
+                    />
+                    {errors.bankName && <div className={styles.error}>{errors.bankName}</div>}
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label className={styles.label}>Account Owner Name *</label>
+                    <input
+                      type="text"
+                      name="accountOwner"
+                      value={vendor.accountOwner}
+                      onChange={handleChange}
+                      className={`${styles.input} ${errors.accountOwner ? styles.invalid : ''}`}
+                      placeholder="Enter account owner name"
+                      required
+                    />
+                    {errors.accountOwner && <div className={styles.error}>{errors.accountOwner}</div>}
                   </div>
                 </div>
               </div>

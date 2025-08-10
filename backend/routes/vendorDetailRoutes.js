@@ -79,7 +79,7 @@ router.post('/details/upload', upload.fields([
       'firstName','lastName', 'email', 'phone', 'role',
       'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
       'dob', 'gender', 'shopName', 'address', 'city',
-      'transactionId'
+      'transactionId', 'bankName', 'accountOwner'
     ];
     
     const missingFields = requiredFields.filter(field => !req.body[field]);
@@ -118,6 +118,11 @@ router.post('/details/upload', upload.fields([
     if (!/^[a-zA-Z0-9]+$/.test(trx)) {
       return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
     }
+    // Transaction ID uniqueness check (must not match any other vendor's transactionId)
+    const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
+    if (existingTrx) {
+      return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
+    }
 
     // Prepare vendor details object
     const vendorData = {
@@ -140,6 +145,8 @@ router.post('/details/upload', upload.fields([
       profilePicture: req.files?.profilePicture?.[0]?.filename || (vendorDetails ? vendorDetails.profilePicture : null),
       paymentProof: req.files?.paymentProof?.[0]?.filename || (vendorDetails ? vendorDetails.paymentProof : undefined),
       transactionId: req.body.transactionId,
+      bankName: req.body.bankName,
+      accountOwner: req.body.accountOwner,
       // If not submitted, keep as false. If already submitted, preserve true.
       isSubmitted: vendorDetails ? vendorDetails.isSubmitted : false
     };

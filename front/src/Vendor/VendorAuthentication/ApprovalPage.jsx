@@ -194,6 +194,14 @@ const ApprovalPage = ({ vendor, savedImages }) => {
               <label className={styles.detailLabel}>Transaction ID</label>
               <p className={styles.detailValue}>{vendor?.transactionId}</p>
             </div>
+            <div className={styles.detailItem}>
+              <label className={styles.detailLabel}>Bank Name</label>
+              <p className={styles.detailValue}>{vendor?.bankName}</p>
+            </div>
+            <div className={styles.detailItem}>
+              <label className={styles.detailLabel}>Account Owner Name</label>
+              <p className={styles.detailValue}>{vendor?.accountOwner}</p>
+            </div>
             <div className={styles.documentItem}>
               <label className={styles.documentLabel}>Payment Receipt</label>
               {savedImages?.paymentProof && (
