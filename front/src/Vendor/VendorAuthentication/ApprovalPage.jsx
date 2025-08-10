@@ -13,7 +13,8 @@ const ApprovalPage = ({ vendor, savedImages }) => {
     setZoomOpen(true);
   };
 
-  const closeZoom = useCallback(() => {
+  const closeZoom = useCallback(() => 
+    {
     setZoomOpen(false);
     setZoomSrc('');
     setZoomAlt('');
