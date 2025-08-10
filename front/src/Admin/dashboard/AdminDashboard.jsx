@@ -1,0 +1,31 @@
+import React, { useState } from 'react';
+import styles from './AdminDashboard.module.css';
+import { FaBars } from 'react-icons/fa';
+import { Outlet } from 'react-router-dom';
+import AdminSidebar from '../sidebar/AdminSidebar';
+
+const AdminDashboard = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
+
+  return (
+    <div className={styles.dashboardContainer}>
+      <AdminSidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
+      <div className={styles.mainContent}>
+        <div className={styles.contentHeader}>
+          <button onClick={toggleSidebar} className={styles.mobileToggle}>
+            <FaBars />
+          </button>
+        </div>
+        <div className={styles.content}>
+          <Outlet /> {/* This shows the current page content */}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;

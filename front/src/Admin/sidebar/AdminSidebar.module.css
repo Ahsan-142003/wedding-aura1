@@ -1,0 +1,83 @@
+/* Admin Sidebar Custom Styles */
+
+.sidebar {
+	width: 240px;
+	background: linear-gradient(135deg, #3a3f51 70%, #5a5f71 100%);
+	color: #fff;
+	display: flex;
+	flex-direction: column;
+	transition: width 0.3s;
+	min-height: 100vh;
+	box-shadow: 2px 0 8px rgba(60,60,90,0.07);
+	position: relative;
+}
+.sidebar.closed {
+	width: 70px;
+}
+.sidebarHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 24px 20px 16px 20px;
+	border-bottom: 1px solid #444857;
+}
+.sidebarHeader h3, .logo {
+	font-size: 1.3rem;
+	font-weight: 600;
+	margin: 0;
+	letter-spacing: 1px;
+}
+.toggleButton {
+	background: none;
+	border: none;
+	color: #fff;
+	font-size: 1.3rem;
+	cursor: pointer;
+	outline: none;
+	margin-left: 10px;
+}
+.navMenu {
+	display: flex;
+	flex-direction: column;
+	margin-top: 30px;
+}
+.navItem {
+	display: flex;
+	align-items: center;
+	padding: 14px 22px;
+	color: #cfd8dc;
+	text-decoration: none;
+	font-size: 1.08rem;
+	border-left: 4px solid transparent;
+	transition: background 0.2s, color 0.2s, border-color 0.2s;
+	margin-bottom: 6px;
+	border-radius: 0 20px 20px 0;
+}
+.navItem:hover, .navItem.active {
+	background: #23263a;
+	color: #fff;
+	border-left: 4px solid #ffb347;
+}
+.navIcon {
+	font-size: 1.2rem;
+	margin-right: 16px;
+	min-width: 24px;
+	text-align: center;
+}
+.sidebar.closed .navIcon {
+	margin-right: 0;
+}
+.sidebar.closed .navItem span {
+	display: none;
+}
+
+@media (max-width: 900px) {
+	.sidebar {
+		position: fixed;
+		z-index: 100;
+		left: 0;
+		top: 0;
+		height: 100vh;
+		box-shadow: 2px 0 12px rgba(60,60,90,0.13);
+	}
+}

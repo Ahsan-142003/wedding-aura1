@@ -56,10 +56,10 @@ import VendorDetailPage from './Vendor/VendorAuthentication/VendorDetailPage';
 
 
 // Admin Components
-import AdminDashboard from './Admin/AdminDashboard';
-import VendorRequests from './Admin/VendorRequests';
-import AllVendors from './Admin/AllVendors';
-import AdminSidebar from './Admin/AdminSidebar';
+import AdminDashboard from './Admin/dashboard/AdminDashboard';
+import VendorRequests from './Admin/dashboard/vendor requests/VendorRequests';
+import AllVendors from './Admin/dashboard/all vendors/AllVendors';
+import AdminSidebar from './Admin/sidebar/AdminSidebar';
 
 // import RevenueReport from './Admin/RevenueReport';
 // abc

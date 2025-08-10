@@ -216,9 +216,9 @@ const VendorDetailsForm = () => {
     // Draft me bhi paymentProof enforce
     const hasProof = vendor.paymentProof || savedImages.paymentProof;
     if (!hasProof) {
-      setIsSubmitting(false);
-      alert('Draft save ke liye payment proof required hai.');
-      return;
+  setIsSubmitting(false);
+  alert('Payment proof is required to save a draft.');
+  return;
     }
   }
 

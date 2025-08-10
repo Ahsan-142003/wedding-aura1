@@ -16,24 +16,27 @@ const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
 
       <nav className={styles.navMenu}>
         <NavLink 
-          to="/admin/dashboard/vendors"
+          to="vendors"
           className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+          end
         >
           <FaUserCheck className={styles.navIcon} />
           {sidebarOpen && <span>Pending Vendors</span>}
         </NavLink>
 
         <NavLink 
-          to="/admin/dashboard/all-vendors"
+          to="all-vendors"
           className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+          end
         >
           <FaUsers className={styles.navIcon} />
           {sidebarOpen && <span>All Vendors</span>}
         </NavLink>
 
         <NavLink 
-          to="/admin/dashboard/revenue"
+          to="revenue"
           className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+          end
         >
           <FaChartLine className={styles.navIcon} />
           {sidebarOpen && <span>Revenue Report</span>}
