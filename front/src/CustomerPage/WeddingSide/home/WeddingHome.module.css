@@ -354,6 +354,8 @@
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
   border: 1px solid #ffe6f2; /* match gigCard border */
+  display: flex;               /* ensure vertical layout control */
+  flex-direction: column;      /* stack image + info */
 }
 
 .hoverEffect:hover {
@@ -440,6 +442,9 @@
   padding: 20px;
   position: relative;
   text-align: left;
+  flex: 1;                     /* take remaining height */
+  display: flex;               /* allow pushing button down */
+  flex-direction: column;
 }
 
 .productTitle {
@@ -499,6 +504,15 @@
   font-weight: 500;
 }
 
+/* Divider between location and rating */
+.inlineDivider {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: #d0d0d0;
+  margin: 0 8px 0 4px;
+}
+
 .locationIcon {
   color: #EE2B4C;
   margin-right: 4px;
@@ -529,6 +543,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 30px;
+  margin-top: auto;            /* push button to bottom */
 }
 
 .addToCartBtn {

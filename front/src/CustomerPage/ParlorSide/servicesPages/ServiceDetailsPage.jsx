@@ -113,9 +113,12 @@ const ServiceDetailsPage = () => {
                   </div>
                   <div className={styles.ratingWrapper}>
                     {gig.location && (
-                      <span className={styles.locationInline}>
-                        <FaMapMarkerAlt className={styles.locationIcon} /> {gig.location}
-                      </span>
+                      <>
+                        <span className={styles.locationInline}>
+                          <FaMapMarkerAlt className={styles.locationIcon} /> {gig.location}
+                        </span>
+                        <span className={styles.inlineDivider}></span>
+                      </>
                     )}
                     <div className={styles.starRating}>{renderSimpleStars(gig.rating || 4.5)}</div>
                     <span className={styles.reviewCount}>({gig.ratedBy || 120})</span>
