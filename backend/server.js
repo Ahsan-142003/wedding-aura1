@@ -39,9 +39,20 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Routes for service
 app.use('/api/services', serviceRoutes);
 
-
 const bookingRoutes = require('./routes/bookingRoutes');
 app.use('/api/bookings', bookingRoutes);
+
+
+
+// Product routes
+const productRoutes = require('./routes/productRoutes');
+app.use('/api/products', productRoutes);
+
+
+
+
+
+
 
 
 
