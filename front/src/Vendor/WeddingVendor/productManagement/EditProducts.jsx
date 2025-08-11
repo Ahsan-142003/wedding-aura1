@@ -1,19 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FiArrowLeft, FiUpload, FiPlus, FiTrash2, FiClock, FiMapPin, FiDollarSign, FiEdit, FiCalendar } from 'react-icons/fi';
+import { FiArrowLeft, FiUpload, FiPlus, FiTrash2, FiMapPin, FiDollarSign, FiEdit } from 'react-icons/fi';
+import { FaTrash } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditProducts.module.css';
-
-const daysOfWeek = [
-  { id: 'mon', name: 'Monday' },
-  { id: 'tue', name: 'Tuesday' },
-  { id: 'wed', name: 'Wednesday' },
-  { id: 'thu', name: 'Thursday' },
-  { id: 'fri', name: 'Friday' },
-  { id: 'sat', name: 'Saturday' },
-  { id: 'sun', name: 'Sunday' }
-];
 
 const getImageUrl = (path) => {
   if (!path) return '';
@@ -22,10 +13,11 @@ const getImageUrl = (path) => {
 };
 
 const EditProducts = () => {
-  const { serviceId } = useParams();
+  const { productId, id } = useParams();
   const navigate = useNavigate();
+  const pid = productId || id; // unified param
 
-  const [service, setService] = useState(null);
+  const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -33,171 +25,56 @@ const EditProducts = () => {
     name: '',
     category: '',
     price: '',
-    duration: '60',
     description: '',
     location: '',
+    stock: 0,
     image: null,
     imageName: '',
     gallery: [],
-    galleryCount: 0,
-    startDate: new Date().toISOString().split('T')[0],
-    endDate: '',
-    commonDays: {
-      mon: true,
-      tue: true,
-      wed: true,
-      thu: true,
-      fri: true,
-      sat: false,
-      sun: false
-    },
-    commonSlots: [{ time: '9:00 AM - 5:00 PM' }],
-    customDaySlots: {
-      mon: [],
-      tue: [],
-      wed: [],
-      thu: [],
-      fri: [],
-      sat: [],
-      sun: []
-    }
+    galleryCount: 0
   });
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
+  const [existingGallery, setExistingGallery] = useState([]); // product existing images we may keep/remove
+  const [removedExistingImage, setRemovedExistingImage] = useState(false); // track if existing cover image removed
 
-  const categories = [
-    'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
-    'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
-  ];
+  const categories = [ 'Invitations','Decorations','Attire','Jewelry','Gifts','Other' ];
 
   useEffect(() => {
-    const fetchService = async () => {
+    const fetchProduct = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/services/${serviceId}`);
+        const res = await axios.get(`http://localhost:5000/api/products/${pid}`);
         const data = res.data;
-        setService(data);
-        
-        const transformedData = {
+        setProduct(data);
+        setFormData(prev => ({
+          ...prev,
           name: data.name || '',
-          category: data.category || '',
-          price: data.price || '',
-          duration: data.duration || '60',
-          description: data.description || '',
-          location: data.location || '',
-          image: null,
-          imageName: '',
-          gallery: [],
-          galleryCount: 0,
-          startDate: data.startDate || new Date().toISOString().split('T')[0],
-          endDate: data.endDate || '',
-          commonDays: data.commonDays || {
-            mon: true,
-            tue: true,
-            wed: true,
-            thu: true,
-            fri: true,
-            sat: false,
-            sun: false
-          },
-          commonSlots: data.commonSlots || [{ time: '9:00 AM - 5:00 PM', maxBookings: '' }],
-          customDaySlots: data.customDaySlots || {
-            mon: [],
-            tue: [],
-            wed: [],
-            thu: [],
-            fri: [],
-            sat: [],
-            sun: []
-          }
-        };
-        
-        setFormData(transformedData);
+            category: data.category || '',
+            price: data.price || '',
+            description: data.description || '',
+            location: data.location || '',
+            stock: data.stock ?? 0
+        }));
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
-        setGalleryPreviewUrls(data.gallery ? data.gallery.map(img => getImageUrl(img)) : []);
+  setExistingGallery(data.gallery || []); // store raw paths
+  setGalleryPreviewUrls([]); // only used for NEW uploads
       } catch (err) {
-        setError('Failed to load service data');
+        setError('Failed to load product data');
         console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchService();
-  }, [serviceId]);
+    if (pid) fetchProduct();
+  }, [pid]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Common days handlers
-  const toggleCommonDay = (day) => {
-    setFormData(prev => ({
-      ...prev,
-      commonDays: {
-        ...prev.commonDays,
-        [day]: !prev.commonDays[day]
-      }
-    }));
-  };
-
-  // Common slot handlers
-  const handleCommonSlotChange = (index, value) => {
-    const updatedSlots = [...formData.commonSlots];
-    updatedSlots[index].time = value;
-    setFormData(prev => ({ ...prev, commonSlots: updatedSlots }));
-  };
-
-  const addCommonSlot = () => {
-    setFormData(prev => ({
-      ...prev,
-      commonSlots: [...prev.commonSlots, { time: '' }]
-    }));
-  };
-
-  const removeCommonSlot = (index) => {
-    const updatedSlots = formData.commonSlots.filter((_, i) => i !== index);
-    setFormData(prev => ({ ...prev, commonSlots: updatedSlots }));
-  };
-
-  // Custom day slot handlers
-  const handleDaySlotChange = (day, index, value) => {
-    const updatedSlots = [...formData.customDaySlots[day]];
-    updatedSlots[index].time = value;
-    setFormData(prev => ({
-      ...prev,
-      customDaySlots: {
-        ...prev.customDaySlots,
-        [day]: updatedSlots
-      }
-    }));
-  };
-
-  const addDaySlot = (day) => {
-    setFormData(prev => ({
-      ...prev,
-      customDaySlots: {
-        ...prev.customDaySlots,
-        [day]: [...prev.customDaySlots[day], { time: '' }]
-      }
-    }));
-  };
-
-  const removeDaySlot = (day, index) => {
-    const updatedSlots = formData.customDaySlots[day].filter((_, i) => i !== index);
-    setFormData(prev => ({
-      ...prev,
-      customDaySlots: {
-        ...prev.customDaySlots,
-        [day]: updatedSlots
-      }
-    }));
-  };
-
-  // Date handlers
-  const handleDateChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
+  // Removed scheduling/slot logic for products
 
   // Image handlers
   const handleImageChange = (e) => {
@@ -211,6 +88,21 @@ const EditProducts = () => {
         imageName: file.name,
       }));
       setImagePreviewUrl(newUrl);
+      // user picked a new image, so any previous removal flag no longer matters
+      setRemovedExistingImage(false);
+    }
+  };
+
+  const removeCoverImage = () => {
+    if (formData.image) {
+      // removing a newly selected image
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+      setImagePreviewUrl(null);
+      setFormData(prev => ({ ...prev, image: null, imageName: '' }));
+    } else {
+      // removing existing stored image
+  setRemovedExistingImage(true);
+  setImagePreviewUrl(null); // hide preview too
     }
   };
 
@@ -238,7 +130,31 @@ const EditProducts = () => {
       galleryCount: files.length,
     }));
     setGalleryPreviewUrls(newUrls);
+    // once user selects new gallery, we disregard existing gallery until cleared
+    setExistingGallery([]);
   };
+
+  const removeNewGalleryImage = (index) => {
+    // remove from new uploads
+    const updatedFiles = formData.gallery.filter((_, i) => i !== index);
+    const removedUrl = galleryPreviewUrls[index];
+    if (removedUrl) URL.revokeObjectURL(removedUrl);
+    const updatedUrls = galleryPreviewUrls.filter((_, i) => i !== index);
+    setFormData(prev => ({ ...prev, gallery: updatedFiles, galleryCount: updatedFiles.length }));
+    setGalleryPreviewUrls(updatedUrls);
+  };
+
+  const clearNewGallery = () => {
+    galleryPreviewUrls.forEach(u => URL.revokeObjectURL(u));
+    setGalleryPreviewUrls([]);
+    setFormData(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
+  };
+
+  const removeExistingGalleryImage = (index) => {
+    setExistingGallery(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearExistingGallery = () => setExistingGallery([]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -248,41 +164,35 @@ const EditProducts = () => {
       formDataToSend.append('name', formData.name);
       formDataToSend.append('category', formData.category);
       formDataToSend.append('price', formData.price);
-      formDataToSend.append('duration', formData.duration);
+  // product has no duration
       formDataToSend.append('description', formData.description);
       formDataToSend.append('location', formData.location);
-      formDataToSend.append('startDate', formData.startDate);
-      formDataToSend.append('endDate', formData.endDate);
-      formDataToSend.append('commonDays', JSON.stringify(formData.commonDays));
-      // Remove maxBookings from slots before sending
-      const processedCommonSlots = formData.commonSlots.map(slot => ({
-        time: slot.time || ''
-      }));
-      formDataToSend.append('commonSlots', JSON.stringify(processedCommonSlots));
-
-      const processedCustomSlots = {};
-      Object.keys(formData.customDaySlots).forEach(day => {
-        processedCustomSlots[day] = formData.customDaySlots[day].map(slot => ({
-          time: slot.time || ''
-        }));
-      });
-      formDataToSend.append('customDaySlots', JSON.stringify(processedCustomSlots));
+  formDataToSend.append('stock', formData.stock);
       
       if (formData.image) {
         formDataToSend.append('image', formData.image);
       }
       formData.gallery.forEach(file => formDataToSend.append('gallery', file));
 
-      await axios.put(`http://localhost:5000/api/services/${serviceId}`, formDataToSend, {
+      // if user did NOT upload new gallery but modified existingGallery (removed some) send retainGallery list
+      if (formData.gallery.length === 0) {
+        formDataToSend.append('retainGallery', JSON.stringify(existingGallery));
+      }
+
+      // if user removed existing image and did not provide a new one
+      if (removedExistingImage && !formData.image) {
+        formDataToSend.append('removeImage', 'true');
+      }
+
+  await axios.put(`http://localhost:5000/api/products/${pid}`, formDataToSend, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
       });
-
-      navigate('/parlor/services');
+  navigate('/wedding/products');
     } catch (err) {
-      console.error('Error updating service:', err);
-      alert('Failed to update service. Please try again.');
+  console.error('Error updating product:', err);
+  alert('Failed to update product. Please try again.');
     }
   };
 
@@ -296,22 +206,20 @@ const EditProducts = () => {
       </div>
       <div className={styles.mainContent}>
         <div className={styles.header}>
-          <button onClick={() => navigate('/parlor/services')} className={styles.backButton}>
-            <FiArrowLeft className={styles.backIcon} /> Back to My Services
+          <button onClick={() => navigate('/wedding/products')} className={styles.backButton}>
+            <FiArrowLeft className={styles.backIcon} /> Back to My Products
           </button>
           <h1 className={styles.heading}>
-            <FiEdit className={styles.headingIcon} /> Edit Service
+            <FiEdit className={styles.headingIcon} /> Edit Product
           </h1>
         </div>
         <form className={styles.editForm} onSubmit={handleSubmit}>
           <div className={styles.formLeft}>
-            {/* Service Name */}
+            {/* Basic Info + Description now on left */}
             <div className={styles.formGroup}>
-              <label className={styles.label}>Service Name*</label>
-              <input type="text" className={styles.input} name="name" value={formData.name} onChange={handleChange} required placeholder="e.g. Bridal Makeup Package" />
+              <label className={styles.label}>Product Name*</label>
+              <input type="text" className={styles.input} name="name" value={formData.name} onChange={handleChange} required placeholder="e.g. Handmade Wedding Invitation" />
             </div>
-            
-            {/* Category */}
             <div className={styles.formGroup}>
               <label className={styles.label}>Category*</label>
               <select className={styles.select} name="category" value={formData.category} onChange={handleChange} required>
@@ -321,50 +229,46 @@ const EditProducts = () => {
                 ))}
               </select>
             </div>
-            
-            {/* Price */}
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiDollarSign className={styles.labelIcon} />Price (Rs)*</label>
-              <input type="number" className={styles.input} name="price" value={formData.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
+            <div className={styles.formRow}> 
+              <div className={styles.formGroup}>
+                <label className={styles.label}>Price (Rs)*</label>
+                <input type="number" className={styles.input} name="price" value={formData.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
+              </div>
+              <div className={styles.formGroup}>
+                <label className={styles.label}>Stock*</label>
+                <input type="number" className={styles.input} name="stock" value={formData.stock} onChange={handleChange} min="0" required placeholder="Available pieces" />
+              </div>
             </div>
-            
-            {/* Duration */}
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiClock className={styles.labelIcon} />Duration (minutes)*</label>
-              <input type="number" className={styles.input} name="duration" value={formData.duration} onChange={handleChange} min="15" step="15" required placeholder="e.g. 60" />
-            </div>
-            
-            {/* Description */}
             <div className={styles.formGroup}>
               <label className={styles.label}>Description*</label>
-              <textarea className={styles.textarea} name="description" value={formData.description} onChange={handleChange} required placeholder="Describe the service in detail..." />
+              <textarea className={styles.textarea} name="description" value={formData.description} onChange={handleChange} required placeholder="Describe the product in detail..." />
             </div>
-            
-            {/* Location */}
             <div className={styles.formGroup}>
               <label className={styles.label}><FiMapPin className={styles.labelIcon} />Location*</label>
               <input type="text" className={styles.input} name="location" value={formData.location} onChange={handleChange} required placeholder="e.g. Main Branch, Gulshan" />
             </div>
-            
-            {/* Cover Image */}
+          </div>
+          <div className={styles.formRight}>
             <div className={styles.formGroup}>
               <label className={styles.label}><FiUpload className={styles.labelIcon} />Cover Image*</label>
               <label className={styles.uploadLabel}>
                 <input type="file" className={styles.fileInput} name="image" accept="image/*" onChange={handleImageChange} />
                 Choose File
               </label>
-              {formData.imageName && <p className={styles.fileName}>Selected: {formData.imageName}</p>}
-              {!formData.imageName && imagePreviewUrl && (
-                <p className={styles.fileName}>Current: {service.image.split('/').pop()}</p>
+              {formData.imageName && !removedExistingImage && <p className={styles.fileName}>Selected: {formData.imageName}</p>}
+              {!formData.imageName && imagePreviewUrl && product && product.image && !removedExistingImage && (
+                <p className={styles.fileName}>Current: {product.image.split('/').pop()}</p>
               )}
-              {(imagePreviewUrl || service.image) && (
+              {(imagePreviewUrl || (product && product.image)) && !removedExistingImage && (
                 <div className={styles.imagePreview}>
-                  <img src={imagePreviewUrl || getImageUrl(service.image)} alt="Cover Preview" />
+                  <img src={imagePreviewUrl || getImageUrl(product.image)} alt="Cover Preview" />
+                  <button type="button" className={styles.removeImageBtn} onClick={removeCoverImage} title="Remove cover"><FaTrash /></button>
                 </div>
               )}
+              {removedExistingImage && !formData.image && (
+                <p className={styles.fileName} style={{color:'#ff5252'}}>Cover image removed. Please upload a new one before saving.</p>
+              )}
             </div>
-            
-            {/* Gallery Images */}
             <div className={styles.formGroup}>
               <label className={styles.label}><FiUpload className={styles.labelIcon} />Gallery Images (max 10)</label>
               <label className={styles.uploadLabel}>
@@ -374,163 +278,42 @@ const EditProducts = () => {
               {formData.galleryCount > 0 && (
                 <p className={styles.fileName}>{formData.galleryCount} image(s) selected</p>
               )}
-              {formData.galleryCount === 0 && service.gallery && service.gallery.length > 0 && (
-                <p className={styles.fileName}>{service.gallery.length} current image(s)</p>
+              {formData.galleryCount === 0 && existingGallery.length > 0 && (
+                <p className={styles.fileName}>{existingGallery.length} current image(s)</p>
               )}
-              {(galleryPreviewUrls.length > 0 || (service.gallery && service.gallery.length > 0)) && (
+              {(galleryPreviewUrls.length > 0 || existingGallery.length > 0) && (
                 <div className={styles.galleryPreview}>
                   {galleryPreviewUrls.length > 0 ? (
                     galleryPreviewUrls.map((url, index) => (
                       <div key={`new-${index}`} className={styles.galleryImage}>
                         <img src={url} alt={`gallery-${index}`} />
+                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeNewGalleryImage(index)} title="Remove image"><FaTrash /></button>
                       </div>
                     ))
                   ) : (
-                    service.gallery.map((img, index) => (
+                    existingGallery.map((img, index) => (
                       <div key={`existing-${index}`} className={styles.galleryImage}>
                         <img src={getImageUrl(img)} alt={`gallery-${index}`} />
+                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeExistingGalleryImage(index)} title="Remove image"><FaTrash /></button>
                       </div>
                     ))
                   )}
+                  <div className={styles.galleryActionsRow}>
+                    {galleryPreviewUrls.length > 0 ? (
+                      <button type="button" className={styles.clearGalleryBtn} onClick={clearNewGallery}>Remove All</button>
+                    ) : existingGallery.length > 0 ? (
+                      <button type="button" className={styles.clearGalleryBtn} onClick={clearExistingGallery}>Remove All</button>
+                    ) : null}
+                  </div>
                 </div>
               )}
             </div>
           </div>
           
-          {/* Right Column - Scheduling */}
-          <div className={styles.formRight}>
-            {/* Date Range Inputs */}
-            <div className={styles.formGroup}>
-              <label className={styles.label}>
-                <FiCalendar className={styles.labelIcon} />
-                Date Range*
-              </label>
-              <div className={styles.dateRangeInputs}>
-                <div className={styles.formGroup}>
-                  <label className={styles.subLabel}>Start Date*</label>
-                  <input
-                    type="date"
-                    className={styles.input}
-                    min={new Date().toISOString().split('T')[0]}
-                    value={formData.startDate}
-                    onChange={(e) => handleDateChange('startDate', e.target.value)}
-                    required
-                  />
-                </div>
-                <div className={styles.formGroup}>
-                  <label className={styles.subLabel}>End Date*</label>
-                  <input
-                    type="date"
-                    className={styles.input}
-                    min={formData.startDate}
-                    value={formData.endDate}
-                    onChange={(e) => handleDateChange('endDate', e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Common Slots Section */}
-            <div className={styles.commonSlotsSection}>
-              <h4>Common Time Slots</h4>
-              <div className={styles.commonDaysSelection}>
-                <label>Apply to these days:</label>
-                <div className={styles.daysCheckboxGroup}>
-                  {daysOfWeek.map(day => (
-                    <label key={day.id} className={styles.dayCheckbox}>
-                      <input
-                        type="checkbox"
-                        checked={formData.commonDays[day.id]}
-                        onChange={() => toggleCommonDay(day.id)}
-                      />
-                      <span>{day.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              
-              {formData.commonSlots.map((slot, index) => (
-                <div key={`common-${index}`} className={styles.slotRow}>
-                  <div className={styles.slotInputGroup}>
-                    <input
-                      type="text"
-                      className={styles.slotInput}
-                      placeholder="e.g. 9:00 AM - 5:00 PM"
-                      value={slot.time}
-                      onChange={(e) => handleCommonSlotChange(index, e.target.value)}
-                      required
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className={styles.removeSlotBtn}
-                    onClick={() => removeCommonSlot(index)}
-                  >
-                    <FiTrash2 />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={addCommonSlot}
-                className={styles.addSlotBtn}
-              >
-                <FiPlus /> Add Common Time Slot
-              </button>
-            </div>
-
-            {/* Custom Day Slots Section */}
-            <div className={styles.customSlotsSection}>
-              <h4>Custom Time Slots for Specific Days</h4>
-              <p>These will override common slots for the specified days</p>
-              
-              {daysOfWeek.map(day => (
-                <div key={day.id} className={styles.daySlotSection}>
-                  <h5>{day.name}</h5>
-                  
-                  {formData.customDaySlots[day.id].length > 0 ? (
-                    formData.customDaySlots[day.id].map((slot, index) => (
-                      <div key={index} className={styles.slotRow}>
-                        <div className={styles.slotInputGroup}>
-                          <input
-                            type="text"
-                            className={styles.slotInput}
-                            placeholder="e.g. 10:00 AM - 2:00 PM"
-                            value={slot.time}
-                            onChange={(e) => handleDaySlotChange(day.id, index, e.target.value)}
-                            required
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.removeSlotBtn}
-                          onClick={() => removeDaySlot(day.id, index)}
-                        >
-                          <FiTrash2 />
-                        </button>
-                      </div>
-                    ))
-                  ) : (
-                    <div className={styles.noSlotsMessage}>
-                      <p>No custom slots - using common slots for this day</p>
-                    </div>
-                  )}
-                  
-                  <button
-                    type="button"
-                    onClick={() => addDaySlot(day.id)}
-                    className={styles.addCustomSlotBtn}
-                  >
-                    <FiPlus /> Add Custom Slot for {day.name}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-          
           <div className={styles.formFooter}>
-            <button type="submit" className={styles.submitButton}>Update Service</button>
+            <button type="submit" className={styles.submitButton} disabled={removedExistingImage && !formData.image}>
+              {removedExistingImage && !formData.image ? 'Add New Cover Image First' : 'Update Product'}
+            </button>
             <p className={styles.formHint}>* Required fields. Make sure to review all information before saving.</p>
           </div>
         </form>

@@ -19,8 +19,8 @@ const getImageUrl = (path) => {
 };
 
 const MyProducts = () => {
-  const [services, setServices] = useState([]);
-  const [filteredServices, setFilteredServices] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -31,21 +31,20 @@ const MyProducts = () => {
   const navigate = useNavigate();
 
   const categories = [
-    'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
-    'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
+    'Invitations','Decorations','Attire','Jewelry','Gifts','Other'
   ];
 
-  const fetchServices = async () => {
+  const fetchProducts = async () => {
     try {
       setIsRefreshing(true);
       setLoading(true);
-      const response = await axios.get('http://localhost:5000/api/services');
-      setServices(response.data);
-      setFilteredServices(response.data);
+      const response = await axios.get('http://localhost:5000/api/products');
+      setProducts(response.data);
+      setFilteredProducts(response.data);
       setError(null);
     } catch (err) {
-      setError('Failed to fetch services. Please try again.');
-      console.error('Error fetching services:', err);
+      setError('Failed to fetch products. Please try again.');
+      console.error('Error fetching products:', err);
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -53,45 +52,45 @@ const MyProducts = () => {
   };
 
   useEffect(() => {
-    fetchServices();
+  fetchProducts();
   }, []);
 
   const applyFilters = () => {
-    let filtered = [...services];
+  let filtered = [...products];
     
     if (categoryFilter) {
-      filtered = filtered.filter(service =>
-        service.category.toLowerCase() === categoryFilter.toLowerCase()
+      filtered = filtered.filter(product =>
+        product.category?.toLowerCase() === categoryFilter.toLowerCase()
       );
     }
     
     if (minPrice) {
-      filtered = filtered.filter(service => 
-        parseFloat(service.price) >= parseFloat(minPrice))
+      filtered = filtered.filter(product => 
+        parseFloat(product.price) >= parseFloat(minPrice))
     }
     
     if (maxPrice) {
-      filtered = filtered.filter(service => 
-        parseFloat(service.price) <= parseFloat(maxPrice))
+      filtered = filtered.filter(product => 
+        parseFloat(product.price) <= parseFloat(maxPrice))
     }
     
-    setFilteredServices(filtered);
+  setFilteredProducts(filtered);
   };
 
   const resetFilters = () => {
     setCategoryFilter('');
     setMinPrice('');
     setMaxPrice('');
-    setFilteredServices(services);
+  setFilteredProducts(products);
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this service?')) return;
+    if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/services/${id}`);
-      fetchServices(); // Refresh the list after deletion
+      await axios.delete(`http://localhost:5000/api/products/${id}`);
+      fetchProducts(); // Refresh the list after deletion
     } catch (err) {
-      alert('Failed to delete service. Please try again.');
+      alert('Failed to delete product. Please try again.');
     }
   };
 
@@ -139,12 +138,12 @@ const MyProducts = () => {
       </div>
       
       <main className={styles.mainContent}>
-        <div className={styles.header}>
+    <div className={styles.header}>
           <div className={styles.headerLeft}>
             <h2>My Products</h2>
             <button 
               className={styles.refreshBtn}
-              onClick={fetchServices}
+      onClick={fetchProducts}
               disabled={isRefreshing}
             >
               <FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
@@ -227,115 +226,91 @@ const MyProducts = () => {
         {loading ? (
           <div className={styles.loadingContainer}>
             <div className={styles.loadingSpinner}></div>
-            <p>Loading services...</p>
+            <p>Loading products...</p>
           </div>
         ) : error ? (
           <div className={styles.errorContainer}>
             <p className={styles.errorText}>{error}</p>
-            <button className={styles.retryBtn} onClick={fetchServices}>
+            <button className={styles.retryBtn} onClick={fetchProducts}>
               Retry
             </button>
           </div>
-        ) : filteredServices.length === 0 ? (
+        ) : filteredProducts.length === 0 ? (
           <div className={styles.emptyState}>
             <img 
               src="/empty-state.svg" 
-              alt="No services found" 
+              alt="No products found" 
               className={styles.emptyStateImg} 
             />
-            <h3>No services found</h3>
-            <p>Try adjusting your filters or add a new service</p>
+            <h3>No products found</h3>
+            <p>Try adjusting your filters or add a new product</p>
             <button 
               className={styles.addBtn} 
-              onClick={() => navigate('/add-service')}
+              onClick={() => navigate('/add-product')}
             >
               <FiPlus className={styles.btnIcon} />
-              Add Service
+              Add Product
             </button>
           </div>
         ) : viewMode === 'card' ? (
           <div className={styles.cardGrid}>
-            {filteredServices.map(service => {
-              const slots = countSlots(service);
-              
-              return (
-                <div key={service._id} className={styles.serviceCard}>
-                  <div className={styles.cardImage}>
-                    {service.image ? (
-                      <img 
-                        src={getImageUrl(service.image)} 
-                        alt={service.name} 
-                        className={styles.serviceImage} 
-                      />
-                    ) : (
-                      <div className={styles.imagePlaceholder}>
-                        <FiGrid className={styles.placeholderIcon} />
-                      </div>
-                    )}
+            {filteredProducts.map(product => (
+              <div key={product._id} className={styles.serviceCard}>
+                <div className={styles.cardImage}>
+                  {product.image ? (
+                    <img 
+                      src={getImageUrl(product.image)} 
+                      alt={product.name} 
+                      className={styles.serviceImage} 
+                    />
+                  ) : (
+                    <div className={styles.imagePlaceholder}>
+                      <FiGrid className={styles.placeholderIcon} />
+                    </div>
+                  )}
+                </div>
+                <div className={styles.cardContent}>
+                  <div className={styles.cardHeader}>
+                    <h3 className={styles.serviceTitle}>{product.name}</h3>
+                    <span className={styles.servicePrice}>Rs. {product.price}</span>
                   </div>
-                  
-                  <div className={styles.cardContent}>
-                    <div className={styles.cardHeader}>
-                      <h3 className={styles.serviceTitle}>{service.name}</h3>
-                      <span className={styles.servicePrice}>Rs. {service.price}</span>
-                    </div>
-                    
-                    <div className={styles.serviceMeta}>
-                      <span className={styles.serviceCategory}>
-                        {service.category}
-                      </span>
-                      <span className={styles.serviceDuration}>
-                        <FiClock /> {service.duration} min
-                      </span>
-                    </div>
-                    
-                    <div className={styles.serviceLocation}>
-                      <FiMapPin /> {service.location}
-                    </div>
-                    
-                    <div className={styles.dateRange}>
-                      <FiCalendar /> {formatDate(service.startDate)} to {formatDate(service.endDate)}
-                    </div>
-                    
+                  <div className={styles.serviceMeta}>
+                    <span className={styles.serviceCategory}>{product.category}</span>
+                  </div>
+                  <div className={styles.serviceLocation}>
+                    <FiMapPin /> {product.location}
+                  </div>
+                  {product.stock !== undefined && (
                     <div className={styles.slotInfo}>
                       <div className={styles.slotRow}>
-                        <span>Common Slots:</span>
-                        <span>{slots.common}</span>
-                      </div>
-                      <div className={styles.slotRow}>
-                        <span>Custom Slots:</span>
-                        <span>{slots.custom}</span>
-                      </div>
-                      <div className={styles.slotRow}>
-                        <span>Total Slots:</span>
-                        <span>{slots.total}</span>
+                        <span>Stock:</span>
+                        <span>{product.stock}</span>
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className={styles.cardActions}>
-                    <button 
-                      className={styles.viewBtn}
-                      onClick={() => navigate(`/view-service/${service._id}`)}
-                    >
-                      <FiEye /> View
-                    </button>
-                    <button 
-                      className={styles.editBtn}
-                      onClick={() => navigate(`/edit-service/${service._id}`)}
-                    >
-                      <FiEdit /> Edit
-                    </button>
-                    <button 
-                      className={styles.deleteBtn}
-                      onClick={() => handleDelete(service._id)}
-                    >
-                      <FiTrash2 /> Delete
-                    </button>
-                  </div>
+                  )}
                 </div>
-              );
-            })}
+                <div className={styles.cardActions}>
+                  <button 
+                    className={styles.viewBtn}
+                    onClick={() => navigate(`/view-product/${product._id}`)}
+                  >
+                    <FiEye /> View
+                  </button>
+                  <button 
+                    className={styles.editBtn}
+                    onClick={() => navigate(`/edit-product/${product._id}`)}
+                  >
+                    <FiEdit /> Edit
+                  </button>
+                  <button 
+                    className={styles.deleteBtn}
+                    onClick={() => handleDelete(product._id)}
+                  >
+                    <FiTrash2 /> Delete
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <div className={styles.tableContainer}>
@@ -346,73 +321,59 @@ const MyProducts = () => {
                   <th>Name</th>
                   <th>Category</th>
                   <th>Price</th>
-                  <th>Duration</th>
                   <th>Location</th>
-                  <th>Dates</th>
-                  <th>Common Slots</th>
-                  <th>Custom Slots</th>
-                  <th>Total Slots</th>
+                  <th>Stock</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredServices.map(service => {
-                  const slots = countSlots(service);
-                  
-                  return (
-                    <tr key={service._id}>
-                      <td>
-                        {service.image ? (
-                          <img 
-                            src={getImageUrl(service.image)} 
-                            alt={service.name} 
-                            className={styles.tableImage} 
-                          />
-                        ) : (
-                          <div className={styles.tableImagePlaceholder}>
-                            <FiGrid />
-                          </div>
-                        )}
-                      </td>
-                      <td>{service.name}</td>
-                      <td>{service.category}</td>
-                      <td>Rs {service.price}</td>
-                      <td>{service.duration} min</td>
-                      <td>{service.location}</td>
-                      <td>
-                        {formatDate(service.startDate)} - {formatDate(service.endDate)}
-                      </td>
-                      <td>{slots.common}</td>
-                      <td>{slots.custom}</td>
-                      <td>{slots.total}</td>
-                      <td>
-                        <div className={styles.tableActions}>
-                          <button 
-                            className={styles.viewBtn}
-                            onClick={() => navigate(`/view-service/${service._id}`)}
-                            title="View"
-                          >
-                            <FiEye />
-                          </button>
-                          <button 
-                            className={styles.editBtn}
-                            onClick={() => navigate(`/edit-service/${service._id}`)}
-                            title="Edit"
-                          >
-                            <FiEdit />
-                          </button>
-                          <button 
-                            className={styles.deleteBtn}
-                            onClick={() => handleDelete(service._id)}
-                            title="Delete"
-                          >
-                            <FiTrash2 />
-                          </button>
+                {filteredProducts.map(product => (
+                  <tr key={product._id}>
+                    <td>
+                      {product.image ? (
+                        <img 
+                          src={getImageUrl(product.image)} 
+                          alt={product.name} 
+                          className={styles.tableImage} 
+                        />
+                      ) : (
+                        <div className={styles.tableImagePlaceholder}>
+                          <FiGrid />
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                      )}
+                    </td>
+                    <td>{product.name}</td>
+                    <td>{product.category}</td>
+                    <td>Rs {product.price}</td>
+                    <td>{product.location}</td>
+                    <td>{product.stock}</td>
+                    <td>
+                      <div className={styles.tableActions}>
+                        <button 
+                          className={styles.viewBtn}
+                          onClick={() => navigate(`/view-product/${product._id}`)}
+                          title="View"
+                        >
+                          <FiEye />
+                        </button>
+                        <button 
+                          className={styles.editBtn}
+                          onClick={() => navigate(`/edit-product/${product._id}`)}
+                          title="Edit"
+                        >
+                          <FiEdit />
+                        </button>
+                        <button 
+                          className={styles.deleteBtn}
+                          onClick={() => handleDelete(product._id)}
+                          title="Delete"
+                        >
+                          <FiTrash2 />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

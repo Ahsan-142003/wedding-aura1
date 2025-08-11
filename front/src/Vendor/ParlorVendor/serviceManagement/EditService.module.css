@@ -68,7 +68,7 @@
 /* Form Styles */
 .editForm {
   display: grid;
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: 1fr 1fr; /* equal halves for consistency */
   gap: 2rem;
   background: white;
   border-radius: 16px;
@@ -162,14 +162,36 @@
   margin-top: 1rem;
 }
 
+.imagePreview { position: relative; display: inline-block; }
 .imagePreview img {
   width: 100%;
-  max-width: 300px;
-  height: auto;
-  border-radius: 8px;
+  max-width: 180px; /* match product cover size */
+  height: 180px;
+  border-radius: 10px;
   object-fit: cover;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  border: 1px solid #eee;
 }
+
+/* Cover remove button */
+.removeImageBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background .25s ease;
+}
+.removeImageBtn:hover { background:#e53935; }
 
 .galleryPreview {
   display: grid;
@@ -190,6 +212,31 @@
   height: 100px;
   object-fit: cover;
 }
+
+/* Gallery delete & actions (reused styles similar to product edit) */
+.galleryDeleteBtn {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transition: background .25s ease, transform .2s ease;
+  font-size: 0.85rem;
+}
+.galleryDeleteBtn:hover { background:#e53935; transform: translateY(-2px); }
+
+.galleryActionsRow { grid-column: 1 / -1; display:flex; justify-content:flex-end; margin-top:.4rem; }
+.clearGalleryBtn { background:#ff5252; color:#fff; border:none; padding:0.45rem 0.8rem; border-radius:6px; display:flex; align-items:center; gap:0.35rem; cursor:pointer; font-size:0.75rem; box-shadow:0 2px 6px rgba(0,0,0,0.15); transition:background .25s ease; }
+.clearGalleryBtn:hover { background:#e53935; }
 
 /* Common Days Selection */
 .commonDaysSelection {

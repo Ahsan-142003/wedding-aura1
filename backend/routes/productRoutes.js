@@ -1,182 +1,222 @@
 const express = require('express');
 const multer = require('multer');
+const Product = require('../models/Product');
+const router = express.Router();
 const path = require('path');
 const fs = require('fs');
-const Product = require('../models/Product');
 
-const router = express.Router();
-
-// Ensure uploads/products directory exists
-const uploadDir = path.join('uploads', 'products');
-if (!fs.existsSync(uploadDir)) {
-	fs.mkdirSync(uploadDir, { recursive: true });
-}
-
+// Mirror serviceRoutes style
 const storage = multer.diskStorage({
-	destination: function(req, file, cb) {
-		cb(null, uploadDir + '/');
+	destination: function (req, file, cb) {
+		cb(null, 'uploads/products/');
 	},
-	filename: function(req, file, cb) {
-		cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g,'_'));
+	filename: function (req, file, cb) {
+		cb(null, Date.now() + '-' + file.originalname);
 	}
 });
 
 const fileFilter = (req, file, cb) => {
-	const allowed = /jpeg|jpg|png|webp|avif/;
+	const allowedTypes = /jpeg|jpg|png|webp/; // same as services
 	const ext = path.extname(file.originalname).toLowerCase();
-	if (allowed.test(ext)) return cb(null, true);
-	cb(new Error('Only image files are allowed'));
+	if (allowedTypes.test(ext)) {
+		cb(null, true);
+	} else {
+		cb(new Error('Only image files are allowed!'), false);
+	}
 };
+
+// Ensure folder exists
+if (!fs.existsSync('uploads/products')) {
+	fs.mkdirSync('uploads/products', { recursive: true });
+}
 
 const upload = multer({ storage, fileFilter });
 
-// Create product (support both /add and root POST)
-const createHandlers = upload.fields([
-	{ name: 'image', maxCount: 1 },
-	{ name: 'gallery', maxCount: 10 }
-]);
+// Add product (same pattern as /services/add)
+router.post(
+	'/add',
+	upload.fields([
+		{ name: 'image', maxCount: 1 },
+		{ name: 'gallery', maxCount: 10 }
+	]),
+	async (req, res) => {
+		try {
+			const coverImage = req.files['image'] ? req.files['image'][0].filename : null;
+			const galleryImages = req.files['gallery'] ? req.files['gallery'].map(f => f.filename) : [];
 
-router.post('/add', createHandlers, async (req, res) => {
-	try {
-		const cover = req.files['image'] ? req.files['image'][0].filename : null;
-		if (!cover) return res.status(400).json({ error: 'Cover image required' });
-		const gallery = req.files['gallery'] ? req.files['gallery'].map(f => f.filename) : [];
+			const coverImageUrl = coverImage ? `/uploads/products/${coverImage}` : '';
+			const galleryUrls = galleryImages.map(fname => `/uploads/products/${fname}`);
 
-		const product = new Product({
-			name: req.body.name,
-			category: req.body.category,
-			price: Number(req.body.price),
-			description: req.body.description,
-			location: req.body.location,
-			image: `/uploads/products/${cover}`,
-			gallery: gallery.map(f => `/uploads/products/${f}`),
-			stock: Number(req.body.stock || 0),
-			deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
-		});
+			if (!coverImageUrl) {
+				return res.status(400).json({ error: 'Cover image required' });
+			}
 
-		await product.save();
-		res.status(201).json(product);
-	} catch (err) {
-		console.error('Error adding product:', err);
-		res.status(500).json({ error: 'Failed to add product', details: err.message });
+			const newProduct = new Product({
+				name: req.body.name,
+				category: req.body.category,
+				price: Number(req.body.price),
+				description: req.body.description,
+				location: req.body.location,
+				image: coverImageUrl,
+				gallery: galleryUrls,
+				stock: Number(req.body.stock || 0),
+				deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
+			});
+
+			await newProduct.save();
+			res.status(201).json(newProduct);
+		} catch (error) {
+			console.error('Error saving product:', error);
+			res.status(500).json({ error: 'Failed to save product', details: error.message });
+		}
 	}
-});
+);
 
-router.post('/', createHandlers, async (req, res) => {
-	try {
-		const cover = req.files['image'] ? req.files['image'][0].filename : null;
-		if (!cover) return res.status(400).json({ error: 'Cover image required' });
-		const gallery = req.files['gallery'] ? req.files['gallery'].map(f => f.filename) : [];
+	// Root POST (fallback) -> behaves same as /add so existing clients using /api/products still work
+	router.post(
+		'/',
+		upload.fields([
+			{ name: 'image', maxCount: 1 },
+			{ name: 'gallery', maxCount: 10 }
+		]),
+		async (req, res) => {
+			try {
+				const coverImage = req.files['image'] ? req.files['image'][0].filename : null;
+				const galleryImages = req.files['gallery'] ? req.files['gallery'].map(f => f.filename) : [];
 
-		const product = new Product({
-			name: req.body.name,
-			category: req.body.category,
-			price: Number(req.body.price),
-			description: req.body.description,
-			location: req.body.location,
-			image: `/uploads/products/${cover}`,
-			gallery: gallery.map(f => `/uploads/products/${f}`),
-			stock: Number(req.body.stock || 0),
-			deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
-		});
+				const coverImageUrl = coverImage ? `/uploads/products/${coverImage}` : '';
+				const galleryUrls = galleryImages.map(fname => `/uploads/products/${fname}`);
 
-		await product.save();
-		res.status(201).json(product);
-	} catch (err) {
-		console.error('Error adding product:', err);
-		res.status(500).json({ error: 'Failed to add product', details: err.message });
-	}
-});
-router.post('/add', upload.fields([
-	{ name: 'image', maxCount: 1 },
-	{ name: 'gallery', maxCount: 10 }
-]), async (req, res) => {
-	try {
-		const cover = req.files['image'] ? req.files['image'][0].filename : null;
-		if (!cover) return res.status(400).json({ error: 'Cover image required' });
-		const gallery = req.files['gallery'] ? req.files['gallery'].map(f => f.filename) : [];
+				if (!coverImageUrl) {
+					return res.status(400).json({ error: 'Cover image required' });
+				}
 
-		const product = new Product({
-			name: req.body.name,
-			category: req.body.category,
-			price: Number(req.body.price),
-			description: req.body.description,
-			location: req.body.location,
-			image: `/uploads/products/${cover}`,
-			gallery: gallery.map(f => `/uploads/products/${f}`),
-			stock: Number(req.body.stock || 0),
-			deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
-		});
+				const newProduct = new Product({
+					name: req.body.name,
+					category: req.body.category,
+					price: Number(req.body.price),
+					description: req.body.description,
+					location: req.body.location,
+					image: coverImageUrl,
+					gallery: galleryUrls,
+					stock: Number(req.body.stock || 0),
+					deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
+				});
 
-		await product.save();
-		res.status(201).json(product);
-	} catch (err) {
-		console.error('Error adding product:', err);
-		res.status(500).json({ error: 'Failed to add product', details: err.message });
-	}
-});
+				await newProduct.save();
+				res.status(201).json(newProduct);
+			} catch (error) {
+				console.error('Error saving product:', error);
+				res.status(500).json({ error: 'Failed to save product', details: error.message });
+			}
+		}
+	);
 
 // Get all products
 router.get('/', async (req, res) => {
 	try {
-		const products = await Product.find({}).sort({ createdAt: -1 });
+		const products = await Product.find({});
 		res.json(products);
 	} catch (err) {
-		res.status(500).json({ error: 'Failed to fetch products' });
+		console.error('Error fetching products:', err);
+		res.status(500).json({ message: 'Server error', error: err.message });
 	}
 });
 
-// Get by id
+// Get all categories (above /:id like in services)
+router.get('/categories', async (req, res) => {
+	try {
+		const categories = await Product.distinct('category');
+		res.json(categories);
+	} catch (err) {
+		console.error('Error fetching categories:', err);
+		res.status(500).json({ message: 'Server error', error: err.message });
+	}
+});
+
+// Get product by ID
 router.get('/:id', async (req, res) => {
 	try {
 		const product = await Product.findById(req.params.id);
-		if (!product) return res.status(404).json({ error: 'Not found' });
+		if (!product) return res.status(404).json({ message: 'Product not found' });
 		res.json(product);
 	} catch (err) {
-		res.status(500).json({ error: 'Failed to fetch product' });
+		console.error(err);
+		res.status(500).json({ message: 'Server error' });
 	}
 });
 
-// Update product
+// Update product by ID
 router.put('/:id', upload.fields([
 	{ name: 'image', maxCount: 1 },
 	{ name: 'gallery', maxCount: 10 }
 ]), async (req, res) => {
 	try {
-		const product = await Product.findById(req.params.id);
-		if (!product) return res.status(404).json({ error: 'Not found' });
+		const productId = req.params.id;
+		const product = await Product.findById(productId);
+		if (!product) return res.status(404).json({ message: 'Product not found' });
 
 		// Basic fields
-		['name','category','price','description','location','stock','deliveryFee'].forEach(f => {
-			if (req.body[f] !== undefined && req.body[f] !== '') {
-				product[f] = f === 'price' || f === 'stock' || f === 'deliveryFee' ? Number(req.body[f]) : req.body[f];
-			}
-		});
+		product.name = req.body.name || product.name;
+		product.category = req.body.category || product.category;
+		product.price = req.body.price || product.price;
+		product.description = req.body.description || product.description;
+		product.location = req.body.location || product.location;
+		if (req.body.stock !== undefined) product.stock = req.body.stock;
+		if (req.body.deliveryFee !== undefined && req.body.deliveryFee !== '') product.deliveryFee = req.body.deliveryFee;
 
-		// Images
+		// Update images
 		if (req.files['image']) {
-			product.image = `/uploads/products/${req.files['image'][0].filename}`;
+			product.image = '/uploads/products/' + req.files['image'][0].filename;
 		}
-		if (req.files['gallery']) {
-			product.gallery = req.files['gallery'].map(f => `/uploads/products/${f.filename}`);
+		else if (req.body.removeImage === 'true') {
+			product.image = '';
+		}
+		if (req.files['gallery'] && req.files['gallery'].length > 0) {
+			product.gallery = req.files['gallery'].map(file => '/uploads/products/' + file.filename);
+		} else if (req.body.retainGallery) {
+			// retain subset passed from client when no new gallery uploaded
+			try {
+				const retain = JSON.parse(req.body.retainGallery);
+				if (Array.isArray(retain)) {
+					product.gallery = retain;
+				}
+			} catch (e) {
+				console.warn('Failed to parse retainGallery', e.message);
+			}
 		}
 
 		await product.save();
-		res.json({ message: 'Product updated', product });
+		res.json({ message: 'Product updated successfully', product });
 	} catch (err) {
-		console.error('Update error:', err);
-		res.status(500).json({ error: 'Failed to update product' });
+		console.error(err);
+		res.status(500).json({ message: 'Server error', error: err.message });
 	}
 });
 
-// Delete product
+// Delete product by ID
 router.delete('/:id', async (req, res) => {
 	try {
 		const product = await Product.findByIdAndDelete(req.params.id);
-		if (!product) return res.status(404).json({ error: 'Not found' });
-		res.json({ message: 'Product deleted' });
+		if (!product) {
+			return res.status(404).json({ message: 'Product not found' });
+		}
+		res.status(200).json({ message: 'Product deleted successfully' });
+	} catch (error) {
+		console.error('Error deleting product:', error);
+		res.status(500).json({ message: 'Server error', error: error.message });
+	}
+});
+
+// Get products by category
+router.get('/category/:category', async (req, res) => {
+	try {
+		const category = decodeURIComponent(req.params.category);
+		const products = await Product.find({ category });
+		res.json(products);
 	} catch (err) {
-		res.status(500).json({ error: 'Failed to delete product' });
+		console.error('Error fetching products by category:', err);
+		res.status(500).json({ message: 'Server error', error: err.message });
 	}
 });
 

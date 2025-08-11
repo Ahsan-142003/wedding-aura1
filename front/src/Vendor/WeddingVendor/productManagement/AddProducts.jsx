@@ -96,7 +96,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       if (product.image) formData.append('image', product.image);
       product.gallery.forEach(file => formData.append('gallery', file));
 
-      const response = await axios.post('/api/products', formData, {
+  const response = await axios.post('http://localhost:5000/api/products/add', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       onProductAdded(response.data);

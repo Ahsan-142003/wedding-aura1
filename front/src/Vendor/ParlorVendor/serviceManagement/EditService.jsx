@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FiArrowLeft, FiUpload, FiPlus, FiTrash2, FiClock, FiMapPin, FiDollarSign, FiEdit, FiCalendar } from 'react-icons/fi';
+import { FaTrash } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditService.module.css';
@@ -65,6 +66,8 @@ const EditService = () => {
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
+  const [existingGallery, setExistingGallery] = useState([]);
+  const [removedExistingImage, setRemovedExistingImage] = useState(false);
 
   const categories = [
     'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
@@ -113,8 +116,9 @@ const EditService = () => {
         };
         
         setFormData(transformedData);
-        setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
-        setGalleryPreviewUrls(data.gallery ? data.gallery.map(img => getImageUrl(img)) : []);
+  setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
+  setExistingGallery(data.gallery || []);
+  setGalleryPreviewUrls([]); // only for new uploads
       } catch (err) {
         setError('Failed to load service data');
         console.error(err);
@@ -211,6 +215,18 @@ const EditService = () => {
         imageName: file.name,
       }));
       setImagePreviewUrl(newUrl);
+      setRemovedExistingImage(false);
+    }
+  };
+
+  const removeCoverImage = () => {
+    if (formData.image) {
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+      setImagePreviewUrl(null);
+      setFormData(prev => ({ ...prev, image: null, imageName: '' }));
+    } else {
+      setRemovedExistingImage(true);
+      setImagePreviewUrl(null);
     }
   };
 
@@ -238,7 +254,29 @@ const EditService = () => {
       galleryCount: files.length,
     }));
     setGalleryPreviewUrls(newUrls);
+    setExistingGallery([]); // ignore old gallery after new selection
   };
+
+  const removeNewGalleryImage = (index) => {
+    const updatedFiles = formData.gallery.filter((_, i) => i !== index);
+    const removedUrl = galleryPreviewUrls[index];
+    if (removedUrl) URL.revokeObjectURL(removedUrl);
+    const updatedUrls = galleryPreviewUrls.filter((_, i) => i !== index);
+    setFormData(prev => ({ ...prev, gallery: updatedFiles, galleryCount: updatedFiles.length }));
+    setGalleryPreviewUrls(updatedUrls);
+  };
+
+  const clearNewGallery = () => {
+    galleryPreviewUrls.forEach(u => URL.revokeObjectURL(u));
+    setGalleryPreviewUrls([]);
+    setFormData(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
+  };
+
+  const removeExistingGalleryImage = (index) => {
+    setExistingGallery(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearExistingGallery = () => setExistingGallery([]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -272,6 +310,13 @@ const EditService = () => {
         formDataToSend.append('image', formData.image);
       }
       formData.gallery.forEach(file => formDataToSend.append('gallery', file));
+
+      if (formData.gallery.length === 0) {
+        formDataToSend.append('retainGallery', JSON.stringify(existingGallery));
+      }
+      if (removedExistingImage && !formData.image) {
+        formDataToSend.append('removeImage', 'true');
+      }
 
       await axios.put(`http://localhost:5000/api/services/${serviceId}`, formDataToSend, {
         headers: {
@@ -324,7 +369,7 @@ const EditService = () => {
             
             {/* Price */}
             <div className={styles.formGroup}>
-              <label className={styles.label}><FiDollarSign className={styles.labelIcon} />Price (Rs)*</label>
+              <label className={styles.label}>Price (Rs)*</label>
               <input type="number" className={styles.input} name="price" value={formData.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
             </div>
             
@@ -353,14 +398,18 @@ const EditService = () => {
                 <input type="file" className={styles.fileInput} name="image" accept="image/*" onChange={handleImageChange} />
                 Choose File
               </label>
-              {formData.imageName && <p className={styles.fileName}>Selected: {formData.imageName}</p>}
-              {!formData.imageName && imagePreviewUrl && (
+              {formData.imageName && !removedExistingImage && <p className={styles.fileName}>Selected: {formData.imageName}</p>}
+              {!formData.imageName && imagePreviewUrl && service.image && !removedExistingImage && (
                 <p className={styles.fileName}>Current: {service.image.split('/').pop()}</p>
               )}
-              {(imagePreviewUrl || service.image) && (
+              {(imagePreviewUrl || service.image) && !removedExistingImage && (
                 <div className={styles.imagePreview}>
                   <img src={imagePreviewUrl || getImageUrl(service.image)} alt="Cover Preview" />
+                  <button type="button" className={styles.removeImageBtn} onClick={removeCoverImage} title="Remove cover"><FaTrash /></button>
                 </div>
+              )}
+              {removedExistingImage && !formData.image && (
+                <p className={styles.fileName} style={{color:'#ff5252'}}>Cover image removed. Upload new before saving.</p>
               )}
             </div>
             
@@ -374,24 +423,33 @@ const EditService = () => {
               {formData.galleryCount > 0 && (
                 <p className={styles.fileName}>{formData.galleryCount} image(s) selected</p>
               )}
-              {formData.galleryCount === 0 && service.gallery && service.gallery.length > 0 && (
-                <p className={styles.fileName}>{service.gallery.length} current image(s)</p>
+              {formData.galleryCount === 0 && existingGallery.length > 0 && (
+                <p className={styles.fileName}>{existingGallery.length} current image(s)</p>
               )}
-              {(galleryPreviewUrls.length > 0 || (service.gallery && service.gallery.length > 0)) && (
+              {(galleryPreviewUrls.length > 0 || existingGallery.length > 0) && (
                 <div className={styles.galleryPreview}>
                   {galleryPreviewUrls.length > 0 ? (
                     galleryPreviewUrls.map((url, index) => (
                       <div key={`new-${index}`} className={styles.galleryImage}>
                         <img src={url} alt={`gallery-${index}`} />
+                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeNewGalleryImage(index)} title="Remove image"><FaTrash /></button>
                       </div>
                     ))
                   ) : (
-                    service.gallery.map((img, index) => (
+                    existingGallery.map((img, index) => (
                       <div key={`existing-${index}`} className={styles.galleryImage}>
                         <img src={getImageUrl(img)} alt={`gallery-${index}`} />
+                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeExistingGalleryImage(index)} title="Remove image"><FaTrash /></button>
                       </div>
                     ))
                   )}
+                  <div className={styles.galleryActionsRow}>
+                    {galleryPreviewUrls.length > 0 ? (
+                      <button type="button" className={styles.clearGalleryBtn} onClick={clearNewGallery}>Remove All</button>
+                    ) : existingGallery.length > 0 ? (
+                      <button type="button" className={styles.clearGalleryBtn} onClick={clearExistingGallery}>Remove All</button>
+                    ) : null}
+                  </div>
                 </div>
               )}
             </div>

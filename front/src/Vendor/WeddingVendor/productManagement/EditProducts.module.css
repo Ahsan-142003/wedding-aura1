@@ -68,7 +68,7 @@
 /* Form Styles */
 .editForm {
   display: grid;
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: 1fr 1fr; /* equal halves */
   gap: 2rem;
   background: white;
   border-radius: 16px;
@@ -80,6 +80,13 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+/* Row for two small fields (price + stock) */
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
 }
 
 .formGroup {
@@ -164,12 +171,32 @@
 
 .imagePreview img {
   width: 100%;
-  max-width: 300px;
-  height: auto;
-  border-radius: 8px;
+  max-width: 180px; /* smaller cover image */
+  height: 180px;
+  border-radius: 10px;
   object-fit: cover;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  border: 1px solid #eee;
 }
+.imagePreview { position: relative; display: inline-block; }
+.removeImageBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background .25s ease;
+}
+.removeImageBtn:hover { background: #e53935; }
 
 .galleryPreview {
   display: grid;
@@ -191,157 +218,31 @@
   object-fit: cover;
 }
 
-/* Common Days Selection */
-.commonDaysSelection {
-  margin-bottom: 1.5rem;
-}
-
-.commonDaysSelection label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-  color: #2d3436;
-}
-
-.daysCheckboxGroup {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 0.8rem;
-}
-
-.dayCheckbox {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem;
-  background: #f5f5f5;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.dayCheckbox input {
-  margin-right: 0.5rem;
-}
-
-/* Schedule Sections */
-.commonSlotsSection, .customSlotsSection {
-  background-color: #f8f9fa;
-  padding: 1.5rem;
-  border-radius: 12px;
-  border: 1px solid #e0e0e0;
-  margin-bottom: 1.5rem;
-}
-
-.commonSlotsSection h4, .customSlotsSection h4 {
-  margin: 0 0 1rem 0;
-  font-size: 1rem;
-  color: #2d3436;
-}
-
-.customSlotsSection p {
-  margin: 0 0 1.5rem 0;
-  color: #666;
-  font-size: 0.9rem;
-}
-
-/* Day Slot Sections */
-.daySlotSection {
-  background: white;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.daySlotSection h5 {
-  margin: 0 0 1rem 0;
-  color: #2d3436;
-  font-size: 0.95rem;
-}
-
-.noSlotsMessage {
-  text-align: center;
-  padding: 1rem;
-  color: #666;
-  font-size: 0.9rem;
-  background: #fafafa;
-  border-radius: 6px;
-  margin-bottom: 1rem;
-}
-
-/* Slot Rows */
-.slotRow {
-  display: flex;
-  gap: 0.8rem;
-  margin-bottom: 0.8rem;
-  align-items: flex-end;
-}
-
-.slotInputGroup {
-  flex: 1;
-}
-
-.slotInput {
-  width: 100%;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  font-size: 0.9rem;
-}
-
-.removeSlotBtn {
+.galleryDeleteBtn, .removeSlotBtn { /* unify with AddProducts red small button */
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
   background: #ff5252;
-  color: white;
+  color: #fff;
   border: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.removeSlotBtn:hover {
-  background: #e53935;
-}
-
-/* Add Buttons */
-.addSlotBtn, .addCustomSlotBtn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: #6c5ce7;
-  color: white;
-  border: none;
-  padding: 0.6rem 1rem;
   border-radius: 6px;
-  font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transition: background .25s ease, transform .2s ease;
+  font-size: 0.85rem;
 }
+.galleryDeleteBtn:hover, .removeSlotBtn:hover { background:#e53935; transform: translateY(-2px); }
 
-.addSlotBtn:hover {
-  background: #5649c0;
-}
+.galleryActionsRow { grid-column: 1 / -1; display:flex; justify-content:flex-end; margin-top:.4rem; }
+.clearGalleryBtn { background:#ff5252; color:#fff; border:none; padding:0.45rem 0.8rem; border-radius:6px; display:flex; align-items:center; gap:0.35rem; cursor:pointer; font-size:0.75rem; box-shadow:0 2px 6px rgba(0,0,0,0.15); transition:background .25s ease; }
+.clearGalleryBtn:hover { background:#e53935; }
 
-.addCustomSlotBtn {
-  background: #00b894;
-  margin-top: 1rem;
-}
-
-.addCustomSlotBtn:hover {
-  background: #00a884;
-}
-
-/* Date Range Inputs */
-.dateRangeInputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
+/* Removed unused scheduling and slot styles */
 
 /* Form Footer */
 .formFooter {
@@ -431,11 +332,10 @@
 }
 
 @media (max-width: 480px) {
-  .daysCheckboxGroup {
-    grid-template-columns: 1fr 1fr;
-  }
-  
   .editForm {
     padding: 1.5rem;
+  }
+  .formRow {
+    grid-template-columns: 1fr; /* stack price and stock */
   }
 }
