@@ -12,10 +12,16 @@ router.get('/vendors', async (req, res) => {
   }
 });
 
-// Approve vendor
+// Approve vendor (set isApproved in both Vendor and VendorDetails)
+const VendorDetails = require('../models/VendorDetails');
 router.put('/approve/:id', async (req, res) => {
   try {
-    await Vendor.findByIdAndUpdate(req.params.id, { isApproved: true });
+    // Approve in Vendor
+    const vendor = await Vendor.findByIdAndUpdate(req.params.id, { isApproved: true }, { new: true });
+    // Approve in VendorDetails (by email)
+    if (vendor && vendor.email) {
+      await VendorDetails.findOneAndUpdate({ email: vendor.email }, { isApproved: true, approvedAt: new Date() });
+    }
     res.json({ message: 'Vendor approved' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
