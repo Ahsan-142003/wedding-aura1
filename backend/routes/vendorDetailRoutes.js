@@ -170,8 +170,8 @@ router.post('/details/upload', upload.fields([
       }
     }
 
-    // CNIC uniqueness check (must not match any other vendor's CNIC)
-    if (!isDraft && req.body.cnicNumber) {
+    // CNIC uniqueness check (must not match any other vendor's CNIC) -- always check, even for draft
+    if (req.body.cnicNumber) {
       const existingCnic = await VendorDetails.findOne({ cnicNumber: req.body.cnicNumber, email: { $ne: req.body.email } });
       if (existingCnic) {
         return res.status(400).json({
@@ -180,19 +180,17 @@ router.post('/details/upload', upload.fields([
       }
     }
 
-    // Transaction ID validation
-    if (!isDraft) {
-      const trx = req.body.transactionId || '';
-      if (trx.length < 10 || trx.length > 20) {
-        return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
-      }
-      if (!/^[a-zA-Z0-9]+$/.test(trx)) {
-        return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
-      }
-      const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
-      if (existingTrx) {
-        return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
-      }
+    // Transaction ID validation (always check, even for draft)
+    const trx = req.body.transactionId || '';
+    if (trx.length < 10 || trx.length > 20) {
+      return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
+    }
+    if (!/^[a-zA-Z0-9]+$/.test(trx)) {
+      return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
+    }
+    const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
+    if (existingTrx) {
+      return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
     }
 
     // Prepare vendor details object

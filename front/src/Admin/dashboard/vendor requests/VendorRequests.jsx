@@ -58,7 +58,7 @@ const VendorRequests = () => {
     }
   };
 
-  const pendingVendors = vendors.filter(v => !v.isApproved);
+  const pendingVendors = vendors.filter(v => !v.isApproved && !v.isRejected);
 
   return (
     <div className={styles.dashboard}>

@@ -9,9 +9,13 @@ const vendorSchema = new mongoose.Schema({
   
   role:      { type: String, enum: ['Parlor', 'Wedding Shop'], required: true },
   isApproved: {
-  type: Boolean,
-  default: false
-}
+    type: Boolean,
+    default: false
+  },
+  isRejected: {
+    type: Boolean,
+    default: false
+  }
 
 }, { timestamps: true });
 

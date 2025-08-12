@@ -203,9 +203,86 @@ const VendorDetailsForm = () => {
   };
 
   const handleSave = async (e, isDraft = false) => {
+  // Gender must be required for both draft and non-draft
+  if (!vendor.gender || vendor.gender.trim() === '') {
+    setIsSubmitting(false);
+    alert('Gender is required.');
+    return;
+  }
+  // Date of birth, CNIC issue date, and expiry date must be required for both draft and non-draft
+  if (!vendor.dob || vendor.dob.trim() === '') {
+    setIsSubmitting(false);
+    alert('Date of birth is required.');
+    return;
+  }
+  if (!vendor.cnicIssueDate || vendor.cnicIssueDate.trim() === '') {
+    setIsSubmitting(false);
+    alert('CNIC issue date is required.');
+    return;
+  }
+  if (!vendor.cnicExpiryDate || vendor.cnicExpiryDate.trim() === '') {
+    setIsSubmitting(false);
+    alert('CNIC expiry date is required.');
+    return;
+  }
+  // Shop name, address, and city must be required for both draft and non-draft
+  if (!vendor.shopName || vendor.shopName.trim() === '') {
+    setIsSubmitting(false);
+    alert('Shop name is required.');
+    return;
+  }
+  if (!vendor.address || vendor.address.trim() === '') {
+    setIsSubmitting(false);
+    alert('Address is required.');
+    return;
+  }
+  if (!vendor.city || vendor.city.trim() === '') {
+    setIsSubmitting(false);
+    alert('City is required.');
+    return;
+  }
+  // Transaction ID must be required for both draft and non-draft, must be 10-20 chars, only letters and numbers
+  const trx = vendor.transactionId ? vendor.transactionId.trim() : '';
+  if (!trx) {
+    setIsSubmitting(false);
+    alert('Transaction ID is required.');
+    return;
+  }
+  if (trx.length < 10 || trx.length > 20) {
+    setIsSubmitting(false);
+    alert('Transaction ID must be between 10 and 20 characters.');
+    return;
+  }
+  if (!/^[a-zA-Z0-9]+$/.test(trx)) {
+    setIsSubmitting(false);
+    alert('Transaction ID must contain only letters and numbers.');
+    return;
+  }
   e.preventDefault();
   setIsSubmitting(true);
-  
+
+
+  // CNIC must be required for both draft and non-draft
+  if (!vendor.cnicNumber || vendor.cnicNumber.replace(/\D/g, '').length !== 13) {
+    setIsSubmitting(false);
+    alert('CNIC number is required and must be 13 digits.');
+    return;
+  }
+
+  // CNIC front/back images must be present (either new or already saved)
+  const hasFront = vendor.cnicFront || savedImages.cnicFront;
+  const hasBack = vendor.cnicBack || savedImages.cnicBack;
+  if (!hasFront) {
+    setIsSubmitting(false);
+    alert('CNIC front image is required.');
+    return;
+  }
+  if (!hasBack) {
+    setIsSubmitting(false);
+    alert('CNIC back image is required.');
+    return;
+  }
+
   if (!isDraft) {
     const { valid } = validateForm();
     if (!valid) {
@@ -216,14 +293,14 @@ const VendorDetailsForm = () => {
     // Draft me bhi paymentProof enforce
     const hasProof = vendor.paymentProof || savedImages.paymentProof;
     if (!hasProof) {
-  setIsSubmitting(false);
-  alert('Payment proof is required to save a draft.');
-  return;
+      setIsSubmitting(false);
+      alert('Payment proof is required to save a draft.');
+      return;
     }
   }
 
   try {
-    const formData = new FormData();
+  const formData = new FormData();
     // Append all text fields
     const textFields = [
       'firstName', 'lastName', 'email', 'phone', 'role',
@@ -288,18 +365,25 @@ const VendorDetailsForm = () => {
     }
   } catch (err) {
     console.error('Error saving vendor details:', err);
-    
-    let errorMessage = 'Failed to save details. Please try again.';
     if (err.response) {
-      // Handle backend validation errors
-      if (err.response.data.missingFields) {
-        errorMessage = `Missing required fields: ${err.response.data.missingFields.join(', ')}`;
-      } else if (err.response.data.error) {
-        errorMessage = err.response.data.error;
+      // Duplicate CNIC error from backend or MongoDB unique error
+      if (err.response.data.error && (err.response.data.error.toLowerCase().includes('cnic') || err.response.data.error.toLowerCase().includes('duplicate'))) {
+        alert('This CNIC number is already registered with another vendor. Please enter a different CNIC number.');
+        return;
       }
+      // Other backend validation errors
+      if (err.response.data.missingFields) {
+        alert(`Missing required fields: ${err.response.data.missingFields.join(', ')}`);
+        return;
+      }
+      if (err.response.data.error) {
+        alert(err.response.data.error);
+        return;
+      }
+      alert(JSON.stringify(err.response.data));
+    } else {
+      alert('Failed to save details. Please try again.');
     }
-    
-    alert(errorMessage);
   } finally {
     setIsSubmitting(false);
     setProgress(0);
@@ -307,6 +391,46 @@ const VendorDetailsForm = () => {
 };
 
   const handleSubmitRequest = async () => {
+    // Apply all required field checks (same as handleSave)
+    if (!vendor.cnicNumber || vendor.cnicNumber.replace(/\D/g, '').length !== 13) {
+      alert('CNIC number is required and must be 13 digits.');
+      return;
+    }
+    const hasFront = vendor.cnicFront || savedImages.cnicFront;
+    const hasBack = vendor.cnicBack || savedImages.cnicBack;
+    if (!hasFront) {
+      alert('CNIC front image is required.');
+      return;
+    }
+    if (!hasBack) {
+      alert('CNIC back image is required.');
+      return;
+    }
+    const trx = vendor.transactionId ? vendor.transactionId.trim() : '';
+    if (!trx) {
+      alert('Transaction ID is required.');
+      return;
+    }
+    if (trx.length < 10 || trx.length > 20) {
+      alert('Transaction ID must be between 10 and 20 characters.');
+      return;
+    }
+    if (!/^[a-zA-Z0-9]+$/.test(trx)) {
+      alert('Transaction ID must contain only letters and numbers.');
+      return;
+    }
+    if (!vendor.shopName || vendor.shopName.trim() === '') {
+      alert('Shop name is required.');
+      return;
+    }
+    if (!vendor.address || vendor.address.trim() === '') {
+      alert('Address is required.');
+      return;
+    }
+    if (!vendor.city || vendor.city.trim() === '') {
+      alert('City is required.');
+      return;
+    }
     // Validate all fields first (front-end)
     const { valid, newErrors } = validateForm();
     if (!valid) {
@@ -354,6 +478,8 @@ const VendorDetailsForm = () => {
           ...(err.response.data.missingFields||[]),
           ...(err.response.data.missingImages||[])
         ].join(', '));
+      } else if (err.response?.data?.error) {
+        alert(err.response.data.error);
       } else {
         alert('Failed to submit for approval. Please try again.');
       }

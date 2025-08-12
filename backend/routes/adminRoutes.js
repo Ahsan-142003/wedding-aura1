@@ -1,6 +1,25 @@
+
 const express = require('express');
 const Vendor = require('../models/Vendor');
 const router = express.Router();
+
+// Reject vendor (set isRejected in both Vendor and VendorDetails, and isApproved false)
+router.put('/reject/:id', async (req, res) => {
+  try {
+    // Reject in Vendor
+    const vendor = await Vendor.findByIdAndUpdate(req.params.id, { isRejected: true, isApproved: false }, { new: true });
+    // Reject in VendorDetails (by email)
+    if (vendor && vendor.email) {
+      await VendorDetails.findOneAndUpdate(
+        { email: vendor.email },
+        { isRejected: true, isApproved: false, approvedAt: null }
+      );
+    }
+    res.json({ message: 'Vendor rejected' });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
 // Get all vendors
 router.get('/vendors', async (req, res) => {

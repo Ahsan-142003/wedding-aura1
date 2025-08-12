@@ -18,6 +18,7 @@ const vendorDetailsSchema = new mongoose.Schema({
   },
   cnicNumber: {
     type: String,
+    unique: true,
     // required: true
   },
   cnicIssueDate: {
@@ -69,6 +70,10 @@ const vendorDetailsSchema = new mongoose.Schema({
     default: false
   },
   isApproved: {
+    type: Boolean,
+    default: false
+  },
+  isRejected: {
     type: Boolean,
     default: false
   },

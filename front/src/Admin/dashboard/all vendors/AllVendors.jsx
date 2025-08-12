@@ -80,10 +80,17 @@ const AllVendors = () => {
                   </div>
                   <div className={styles.cardField}>
                     <div className={styles.cardLabel}>Status</div>
-                    <span className={`${styles.statusBadge} ${vendor.isApproved ? styles.approved : styles.pending}`}>
-                      {vendor.isApproved ? 'Approved' : 'Pending Approval'}
-                      <span className={styles.statusIndicator}></span>
-                    </span>
+                    {vendor.isRejected ? (
+                      <span className={`${styles.statusBadge} ${styles.rejected}`}>
+                        Rejected
+                        <span className={styles.statusIndicator}></span>
+                      </span>
+                    ) : (
+                      <span className={`${styles.statusBadge} ${vendor.isApproved ? styles.approved : styles.pending}`}>
+                        {vendor.isApproved ? 'Approved' : 'Pending Approval'}
+                        <span className={styles.statusIndicator}></span>
+                      </span>
+                    )}
                   </div>
                   <div className={styles.cardField}>
                     <div className={styles.cardLabel}>Actions</div>
