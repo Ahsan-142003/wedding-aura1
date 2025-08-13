@@ -3,6 +3,23 @@ import styles from './AllVendors.module.css';
 import axios from 'axios';
 
 const AllVendors = () => {
+  const handleApprove = async (vendorId) => {
+    try {
+      await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
+      fetchVendors();
+    } catch (error) {
+      console.error('Error approving vendor:', error);
+    }
+  };
+
+  const handleReject = async (vendorId) => {
+    try {
+      await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`);
+      fetchVendors();
+    } catch (error) {
+      console.error('Error rejecting vendor:', error);
+    }
+  };
   const [vendors, setVendors] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -98,9 +115,15 @@ const AllVendors = () => {
                       <button className={styles.actionButton}>
                         <span className={styles.buttonIcon}>👁️</span> View
                       </button>
-                      <button className={`${styles.actionButton} ${styles.primary}`}>
-                        <span className={styles.buttonIcon}>✏️</span> Edit
-                      </button>
+                      <div className={styles.dropdownWrapper}>
+                        <button className={styles.dropdownButton}>
+                          <span className={styles.buttonIcon}>⋮</span> Actions
+                        </button>
+                        <div className={styles.dropdownMenu}>
+                          <button className={styles.dropdownItem} onClick={() => handleApprove(vendor._id)}>Approve</button>
+                          <button className={styles.dropdownItem} onClick={() => handleReject(vendor._id)}>Reject</button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

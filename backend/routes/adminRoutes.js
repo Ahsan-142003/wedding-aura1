@@ -1,6 +1,7 @@
 
 const express = require('express');
 const Vendor = require('../models/Vendor');
+const VendorDetails = require('../models/VendorDetails');
 const router = express.Router();
 
 // Reject vendor (set isRejected in both Vendor and VendorDetails, and isApproved false)
@@ -32,14 +33,20 @@ router.get('/vendors', async (req, res) => {
 });
 
 // Approve vendor (set isApproved in both Vendor and VendorDetails)
-const VendorDetails = require('../models/VendorDetails');
 router.put('/approve/:id', async (req, res) => {
   try {
-    // Approve in Vendor
-    const vendor = await Vendor.findByIdAndUpdate(req.params.id, { isApproved: true }, { new: true });
-    // Approve in VendorDetails (by email)
+    // Approve in Vendor (set isRejected to false)
+    const vendor = await Vendor.findByIdAndUpdate(
+      req.params.id,
+      { isApproved: true, isRejected: false },
+      { new: true }
+    );
+    // Approve in VendorDetails (set isRejected to false)
     if (vendor && vendor.email) {
-      await VendorDetails.findOneAndUpdate({ email: vendor.email }, { isApproved: true, approvedAt: new Date() });
+      await VendorDetails.findOneAndUpdate(
+        { email: vendor.email },
+        { isApproved: true, isRejected: false, approvedAt: new Date() }
+      );
     }
     res.json({ message: 'Vendor approved' });
   } catch (err) {
