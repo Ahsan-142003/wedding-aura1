@@ -4,8 +4,10 @@ import axios from 'axios';
 
 const VendorRequests = () => {
   const [vendors, setVendors] = useState([]);
+  const [vendorDetailsMap, setVendorDetailsMap] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [selectedVendor, setSelectedVendor] = useState(null);
+  const [selectedVendorId, setSelectedVendorId] = useState(null);
   const [zoomImg, setZoomImg] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
@@ -18,6 +20,19 @@ const VendorRequests = () => {
       setIsLoading(true);
       const response = await axios.get('http://localhost:5000/api/admin/vendors');
       setVendors(response.data);
+      // Fetch profile images for each vendor
+      const detailsMap = {};
+      await Promise.all(response.data.map(async (vendor) => {
+        try {
+          const detailsRes = await axios.get(`http://localhost:5000/api/vendor/details/${vendor.email}`);
+          if (detailsRes.data && detailsRes.data.imageUrls) {
+            detailsMap[vendor.email] = detailsRes.data.imageUrls.profilePicture;
+          }
+        } catch (err) {
+          // No details or image for this vendor
+        }
+      }));
+      setVendorDetailsMap(detailsMap);
     } catch (error) {
       console.error('Error fetching vendors:', error);
     } finally {
@@ -49,6 +64,7 @@ const VendorRequests = () => {
       const res = await axios.get(`http://localhost:5000/api/vendor/details/${vendor.email}`);
       if (res.data.isSubmitted) {
         setSelectedVendor(res.data);
+        setSelectedVendorId(vendor._id);
         setShowModal(true);
       } else {
         alert('Vendor has not submitted all details for approval yet.');
@@ -97,7 +113,15 @@ const VendorRequests = () => {
                   <td className={styles.vendorCell}>
                     <div className={styles.vendorInfo}>
                       <div className={styles.avatar}>
-                        {vendor.firstName.charAt(0)}{vendor.lastName.charAt(0)}
+                        {vendorDetailsMap[vendor.email] ? (
+                          <img
+                            src={vendorDetailsMap[vendor.email]}
+                            alt={vendor.firstName + ' ' + vendor.lastName}
+                            className={styles.profileAvatarImg}
+                          />
+                        ) : (
+                          <span>{vendor.firstName.charAt(0)}{vendor.lastName.charAt(0)}</span>
+                        )}
                       </div>
                       <div>
                         <div className={styles.vendorName}>
@@ -218,8 +242,8 @@ const VendorRequests = () => {
             <div className={styles.modalFooter}>
               <button 
                 className={`${styles.button} ${styles.rejectButton}`}
-                onClick={() => {
-                  handleReject(selectedVendor._id);
+                onClick={async () => {
+                  await handleReject(selectedVendorId);
                   setShowModal(false);
                 }}
               >
@@ -227,8 +251,8 @@ const VendorRequests = () => {
               </button>
               <button 
                 className={`${styles.button} ${styles.approveButton}`}
-                onClick={() => {
-                  handleApprove(selectedVendor._id);
+                onClick={async () => {
+                  await handleApprove(selectedVendorId);
                   setShowModal(false);
                 }}
               >

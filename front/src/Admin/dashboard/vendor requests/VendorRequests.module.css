@@ -1,3 +1,10 @@
+.profileAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
 /* Document images in modal: small by default, zoom on click */
 .docImage {
   width: 60px;
