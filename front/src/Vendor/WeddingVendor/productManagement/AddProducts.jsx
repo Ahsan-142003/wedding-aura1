@@ -8,6 +8,19 @@ import Sidebar from '../sidebar/Sidebar';
 
 const AddProducts = ({ onProductAdded = () => {} }) => {
   const navigate = useNavigate();
+  // Wedding categories used on the customer Wedding home page
+  const weddingCategories = [
+    'Bridal Lehengas',
+    'Sarees',
+    'Groom Sherwanis',
+    'Bridal Jewelry',
+    'Footwear',
+    'Clutches & Bags',
+    'Wedding Gifts',
+    'Wedding Decor Items',
+    'Wedding Cakes',
+    'Wedding Invitations'
+  ];
   const [product, setProduct] = useState({
     name: '',
     category: '',
@@ -156,12 +169,9 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                 required
               >
                 <option value="">Select a category</option>
-                <option value="Invitations">Invitations</option>
-                <option value="Decorations">Decorations</option>
-                <option value="Attire">Attire</option>
-                <option value="Jewelry">Jewelry</option>
-                <option value="Gifts">Gifts</option>
-                <option value="Other">Other</option>
+                {weddingCategories.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
               </select>
             </div>
 

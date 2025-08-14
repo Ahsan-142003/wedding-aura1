@@ -39,7 +39,19 @@ const EditProducts = () => {
   const [existingGallery, setExistingGallery] = useState([]); // product existing images we may keep/remove
   const [removedExistingImage, setRemovedExistingImage] = useState(false); // track if existing cover image removed
 
-  const categories = [ 'Invitations','Decorations','Attire','Jewelry','Gifts','Other' ];
+  // Wedding categories aligned with customer-facing WeddingHome and AddProducts
+  const weddingCategories = [
+    'Bridal Lehengas',
+    'Sarees',
+    'Groom Sherwanis',
+    'Bridal Jewelry',
+    'Footwear',
+    'Clutches & Bags',
+    'Wedding Gifts',
+    'Wedding Decor Items',
+    'Wedding Cakes',
+    'Wedding Invitations'
+  ];
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -224,7 +236,11 @@ const EditProducts = () => {
               <label className={styles.label}>Category*</label>
               <select className={styles.select} name="category" value={formData.category} onChange={handleChange} required>
                 <option value="">Select a category</option>
-                {categories.map(cat => (
+                {/* Show current category if it's not in the predefined list (for legacy data) */}
+                {formData.category && !weddingCategories.includes(formData.category) && (
+                  <option value={formData.category}>{formData.category} (current)</option>
+                )}
+                {weddingCategories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>

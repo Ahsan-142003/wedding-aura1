@@ -16,6 +16,7 @@ import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/Appointme
 
 
 import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
+import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
 
 
 
@@ -98,6 +99,7 @@ function App() {
           {/* Wedding Routes */}
           
           <Route path="/wedding/home" element={<WeddingHome />} />  
+          <Route path="/products/:category" element={<ProductDetailsPage />} />
 
 
 
