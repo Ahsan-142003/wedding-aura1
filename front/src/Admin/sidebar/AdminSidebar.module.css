@@ -9,7 +9,12 @@
 	transition: width 0.3s;
 	min-height: 100vh;
 	box-shadow: 2px 0 8px rgba(60,60,90,0.07);
-	position: relative;
+	position: fixed; /* keep sidebar fixed */
+	top: 0;
+	left: 0;
+	height: 100vh;
+	overflow-y: auto; /* allow its own scroll if content exceeds viewport */
+	z-index: 100;
 }
 .sidebar.closed {
 	width: 70px;
@@ -73,11 +78,6 @@
 
 @media (max-width: 900px) {
 	.sidebar {
-		position: fixed;
-		z-index: 100;
-		left: 0;
-		top: 0;
-		height: 100vh;
 		box-shadow: 2px 0 12px rgba(60,60,90,0.13);
 	}
 }
