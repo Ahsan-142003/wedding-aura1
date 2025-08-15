@@ -419,9 +419,11 @@
   .vendorTable td {
     padding: 0.75rem;
   }
+
   
   .actions {
     flex-direction: column;
   }
 }
+
 
