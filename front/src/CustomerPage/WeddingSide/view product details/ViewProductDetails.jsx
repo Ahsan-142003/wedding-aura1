@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FiHeart, FiShoppingCart, FiChevronLeft, FiMapPin, FiStar, FiShare2 } from 'react-icons/fi';
 import styles from './ViewProductDetails.module.css';
+import { WeddingNavbar } from '../home/WeddingNavbar';
+import WeddingFooter from '../home/WeddingFooter';
 
 const ViewProductDetails = () => {
   const { id } = useParams();
@@ -78,6 +80,8 @@ const ViewProductDetails = () => {
   }
 
   return (
+    <>
+    <WeddingNavbar />
     <div className={styles.productDetailContainer}>
       <button onClick={() => navigate(-1)} className={styles.backButton}>
         <FiChevronLeft /> Back to Products
@@ -88,7 +92,7 @@ const ViewProductDetails = () => {
         <div className={styles.productImages}>
           <div className={styles.mainImageContainer}>
             <img
-              src={getImageUrl(selectedImage === 0 ? product.image : product.gallery[selectedImage - 1])}
+              src={getImageUrl(selectedImage === 0 ? product.image : (product.gallery?.[selectedImage - 1] || product.image))}
               alt={product.name}
               className={styles.mainImage}
             />
@@ -230,7 +234,9 @@ const ViewProductDetails = () => {
           </div>
         </section>
       </div>
-    </div>
+  </div>
+  <WeddingFooter />
+  </>
   );
 };
 
