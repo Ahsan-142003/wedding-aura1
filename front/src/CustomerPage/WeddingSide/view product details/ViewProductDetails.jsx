@@ -308,6 +308,7 @@ const ViewProductDetails = () => {
         </div>
       </div>
       <WeddingFooter />
+      
     </>
   );
 };
