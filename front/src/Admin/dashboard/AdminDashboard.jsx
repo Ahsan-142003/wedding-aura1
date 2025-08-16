@@ -12,7 +12,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className={styles.dashboardContainer}>
+    <div className={`${styles.dashboardContainer} ${sidebarOpen ? '' : styles.collapsed}`}>
       <AdminSidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
       <div className={styles.mainContent}>
         <div className={styles.contentHeader}>

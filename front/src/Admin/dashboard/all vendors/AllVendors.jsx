@@ -63,7 +63,6 @@ const AllVendors = () => {
         <p className={styles.subtitle}>View and manage all registered vendors</p>
       </div>
       <div className={styles.content}>
-        
         {isLoading ? (
           <div className={styles.loaderContainer}>
             <div className={styles.loader}></div>

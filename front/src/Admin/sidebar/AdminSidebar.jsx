@@ -16,14 +16,6 @@ const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
 
       <nav className={styles.navMenu}>
         <NavLink 
-          to="/admin/dashboard"
-          className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
-          end
-        >
-          <FaChartLine className={styles.navIcon} />
-          {sidebarOpen && <span>Dashboard</span>}
-        </NavLink>
-        <NavLink 
           to="vendors"
           className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
           end
