@@ -84,7 +84,6 @@ const AllVendors = () => {
                   </div>
                   <div className={styles.nameWrapper}>
                     <span className={styles.name}>{vendor.firstName} {vendor.lastName}</span>
-                    <span className={styles.role}>{vendor.role}</span>
                   </div>
                 </div>
                 <div className={styles.cardBody}>
@@ -105,11 +104,14 @@ const AllVendors = () => {
                     <div className={styles.cardLabel}>Business</div>
                     <div className={styles.businessInfo}>
                       <div className={styles.businessItem}>
-                        <strong>Shop:</strong> {vendor.shopName || 'N/A'}
+                        <strong>Shop:</strong> {vendor.shopName ? vendor.shopName : ''}
+                        {vendor.role && (
+                          <span className={styles.roleBadge}>{vendor.role}</span>
+                        )}
                       </div>
-                      <div className={styles.businessItem}>
-                        <strong>Location:</strong> {vendor.city || 'N/A'}
-                      </div>
+                        <div className={styles.businessItem}>
+                          <strong>Location:</strong> {vendorDetailsMap[vendor._id]?.city ? vendorDetailsMap[vendor._id].city : (vendor.city || '')}
+                        </div>
                     </div>
                   </div>
                   <div className={styles.cardField}>
@@ -158,8 +160,8 @@ const AllVendors = () => {
               </div>
               <div className={styles.detailSection}>
                 <h3>Business Information</h3>
-                <div className={styles.detailRow}><span className={styles.detailLabel}>Shop Name:</span><span>{selectedVendor.shopName || 'Not provided'}</span></div>
-                <div className={styles.detailRow}><span className={styles.detailLabel}>Location:</span><span>{selectedVendor.city || 'Not provided'}</span></div>
+                  <div className={styles.detailRow}><span className={styles.detailLabel}>Shop Name:</span><span>{selectedVendor.shopName || 'Not provided'}</span></div>
+                  <div className={styles.detailRow}><span className={styles.detailLabel}>Location:</span><span>{selectedVendor.city || (selectedVendor?.city ? selectedVendor.city : 'Not provided')}</span></div>
                 <div className={styles.detailRow}><span className={styles.detailLabel}>Address:</span><span>{selectedVendor.address}</span></div>
                 <div className={styles.detailRow}><span className={styles.detailLabel}>Registration Date:</span><span>{selectedVendor.createdAt ? new Date(selectedVendor.createdAt).toLocaleDateString() : ''}</span></div>
               </div>
