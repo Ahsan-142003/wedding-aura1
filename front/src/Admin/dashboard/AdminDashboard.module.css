@@ -82,12 +82,6 @@
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
-	margin-left: 240px; /* offset for fixed sidebar */
-	transition: margin-left 0.3s ease;
-}
-
-.collapsed .mainContent {
-	margin-left: 70px; /* sidebar closed width */
 }
 .contentHeader {
 	background: #fff;
@@ -114,8 +108,16 @@
 }
 
 @media (max-width: 900px) {
+	.sidebar {
+		position: fixed;
+		z-index: 100;
+		left: 0;
+		top: 0;
+		height: 100vh;
+		box-shadow: 2px 0 12px rgba(60,60,90,0.13);
+	}
 	.mainContent {
-		margin-left: 70px; /* collapsed width on small screens */
+		margin-left: 0;
 	}
 	.contentHeader {
 		padding: 16px 16px 8px 16px;
