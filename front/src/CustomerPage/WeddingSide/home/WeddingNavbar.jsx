@@ -37,7 +37,7 @@ export const WeddingNavbar = () => {
         <Navbar.Toggle aria-controls="navbarScroll" className={`ms-auto ${styles.customToggler}`} />
         <Navbar.Collapse id="navbarScroll">
           <Nav className={`me-auto my-2 my-lg-0 ${styles.navLinksContainer}`} navbarScroll>
-            <Nav.Link onClick={() => navigate("/wedding/home")} className={styles.navLinkItem}>Wedding Services</Nav.Link>
+            <Nav.Link onClick={() => navigate("/wedding/home")} className={styles.navLinkItem}>Wedding Dresses</Nav.Link>
             <Nav.Link disabled className={styles.navLinkItem}>Wedding Dresses</Nav.Link>
             <Nav.Link disabled className={styles.navLinkItem}>Rental Dresses</Nav.Link>
             <Nav.Link disabled className={styles.navLinkItem}>Shoes</Nav.Link>
