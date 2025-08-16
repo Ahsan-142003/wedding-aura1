@@ -1,353 +1,237 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import AppointmentsSidebar from './AppointmentsSidebar';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import styles from './Appointment.module.css';
-import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
-import { ParlorNavbar } from '../home/ParlorNavbar';
+import axios from 'axios';
+import { FiHeart, FiShoppingCart, FiChevronLeft, FiMapPin, FiStar, FiShare2 } from 'react-icons/fi';
+import styles from './ViewProductDetails.module.css';
 
-const Appointment = () => {
+const ViewProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [service, setService] = useState(null);
-  const [selectedSlot, setSelectedSlot] = useState(null);
-  const [date, setDate] = useState('');
-  const [availableSlots, setAvailableSlots] = useState([]);
-  // Pre-fill formData if user is logged in
-  const getInitialFormData = () => {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      const user = JSON.parse(userData);
-      return {
-        fullName: user.fullName || '',
-        email: user.email || '',
-        phone: user.phone || ''
-      };
-    }
-    return {
-      fullName: '',
-      email: '',
-      phone: ''
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [isWishlisted, setIsWishlisted] = useState(false);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const response = await axios.get(`http://localhost:5000/api/products/${id}`);
+        setProduct(response.data);
+      } catch (err) {
+        setError('Failed to load product details');
+        console.error('Error fetching product:', err);
+      } finally {
+        setLoading(false);
+      }
     };
-  };
 
-  const [formData, setFormData] = useState(getInitialFormData());
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [phoneError, setPhoneError] = useState('');
-  const [formErrors, setFormErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+    fetchProduct();
+  }, [id]);
 
-  // Helper to get full image URL from relative path
   const getImageUrl = (path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
     return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
   };
 
-  // Get day name from date string (e.g., 'mon', 'tue')
-  const getDayName = (dateString) => {
-    const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-    const date = new Date(dateString);
-    return days[date.getDay()];
+  const handleAddToCart = () => {
+    console.log('Added to cart:', { productId: id, quantity });
+    // Implement your cart logic here
   };
 
-  useEffect(() => {
-    const fetchService = async () => {
-      try {
-        const res = await fetch(`http://localhost:5000/api/services/${id}`);
-        const data = await res.json();
-        if (data.image) {
-          data.image = getImageUrl(data.image);
-        }
-        if (data.gallery && Array.isArray(data.gallery)) {
-          data.gallery = data.gallery.map(img => getImageUrl(img));
-        }
-        setService(data);
-      } catch (error) {
-        console.error('Failed to fetch service details:', error);
-      }
-    };
-
-    fetchService();
-  }, [id]);
-
-  // Update available slots when date changes
-  useEffect(() => {
-    if (date && service) {
-      const dayName = getDayName(date);
-      const customSlots = service.customDaySlots?.[dayName] || [];
-      const commonSlots = service.commonDays?.[dayName] ? (service.commonSlots || []) : [];
-      // Merge custom and common slots, avoid duplicates by time
-      const allSlots = [...customSlots];
-      commonSlots.forEach(cs => {
-        if (!allSlots.some(s => s.time === cs.time)) {
-          allSlots.push(cs);
-        }
-      });
-      setAvailableSlots(allSlots);
-      setSelectedSlot(null); // Reset selected slot when date changes
-    }
-  }, [date, service]);
-
-  // Combine main image and gallery images
-  const images = useMemo(() => {
-    if (!service) return [];
-    return [service.image, ...(Array.isArray(service.gallery) ? service.gallery : [])].filter(Boolean);
-  }, [service]);
-
-  // Carousel navigation functions
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  const toggleWishlist = () => {
+    setIsWishlisted(!isWishlisted);
+    // Implement wishlist API call here
   };
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  const validatePhone = (phone) => {
-    if (!phone) return 'Phone number is required';
-    const digitsOnly = phone.replace(/\D/g, '');
-    if (digitsOnly.length < 11) return 'Phone number too short';
-    if (digitsOnly.length > 12) return 'Phone number too long';
-    if (!digitsOnly.match(/^(92|0)/)) return 'Must start with 92 or 0';
-    return '';
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-
-    if (name === 'phone') {
-      const error = validatePhone(value);
-      setPhoneError(error);
-      setFormErrors(prev => ({ ...prev, phone: error }));
-    }
-
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const validateForm = () => {
-    const errors = {};
-    
-    if (!date) errors.date = 'Please select a date';
-    if (!selectedSlot) errors.slot = 'Please select a time slot';
-    if (!formData.fullName.trim()) errors.fullName = 'Name is required';
-    if (!formData.email.trim()) errors.email = 'Email is required';
-    
-    const phoneError = validatePhone(formData.phone);
-    if (phoneError) errors.phone = phoneError;
-    
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setIsSubmitting(true);
-
-  // Check if user is logged in
-  const userData = localStorage.getItem('user');
-  if (!userData) {
-    setIsSubmitting(false);
-    navigate('/login');
-    return;
+  if (loading) {
+    return (
+      <div className={styles.loadingContainer}>
+        <div className={styles.loadingSpinner}></div>
+        <p>Loading product details...</p>
+      </div>
+    );
   }
 
-  if (!validateForm()) {
-    setIsSubmitting(false);
-    return;
+  if (error) {
+    return (
+      <div className={styles.errorContainer}>
+        <p>{error}</p>
+        <button onClick={() => navigate(-1)} className={styles.backButton}>
+          <FiChevronLeft /> Back to Products
+        </button>
+      </div>
+    );
   }
 
-  try {
-    if (!selectedSlot) {
-      throw new Error('Please select a time slot');
-    }
-
-    const bookingData = {
-      serviceId: id,
-      customerName: formData.fullName.trim(),
-      customerEmail: formData.email.trim(),
-      customerPhone: formData.phone.trim(),
-      date: date,
-      timeSlot: selectedSlot.time
-    };
-
-    const response = await fetch('http://localhost:5000/api/bookings', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(bookingData)
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error('Server response error:', data);
-      throw new Error(data.message || 'Booking failed');
-    }
-
-    navigate('/confirmation', {
-      state: {
-        booking: data.booking,
-        service
-      }
-    });
-  } catch (error) {
-    console.error('Booking error:', error);
-    alert(`Booking failed: ${error.message}`);
-  } finally {
-    setIsSubmitting(false);
+  if (!product) {
+    return (
+      <div className={styles.notFoundContainer}>
+        <h2>Product not found</h2>
+        <button onClick={() => navigate(-1)} className={styles.backButton}>
+          <FiChevronLeft /> Back to Products
+        </button>
+      </div>
+    );
   }
-};
-
-
-
-  if (!service) return <div className={styles.loading}>Loading...</div>;
 
   return (
-    <>
-      <ParlorNavbar/>
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <h1>Book Your Appointment</h1>
-          <p>Fill in your details to secure your booking</p>
+    <div className={styles.productDetailContainer}>
+      <button onClick={() => navigate(-1)} className={styles.backButton}>
+        <FiChevronLeft /> Back to Products
+      </button>
+
+      <div className={styles.productMain}>
+        {/* Product Images */}
+        <div className={styles.productImages}>
+          <div className={styles.mainImageContainer}>
+            <img
+              src={getImageUrl(selectedImage === 0 ? product.image : product.gallery[selectedImage - 1])}
+              alt={product.name}
+              className={styles.mainImage}
+            />
+          </div>
+          
+          {product.gallery && product.gallery.length > 0 && (
+            <div className={styles.thumbnailContainer}>
+              <div
+                className={`${styles.thumbnail} ${selectedImage === 0 ? styles.selectedThumbnail : ''}`}
+                onClick={() => setSelectedImage(0)}
+              >
+                <img src={getImageUrl(product.image)} alt="Main" />
+              </div>
+              
+              {product.gallery.map((img, index) => (
+                <div
+                  key={index}
+                  className={`${styles.thumbnail} ${selectedImage === index + 1 ? styles.selectedThumbnail : ''}`}
+                  onClick={() => setSelectedImage(index + 1)}
+                >
+                  <img src={getImageUrl(img)} alt={`Gallery ${index + 1}`} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className={styles.content}>
-          <div className={styles.serviceCard}>
-            {/* Image Carousel Section */}
-            <div className={styles.imageCarousel}>
-              {images.length > 1 && (
-                <button className={styles.carouselBtn} onClick={prevImage}>
-                  &lt;
-                </button>
-              )}
-              
-              <div className={styles.serviceImage}>
-                {images.length > 0 && (
-                  <img 
-                    src={images[currentImageIndex]} 
-                    alt={`${service.name} -  ${currentImageIndex + 1}`}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = 'https://via.placeholder.com/400x300?text=Image+Not+Available';
-                    }}
-                  />
-                )}
+        {/* Product Info */}
+        <div className={styles.productInfo}>
+          <div className={styles.productHeader}>
+            <h1 className={styles.productTitle}>{product.name}</h1>
+            <div className={styles.productMeta}>
+              <span className={styles.productCategory}>{product.category}</span>
+              <div className={styles.productRating}>
+                <FiStar className={styles.starIcon} />
+                <span>5.0</span>
+                <span className={styles.reviewCount}>(0 reviews)</span>
               </div>
-
-              {images.length > 1 && (
-                <button className={styles.carouselBtn} onClick={nextImage}>
-                  &gt;
-                </button>
-              )}
-            </div>
-
-            <div className={styles.serviceInfo}>
-              <h2>{service.name}</h2>
-              <div className={styles.meta}>
-                <span><FiTag /> {service.category}</span>
-                <span><FiMapPin /> {service.location}</span>
-                <span><FiClock /> {service.duration || 'Flexible'}</span>
-              </div>
-              <p className={styles.description}>{service.description}</p>
-              <div className={styles.price}>Rs {service.price}</div>
             </div>
           </div>
 
-          <form className={styles.bookingForm} onSubmit={handleSubmit}>
-            <div className={styles.formGroup}>
-              <label><FiCalendar /> Appointment Date</label>
-              <input 
-                type="date" 
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                min={new Date().toISOString().split('T')[0]}
-                required
-                className={formErrors.date ? styles.errorInput : ''}
-              />
-              {formErrors.date && <span className={styles.error}>{formErrors.date}</span>}
-            </div>
+          <div className={styles.priceSection}>
+            <span className={styles.currentPrice}>Rs. {Math.round(product.price * 0.8)}</span>
+            <span className={styles.originalPrice}>Rs. {product.price}</span>
+            <span className={styles.discountBadge}>20% OFF</span>
+          </div>
 
-            <div className={styles.formGroup}>
-              <label><FiClock /> Available Slots</label>
-              <div className={styles.slots}>
-                {date ? (
-                  availableSlots.length > 0 ? (
-                    availableSlots.map((slot, i) => (
-                      <button
-                        type="button"
-                        key={i}
-                        className={`${styles.slot} ${selectedSlot?.time === slot.time ? styles.active : ''}`}
-                        onClick={() => setSelectedSlot(slot)}
-                      >
-                        {slot.time}
-                      </button>
-                    ))
-                  ) : (
-                    <p className={styles.noSlots}>No available slots for this day</p>
-                  )
-                ) : (
-                  <p className={styles.noSlots}>Please select a date to see available slots</p>
-                )}
-              </div>
-              {formErrors.slot && <span className={styles.error}>{formErrors.slot}</span>}
-            </div>
+          <div className={styles.locationSection}>
+            <FiMapPin className={styles.locationIcon} />
+            <span>{product.location || 'Location not specified'}</span>
+          </div>
 
-            <div className={styles.formGroup}>
-              <label><FiUser /> Full Name</label>
-              <input
-                type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleInputChange}
-                required
-                className={formErrors.fullName ? styles.errorInput : ''}
-              />
-              {formErrors.fullName && <span className={styles.error}>{formErrors.fullName}</span>}
-            </div>
+          <div className={styles.productDescription}>
+            <h3>Description</h3>
+            <p>{product.description || 'No description available.'}</p>
+          </div>
 
-            <div className={styles.formGroup}>
-              <label><FiMail /> Email Address</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                required
-                className={formErrors.email ? styles.errorInput : ''}
-              />
-              {formErrors.email && <span className={styles.error}>{formErrors.email}</span>}
-            </div>
+          <div className={styles.stockInfo}>
+            <span>Availability:</span>
+            <span className={product.stock > 0 ? styles.inStock : styles.outOfStock}>
+              {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+            </span>
+          </div>
 
-            <div className={styles.formGroup}>
-              <label><FiPhone /> Phone Number 🇵🇰</label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleInputChange}
-                placeholder="923001234567 or 03001234567"
-                maxLength="12"
-                required
-                className={formErrors.phone ? styles.errorInput : ''}
-              />
-              {formErrors.phone && <span className={styles.error}>{formErrors.phone}</span>}
+          {product.deliveryFee && (
+            <div className={styles.deliveryInfo}>
+              <span>Delivery Fee:</span>
+              <span>Rs. {product.deliveryFee}</span>
             </div>
+          )}
 
+          <div className={styles.quantitySelector}>
+            <label htmlFor="quantity">Quantity:</label>
+            <div className={styles.quantityControls}>
+              <button 
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                disabled={quantity <= 1}
+              >
+                -
+              </button>
+              <span>{quantity}</span>
+              <button 
+                onClick={() => setQuantity(quantity + 1)}
+                disabled={product.stock > 0 && quantity >= product.stock}
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.actionButtons}>
             <button 
-              type="submit" 
-              className={styles.submitBtn}
-              disabled={isSubmitting}
+              className={styles.addToCartButton}
+              onClick={handleAddToCart}
+              disabled={product.stock <= 0}
             >
-              {isSubmitting ? 'Processing...' : 'Confirm Booking'}
+              <FiShoppingCart /> Add to Cart
             </button>
-          </form>
+            
+            <button 
+              className={`${styles.wishlistButton} ${isWishlisted ? styles.wishlisted : ''}`}
+              onClick={toggleWishlist}
+            >
+              <FiHeart /> {isWishlisted ? 'Wishlisted' : 'Wishlist'}
+            </button>
+
+            <button className={styles.shareButton}>
+              <FiShare2 /> Share
+            </button>
+          </div>
         </div>
       </div>
-    
-    <AppointmentsSidebar />
-    </>
+
+      {/* Additional Sections */}
+      <div className={styles.additionalSections}>
+        <section className={styles.specificationsSection}>
+          <h2>Specifications</h2>
+          <div className={styles.specsGrid}>
+            <div className={styles.specRow}>
+              <span>Category</span>
+              <span>{product.category || 'N/A'}</span>
+            </div>
+            <div className={styles.specRow}>
+              <span>Location</span>
+              <span>{product.location || 'N/A'}</span>
+            </div>
+            <div className={styles.specRow}>
+              <span>Delivery</span>
+              <span>{product.deliveryFee ? `Rs. ${product.deliveryFee}` : 'Free'}</span>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.reviewsSection}>
+          <h2>Customer Reviews</h2>
+          <div className={styles.noReviews}>
+            <p>This product has no reviews yet.</p>
+            <button className={styles.writeReviewButton}>Write a Review</button>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 };
 
-export default Appointment;
+export default ViewProductDetails;

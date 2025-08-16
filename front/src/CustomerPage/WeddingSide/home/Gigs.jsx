@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -12,6 +13,7 @@ const Gigs = () => {
   const [wishlist, setWishlist] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
+  const navigate = useNavigate();
 
   const getImageUrl = (path) => {
     if (!path) return '';
@@ -35,7 +37,10 @@ const Gigs = () => {
   }, []);
 
   const handleAddToCart = (item) => console.log('Added to cart:', item);
-  const handleQuickView = (item) => console.log('Quick view:', item);
+  const handleQuickView = (item) => {
+    if (!item?._id) return;
+    navigate(`/view-product/${item._id}`);
+  };
   const toggleWishlist = (id) => setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
 
   if (loading) return <div className={styles.loading}>Loading...</div>;

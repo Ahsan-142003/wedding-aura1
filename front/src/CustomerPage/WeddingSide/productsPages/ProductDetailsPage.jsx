@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
@@ -22,6 +22,7 @@ const ProductDetailsPage = () => {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
   const [image, setImage] = useState(defaultImage);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -57,8 +58,8 @@ const ProductDetailsPage = () => {
   };
 
   const handleQuickView = (product) => {
-    // Placeholder for a modal or detail route
-    console.log('Quick view product:', product._id);
+    if (!product?._id) return;
+    navigate(`/view-product/${product._id}`);
   };
 
   const handleAddToCart = (product) => {

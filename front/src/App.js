@@ -17,7 +17,7 @@ import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/Appointme
 
 import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
-
+import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
 
 
 
@@ -46,6 +46,7 @@ import Orders from './Vendor/WeddingVendor/dashboard/orders/Orders';
 import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
 import EditProducts from './Vendor/WeddingVendor/productManagement/EditProducts';
 import ViewProducts from './Vendor/WeddingVendor/productManagement/ViewProducts';
+
 
 
 
@@ -100,7 +101,7 @@ function App() {
           
           <Route path="/wedding/home" element={<WeddingHome />} />  
           <Route path="/products/:category" element={<ProductDetailsPage />} />
-
+          <Route path='/view-product/:id' element={<ViewProductDetails />} />
 
 
 
