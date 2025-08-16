@@ -80,7 +80,17 @@ const AllVendors = () => {
               <div key={vendor._id} className={styles.vendorCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.avatar}>
-                    {vendor.firstName.charAt(0)}{vendor.lastName.charAt(0)}
+                    {vendorDetailsMap[vendor._id]?.imageUrls?.profilePicture ? (
+                      <img
+                        src={vendorDetailsMap[vendor._id].imageUrls.profilePicture}
+                        alt="Profile"
+                        className={styles.avatarImg}
+                      />
+                    ) : (
+                      <span>
+                        {vendor.firstName.charAt(0)}{vendor.lastName.charAt(0)}
+                      </span>
+                    )}
                   </div>
                   <div className={styles.nameWrapper}>
                     <span className={styles.name}>{vendor.firstName} {vendor.lastName}</span>
