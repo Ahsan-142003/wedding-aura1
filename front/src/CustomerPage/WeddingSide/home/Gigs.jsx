@@ -39,7 +39,7 @@ const Gigs = () => {
   const handleAddToCart = (item) => console.log('Added to cart:', item);
   const handleQuickView = (item) => {
     if (!item?._id) return;
-    navigate(`/view-product/${item._id}`);
+  navigate(`/wedding/view-product/${item._id}`);
   };
   const toggleWishlist = (id) => setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
 

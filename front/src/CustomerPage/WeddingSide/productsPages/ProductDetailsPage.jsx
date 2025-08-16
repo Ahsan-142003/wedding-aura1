@@ -59,7 +59,7 @@ const ProductDetailsPage = () => {
 
   const handleQuickView = (product) => {
     if (!product?._id) return;
-    navigate(`/view-product/${product._id}`);
+  navigate(`/wedding/view-product/${product._id}`);
   };
 
   const handleAddToCart = (product) => {

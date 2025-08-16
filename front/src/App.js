@@ -101,7 +101,7 @@ function App() {
           
           <Route path="/wedding/home" element={<WeddingHome />} />  
           <Route path="/products/:category" element={<ProductDetailsPage />} />
-          <Route path='/view-product/:id' element={<ViewProductDetails />} />
+          <Route path='/wedding/view-product/:id' element={<ViewProductDetails />} />
 
 
 
