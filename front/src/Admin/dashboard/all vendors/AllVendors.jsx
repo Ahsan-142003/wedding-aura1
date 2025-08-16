@@ -3,6 +3,9 @@ import styles from './AllVendors.module.css';
 import axios from 'axios';
 
 const AllVendors = () => {
+  const [zoomImg, setZoomImg] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedVendor, setSelectedVendor] = useState(null);
   const handleApprove = async (vendorId) => {
     try {
       await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
@@ -21,6 +24,7 @@ const AllVendors = () => {
     }
   };
   const [vendors, setVendors] = useState([]);
+  const [vendorDetailsMap, setVendorDetailsMap] = useState({});
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -32,6 +36,19 @@ const AllVendors = () => {
       setIsLoading(true);
       const response = await axios.get('http://localhost:5000/api/admin/vendors');
       setVendors(response.data);
+      // Fetch full details for each vendor
+      const detailsMap = {};
+      await Promise.all(response.data.map(async (vendor) => {
+        try {
+          const detailsRes = await axios.get(`http://localhost:5000/api/vendor/details/${vendor.email}`);
+          if (detailsRes.data) {
+            detailsMap[vendor._id] = detailsRes.data;
+          }
+        } catch (err) {
+          // No details for this vendor
+        }
+      }));
+      setVendorDetailsMap(detailsMap);
     } catch (error) {
       console.error('Error fetching vendors:', error);
     } finally {
@@ -112,9 +129,63 @@ const AllVendors = () => {
                   <div className={styles.cardField}>
                     <div className={styles.cardLabel}>Actions</div>
                     <div className={styles.actions}>
-                      <button className={styles.actionButton}>
+                      <button className={styles.actionButton} onClick={() => { setSelectedVendor(vendorDetailsMap[vendor._id] || vendor); setShowModal(true); }}>
                         <span className={styles.buttonIcon}>👁️</span> View
                       </button>
+      {/* Vendor Details Modal */}
+      {showModal && selectedVendor && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <h2>Vendor Details</h2>
+              <button 
+                className={styles.closeButton}
+                onClick={() => setShowModal(false)}
+              >
+                &times;
+              </button>
+            </div>
+            <div className={styles.modalContent}>
+              <div className={styles.detailSection}>
+                <h3>Personal Information</h3>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Name:</span><span>{selectedVendor.firstName} {selectedVendor.lastName}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Email:</span><span>{selectedVendor.email}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Phone:</span><span>{selectedVendor.phone || 'Not provided'}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Role:</span><span>{selectedVendor.role}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>CNIC:</span><span>{selectedVendor.cnicNumber}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>DOB:</span><span>{selectedVendor.dob ? new Date(selectedVendor.dob).toLocaleDateString() : ''}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Gender:</span><span>{selectedVendor.gender}</span></div>
+              </div>
+              <div className={styles.detailSection}>
+                <h3>Business Information</h3>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Shop Name:</span><span>{selectedVendor.shopName || 'Not provided'}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Location:</span><span>{selectedVendor.city || 'Not provided'}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Address:</span><span>{selectedVendor.address}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Registration Date:</span><span>{selectedVendor.createdAt ? new Date(selectedVendor.createdAt).toLocaleDateString() : ''}</span></div>
+              </div>
+              <div className={styles.detailSection}>
+                <h3>Bank & Payment</h3>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Transaction ID:</span><span>{selectedVendor.transactionId}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Bank Name:</span><span>{selectedVendor.bankName}</span></div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Account Owner:</span><span>{selectedVendor.accountOwner}</span></div>
+              </div>
+              <div className={styles.documentSection}>
+                <h3>Documents</h3>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>CNIC Front:</span>{selectedVendor.imageUrls?.cnicFront && (<img src={selectedVendor.imageUrls.cnicFront} alt="CNIC Front" className={styles.docImage} onClick={() => setZoomImg(selectedVendor.imageUrls.cnicFront)} />)}</div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>CNIC Back:</span>{selectedVendor.imageUrls?.cnicBack && (<img src={selectedVendor.imageUrls.cnicBack} alt="CNIC Back" className={styles.docImage} onClick={() => setZoomImg(selectedVendor.imageUrls.cnicBack)} />)}</div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Profile Picture:</span>{selectedVendor.imageUrls?.profilePicture && (<img src={selectedVendor.imageUrls.profilePicture} alt="Profile" className={styles.docImage} onClick={() => setZoomImg(selectedVendor.imageUrls.profilePicture)} />)}</div>
+                <div className={styles.detailRow}><span className={styles.detailLabel}>Payment Proof:</span>{selectedVendor.imageUrls?.paymentProof && (<img src={selectedVendor.imageUrls.paymentProof} alt="Payment Proof" className={styles.docImage} onClick={() => setZoomImg(selectedVendor.imageUrls.paymentProof)} />)}</div>
+      {/* Image Zoom Modal */}
+      {zoomImg && (
+        <div className={styles.zoomModalOverlay} onClick={() => setZoomImg(null)}>
+          <img src={zoomImg} alt="Zoomed Document" className={styles.zoomModalImg} />
+        </div>
+      )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
                       <div className={styles.dropdownWrapper}>
                         <button className={styles.dropdownButton}>
                           <span className={styles.buttonIcon}>⋮</span> Actions
