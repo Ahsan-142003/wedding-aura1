@@ -86,7 +86,7 @@ export const AdminDashboard = () => {
         </div>
 
         {/* Rejected Vendors Card */}
-        <div className={`${styles.statCard} ${styles.rejectedCard}`}>
+        <div className={`${styles.statCard} ${styles.rejectedCard}`} onClick={() => navigate('/admin/all-vendors?status=rejected')} style={{cursor: 'pointer'}}>
           <div className={styles.cardContent}>
             <h3>Rejected Vendors</h3>
             <p className={styles.statValue}>{stats.rejectedVendors}</p>
