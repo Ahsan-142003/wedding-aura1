@@ -1,7 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import styles from './AdminDashboard.module.css';
 
 export const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = React.useState({
     totalVendors: 0,
     approvedVendors: 0,
@@ -39,7 +41,7 @@ export const AdminDashboard = () => {
 
       <div className={styles.statsContainer}>
         {/* Total Vendors Card */}
-        <div className={`${styles.statCard} ${styles.totalCard}`}>
+        <div className={`${styles.statCard} ${styles.totalCard}`} onClick={() => navigate('/admin/all-vendors')} style={{cursor: 'pointer'}}>
           <div className={styles.cardContent}>
             <h3>Total Vendors</h3>
             <p className={styles.statValue}>{stats.totalVendors}</p>
@@ -54,7 +56,7 @@ export const AdminDashboard = () => {
         </div>
 
         {/* Approved Vendors Card */}
-        <div className={`${styles.statCard} ${styles.approvedCard}`}>
+        <div className={`${styles.statCard} ${styles.approvedCard}`} onClick={() => navigate('/admin/all-vendors?status=approved')} style={{cursor: 'pointer'}}>
           <div className={styles.cardContent}>
             <h3>Approved Vendors</h3>
             <p className={styles.statValue}>{stats.approvedVendors}</p>
@@ -69,7 +71,7 @@ export const AdminDashboard = () => {
         </div>
 
         {/* Pending Vendors Card */}
-        <div className={`${styles.statCard} ${styles.pendingCard}`}>
+        <div className={`${styles.statCard} ${styles.pendingCard}`} onClick={() => navigate('/admin/all-vendors?status=pending')} style={{cursor: 'pointer'}}>
           <div className={styles.cardContent}>
             <h3>Pending Vendors</h3>
             <p className={styles.statValue}>{stats.pendingVendors}</p>

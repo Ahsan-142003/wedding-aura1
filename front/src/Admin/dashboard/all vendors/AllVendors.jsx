@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import styles from './AllVendors.module.css';
 import axios from 'axios';
 
@@ -6,30 +7,26 @@ const AllVendors = () => {
   const [zoomImg, setZoomImg] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState(null);
-  const handleApprove = async (vendorId) => {
-    try {
-      await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
-      fetchVendors();
-    } catch (error) {
-      console.error('Error approving vendor:', error);
-    }
-  };
-
-  const handleReject = async (vendorId) => {
-    try {
-      await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`);
-      fetchVendors();
-    } catch (error) {
-      console.error('Error rejecting vendor:', error);
-    }
-  };
+  const [filter, setFilter] = useState('all');
   const [vendors, setVendors] = useState([]);
   const [vendorDetailsMap, setVendorDetailsMap] = useState({});
   const [isLoading, setIsLoading] = useState(true);
+  const location = useLocation();
 
   useEffect(() => {
     fetchVendors();
   }, []);
+
+  useEffect(() => {
+    // Check for query param on mount
+    const params = new URLSearchParams(location.search);
+    const status = params.get('status');
+    if (status === 'approved' || status === 'pending' || status === 'rejected') {
+      setFilter(status);
+    } else {
+      setFilter('all');
+    }
+  }, [location.search]);
 
   const fetchVendors = async () => {
     try {
@@ -56,11 +53,68 @@ const AllVendors = () => {
     }
   };
 
+  const handleApprove = async (vendorId) => {
+    try {
+      await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
+      fetchVendors();
+    } catch (error) {
+      console.error('Error approving vendor:', error);
+    }
+  };
+
+  const handleReject = async (vendorId) => {
+    try {
+      await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`);
+      fetchVendors();
+    } catch (error) {
+      console.error('Error rejecting vendor:', error);
+    }
+  };
+
+  // UI for filter buttons
+  const renderFilters = () => (
+    <div className={styles.filterBar}>
+      <button
+        className={filter === 'all' ? styles.activeFilter : styles.filterBtn}
+        onClick={() => setFilter('all')}
+      >
+        All
+      </button>
+      <button
+        className={filter === 'approved' ? styles.activeFilter : styles.filterBtn}
+        onClick={() => setFilter('approved')}
+      >
+        Approved
+      </button>
+      <button
+        className={filter === 'pending' ? styles.activeFilter : styles.filterBtn}
+        onClick={() => setFilter('pending')}
+      >
+        Pending
+      </button>
+      <button
+        className={filter === 'rejected' ? styles.activeFilter : styles.filterBtn}
+        onClick={() => setFilter('rejected')}
+      >
+        Rejected
+      </button>
+    </div>
+  );
+
+  // Filter vendors based on filter state
+  const getFilteredVendors = () => {
+    if (filter === 'approved') return vendors.filter(v => v.isApproved);
+    if (filter === 'pending') return vendors.filter(v => !v.isApproved && !v.isRejected);
+    if (filter === 'rejected') return vendors.filter(v => v.isRejected);
+    return vendors;
+  };
+
   return (
     <div className={styles.dashboard}>
       <div className={styles.header}>
         <h1 className={styles.title}>Vendor Management</h1>
         <p className={styles.subtitle}>View and manage all registered vendors</p>
+        {renderFilters()}
       </div>
       <div className={styles.content}>
         {isLoading ? (
@@ -68,7 +122,7 @@ const AllVendors = () => {
             <div className={styles.loader}></div>
             <p>Loading vendors...</p>
           </div>
-        ) : vendors.length === 0 ? (
+        ) : getFilteredVendors().length === 0 ? (
           <div className={styles.emptyState}>
             <img src="/images/no-vendors.svg" alt="No vendors" className={styles.emptyImage} />
             <h3>No Vendors Found</h3>
@@ -76,7 +130,7 @@ const AllVendors = () => {
           </div>
         ) : (
           <div className={styles.cardList}>
-            {vendors.map((vendor) => (
+            {getFilteredVendors().map((vendor) => (
               <div key={vendor._id} className={styles.vendorCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.avatar}>
