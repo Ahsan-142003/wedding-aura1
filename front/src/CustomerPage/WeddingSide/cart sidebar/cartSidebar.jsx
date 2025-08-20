@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 // import AppointmentServiceModal from './AppointmentServiceModal';
-import styles from './AppointmentsSidebar.module.css';
+import styles from './cartSidebar.module.css';
 
-const AppointmentsSidebar = () => {
+const cartSidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -132,4 +132,4 @@ const AppointmentsSidebar = () => {
   );
 };
 
-export default AppointmentsSidebar;
+export default cartSidebar;

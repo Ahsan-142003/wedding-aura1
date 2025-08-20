@@ -46,8 +46,19 @@ const ViewProductDetails = () => {
     return [...cover, ...gallery];
   }, [product]);
 
-  const handleAddToCart = () => {
-    console.log('Added to cart:', { productId: id, quantity });
+  const handleAddToCart = async () => {
+    try {
+      const userId = localStorage.getItem('userId') || 'guest';
+      const res = await axios.post('http://localhost:5000/api/cart/add', {
+        userId,
+        productId: id,
+        quantity,
+      });
+      console.log('Cart response:', res.data);
+      // Optionally show a toast or badge update here
+    } catch (err) {
+      console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
   };
 
   const toggleWishlist = () => {
