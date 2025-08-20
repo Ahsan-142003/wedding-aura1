@@ -50,6 +50,13 @@ router.post('/signup', async (req, res) => {
   }
 });
 
+// Logout (stateless JWT) – client should clear local storage/cookies
+router.post('/logout', (req, res) => {
+  // With JWT (stateless), server can’t invalidate tokens without a blacklist.
+  // The client must remove the stored token. This endpoint exists for symmetry.
+  return res.status(200).json({ message: 'Logged out' });
+});
+
 
 
 

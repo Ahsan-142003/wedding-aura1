@@ -22,9 +22,12 @@ export const ParlorNavbar = () => {
   }, [location]);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    navigate("/parlor/home");
+  // Clear both user profile and auth token
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  setIsLoggedIn(false);
+  // Hard redirect to ensure all state resets
+  window.location.href = "/parlor/home";
   };
 
   return (
@@ -38,7 +41,7 @@ export const ParlorNavbar = () => {
         <Navbar.Collapse id="navbarScroll">
           <Nav className={`me-auto my-2 my-lg-0 ${styles.navLinksContainer}`} navbarScroll>
             <Nav.Link onClick={() => navigate("/parlor/home")} className={styles.navLinkItem}>Parlor Services</Nav.Link>
-            <Nav.Link disabled className={styles.navLinkItem}>Wedding Dresses</Nav.Link>
+            <Nav.Link onClick={() => navigate("/wedding/home")} className={styles.navLinkItem}>Wedding Dresses</Nav.Link>
             <Nav.Link disabled className={styles.navLinkItem}>Rental Dresses</Nav.Link>
             <Nav.Link disabled className={styles.navLinkItem}>Shoes</Nav.Link>
             <Nav.Link disabled className={styles.navLinkItem}>Accessories</Nav.Link>
