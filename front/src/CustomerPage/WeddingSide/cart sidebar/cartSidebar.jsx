@@ -1,36 +1,42 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-// import AppointmentServiceModal from './AppointmentServiceModal';
+import { FiShoppingCart } from 'react-icons/fi';
 import styles from './cartSidebar.module.css';
 
-const cartSidebar = () => {
+const CartSidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [bookings, setBookings] = useState([]);
+  const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  // const [modalService, setModalService] = useState(null);
-  // const [modalError, setModalError] = useState('');
 
   useEffect(() => {
-    const fetchBookings = async () => {
-      const userData = localStorage.getItem('user');
-      if (!userData) return;
+    const fetchCartItems = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
       
       try {
         setLoading(true);
-        const user = JSON.parse(userData);
-        const response = await fetch(`http://localhost:5000/api/bookings/user/${user.email}`);
-        const data = await response.json();
-        setBookings(Array.isArray(data) ? data : []);
+        const response = await fetch('http://localhost:5000/api/cart', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setCartItems(Array.isArray(data) ? data : []);
+        } else {
+          console.error('Failed to fetch cart items');
+        }
       } catch (error) {
-        console.error('Error fetching bookings:', error);
+        console.error('Error fetching cart items:', error);
       } finally {
         setLoading(false);
       }
     };
 
     if (isOpen) {
-      fetchBookings();
+      fetchCartItems();
     }
   }, [isOpen]);
 
@@ -38,23 +44,89 @@ const cartSidebar = () => {
     setIsOpen(!isOpen);
   };
 
-  const formatDate = (dateString) => {
-    const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString('en-US', options);
+  const updateQuantity = async (itemId, newQuantity) => {
+    if (newQuantity < 1) return;
+    
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ quantity: newQuantity })
+      });
+      
+      if (response.ok) {
+        setCartItems(prevItems => 
+          prevItems.map(item => 
+            item._id === itemId ? { ...item, quantity: newQuantity } : item
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error updating quantity:', error);
+    }
   };
 
-  const handleViewService = (serviceId) => {
-    navigate(`/appointment/${serviceId}`);
+  const removeItem = async (itemId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (response.ok) {
+        setCartItems(prevItems => prevItems.filter(item => item._id !== itemId));
+      }
+    } catch (error) {
+      console.error('Error removing item:', error);
+    }
+  };
+
+  const calculateTotal = () => {
+    return cartItems.reduce((total, item) => {
+      return total + (item.price * item.quantity) + (item.deliveryFee || 0);
+    }, 0);
+  };
+
+  const handleCheckout = () => {
+    setIsOpen(false);
+    navigate('/checkout');
+  };
+
+  const handleContinueShopping = () => {
+    setIsOpen(false);
+    navigate('/wedding/home');
   };
 
   return (
     <>
       {/* Vertical tab when closed */}
       {!isOpen && (
-        <div className={styles.panelTrigger} onClick={toggleSidebar}>
-          Appointments
-        </div>
+        <button
+          type="button"
+          className={styles.panelTrigger}
+          onClick={toggleSidebar}
+          aria-label={`Open cart, ${cartItems.length} item${cartItems.length === 1 ? '' : 's'}`}
+        >
+          <FiShoppingCart className={styles.panelIcon} />
+          <span className={styles.panelText}>Cart ({cartItems.length})</span>
+        </button>
       )}
+
+
+{/* 
+
+
+
+
+
+*/}
 
       {/* Sidebar when open */}
       {isOpen && (
@@ -62,69 +134,107 @@ const cartSidebar = () => {
           <button 
             className={styles.panelCloseBtn} 
             onClick={toggleSidebar}
-            aria-label="Close appointments panel"
+            aria-label="Close cart panel"
           >
             ×
           </button>
 
           <div className={styles.panelHeader}>
-            <h3 className={styles.panelTitle}>Your Appointments</h3>
+            <h3 className={styles.panelTitle}>Your Cart</h3>
           </div>
 
           {loading ? (
             <div className={styles.loadingState}>
               <div className={styles.spinner}></div>
-              <p>Loading your appointments...</p>
+              <p>Loading your cart...</p>
             </div>
-          ) : bookings.length === 0 ? (
+          ) : cartItems.length === 0 ? (
             <div className={styles.emptyState}>
-              <div className={styles.calendarIcon}>📅</div>
-              <p className={styles.emptyText}>No appointments scheduled</p>
+              <div className={styles.calendarIcon}>🛒</div>
+              <p className={styles.emptyText}>Your cart is empty</p>
               <button
                 className={styles.bookNowBtn}
                 onClick={() => {
                   setIsOpen(false);
-                  navigate('/parlor/home');
+                  navigate('/products');
                 }}
               >
-                Book Now
+                Continue Shopping
               </button>
             </div>
           ) : (
-            <div className={styles.bookingsContainer}>
-              <div className={styles.bookingsList}>
-                {bookings.map((booking) => (
-                  <div key={booking._id} className={styles.bookingCard}>
-                    <div className={styles.bookingHeader}>
-                      <h4 className={styles.serviceName}>{booking.serviceName}</h4>
-                      <span className={`${styles.statusBadge} ${styles[booking.status.toLowerCase()]}`}>
-                        {booking.status}
-                      </span>
+            <>
+              <div className={styles.bookingsContainer}>
+                <div className={styles.bookingsList}>
+                  {cartItems.map((item) => (
+                    <div key={item._id} className={styles.bookingCard}>
+                      <div className={styles.bookingHeader}>
+                        <h4 className={styles.serviceName}>{item.name}</h4>
+                        <span className={`${styles.statusBadge} ${styles.active}`}>
+                          In Cart
+                        </span>
+                      </div>
+                      <div className={styles.bookingDetails}>
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Price:</span>
+                          <span>Rs. {item.price}</span>
+                        </div>
+                        {item.deliveryFee > 0 && (
+                          <div className={styles.detailItem}>
+                            <span className={styles.detailLabel}>Delivery:</span>
+                            <span>Rs. {item.deliveryFee}</span>
+                          </div>
+                        )}
+                        <div className={styles.quantityControls}>
+                          <button 
+                            className={styles.quantityBtn}
+                            onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                          >
+                            -
+                          </button>
+                          <span className={styles.quantityDisplay}>{item.quantity}</span>
+                          <button 
+                            className={styles.quantityBtn}
+                            onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                          >
+                            +
+                          </button>
+                        </div>
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Subtotal:</span>
+                          <span>Rs. {(item.price * item.quantity) + (item.deliveryFee || 0)}</span>
+                        </div>
+                      </div>
+                      <button
+                        className={styles.removeBtn}
+                        onClick={() => removeItem(item._id)}
+                      >
+                        Remove
+                      </button>
                     </div>
-                    <div className={styles.bookingDetails}>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Date:</span>
-                        <span>{formatDate(booking.date)}</span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Time:</span>
-                        <span>{booking.timeSlot}</span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Price:</span>
-                        <span>Rs. {booking.price}</span>
-                      </div>
-                    </div>
-                    <button
-                      className={styles.viewServiceBtn}
-                      onClick={() => navigate(`/appointment/${booking.serviceId}`)}
-                    >
-                      View Service 
-                    </button>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+              
+              <div className={styles.cartActions}>
+                <div className={styles.cartTotal}>
+                  <span>Total:</span>
+                  <span>Rs. {calculateTotal()}</span>
+                </div>
+                <button
+                  className={styles.checkoutBtn}
+                  onClick={handleCheckout}
+                >
+                  Proceed to Checkout
+                </button>
+                <button
+                  className={styles.continueShoppingBtn}
+                  onClick={handleContinueShopping}
+                >
+                  Continue Shopping
+                </button>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -132,4 +242,4 @@ const cartSidebar = () => {
   );
 };
 
-export default cartSidebar;
+export default CartSidebar;

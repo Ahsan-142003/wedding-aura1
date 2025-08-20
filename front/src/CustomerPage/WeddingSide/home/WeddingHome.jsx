@@ -5,6 +5,7 @@ import { WeddingNavbar } from './WeddingNavbar';
 import WeddingFooter from './WeddingFooter';
 import styles from './WeddingHome.module.css';
 import Gigs from './Gigs';
+import CartSidebar from '../cart sidebar/cartSidebar';
 
 
 export const WeddingHome = () => {
@@ -193,7 +194,9 @@ export const WeddingHome = () => {
 
             <br />
             <br />
-      <WeddingFooter />
+  <WeddingFooter />
+  {/* Fixed cart sidebar trigger/panel on right center, like Parlor home */}
+  <CartSidebar />
     </div>
   );
 };
