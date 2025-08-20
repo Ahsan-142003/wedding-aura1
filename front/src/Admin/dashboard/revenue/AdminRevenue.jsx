@@ -15,15 +15,13 @@ const AdminRevenue = () => {
         setIsLoading(true);
         const response = await axios.get('http://localhost:5000/api/admin/vendors');
         const vendors = response.data;
-        
+        // Correct logic for counts
         const approved = vendors.filter(v => v.isApproved).length;
-        const pending = vendors.filter(v => v.status === 'pending').length;
-        const rejected = vendors.filter(v => v.status === 'rejected').length;
-        
+        const pending = vendors.filter(v => !v.isApproved && !v.isRejected).length;
+        const rejected = vendors.filter(v => v.isRejected).length;
         setApprovedCount(approved);
         setPendingCount(pending);
         setRejectedCount(rejected);
-        
         // Generate sample revenue data for the chart
         const monthlyRevenue = [
           { month: 'Jan', revenue: approved * 1000 * 0.8 },
@@ -34,7 +32,6 @@ const AdminRevenue = () => {
           { month: 'Jun', revenue: approved * 1000 * 1.3 },
           { month: 'Jul', revenue: approved * 1000 },
         ];
-        
         setRevenueData(monthlyRevenue);
       } catch (error) {
         setApprovedCount(0);
@@ -183,7 +180,18 @@ const AdminRevenue = () => {
         <div className={styles.vendorDistribution}>
           <h2 className={styles.sectionTitle}>Vendor Distribution</h2>
           <div className={styles.distributionChart}>
-            <div className={styles.pieChart}></div>
+            {/* Pie chart with dynamic background */}
+            {(() => {
+              const total = approvedCount + pendingCount + rejectedCount;
+              const approvedPercent = total ? (approvedCount / total) * 100 : 0;
+              const pendingPercent = total ? (pendingCount / total) * 100 : 0;
+              const pieGradient = `conic-gradient(
+                #6366f1 0% ${approvedPercent}%,
+                #f59e0b ${approvedPercent}% ${approvedPercent + pendingPercent}%,
+                #ef4444 ${approvedPercent + pendingPercent}% 100%
+              )`;
+              return <div className={styles.pieChart} style={{ background: pieGradient }}></div>;
+            })()}
             <div className={styles.distributionLegend}>
               <div className={styles.legendItem}>
                 <div className={styles.colorIndicator} style={{backgroundColor: '#6366f1'}}></div>
