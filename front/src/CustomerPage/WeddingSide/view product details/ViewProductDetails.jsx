@@ -265,4 +265,9 @@ const ViewProductDetails = () => {
   );
 };
 
+
+
+
+
+
 export default ViewProductDetails;
