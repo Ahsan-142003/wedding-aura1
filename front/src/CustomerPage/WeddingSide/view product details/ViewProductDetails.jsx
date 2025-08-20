@@ -16,6 +16,7 @@ const ViewProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [thumbOffset, setThumbOffset] = useState(0);
+  const isLoggedIn = Boolean(localStorage.getItem('token'));
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -48,15 +49,22 @@ const ViewProductDetails = () => {
 
   const handleAddToCart = async () => {
     try {
-      const userId = localStorage.getItem('userId') || 'guest';
-      const res = await axios.post('http://localhost:5000/api/cart/add', {
-        userId,
-        productId: id,
-        quantity,
-      });
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login to add items to cart.');
+        window.location.href = '/login';
+        return;
+      }
+      const res = await axios.post(
+        'http://localhost:5000/api/cart/add',
+        { productId: id, quantity },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
       console.log('Cart response:', res.data);
       // Optionally show a toast or badge update here
     } catch (err) {
+      const msg = err?.response?.data?.error || err.message;
+      alert(`Add to cart failed: ${msg}`);
       console.error('Add to cart failed:', err?.response?.data || err.message);
     }
   };
@@ -195,6 +203,9 @@ const ViewProductDetails = () => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleAddToCart}
+                disabled={!isLoggedIn}
+                title={isLoggedIn ? 'Add to Cart' : 'Login to add items to cart'}
+                style={!isLoggedIn ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
               >
                 <FiShoppingCart /> Add to Cart
               </motion.button>

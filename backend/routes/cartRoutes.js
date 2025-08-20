@@ -1,19 +1,38 @@
 const express = require('express');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
+const jwt = require('jsonwebtoken');
 
 const router = express.Router();
 
 // Helper: ensure a basic userId present (in real apps use auth middleware)
 function getUserId(req) {
-	return req.body.userId || req.query.userId || req.headers['x-user-id'];
+	// Prefer userId from verified token if present
+	return req.userId || req.body.userId || req.query.userId || req.headers['x-user-id'];
 }
 
-// GET /api/cart?userId=... -> all active cart items for user
-router.get('/', async (req, res) => {
+// Inline auth middleware (no separate middleware folder)
+const SECRET_KEY = process.env.JWT_SECRET || 'weddingAura';
+function verifyToken(req, res, next) {
 	try {
-		const userId = getUserId(req);
-		if (!userId) return res.status(400).json({ error: 'userId required' });
+		const authHeader = req.headers['authorization'] || req.headers['Authorization'];
+		if (!authHeader || !authHeader.startsWith('Bearer ')) {
+			return res.status(401).json({ error: 'Authorization token missing' });
+		}
+		const token = authHeader.split(' ')[1];
+		const payload = jwt.verify(token, SECRET_KEY);
+		req.userId = payload.id;
+		next();
+	} catch (err) {
+		return res.status(401).json({ error: 'Invalid or expired token' });
+	}
+}
+
+// GET /api/cart -> all active cart items for the authenticated user
+router.get('/', verifyToken, async (req, res) => {
+	try {
+	const userId = req.userId;
+	if (!userId) return res.status(401).json({ error: 'Login required' });
 		const items = await Cart.find({ userId, status: 'Active' }).sort({ createdAt: -1 });
 		res.json(items);
 	} catch (err) {
@@ -24,10 +43,12 @@ router.get('/', async (req, res) => {
 
 // POST /api/cart/add -> add or increment an item
 // body: { userId, productId, quantity }
-router.post('/add', async (req, res) => {
+router.post('/add', verifyToken, async (req, res) => {
 	try {
-		const { userId, productId, quantity = 1 } = req.body;
-		if (!userId || !productId) return res.status(400).json({ error: 'userId and productId required' });
+	const { productId, quantity = 1 } = req.body;
+	const userId = req.userId;
+	if (!userId) return res.status(401).json({ error: 'Login required' });
+	if (!productId) return res.status(400).json({ error: 'productId required' });
 
 		const product = await Product.findById(productId);
 		if (!product) return res.status(404).json({ error: 'Product not found' });
@@ -61,7 +82,7 @@ router.post('/add', async (req, res) => {
 });
 
 // PATCH /api/cart/item/:id -> update quantity or status
-router.patch('/item/:id', async (req, res) => {
+router.patch('/item/:id', verifyToken, async (req, res) => {
 	try {
 		const { id } = req.params;
 		const { quantity, status } = req.body;
@@ -78,7 +99,7 @@ router.patch('/item/:id', async (req, res) => {
 });
 
 // DELETE /api/cart/item/:id -> remove (soft delete)
-router.delete('/item/:id', async (req, res) => {
+router.delete('/item/:id', verifyToken, async (req, res) => {
 	try {
 		const { id } = req.params;
 		const line = await Cart.findById(id);
@@ -92,11 +113,11 @@ router.delete('/item/:id', async (req, res) => {
 	}
 });
 
-// DELETE /api/cart/clear?userId=... -> clear all active items
-router.delete('/clear', async (req, res) => {
+// DELETE /api/cart/clear -> clear all active items for the authenticated user
+router.delete('/clear', verifyToken, async (req, res) => {
 	try {
-		const userId = getUserId(req);
-		if (!userId) return res.status(400).json({ error: 'userId required' });
+	const userId = req.userId;
+	if (!userId) return res.status(401).json({ error: 'Login required' });
 		await Cart.updateMany({ userId, status: 'Active' }, { $set: { status: 'Removed' } });
 		res.json({ message: 'Cart cleared' });
 	} catch (err) {
