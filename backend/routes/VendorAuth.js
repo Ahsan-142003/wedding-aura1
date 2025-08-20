@@ -46,18 +46,7 @@ router.post('/signup', async (req, res) => {
       role
     });
 
-    const newVendorDetails = new VendorDetails({
-      firstName,
-      lastName,
-      email,
-      phone,
-      
-      role
-    });
-
-
     await newVendor.save();
-    await newVendorDetails.save();
 
     res.status(201).json({ message: 'Vendor registered successfully' });
   } catch (err) {

@@ -195,11 +195,23 @@ const AllVendors = () => {
                   <div className={styles.cardField}>
                     <div className={styles.cardLabel}>Actions</div>
                     <div className={styles.actions}>
-                      <button className={styles.actionButton} onClick={() => { setSelectedVendor(vendorDetailsMap[vendor._id] || vendor); setShowModal(true); }}>
+                      <button
+                        className={styles.actionButton}
+                        onClick={() => {
+                          // Only show modal if details are submitted
+                          const details = vendorDetailsMap[vendor._id];
+                          if (details && details.isSubmitted) {
+                            setSelectedVendor(details);
+                            setShowModal(true);
+                          } else {
+                            alert('Details not submitted yet.');
+                          }
+                        }}
+                      >
                         <span className={styles.buttonIcon}>👁️</span> View
                       </button>
       {/* Vendor Details Modal */}
-      {showModal && selectedVendor && (
+      {showModal && selectedVendor && selectedVendor.isSubmitted && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
             <div className={styles.modalHeader}>
