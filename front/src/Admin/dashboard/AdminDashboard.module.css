@@ -120,6 +120,10 @@
   border-left: 4px solid #e74c3c;
 }
 
+.revenueCard {
+  border-left: 4px solid #6366f1;
+}
+
 .dashboardContent {
   display: grid;
   grid-template-columns: 2fr 1fr;

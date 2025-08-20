@@ -1,0 +1,84 @@
+.revenueContainer {
+  background: #f8fafc;
+  min-height: 100vh;
+  padding: 32px 24px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 2rem;
+}
+.revenueCard {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(60, 60, 120, 0.08);
+  padding: 2rem 2.5rem;
+  margin-bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-left: 5px solid #6366f1;
+}
+.revenueHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.revenueIcon {
+  font-size: 2.2rem;
+  color: #6366f1;
+  background: #f3f4f6;
+  border-radius: 50%;
+  padding: 0.5rem 0.7rem;
+  box-shadow: 0 2px 8px rgba(60, 60, 120, 0.08);
+}
+.revenueLabel {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #6366f1;
+}
+.revenueAmount {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+.revenueFooter {
+  font-size: 1rem;
+  color: #64748b;
+  margin-top: 0.5rem;
+}
+.revenueSubLabel {
+  font-size: 1rem;
+  color: #6366f1;
+  font-weight: 500;
+}
+.revenueStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+.statBox {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(60, 60, 120, 0.07);
+  padding: 1.5rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-left: 4px solid #6366f1;
+}
+.statLabel {
+  font-size: 1.1rem;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+.statValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+}

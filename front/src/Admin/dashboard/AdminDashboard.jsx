@@ -9,6 +9,7 @@ export const AdminDashboard = () => {
     approvedVendors: 0,
     pendingVendors: 0,
     rejectedVendors: 0,
+    totalRevenue: 0,
   });
 
   React.useEffect(() => {
@@ -16,11 +17,13 @@ export const AdminDashboard = () => {
       try {
         const response = await fetch('http://localhost:5000/api/admin/vendors');
         const vendors = await response.json();
+        const approved = vendors.filter(v => v.isApproved).length;
         setStats({
           totalVendors: vendors.length,
-          approvedVendors: vendors.filter(v => v.isApproved).length,
+          approvedVendors: approved,
           pendingVendors: vendors.filter(v => !v.isApproved && !v.isRejected).length,
           rejectedVendors: vendors.filter(v => v.isRejected).length,
+          totalRevenue: approved * 1000,
         });
       } catch (error) {
         // fallback: keep stats as 0
@@ -40,6 +43,8 @@ export const AdminDashboard = () => {
       </header>
 
       <div className={styles.statsContainer}>
+        
+
         {/* Total Vendors Card */}
         <div className={`${styles.statCard} ${styles.totalCard}`} onClick={() => navigate('/admin/all-vendors')} style={{cursor: 'pointer'}}>
           <div className={styles.cardContent}>
@@ -99,6 +104,22 @@ export const AdminDashboard = () => {
             <i className="fas fa-arrow-right"></i>
           </div>
         </div>
+
+        {/* Total Revenue Card */}
+        <div className={`${styles.statCard} ${styles.revenueCard}`} onClick={() => navigate('/admin/revenue')} style={{cursor: 'pointer'}}>
+          <div className={styles.cardContent}>
+            <h3>Total Revenue</h3>
+            <p className={styles.statValue}>Rs. {stats.totalRevenue?.toLocaleString() || '0'}</p>
+            <div className={styles.cardIcon}>
+              <i className="fas fa-rupee-sign"></i>
+            </div>
+          </div>
+          <div className={styles.cardFooter}>
+            <span>View revenue</span>
+            <i className="fas fa-arrow-right"></i>
+          </div>
+        </div>
+        
       </div>
 
       <div className={styles.dashboardContent}>

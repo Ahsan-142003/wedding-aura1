@@ -62,7 +62,8 @@ import AdminLayout from './Admin/dashboard/layout/AdminLayout';
 import { AdminDashboard } from './Admin/dashboard/AdminDashboard';
 import VendorRequests from './Admin/dashboard/vendor requests/VendorRequests';
 import AllVendors from './Admin/dashboard/all vendors/AllVendors';
-import AdminSidebar from './Admin/sidebar/AdminSidebar';
+
+import AdminRevenue from './Admin/dashboard/revenue/AdminRevenue';
 
 // import RevenueReport from './Admin/RevenueReport';
 // abc
@@ -150,7 +151,7 @@ function App() {
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="vendors" element={<VendorRequests />} />
         <Route path="all-vendors" element={<AllVendors />} />
-        {/* <Route path="revenue" element={<RevenueReport />} /> */}
+        <Route path="revenue" element={<AdminRevenue/>} />
       </Route>
 
 {/* <Route path="/admin/sidebar" element={<AdminSidebar />} /> */}
