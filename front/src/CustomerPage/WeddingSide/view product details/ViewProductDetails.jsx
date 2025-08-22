@@ -52,8 +52,8 @@ const ViewProductDetails = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        alert('Please login to add items to cart.');
-        window.location.href = '/login';
+  // Not logged in → redirect to login
+  window.location.href = '/login';
         return;
       }
       const res = await axios.post(
@@ -62,6 +62,8 @@ const ViewProductDetails = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('Cart response:', res.data);
+  // Notify cart sidebar to refresh
+  window.dispatchEvent(new Event('cart:updated'));
       // Optionally show a toast or badge update here
     } catch (err) {
       const msg = err?.response?.data?.error || err.message;
@@ -204,9 +206,6 @@ const ViewProductDetails = () => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleAddToCart}
-                disabled={!isLoggedIn}
-                title={isLoggedIn ? 'Add to Cart' : 'Login to add items to cart'}
-                style={!isLoggedIn ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
               >
                 <FiShoppingCart /> Add to Cart
               </motion.button>

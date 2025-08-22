@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiShoppingCart } from 'react-icons/fi';
 import styles from './cartSidebar.module.css';
@@ -9,36 +9,42 @@ const CartSidebar = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchCartItems = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      
-      try {
-        setLoading(true);
-        const response = await fetch('http://localhost:5000/api/cart', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          setCartItems(Array.isArray(data) ? data : []);
-        } else {
-          console.error('Failed to fetch cart items');
-        }
-      } catch (error) {
-        console.error('Error fetching cart items:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (isOpen) {
-      fetchCartItems();
+  const fetchCartItems = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setCartItems([]);
+      return;
     }
-  }, [isOpen]);
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:5000/api/cart', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setCartItems(Array.isArray(data) ? data : []);
+      } else {
+        console.error('Failed to fetch cart items');
+      }
+    } catch (error) {
+      console.error('Error fetching cart items:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Refresh when panel opens
+  useEffect(() => {
+    if (isOpen) fetchCartItems();
+  }, [isOpen, fetchCartItems]);
+
+  // Initial load and listen for global cart updates
+  useEffect(() => {
+    fetchCartItems();
+    const handler = () => fetchCartItems();
+    window.addEventListener('cart:updated', handler);
+    return () => window.removeEventListener('cart:updated', handler);
+  }, [fetchCartItems]);
 
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
