@@ -7,6 +7,7 @@ import { WeddingNavbar } from '../home/WeddingNavbar';
 import WeddingFooter from '../home/WeddingFooter';
 import styles from './ProductDetailsPage.module.css';
 import defaultImage from '../assets/images/w7.png';
+import CartSidebar from '../cart sidebar/cartSidebar';
 
 const renderSimpleStars = (rating) => {
   const stars = [];
@@ -71,14 +72,14 @@ const ProductDetailsPage = () => {
     <div>
   <WeddingNavbar />
 
-      <section className={styles.heroBanner}>
+<section className={styles.heroBanner}>
   <div
     className={styles.heroBackground}
     style={{ backgroundImage: `url(${image})` }}
-  >
+    >
     <div className={styles.heroOverlay}>
       <h1>{decodeURIComponent(category)}</h1>
-  <p>Explore our premium {decodeURIComponent(category)} products</p>
+      <p>Explore our premium {decodeURIComponent(category)} products</p>
     </div>
   </div>
 </section>
@@ -148,6 +149,8 @@ const ProductDetailsPage = () => {
       </section>
 
       <WeddingFooter />
+  {/* Fixed cart sidebar trigger/panel on right center */}
+  <CartSidebar />
     </div>
   );
 };

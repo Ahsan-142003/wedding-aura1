@@ -7,6 +7,7 @@ import styles from './ViewProductDetails.module.css';
 import { WeddingNavbar } from '../home/WeddingNavbar';
 import WeddingFooter from '../home/WeddingFooter';
 import defaultImage from '../assets/images/w7.png';
+import CartSidebar from '../cart sidebar/cartSidebar';
 
 const ViewProductDetails = () => {
   const { id } = useParams();
@@ -260,7 +261,9 @@ const ViewProductDetails = () => {
           </div>
         </div>
       </div>
-      <WeddingFooter />
+  {/* Fixed cart sidebar trigger/panel on right center */}
+  <CartSidebar />
+  <WeddingFooter />
     </>
   );
 };
