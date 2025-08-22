@@ -8,6 +8,7 @@ import { WeddingNavbar } from '../home/WeddingNavbar';
 import WeddingFooter from '../home/WeddingFooter';
 import defaultImage from '../assets/images/w7.png';
 import CartSidebar from '../cart sidebar/cartSidebar';
+import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 const ViewProductDetails = () => {
   const { id } = useParams();
@@ -17,6 +18,7 @@ const ViewProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [thumbOffset, setThumbOffset] = useState(0);
+  const [showCartPopup, setShowCartPopup] = useState(false);
   const isLoggedIn = Boolean(localStorage.getItem('token'));
 
   useEffect(() => {
@@ -52,8 +54,7 @@ const ViewProductDetails = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-  // Not logged in → redirect to login
-  window.location.href = '/login';
+        window.location.href = '/login';
         return;
       }
       const res = await axios.post(
@@ -62,9 +63,15 @@ const ViewProductDetails = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('Cart response:', res.data);
-  // Notify cart sidebar to refresh
-  window.dispatchEvent(new Event('cart:updated'));
-      // Optionally show a toast or badge update here
+      window.dispatchEvent(new Event('cart:updated'));
+      
+      // Show the cart popup
+      setShowCartPopup(true);
+      
+      // Hide the popup after 5 seconds
+      setTimeout(() => {
+        setShowCartPopup(false);
+      }, 5000);
     } catch (err) {
       const msg = err?.response?.data?.error || err.message;
       alert(`Add to cart failed: ${msg}`);
@@ -80,12 +87,27 @@ const ViewProductDetails = () => {
     const container = document.querySelector(`.${styles.thumbnailRow}`);
     if (!container) return;
     
-    const scrollAmount = 100; // Fixed scroll amount
+    const scrollAmount = 100;
     if (direction === 'left') {
       container.scrollLeft -= scrollAmount;
     } else {
       container.scrollLeft += scrollAmount;
     }
+  };
+
+  const handleViewCart = () => {
+    // Open the cart sidebar
+    window.dispatchEvent(new Event('cart:open'));
+    setShowCartPopup(false);
+  };
+
+  const handleCheckout = () => {
+    // Redirect to checkout page
+    window.location.href = '/checkout';
+  };
+
+  const handleContinueShopping = () => {
+    setShowCartPopup(false);
   };
 
   if (loading) {
@@ -260,16 +282,24 @@ const ViewProductDetails = () => {
           </div>
         </div>
       </div>
-  {/* Fixed cart sidebar trigger/panel on right center */}
-  <CartSidebar />
-  <WeddingFooter />
+
+      {/* Cart Popup Modal */}
+      <PopUpAddToCart
+        isOpen={showCartPopup}
+        onClose={() => setShowCartPopup(false)}
+        product={product}
+        quantity={quantity}
+        onViewCart={handleViewCart}
+        onCheckout={handleCheckout}
+        onContinueShopping={handleContinueShopping}
+        getImageUrl={getImageUrl}
+      />
+
+      {/* Fixed cart sidebar trigger/panel on right center */}
+      <CartSidebar />
+      <WeddingFooter />
     </>
   );
 };
-
-
-
-
-
 
 export default ViewProductDetails;

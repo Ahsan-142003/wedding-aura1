@@ -50,6 +50,13 @@ const CartSidebar = () => {
     setIsOpen(!isOpen);
   };
 
+  // Open on global event (e.g., from Add to Cart popup)
+  useEffect(() => {
+    const openHandler = () => setIsOpen(true);
+    window.addEventListener('cart:open', openHandler);
+    return () => window.removeEventListener('cart:open', openHandler);
+  }, []);
+
   const updateQuantity = async (itemId, newQuantity) => {
     if (newQuantity < 1) return;
     
