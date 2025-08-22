@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import styles from './Gigs.module.css';
+import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 // Self-contained grid of product cards for Wedding home (DB-backed)
 const Gigs = () => {
@@ -13,6 +14,9 @@ const Gigs = () => {
   const [wishlist, setWishlist] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
+  const [showCartPopup, setShowCartPopup] = React.useState(false);
+  const [selectedProduct, setSelectedProduct] = React.useState(null);
+  const quantity = 1;
   const navigate = useNavigate();
 
   const getImageUrl = (path) => {
@@ -36,7 +40,32 @@ const Gigs = () => {
     fetchProducts();
   }, []);
 
-  const handleAddToCart = (item) => console.log('Added to cart:', item);
+  const handleAddToCart = async (item) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+      await axios.post(
+        'http://localhost:5000/api/cart/add',
+        { productId: item._id, quantity },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      // Refresh cart UI globally and show popup
+      window.dispatchEvent(new Event('cart:updated'));
+      setSelectedProduct(item);
+      setShowCartPopup(true);
+
+      // Auto-hide after 5s
+      setTimeout(() => setShowCartPopup(false), 5000);
+    } catch (err) {
+      const msg = err?.response?.data?.error || err.message;
+      alert(`Add to cart failed: ${msg}`);
+      console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
+  };
   const handleQuickView = (item) => {
     if (!item?._id) return;
   navigate(`/wedding/view-product/${item._id}`);
@@ -47,7 +76,7 @@ const Gigs = () => {
   if (error) return <div className={styles.error}>{error}</div>;
 
   return (
-    <div className={styles.productsGrid}>
+  <div className={styles.productsGrid}>
       {products.map((item) => (
         <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
           {/* Wishlist Button */}
@@ -127,6 +156,24 @@ const Gigs = () => {
           </div>
         </div>
       ))}
+
+      {/* Cart Popup Modal */}
+      <PopUpAddToCart
+        isOpen={showCartPopup}
+        onClose={() => setShowCartPopup(false)}
+        product={selectedProduct || {}}
+        quantity={quantity}
+        onViewCart={() => {
+          window.dispatchEvent(new Event('cart:open'));
+          setShowCartPopup(false);
+        }}
+        onCheckout={() => {
+          setShowCartPopup(false);
+          navigate('/checkout');
+        }}
+        onContinueShopping={() => setShowCartPopup(false)}
+        getImageUrl={getImageUrl}
+      />
     </div>
   );
 };

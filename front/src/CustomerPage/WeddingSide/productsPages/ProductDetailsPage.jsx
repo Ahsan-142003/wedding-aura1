@@ -3,11 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import axios from 'axios';
 import { WeddingNavbar } from '../home/WeddingNavbar';
 import WeddingFooter from '../home/WeddingFooter';
 import styles from './ProductDetailsPage.module.css';
 import defaultImage from '../assets/images/w7.png';
 import CartSidebar from '../cart sidebar/cartSidebar';
+import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 const renderSimpleStars = (rating) => {
   const stars = [];
@@ -23,6 +25,9 @@ const ProductDetailsPage = () => {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
   const [image, setImage] = useState(defaultImage);
+  const [showCartPopup, setShowCartPopup] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const quantity = 1;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -63,9 +68,29 @@ const ProductDetailsPage = () => {
   navigate(`/wedding/view-product/${product._id}`);
   };
 
-  const handleAddToCart = (product) => {
-    // TODO: Wire to cart context/store
-    console.log('Add to cart:', product._id);
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+      await axios.post(
+        'http://localhost:5000/api/cart/add',
+        { productId: product._id, quantity },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      // Notify cart and show popup
+      window.dispatchEvent(new Event('cart:updated'));
+      setSelectedProduct(product);
+      setShowCartPopup(true);
+      setTimeout(() => setShowCartPopup(false), 5000);
+    } catch (err) {
+      const msg = err?.response?.data?.error || err.message;
+      alert(`Add to cart failed: ${msg}`);
+      console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
   };
 
   return (
@@ -151,6 +176,23 @@ const ProductDetailsPage = () => {
       <WeddingFooter />
   {/* Fixed cart sidebar trigger/panel on right center */}
   <CartSidebar />
+  {/* Cart Popup Modal */}
+  <PopUpAddToCart
+    isOpen={showCartPopup}
+    onClose={() => setShowCartPopup(false)}
+    product={selectedProduct || {}}
+    quantity={quantity}
+    onViewCart={() => {
+      window.dispatchEvent(new Event('cart:open'));
+      setShowCartPopup(false);
+    }}
+    onCheckout={() => {
+      setShowCartPopup(false);
+      navigate('/checkout');
+    }}
+    onContinueShopping={() => setShowCartPopup(false)}
+    getImageUrl={getImageUrl}
+  />
     </div>
   );
 };
