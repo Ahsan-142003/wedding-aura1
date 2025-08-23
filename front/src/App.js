@@ -65,6 +65,9 @@ import AllVendors from './Admin/dashboard/all vendors/AllVendors';
 
 import AdminRevenue from './Admin/dashboard/revenue/AdminRevenue';
 
+import AdminLogin from './Admin/adminAuthentication/AdminLogin';
+import AdminSignup from './Admin/adminAuthentication/AdminSignup';
+
 // import RevenueReport from './Admin/RevenueReport';
 // abc
 
@@ -154,8 +157,9 @@ function App() {
         <Route path="revenue" element={<AdminRevenue/>} />
       </Route>
 
-{/* <Route path="/admin/sidebar" element={<AdminSidebar />} /> */}
-
+        {/* Admin auth routes */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/signup" element={<AdminSignup />} />
 
         </Routes>
     </div>
