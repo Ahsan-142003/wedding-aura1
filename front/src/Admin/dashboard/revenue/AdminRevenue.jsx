@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import styles from './AdminRevenue.module.css';
 import axios from 'axios';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+dayjs.extend(relativeTime);
 
 const AdminRevenue = () => {
   const [approvedCount, setApprovedCount] = useState(0);
@@ -8,6 +11,7 @@ const AdminRevenue = () => {
   const [rejectedCount, setRejectedCount] = useState(0);
   const [revenueData, setRevenueData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [recentTransactions, setRecentTransactions] = useState([]);
 
   useEffect(() => {
     const fetchVendors = async () => {
@@ -33,10 +37,28 @@ const AdminRevenue = () => {
           { month: 'Jul', revenue: approved * 1000 },
         ];
         setRevenueData(monthlyRevenue);
+
+        // Recent transactions: approved vendors sorted by approvedAt desc
+        const approvedVendors = vendors.filter(v => v.isApproved);
+        // If approvedAt is not in Vendor, fetch from VendorDetails
+        const detailsRes = await Promise.all(approvedVendors.map(v => axios.get(`http://localhost:5000/api/vendor/details/${v.email}`)));
+        const transactions = detailsRes.map((res, idx) => {
+          const vd = res.data;
+          return {
+            name: `${vd.firstName} ${vd.lastName}`,
+            amount: 1000,
+            time: vd.approvedAt ? dayjs(vd.approvedAt).fromNow() : 'Just now',
+            approvedAt: vd.approvedAt ? new Date(vd.approvedAt).getTime() : 0
+          };
+        })
+        // Sort by approvedAt descending (latest first)
+        .sort((a, b) => b.approvedAt - a.approvedAt);
+        setRecentTransactions(transactions);
       } catch (error) {
         setApprovedCount(0);
         setPendingCount(0);
         setRejectedCount(0);
+        setRecentTransactions([]);
       } finally {
         setIsLoading(false);
       }
@@ -162,18 +184,24 @@ const AdminRevenue = () => {
         <div className={styles.recentActivity}>
           <h2 className={styles.sectionTitle}>Recent Transactions</h2>
           <div className={styles.activityList}>
-            {[1, 2, 3, 4, 5].map((item) => (
-              <div key={item} className={styles.activityItem}>
-                <div className={styles.activityIcon}>
-                  <i className="fas fa-shopping-cart"></i>
+            {isLoading ? (
+              <div>Loading...</div>
+            ) : recentTransactions.length === 0 ? (
+              <div>No transactions yet.</div>
+            ) : (
+              recentTransactions.map((tx, idx) => (
+                <div key={idx} className={styles.activityItem}>
+                  <div className={styles.activityIcon}>
+                    <i className="fas fa-shopping-cart"></i>
+                  </div>
+                  <div className={styles.activityDetails}>
+                    <div className={styles.activityTitle}>{tx.name}</div>
+                    <div className={styles.activityTime}>{tx.time}</div>
+                  </div>
+                  <div className={styles.activityAmount}>+ Rs. {tx.amount.toLocaleString()}</div>
                 </div>
-                <div className={styles.activityDetails}>
-                  <div className={styles.activityTitle}>Vendor Payment Received</div>
-                  <div className={styles.activityTime}>2 hours ago</div>
-                </div>
-                <div className={styles.activityAmount}>+ Rs. 1,000</div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
         
