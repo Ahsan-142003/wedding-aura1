@@ -9,6 +9,7 @@ const AdminRevenue = () => {
   const [approvedCount, setApprovedCount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
   const [rejectedCount, setRejectedCount] = useState(0);
+  const [overviewType, setOverviewType] = useState('Weekly');
   const [revenueData, setRevenueData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [recentTransactions, setRecentTransactions] = useState([]);
@@ -26,17 +27,40 @@ const AdminRevenue = () => {
         setApprovedCount(approved);
         setPendingCount(pending);
         setRejectedCount(rejected);
-        // Generate sample revenue data for the chart
-        const monthlyRevenue = [
-          { month: 'Jan', revenue: approved * 1000 * 0.8 },
-          { month: 'Feb', revenue: approved * 1000 * 0.9 },
-          { month: 'Mar', revenue: approved * 1000 * 1.1 },
-          { month: 'Apr', revenue: approved * 1000 * 1.0 },
-          { month: 'May', revenue: approved * 1000 * 1.2 },
-          { month: 'Jun', revenue: approved * 1000 * 1.3 },
-          { month: 'Jul', revenue: approved * 1000 },
+        // Dynamic revenue data for overview
+        const weeklyRevenue = [
+          { label: 'Mon', revenue: approved * 1000 * 0.2 },
+          { label: 'Tue', revenue: approved * 1000 * 0.15 },
+          { label: 'Wed', revenue: approved * 1000 * 0.18 },
+          { label: 'Thu', revenue: approved * 1000 * 0.12 },
+          { label: 'Fri', revenue: approved * 1000 * 0.22 },
+          { label: 'Sat', revenue: approved * 1000 * 0.08 },
+          { label: 'Sun', revenue: approved * 1000 * 0.05 },
         ];
-        setRevenueData(monthlyRevenue);
+        const monthlyRevenue = [
+          { label: 'Jan', revenue: approved * 1000 * 0.8 },
+          { label: 'Feb', revenue: approved * 1000 * 0.9 },
+          { label: 'Mar', revenue: approved * 1000 * 1.1 },
+          { label: 'Apr', revenue: approved * 1000 * 1.0 },
+          { label: 'May', revenue: approved * 1000 * 1.2 },
+          { label: 'Jun', revenue: approved * 1000 * 1.3 },
+          { label: 'Jul', revenue: approved * 1000 },
+          { label: 'Aug', revenue: approved * 1000 },
+          { label: 'Sep', revenue: approved * 1000 },
+          { label: 'Oct', revenue: approved * 1000 },
+          { label: 'Nov', revenue: approved * 1000 },
+          { label: 'Dec', revenue: approved * 1000 },
+        ];
+        const yearlyRevenue = [
+          { label: '2021', revenue: approved * 1000 * 8 },
+          { label: '2022', revenue: approved * 1000 * 10 },
+          { label: '2023', revenue: approved * 1000 * 12 },
+          { label: '2024', revenue: approved * 1000 * 15 },
+          { label: '2025', revenue: approved * 1000 * 18 },
+        ];
+        if (overviewType === 'Weekly') setRevenueData(weeklyRevenue);
+        else if (overviewType === 'Monthly') setRevenueData(monthlyRevenue);
+        else setRevenueData(yearlyRevenue);
 
         // Recent transactions: approved vendors sorted by approvedAt desc
         const approvedVendors = vendors.filter(v => v.isApproved);
@@ -64,7 +88,25 @@ const AdminRevenue = () => {
       }
     };
     fetchVendors();
-  }, []);
+  }, [overviewType]);
+
+  useEffect(() => {
+    const fetchRevenueChart = async () => {
+      try {
+        const type = overviewType.toLowerCase();
+        const res = await axios.get(`http://localhost:5000/api/admin/revenue-chart?type=${type}`);
+        let data = res.data;
+        if (type === 'weekly') {
+          const weekOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+          data = weekOrder.map(day => data.find(d => d.label === day) || { label: day, revenue: 0 });
+        }
+        setRevenueData(data);
+      } catch {
+        setRevenueData([]);
+      }
+    };
+    fetchRevenueChart();
+  }, [overviewType]);
 
   const totalRevenue = approvedCount * 1000;
   const growthPercentage = 12.5; // Sample growth data
@@ -72,19 +114,20 @@ const AdminRevenue = () => {
   // Function to render the revenue chart bars
   const renderChartBars = () => {
     const maxRevenue = Math.max(...revenueData.map(item => item.revenue));
-    
     return revenueData.map((item, index) => {
-      const heightPercentage = (item.revenue / maxRevenue) * 100;
-      
+      const heightPercentage = maxRevenue ? (item.revenue / maxRevenue) * 100 : 0;
+      const isMax = item.revenue === maxRevenue;
       return (
         <div key={index} className={styles.chartBarContainer}>
           <div className={styles.chartBarWrapper}>
             <div 
-              className={styles.chartBar} 
+              className={isMax ? `${styles.chartBar} ${styles.maxBar}` : styles.chartBar}
               style={{ height: `${heightPercentage}%` }}
+              title={isMax ? 'Highest Revenue' : undefined}
             ></div>
           </div>
-          <span className={styles.chartLabel}>{item.month}</span>
+          <span className={styles.chartLabel}>{item.label}</span>
+          {isMax && <span className={styles.maxLabel}>Peak</span>}
         </div>
       );
     });
@@ -98,11 +141,6 @@ const AdminRevenue = () => {
           <button className={styles.downloadButton}>
             <i className="fas fa-download"></i> Export Report
           </button>
-          <div className={styles.dateFilter}>
-            <i className="fas fa-calendar"></i>
-            <span>Last 7 Days</span>
-            <i className="fas fa-chevron-down"></i>
-          </div>
         </div>
       </div>
       
@@ -167,12 +205,11 @@ const AdminRevenue = () => {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Revenue Overview</h2>
           <div className={styles.periodFilter}>
-            <button className={styles.filterActive}>Weekly</button>
-            <button>Monthly</button>
-            <button>Yearly</button>
+            <button className={overviewType === 'Weekly' ? styles.filterActive : ''} onClick={() => setOverviewType('Weekly')}>Weekly</button>
+            <button className={overviewType === 'Monthly' ? styles.filterActive : ''} onClick={() => setOverviewType('Monthly')}>Monthly</button>
+            <button className={overviewType === 'Yearly' ? styles.filterActive : ''} onClick={() => setOverviewType('Yearly')}>Yearly</button>
           </div>
         </div>
-        
         <div className={styles.revenueChart}>
           <div className={styles.chartContainer}>
             {renderChartBars()}
