@@ -1,61 +1,93 @@
 // Home.jsx
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHeart, faEye, faShoppingCart, faCalendarAlt, faMapMarkerAlt, faStar } from '@fortawesome/free-solid-svg-icons';
 import styles from './Home.module.css';
 
 const Home = () => {
-  // Sample data
-  const appointments = [
+  const [products, setProducts] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  // Sample appointments data
+  const sampleAppointments = [
     { id: 1, service: 'Bridal Makeup', vendor: 'Luxury Bridals', date: '15 Oct 2023', time: '10:00 AM', status: 'Confirmed' },
     { id: 2, service: 'Hair Styling', vendor: 'Glamour Studio', date: '20 Oct 2023', time: '2:30 PM', status: 'Pending' },
     { id: 3, service: 'Facial Treatment', vendor: 'Skin Care Center', date: '25 Oct 2023', time: '11:15 AM', status: 'Confirmed' },
     { id: 4, service: 'Mehndi Art', vendor: 'Henna Masters', date: '28 Oct 2023', time: '4:00 PM', status: 'Completed' }
   ];
 
-  const products = [
-    { id: 1, name: 'Bridal Jewelry Set', price: '$249', vendor: 'Royal Jewelers', image: '/placeholder-jewelry.jpg', rating: 4.8, category: 'Accessories' },
-    { id: 2, name: 'Wedding Veil', price: '$89', vendor: 'Bridal Elegance', image: '/placeholder-veil.jpg', rating: 4.5, category: 'Accessories' },
-    { id: 3, name: 'Bridal Bouquet', price: '$120', vendor: 'Floral Designs', image: '/placeholder-bouquet.jpg', rating: 4.9, category: 'Flowers' },
-    { id: 4, name: 'Groom\'s Boutonniere', price: '$35', vendor: 'Floral Designs', image: '/placeholder-boutonniere.jpg', rating: 4.7, category: 'Flowers' },
-    { id: 5, name: 'Wedding Invitations', price: '$150', vendor: 'Elegant Papers', image: '/placeholder-invitations.jpg', rating: 4.6, category: 'Stationery' },
-    { id: 6, name: 'Bridal Shoes', price: '$180', vendor: 'Designer Footwear', image: '/placeholder-shoes.jpg', rating: 4.8, category: 'Accessories' }
-  ];
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/products');
+        setProducts(res.data || []);
+        setAppointments(sampleAppointments);
+      } catch (e) {
+        console.error('Failed to load products', e);
+        setError('Failed to load products');
+        // Use sample products if API fails
+        setProducts([
+          { _id: 1, name: 'Bridal Jewelry Set', price: '249', image: '/placeholder-jewelry.jpg', location: 'Lahore' },
+          { _id: 2, name: 'Wedding Veil', price: '89', image: '/placeholder-veil.jpg', location: 'Karachi' },
+          { _id: 3, name: 'Bridal Bouquet', price: '120', image: '/placeholder-bouquet.jpg', location: 'Islamabad' },
+          { _id: 4, name: 'Groom\'s Boutonniere', price: '35', image: '/placeholder-boutonniere.jpg', location: 'Rawalpindi' },
+          { _id: 5, name: 'Wedding Invitations', price: '150', image: '/placeholder-invitations.jpg', location: 'Faisalabad' },
+          { _id: 6, name: 'Bridal Shoes', price: '180', image: '/placeholder-shoes.jpg', location: 'Multan' }
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
 
-  const vendors = [
-    { id: 1, name: 'Luxury Bridals', rating: 4.9, services: ['Makeup', 'Hair', 'Nails'], image: '/placeholder-vendor1.jpg' },
-    { id: 2, name: 'Glamour Studio', rating: 4.7, services: ['Hair', 'Makeup', 'Spa'], image: '/placeholder-vendor2.jpg' },
-    { id: 3, name: 'Henna Masters', rating: 4.8, services: ['Mehndi', 'Bridal Art'], image: '/placeholder-vendor3.jpg' },
-    { id: 4, name: 'Royal Jewelers', rating: 4.9, services: ['Jewelry', 'Accessories'], image: '/placeholder-vendor4.jpg' }
-  ];
+  const getImageUrl = (path) => {
+    if (!path) return '/placeholder-product.jpg';
+    if (path.startsWith('http')) return path;
+    return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+  };
+
+  const handleAddToCart = async (item) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+      await axios.post(
+        'http://localhost:5000/api/cart/add',
+        { productId: item._id, quantity: 1 },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      // Refresh cart UI globally
+      window.dispatchEvent(new Event('cart:updated'));
+      alert('Product added to cart!');
+    } catch (err) {
+      const msg = err?.response?.data?.error || err.message;
+      alert(`Add to cart failed: ${msg}`);
+      console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
+  };
+
+  const handleQuickView = (item) => {
+    if (!item?._id) return;
+    navigate(`/wedding/view-product/${item._id}`);
+  };
+
+  const toggleWishlist = (id) => setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+
+  if (loading) return <div className={styles.loading}>Loading...</div>;
+  if (error) return <div className={styles.error}>{error}</div>;
 
   return (
     <div className={styles.homeContainer}>
-      {/* Navigation */}
-      <nav className={styles.navBar}>
-        <div className={styles.navContainer}>
-          <div className={styles.logo}>BridalBliss</div>
-          <div className={styles.navMenu}>
-            <a href="#" className={styles.navLink}>Home</a>
-            <a href="#" className={styles.navLink}>Services</a>
-            <a href="#" className={styles.navLink}>Products</a>
-            <a href="#" className={styles.navLink}>Vendors</a>
-            <a href="#" className={styles.navLink}>About</a>
-            <a href="#" className={styles.navLink}>Contact</a>
-          </div>
-          <div className={styles.navActions}>
-            <button className={styles.iconBtn}>
-              <span className={styles.iconSearch}></span>
-            </button>
-            <button className={styles.iconBtn}>
-              <span className={styles.iconCart}></span>
-              <span className={styles.cartBadge}>3</span>
-            </button>
-            <button className={styles.iconBtn}>
-              <span className={styles.iconUser}></span>
-            </button>
-          </div>
-        </div>
-      </nav>
-
       {/* Hero Section */}
       <section className={styles.heroSection}>
         <div className={styles.heroContent}>
@@ -112,7 +144,7 @@ const Home = () => {
               </div>
               <p className={styles.vendorName}>{appointment.vendor}</p>
               <div className={styles.appointmentDateTime}>
-                <span className={styles.dateIcon}></span>
+                <FontAwesomeIcon icon={faCalendarAlt} className={styles.dateIcon} />
                 <span>{appointment.date} at {appointment.time}</span>
               </div>
               <div className={styles.appointmentActions}>
@@ -130,108 +162,84 @@ const Home = () => {
           <h2 className={styles.sectionTitle}>Featured Wedding Products</h2>
           <a href="#" className={styles.viewAllLink}>View All</a>
         </div>
-        <div className={styles.categoryFilters}>
-          <button className={`${styles.filterBtn} ${styles.filterActive}`}>All</button>
-          <button className={styles.filterBtn}>Accessories</button>
-          <button className={styles.filterBtn}>Flowers</button>
-          <button className={styles.filterBtn}>Stationery</button>
-          <button className={styles.filterBtn}>Decor</button>
-        </div>
         <div className={styles.productsGrid}>
-          {products.map(product => (
-            <div key={product.id} className={styles.productCard}>
-              <div className={styles.productImage}>
-                <img src={product.image} alt={product.name} className={styles.productImg} />
-                <div className={styles.productOverlay}>
-                  <button className={styles.quickViewBtn}>Quick View</button>
+          {products.map((item) => (
+            <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
+              {/* Wishlist Button */}
+              <button
+                type="button"
+                className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
+                onClick={() => toggleWishlist(item._id)}
+              >
+                <FontAwesomeIcon icon={faHeart} />
+              </button>
+
+              {/* Product Image */}
+              <div className={styles.productImageWrapper}>
+                <img
+                  src={getImageUrl(item.image)}
+                  alt={item.name}
+                  className={styles.productImage}
+                  loading="lazy"
+                />
+                {/* Quick View Overlay */}
+                <div className={styles.quickViewOverlay}>
+                  <button
+                    className={styles.quickViewBtn}
+                    onClick={() => handleQuickView(item)}
+                  >
+                    <FontAwesomeIcon icon={faEye} /> Quick View
+                  </button>
                 </div>
-                <span className={styles.productCategory}>{product.category}</span>
               </div>
+
+              {/* Product Info */}
               <div className={styles.productInfo}>
-                <h3 className={styles.productName}>{product.name}</h3>
-                <p className={styles.productVendor}>by {product.vendor}</p>
-                <div className={styles.productMeta}>
-                  <span className={styles.productPrice}>{product.price}</span>
-                  <span className={styles.productRating}>
-                    <span className={styles.starIcon}></span> {product.rating}
+                <h4 className={styles.productTitle}>{item.name}</h4>
+
+                {/* Price Section with 20% OFF */}
+                <div className={styles.priceWrapper}>
+                  {(() => {
+                    const original = Number(item.price) || 0;
+                    const discounted = Math.round(original * 0.8);
+                    return (
+                      <>
+                        <span className={styles.currentPrice}>Rs.{discounted}</span>
+                        {original > 0 && (
+                          <span className={styles.originalPrice}>Rs.{original}</span>
+                        )}
+                        <span className={styles.discountBadge}>20% OFF</span>
+                      </>
+                    );
+                  })()}
+                </div>
+
+                {/* Location + Rating */}
+                <div className={styles.ratingWrapper}>
+                  <span className={styles.locationInline}>
+                    <FontAwesomeIcon icon={faMapMarkerAlt} className={styles.locationIcon} /> {item.location || '—'}
                   </span>
+                  <span className={styles.inlineDivider}></span>
+                  <div className={styles.starRating}>
+                    {[...Array(5)].map((_, i) => (
+                      <span key={i} className={styles.emptyStar}>★</span>
+                    ))}
+                  </div>
+                  <span className={styles.reviewCount}>(0)</span>
                 </div>
-                <button className={styles.addToCartBtn}>Add to Cart</button>
+
+                {/* Add to Cart Button */}
+                <div className={styles.cartBtnContainer}>
+                  <button
+                    className={styles.addToCartBtn}
+                    onClick={() => handleAddToCart(item)}
+                  >
+                    <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
+                  </button>
+                </div>
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Vendors Section */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Featured Vendors</h2>
-          <a href="#" className={styles.viewAllLink}>View All</a>
-        </div>
-        <div className={styles.vendorsGrid}>
-          {vendors.map(vendor => (
-            <div key={vendor.id} className={styles.vendorCard}>
-              <div className={styles.vendorImage}>
-                <img src={vendor.image} alt={vendor.name} className={styles.vendorImg} />
-              </div>
-              <div className={styles.vendorInfo}>
-                <h3 className={styles.vendorName}>{vendor.name}</h3>
-                <div className={styles.vendorRating}>
-                  <span className={styles.starIcon}></span> {vendor.rating}
-                </div>
-                <div className={styles.vendorServices}>
-                  {vendor.services.map((service, index) => (
-                    <span key={index} className={styles.serviceTag}>{service}</span>
-                  ))}
-                </div>
-                <button className={styles.vendorBtn}>View Profile</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section className={styles.testimonialsSection}>
-        <h2 className={styles.sectionTitle}>What Our Customers Say</h2>
-        <div className={styles.testimonialsContainer}>
-          <div className={styles.testimonialCard}>
-            <div className={styles.testimonialContent}>
-              <p className={styles.testimonialText}>"Found the perfect makeup artist and all my wedding accessories in one place. Made planning so much easier!"</p>
-            </div>
-            <div className={styles.testimonialAuthor}>
-              <img src="/user1.jpg" alt="Ayesha" className={styles.authorImage} />
-              <div className={styles.authorInfo}>
-                <h4 className={styles.authorName}>Ayesha Khan</h4>
-                <p className={styles.authorWedding}>Married in October 2023</p>
-              </div>
-            </div>
-          </div>
-          <div className={styles.testimonialCard}>
-            <div className={styles.testimonialContent}>
-              <p className={styles.testimonialText}>"The vendors on this platform are truly professional. My bridal makeup was exactly how I envisioned it."</p>
-            </div>
-            <div className={styles.testimonialAuthor}>
-              <img src="/user2.jpg" alt="Sarah" className={styles.authorImage} />
-              <div className={styles.authorInfo}>
-                <h4 className={styles.authorName}>Sarah Ahmed</h4>
-                <p className={styles.authorWedding}>Married in September 2023</p>
-              </div>
-            </div>
-          </div>
-          <div className={styles.testimonialCard}>
-            <div className={styles.testimonialContent}>
-              <p className={styles.testimonialText}>"The quality of products exceeded my expectations. Will recommend to all my friends getting married!"</p>
-            </div>
-            <div className={styles.testimonialAuthor}>
-              <img src="/user3.jpg" alt="Fatima" className={styles.authorImage} />
-              <div className={styles.authorInfo}>
-                <h4 className={styles.authorName}>Fatima Ali</h4>
-                <p className={styles.authorWedding}>Married in August 2023</p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -246,59 +254,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className={styles.footer}>
-        <div className={styles.footerContainer}>
-          <div className={styles.footerSection}>
-            <h3 className={styles.footerLogo}>BridalBliss</h3>
-            <p className={styles.footerDesc}>Your one-stop destination for all wedding planning needs.</p>
-            <div className={styles.socialLinks}>
-              <a href="#" className={styles.socialLink} aria-label="Facebook">
-                <span className={styles.iconFacebook}></span>
-              </a>
-              <a href="#" className={styles.socialLink} aria-label="Instagram">
-                <span className={styles.iconInstagram}></span>
-              </a>
-              <a href="#" className={styles.socialLink} aria-label="Pinterest">
-                <span className={styles.iconPinterest}></span>
-              </a>
-              <a href="#" className={styles.socialLink} aria-label="Twitter">
-                <span className={styles.iconTwitter}></span>
-              </a>
-            </div>
-          </div>
-          <div className={styles.footerSection}>
-            <h4 className={styles.footerTitle}>Quick Links</h4>
-            <ul className={styles.footerLinks}>
-              <li><a href="#" className={styles.footerLink}>Home</a></li>
-              <li><a href="#" className={styles.footerLink}>Services</a></li>
-              <li><a href="#" className={styles.footerLink}>Products</a></li>
-              <li><a href="#" className={styles.footerLink}>Vendors</a></li>
-            </ul>
-          </div>
-          <div className={styles.footerSection}>
-            <h4 className={styles.footerTitle}>Help</h4>
-            <ul className={styles.footerLinks}>
-              <li><a href="#" className={styles.footerLink}>FAQ</a></li>
-              <li><a href="#" className={styles.footerLink}>Privacy Policy</a></li>
-              <li><a href="#" className={styles.footerLink}>Terms & Conditions</a></li>
-              <li><a href="#" className={styles.footerLink}>Contact Us</a></li>
-            </ul>
-          </div>
-          <div className={styles.footerSection}>
-            <h4 className={styles.footerTitle}>Newsletter</h4>
-            <p className={styles.newsletterText}>Subscribe to get updates on new vendors and products</p>
-            <div className={styles.newsletterForm}>
-              <input type="email" placeholder="Your email address" className={styles.newsletterInput} />
-              <button className={styles.newsletterBtn}>Subscribe</button>
-            </div>
-          </div>
-        </div>
-        <div className={styles.footerBottom}>
-          <p className={styles.copyright}>&copy; 2023 BridalBliss. All rights reserved.</p>
-        </div>
-      </footer>
     </div>
   );
 };
