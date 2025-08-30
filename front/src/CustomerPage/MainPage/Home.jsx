@@ -1,259 +1,421 @@
 // Home.jsx
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faEye, faShoppingCart, faCalendarAlt, faMapMarkerAlt, faStar } from '@fortawesome/free-solid-svg-icons';
+import React, { useState } from 'react';
+import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
 import styles from './Home.module.css';
 
 const Home = () => {
-  const [products, setProducts] = useState([]);
-  const [appointments, setAppointments] = useState([]);
+  const [darkMode, setDarkMode] = useState(false);
   const [wishlist, setWishlist] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-
-  // Sample appointments data
-  const sampleAppointments = [
-    { id: 1, service: 'Bridal Makeup', vendor: 'Luxury Bridals', date: '15 Oct 2023', time: '10:00 AM', status: 'Confirmed' },
-    { id: 2, service: 'Hair Styling', vendor: 'Glamour Studio', date: '20 Oct 2023', time: '2:30 PM', status: 'Pending' },
-    { id: 3, service: 'Facial Treatment', vendor: 'Skin Care Center', date: '25 Oct 2023', time: '11:15 AM', status: 'Confirmed' },
-    { id: 4, service: 'Mehndi Art', vendor: 'Henna Masters', date: '28 Oct 2023', time: '4:00 PM', status: 'Completed' }
+  
+  // Sample data for products and services
+  const products = [
+    {
+      _id: 1,
+      name: "Premium Facial Kit",
+      price: 2500,
+      image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZmFjaWFsJTIwa2l0fGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+      location: "Lahore"
+    },
+    {
+      _id: 2,
+      name: "Hair Care Package",
+      price: 3500,
+      image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpcmNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Karachi"
+    },
+    {
+      _id: 3,
+      name: "Bridal Makeover",
+      price: 15000,
+      image: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YnJpZGFsJTIwbWFrZW92ZXJ8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Islamabad"
+    },
+    {
+      _id: 4,
+      name: "Spa Treatment Package",
+      price: 5000,
+      image: "https://images.unsplash.com/photo-1544164350-19d3309757a6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3BhJTIwdHJlYXRtZW50fGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+      location: "Rawalpindi"
+    },
+    {
+      _id: 5,
+      name: "Professional Haircut",
+      price: 1200,
+      image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpcmN1dHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Faisalabad"
+    },
+    {
+      _id: 6,
+      name: "Manicure & Pedicure Set",
+      price: 2800,
+      image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFuaWN1cmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Multan"
+    },
+    {
+      _id: 7,
+      name: "Luxury Facial Treatment",
+      price: 4500,
+      image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGZhY2lhbCUyMHRyZWF0bWVudHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Lahore"
+    },
+    {
+      _id: 8,
+      name: "Hair Coloring Service",
+      price: 3200,
+      image: "https://images.unsplash.com/photo-1536599424079-6d48d236f7cc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpciUyMGNvbG9yaW5nfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+      location: "Karachi"
+    },
+    {
+      _id: 9,
+      name: "Makeup Consultation",
+      price: 2000,
+      image: "https://images.unsplash.com/photo-1596466596120-2a8e4b5d1a51?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFrZXVwJTIwY29uc3VsdGF0aW9ufGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+      location: "Islamabad"
+    },
+    {
+      _id: 10,
+      name: "Full Body Massage",
+      price: 4000,
+      image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFzc2FnZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Rawalpindi"
+    }
   ];
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await axios.get('http://localhost:5000/api/products');
-        setProducts(res.data || []);
-        setAppointments(sampleAppointments);
-      } catch (e) {
-        console.error('Failed to load products', e);
-        setError('Failed to load products');
-        // Use sample products if API fails
-        setProducts([
-          { _id: 1, name: 'Bridal Jewelry Set', price: '249', image: '/placeholder-jewelry.jpg', location: 'Lahore' },
-          { _id: 2, name: 'Wedding Veil', price: '89', image: '/placeholder-veil.jpg', location: 'Karachi' },
-          { _id: 3, name: 'Bridal Bouquet', price: '120', image: '/placeholder-bouquet.jpg', location: 'Islamabad' },
-          { _id: 4, name: 'Groom\'s Boutonniere', price: '35', image: '/placeholder-boutonniere.jpg', location: 'Rawalpindi' },
-          { _id: 5, name: 'Wedding Invitations', price: '150', image: '/placeholder-invitations.jpg', location: 'Faisalabad' },
-          { _id: 6, name: 'Bridal Shoes', price: '180', image: '/placeholder-shoes.jpg', location: 'Multan' }
-        ]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
-  }, []);
+  // Special sale products with bigger discounts
+  const saleProducts = [
+    {
+      _id: 11,
+      name: "Luxury Spa Package",
+      price: 8000,
+      salePrice: 5000,
+      discount: 38,
+      image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTZ8fHNwYSUyMHBhY2thZ2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Islamabad",
+      featured: true
+    },
+    {
+      _id: 12,
+      name: "Premium Hair Treatment",
+      price: 6000,
+      salePrice: 3600,
+      discount: 40,
+      image: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fGhhaXIlMjB0cmVhdG1lbnR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Lahore",
+      featured: true
+    },
+    {
+      _id: 13,
+      name: "Bridal Premium Package",
+      price: 25000,
+      salePrice: 17500,
+      discount: 30,
+      image: "https://images.unsplash.com/photo-1519415711931-702deacf5be2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJyaWRhbCUyMHBhY2thZ2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Karachi",
+      featured: true
+    }
+  ];
 
-  const getImageUrl = (path) => {
-    if (!path) return '/placeholder-product.jpg';
-    if (path.startsWith('http')) return path;
-    return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
-  };
+  const categories = [
+    { id: 1, name: "Skincare", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2tpbmNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" },
+    { id: 2, name: "Haircare", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpcmNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" },
+    { id: 3, name: "Makeup", image: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFrZXVwfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" },
+    { id: 4, name: "Spa", image: "https://images.unsplash.com/photo-1544164350-19d3309757a6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3BhfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" },
+    { id: 5, name: "Nails", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmFpbCUyMGNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" }
+  ];
 
-  const handleAddToCart = async (item) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        window.location.href = '/login';
-        return;
-      }
-      await axios.post(
-        'http://localhost:5000/api/cart/add',
-        { productId: item._id, quantity: 1 },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Refresh cart UI globally
-      window.dispatchEvent(new Event('cart:updated'));
-      alert('Product added to cart!');
-    } catch (err) {
-      const msg = err?.response?.data?.error || err.message;
-      alert(`Add to cart failed: ${msg}`);
-      console.error('Add to cart failed:', err?.response?.data || err.message);
+  const toggleWishlist = (id) => {
+    if (wishlist.includes(id)) {
+      setWishlist(wishlist.filter(item => item !== id));
+    } else {
+      setWishlist([...wishlist, id]);
     }
   };
 
-  const handleQuickView = (item) => {
-    if (!item?._id) return;
-    navigate(`/wedding/view-product/${item._id}`);
+  const getImageUrl = (url) => {
+    return url;
   };
 
-  const toggleWishlist = (id) => setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-
-  if (loading) return <div className={styles.loading}>Loading...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
-
   return (
-    <div className={styles.homeContainer}>
-      {/* Hero Section */}
-      <section className={styles.heroSection}>
-        <div className={styles.heroContent}>
-          <div className={styles.heroText}>
-            <h1 className={styles.heroTitle}>Your Perfect Wedding Experience Starts Here</h1>
-            <p className={styles.heroDesc}>Book appointments with top parlors and discover exquisite wedding products from trusted vendors</p>
-            <div className={styles.heroCta}>
-              <button className={styles.ctaPrimary}>Book Appointment</button>
-              <button className={styles.ctaSecondary}>Shop Products</button>
-            </div>
-          </div>
-          <div className={styles.heroImage}>
-            <img src="/hero-wedding.jpg" alt="Happy couple" className={styles.heroImg} />
-          </div>
-        </div>
+    <div className={`${styles.homePage} ${darkMode ? styles.darkMode : ''}`}>
+      {/* Navbar */}
+      <nav className={styles.navbar}>
+        <Container fluid>
+          <Row className="align-items-center">
+            <Col md={2} className={styles.logoSection}>
+              <div className={styles.logo}>BeautyPlus</div>
+            </Col>
+            <Col md={7} className={styles.searchSection}>
+              <div className={styles.searchBar}>
+                <input type="text" placeholder="Search products or services..." />
+                <button className={styles.searchBtn}>
+                  <i className="fas fa-search"></i>
+                </button>
+              </div>
+            </Col>
+            <Col md={3} className={styles.authSection}>
+              <div className={styles.authButtons}>
+                <button className={styles.signupBtn}>Sign Up</button>
+                <button className={styles.loginBtn}>Login</button>
+                <button 
+                  className={styles.themeToggle}
+                  onClick={() => setDarkMode(!darkMode)}
+                >
+                  {darkMode ? '☀️' : '🌙'}
+                </button>
+              </div>
+            </Col>
+          </Row>
+        </Container>
+      </nav>
+
+      {/* Carousel Section */}
+      <section className={styles.carouselSection}>
+        <Container>
+          <Carousel className={styles.customCarousel}>
+            <Carousel.Item>
+              <img
+                className="d-block w-100"
+                src="https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmVhdXR5JTIwc2Fsb258ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=1200&q=60"
+                alt="First slide"
+              />
+              <Carousel.Caption className={styles.carouselCaption}>
+                <h3>Premium Beauty Products</h3>
+                <p>Get 20% off on your first order</p>
+              </Carousel.Caption>
+            </Carousel.Item>
+            <Carousel.Item>
+              <img
+                className="d-block w-100"
+                src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aGFpciUyMHNhbG9ufGVufDB8fDB8fHww&auto=format&fit=crop&w=1200&q=60"
+                alt="Second slide"
+              />
+              <Carousel.Caption className={styles.carouselCaption}>
+                <h3>Professional Salon Services</h3>
+                <p>Book your appointment now</p>
+              </Carousel.Caption>
+            </Carousel.Item>
+            <Carousel.Item>
+              <img
+                className="d-block w-100"
+                src="https://images.unsplash.com/photo-1519014816548-bf5fe059798b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8YnJpZGFsJTIwbWFrZXVwfGVufDB8fDB8fHww&auto=format&fit=crop&w=1200&q=60"
+                alt="Third slide"
+              />
+              <Carousel.Caption className={styles.carouselCaption}>
+                <h3>Special Bridal Packages</h3>
+                <p>Look your best on your special day</p>
+              </Carousel.Caption>
+            </Carousel.Item>
+          </Carousel>
+        </Container>
       </section>
 
-      {/* Stats Section */}
-      <section className={styles.statsSection}>
-        <div className={styles.statsContainer}>
-          <div className={styles.statItem}>
-            <h3 className={styles.statNumber}>500+</h3>
-            <p className={styles.statLabel}>Verified Vendors</p>
+      {/* On Sale Products Section */}
+      <section className={styles.saleSection}>
+        <Container>
+          <div className={styles.saleHeader}>
+            <h2 className={styles.saleTitle}>On Sale Products</h2>
+            <p className={styles.saleSubtitle}>Limited time offers - Don't miss out!</p>
           </div>
-          <div className={styles.statItem}>
-            <h3 className={styles.statNumber}>10,000+</h3>
-            <p className={styles.statLabel}>Happy Couples</p>
-          </div>
-          <div className={styles.statItem}>
-            <h3 className={styles.statNumber}>2,500+</h3>
-            <p className={styles.statLabel}>Wedding Products</p>
-          </div>
-          <div className={styles.statItem}>
-            <h3 className={styles.statNumber}>100+</h3>
-            <p className={styles.statLabel}>Cities</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Appointments Section */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Your Appointments</h2>
-          <a href="#" className={styles.viewAllLink}>View All</a>
-        </div>
-        <div className={styles.appointmentsGrid}>
-          {appointments.map(appointment => (
-            <div key={appointment.id} className={styles.appointmentCard}>
-              <div className={styles.appointmentHeader}>
-                <h3 className={styles.serviceName}>{appointment.service}</h3>
-                <span className={`${styles.statusBadge} ${styles[appointment.status.toLowerCase()]}`}>
-                  {appointment.status}
-                </span>
-              </div>
-              <p className={styles.vendorName}>{appointment.vendor}</p>
-              <div className={styles.appointmentDateTime}>
-                <FontAwesomeIcon icon={faCalendarAlt} className={styles.dateIcon} />
-                <span>{appointment.date} at {appointment.time}</span>
-              </div>
-              <div className={styles.appointmentActions}>
-                <button className={styles.actionBtn}>Details</button>
-                <button className={styles.actionBtnOutline}>Reschedule</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Products Section */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Featured Wedding Products</h2>
-          <a href="#" className={styles.viewAllLink}>View All</a>
-        </div>
-        <div className={styles.productsGrid}>
-          {products.map((item) => (
-            <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
-              {/* Wishlist Button */}
-              <button
-                type="button"
-                className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
-                onClick={() => toggleWishlist(item._id)}
-              >
-                <FontAwesomeIcon icon={faHeart} />
-              </button>
-
-              {/* Product Image */}
-              <div className={styles.productImageWrapper}>
-                <img
-                  src={getImageUrl(item.image)}
-                  alt={item.name}
-                  className={styles.productImage}
-                  loading="lazy"
-                />
-                {/* Quick View Overlay */}
-                <div className={styles.quickViewOverlay}>
-                  <button
-                    className={styles.quickViewBtn}
-                    onClick={() => handleQuickView(item)}
-                  >
-                    <FontAwesomeIcon icon={faEye} /> Quick View
-                  </button>
-                </div>
-              </div>
-
-              {/* Product Info */}
-              <div className={styles.productInfo}>
-                <h4 className={styles.productTitle}>{item.name}</h4>
-
-                {/* Price Section with 20% OFF */}
-                <div className={styles.priceWrapper}>
-                  {(() => {
-                    const original = Number(item.price) || 0;
-                    const discounted = Math.round(original * 0.8);
-                    return (
-                      <>
-                        <span className={styles.currentPrice}>Rs.{discounted}</span>
-                        {original > 0 && (
-                          <span className={styles.originalPrice}>Rs.{original}</span>
-                        )}
-                        <span className={styles.discountBadge}>20% OFF</span>
-                      </>
-                    );
-                  })()}
-                </div>
-
-                {/* Location + Rating */}
-                <div className={styles.ratingWrapper}>
-                  <span className={styles.locationInline}>
-                    <FontAwesomeIcon icon={faMapMarkerAlt} className={styles.locationIcon} /> {item.location || '—'}
-                  </span>
-                  <span className={styles.inlineDivider}></span>
-                  <div className={styles.starRating}>
-                    {[...Array(5)].map((_, i) => (
-                      <span key={i} className={styles.emptyStar}>★</span>
-                    ))}
+          
+          <Row className={styles.saleProductsRow}>
+            {saleProducts.map((item) => (
+              <Col lg={4} md={6} key={item._id} className={styles.saleProductCol}>
+                <div className={`${styles.saleProductCard} ${styles.pulseAnimation}`}>
+                  <div className={styles.saleRibbon}>
+                    <span>{item.discount}% OFF</span>
                   </div>
-                  <span className={styles.reviewCount}>(0)</span>
+                  
+                  <div className={styles.saleProductImageWrapper}>
+                    <img
+                      src={getImageUrl(item.image)}
+                      alt={item.name}
+                      className={styles.saleProductImage}
+                    />
+                  </div>
+                  
+                  <div className={styles.saleProductInfo}>
+                    <h4 className={styles.saleProductTitle}>{item.name}</h4>
+                    
+                    <div className={styles.salePriceWrapper}>
+                      <span className={styles.saleCurrentPrice}>Rs.{item.salePrice}</span>
+                      <span className={styles.saleOriginalPrice}>Rs.{item.price}</span>
+                    </div>
+                    
+                    <div className={styles.saleCountdown}>
+                      <div className={styles.countdownItem}>
+                        <span className={styles.countdownValue}>02</span>
+                        <span className={styles.countdownLabel}>Days</span>
+                      </div>
+                      <div className={styles.countdownItem}>
+                        <span className={styles.countdownValue}>12</span>
+                        <span className={styles.countdownLabel}>Hours</span>
+                      </div>
+                      <div className={styles.countdownItem}>
+                        <span className={styles.countdownValue}>45</span>
+                        <span className={styles.countdownLabel}>Mins</span>
+                      </div>
+                    </div>
+                    
+                    <button className={styles.saleProductBtn}>
+                      <i className="fas fa-bolt"></i> Grab Deal Now
+                    </button>
+                  </div>
+                </div>
+              </Col>
+            ))}
+          </Row>
+          
+          <div className={styles.showMoreContainer}>
+            <button className={styles.showMoreBtn}>
+              Show More Sale Products <i className="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </Container>
+      </section>
+
+      {/* Categories Section */}
+      <section className={styles.categoriesSection}>
+        <Container>
+          <h2 className={styles.sectionTitle}>Categories</h2>
+          <Row className={styles.categoriesRow}>
+            {categories.map(category => (
+              <Col key={category.id} className={styles.categoryCol}>
+                <div className={styles.categoryCard}>
+                  <div className={styles.categoryImage}>
+                    <img src={category.image} alt={category.name} />
+                  </div>
+                  <h4 className={styles.categoryName}>{category.name}</h4>
+                </div>
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
+
+      {/* Products & Services Section */}
+      <section className={styles.productsSection}>
+        <Container>
+          <h2 className={styles.sectionTitle}>Products & Services</h2>
+          <div className={styles.productsGrid}>
+            {products.map((item) => (
+              <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
+                {/* Wishlist Button */}
+                <button
+                  type="button"
+                  className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
+                  onClick={() => toggleWishlist(item._id)}
+                >
+                  <i className="fas fa-heart"></i>
+                </button>
+
+                {/* Product Image */}
+                <div className={styles.productImageWrapper}>
+                  <img
+                    src={getImageUrl(item.image)}
+                    alt={item.name}
+                    className={styles.productImage}
+                    loading="lazy"
+                  />
+                  {/* Quick View Overlay */}
+                  <div className={styles.quickViewOverlay}>
+                    <Button
+                      variant="light"
+                      className={styles.quickViewBtn}
+                    >
+                      <i className="fas fa-eye"></i> Quick View
+                    </Button>
+                  </div>
                 </div>
 
-                {/* Add to Cart Button */}
-                <div className={styles.cartBtnContainer}>
-                  <button
-                    className={styles.addToCartBtn}
-                    onClick={() => handleAddToCart(item)}
-                  >
-                    <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
-                  </button>
+                {/* Product Info */}
+                <div className={styles.productInfo}>
+                  <h4 className={styles.productTitle}>{item.name}</h4>
+
+                  {/* Price Section with 20% OFF */}
+                  <div className={styles.priceWrapper}>
+                    {(() => {
+                      const original = Number(item.price) || 0;
+                      const discounted = Math.round(original * 0.8);
+                      return (
+                        <>
+                          <span className={styles.currentPrice}>Rs.{discounted}</span>
+                          {original > 0 && (
+                            <span className={styles.originalPrice}>Rs.{original}</span>
+                          )}
+                          <span className={styles.discountBadge}>20% OFF</span>
+                        </>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Location + Rating */}
+                  <div className={styles.ratingWrapper}>
+                    <span className={styles.locationInline}>
+                      <i className="fas fa-map-marker-alt"></i> {item.location || '—'}
+                    </span>
+                    <span className={styles.inlineDivider}></span>
+                    <div className={styles.starRating}>
+                      {[...Array(5)].map((_, i) => (
+                        <span key={i} className={styles.emptyStar}>★</span>
+                      ))}
+                    </div>
+                    <span className={styles.reviewCount}>(0)</span>
+                  </div>
+
+                  {/* Add to Cart Button */}
+                  <div className={styles.cartBtnContainer}>
+                    <Button
+                      variant="primary"
+                      className={styles.addToCartBtn}
+                    >
+                      <i className="fas fa-shopping-cart"></i> Add to Cart
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </Container>
       </section>
 
-      {/* CTA Section */}
-      <section className={styles.ctaSection}>
-        <div className={styles.ctaContainer}>
-          <h2 className={styles.ctaTitle}>Ready for Your Special Day?</h2>
-          <p className={styles.ctaText}>Join thousands of couples who have planned their perfect wedding with us</p>
-          <div className={styles.ctaButtons}>
-            <button className={styles.ctaPrimary}>Find Vendors</button>
-            <button className={styles.ctaSecondary}>Explore Products</button>
+      {/* Footer */}
+      <footer className={styles.footer}>
+        <Container>
+          <Row>
+            <Col md={4}>
+              <h5>BeautyPlus</h5>
+              <p>Your one-stop destination for beauty products and services</p>
+            </Col>
+            <Col md={2}>
+              <h6>Quick Links</h6>
+              <ul>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">FAQs</a></li>
+              </ul>
+            </Col>
+            <Col md={3}>
+              <h6>Categories</h6>
+              <ul>
+                <li><a href="#">Skincare</a></li>
+                <li><a href="#">Haircare</a></li>
+                <li><a href="#">Makeup</a></li>
+              </ul>
+            </Col>
+            <Col md={3}>
+              <h6>Connect With Us</h6>
+              <div className={styles.socialIcons}>
+                <a href="#"><i className="fab fa-facebook"></i></a>
+                <a href="#"><i className="fab fa-instagram"></i></a>
+                <a href="#"><i className="fab fa-twitter"></i></a>
+              </div>
+            </Col>
+          </Row>
+          <div className={styles.footerBottom}>
+            <p>&copy; {new Date().getFullYear()} BeautyPlus. All rights reserved.</p>
           </div>
-        </div>
-      </section>
+        </Container>
+      </footer>
     </div>
   );
 };
