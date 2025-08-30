@@ -6,6 +6,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 
 import './App.css';
+import Home from './CustomerPage/MainPage/Home';
 import { ParlorHome } from './CustomerPage/ParlorSide/home/ParlorHome';
 import ServiceDetailsPage from './CustomerPage/ParlorSide/servicesPages/ServiceDetailsPage';
 import Appointment from './CustomerPage/ParlorSide/appointment/Appointment';
@@ -81,7 +82,7 @@ function App() {
  
     <Routes>
           {/* Home Route */}
-          {/* <Route path='/' element={<HomePage />} /> */}
+          <Route path='/' element={<Home />} />
 
           {/* Authentication Routes */}
           <Route path='/login' element={<Login />}/>
