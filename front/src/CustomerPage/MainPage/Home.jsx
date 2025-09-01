@@ -112,7 +112,30 @@ const Home = () => {
       image: "https://images.unsplash.com/photo-1519415711931-702deacf5be2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJyaWRhbCUyMHBhY2thZ2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
       location: "Karachi",
       featured: true
+    },
+    {
+      _id: 14,
+      name: "Bridal Premium Package",
+      price: 25000,
+      salePrice: 17500,
+      discount: 30,
+      image: "https://images.unsplash.com/photo-1519415711931-702deacf5be2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJyaWRhbCUyMHBhY2thZ2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Karachi",
+      featured: true
     }
+    ,
+    {
+      _id: 15,
+      name: "Bridal Premium Package",
+      price: 25000,
+      salePrice: 17500,
+      discount: 30,
+      image: "https://images.unsplash.com/photo-1519415711931-702deacf5be2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJyaWRhbCUyMHBhY2thZ2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+      location: "Karachi",
+      featured: true
+    }
+
+    
   ];
 
   const categories = [
