@@ -76,6 +76,7 @@ const Gigs = () => {
   if (error) return <div className={styles.error}>{error}</div>;
 
   return (
+  <div className="container">
   <div className={styles.productsGrid}>
       {products.map((item) => (
         <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
@@ -174,7 +175,8 @@ const Gigs = () => {
         onContinueShopping={() => setShowCartPopup(false)}
         getImageUrl={getImageUrl}
       />
-    </div>
+  </div>
+  </div>
   );
 };
 

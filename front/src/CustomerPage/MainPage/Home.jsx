@@ -26,7 +26,7 @@ const Home = () => {
     {
       _id: 3,
       name: "Bridal Makeover",
-      price: 15000,
+      price: 15342342000,
       image: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YnJpZGFsJTIwbWFrZW92ZXJ8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
       location: "Islamabad"
     },

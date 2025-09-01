@@ -1,3 +1,16 @@
+/* Page background parity with Home.module.css */
+.royalWeddingMart {
+  font-family: 'Poppins', sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.royalWeddingMart.darkMode {
+  background-color: #1a1a1a;
+  color: #f8f9fa;
+}
+
 
 
 /* Main Banner */
@@ -83,7 +96,8 @@
 /* Wedding Collections Section */
 .weddingCollections {
   padding-top: 60px;
-  background-color: #fff9fb;
+  /* Match Home.module.css page background; inherit from parent */
+  background-color: transparent;
   font-family: 'Poppins', sans-serif;
 }
 
@@ -142,7 +156,6 @@
   scroll-behavior: smooth;
   gap: 25px;
   padding: 20px 0;
-  scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
