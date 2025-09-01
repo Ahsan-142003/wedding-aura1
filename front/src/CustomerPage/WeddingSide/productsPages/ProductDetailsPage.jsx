@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { WeddingNavbar } from '../home/WeddingNavbar';
 import WeddingFooter from '../home/WeddingFooter';
@@ -24,6 +24,7 @@ const renderSimpleStars = (rating) => {
 const ProductDetailsPage = () => {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
   const [image, setImage] = useState(defaultImage);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -93,8 +94,11 @@ const ProductDetailsPage = () => {
     }
   };
 
+  const toggleWishlist = (id) =>
+    setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
   return (
-    <div>
+    <div className={styles.productPage}>
   <WeddingNavbar />
 
 <section className={styles.heroBanner}>
@@ -115,6 +119,15 @@ const ProductDetailsPage = () => {
           <div className={styles.productsGrid}>
             {products.map(product => (
               <div key={product._id} className={styles.productCard + ' ' + styles.hoverEffect}>
+                {/* Wishlist Button */}
+                <button
+                  type="button"
+                  className={`${styles.wishlistBtn} ${wishlist.includes(product._id) ? styles.activeWishlist : ''}`}
+                  onClick={() => toggleWishlist(product._id)}
+                  aria-label="Add to wishlist"
+                >
+                  <FontAwesomeIcon icon={faHeart} />
+                </button>
                 <div className={styles.productImageWrapper}>
                   <img src={getImageUrl(product.image)} alt={product.name} className={styles.productImage} />
                   <div className={styles.quickViewOverlay}>
