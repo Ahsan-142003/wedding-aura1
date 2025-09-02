@@ -171,40 +171,38 @@
   left: 50%;
   transform: translateX(-50%);
   width: 100px;
-  height: 3px;
+  height: 2px;
   background: linear-gradient(90deg, #D51C5C, #EE2B4C);
   border-radius: 3px;
 }
 
 .saleTitle {
-  font-size: 2.2rem;
+  font-size: 2.25rem;
   font-weight: 700;
   margin-bottom: 10px;
-  color: #D51C5C;
+  color: #D51C5C; /* fallback */
   position: relative;
   display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
+/* remove decorative stars to match Wedding headings */
 .saleTitle::before, .saleTitle::after {
-  content: '✨';
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.3rem;
-}
-
-.saleTitle::before {
-  left: -35px;
-}
-
-.saleTitle::after {
-  right: -35px;
+  content: none !important;
 }
 
 .saleSubtitle {
   font-size: 1.1rem;
-  color: #666;
+  color: #996888;
   margin-bottom: 0;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  font-style: italic;
 }
 
 .darkMode .saleSubtitle {
@@ -306,6 +304,7 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
@@ -578,11 +577,29 @@
 }
 
 .sectionTitle {
-  font-size: 2rem;
+  font-size: 2.25rem;
   font-weight: 700;
   text-align: center;
   margin-bottom: 30px;
-  color: #333;
+  color: #D51C5C; /* fallback */
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  position: relative;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* centered divider under section titles */
+.sectionTitle::after {
+  content: '';
+  display: block;
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  margin: 10px auto 0;
+  border-radius: 2px;
 }
 
 .darkMode .sectionTitle {
@@ -783,6 +800,7 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
