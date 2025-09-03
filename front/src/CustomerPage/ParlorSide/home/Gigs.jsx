@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import style from './Gigs.module.css';
+import { Container } from 'react-bootstrap';
 import { FaStar, FaStarHalfAlt, FaRegStar, FaCalendarAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
@@ -71,10 +72,10 @@ const Gigs = () => {
 
   return (
     <section className={style.gigsSection}>
-      <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
-      <h2 className={style.gigsSubTitle}>Check Our Premium Beauty</h2>
-      <div className={style.headerDivider}></div>
-      <div className={style.container}>
+      <Container>
+        <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
+        <h2 className={style.gigsSubTitle}>Check Our Premium Beauty</h2>
+        <div className={style.headerDivider}></div>
         <div className={style.productsGrid}>
           {gigsData.map((gig) => (
             <div key={gig._id} className={style.productCard + ' ' + style.hoverEffect}>
@@ -142,7 +143,7 @@ const Gigs = () => {
             </div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 };

@@ -3,7 +3,7 @@ import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 import { ParlorNavbar } from '../home/ParlorNavbar';
 import ParlorFooter from '../home/ParlorFooter';
 import styles from './ServiceDetailsPage.module.css';
@@ -23,6 +23,7 @@ const ServiceDetailsPage = () => {
   const { category } = useParams();
   const [gigsData, setGigsData] = useState([]);
   const [image, setImage] = useState(defaultImage);
+  const [wishlist, setWishlist] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,6 +62,10 @@ const ServiceDetailsPage = () => {
     navigate(`/appointment/${gig._id}`, { state: { gig } });
   };
 
+  const toggleWishlist = (id) => {
+    setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+  };
+
   return (
     <div>
       <ParlorNavbar />
@@ -83,6 +88,15 @@ const ServiceDetailsPage = () => {
           <div className={styles.productsGrid}>
             {gigsData.map(gig => (
               <div key={gig._id} className={styles.productCard + ' ' + styles.hoverEffect}>
+                {/* Wishlist Button */}
+                <button
+                  type="button"
+                  className={`${styles.wishlistBtn} ${wishlist.includes(gig._id) ? styles.activeWishlist : ''}`}
+                  onClick={() => toggleWishlist(gig._id)}
+                  aria-label="Add to wishlist"
+                >
+                  <FontAwesomeIcon icon={faHeart} />
+                </button>
                 <div className={styles.productImageWrapper}>
                   <img src={getImageUrl(gig.image)} alt={gig.name} className={styles.productImage} />
                   <div className={styles.quickViewOverlay}>

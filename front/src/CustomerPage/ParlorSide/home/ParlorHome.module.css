@@ -8,7 +8,8 @@
 body {
   font-family: "Poppins", sans-serif;
   color: #333;
-  background-color: #fff9fb; /* Updated background */
+  background-color: #f8f9fa; /* Match Home.module.css */
+  transition: all 0.3s ease;
 }
 
 .App {
@@ -19,6 +20,15 @@ body {
 
 .content {
   flex: 1;
+  background-color: #f8f9fa; /* Ensure inner content matches page bg */
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+/* Optional dark mode parity */
+.darkMode .content {
+  background-color: #1a1a1a;
+  color: #f8f9fa;
 }
 
 /* Hero Section */
