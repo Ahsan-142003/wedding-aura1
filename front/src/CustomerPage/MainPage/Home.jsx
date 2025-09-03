@@ -1,6 +1,7 @@
 // Home.jsx
 import React, { useState } from 'react';
 import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
+import { Navbar } from './Navbar';
 import styles from './Home.module.css';
 
 const Home = () => {
@@ -159,37 +160,12 @@ const Home = () => {
   };
 
   return (
+  <>
+  {/* Navbar */}
+  <Navbar />
     <div className={`${styles.homePage} ${darkMode ? styles.darkMode : ''}`}>
-      {/* Navbar */}
-      <nav className={styles.navbar}>
-        <Container fluid>
-          <Row className="align-items-center">
-            <Col md={2} className={styles.logoSection}>
-              <div className={styles.logo}>BeautyPlus</div>
-            </Col>
-            <Col md={7} className={styles.searchSection}>
-              <div className={styles.searchBar}>
-                <input type="text" placeholder="Search products or services..." />
-                <button className={styles.searchBtn}>
-                  <i className="fas fa-search"></i>
-                </button>
-              </div>
-            </Col>
-            <Col md={3} className={styles.authSection}>
-              <div className={styles.authButtons}>
-                <button className={styles.signupBtn}>Sign Up</button>
-                <button className={styles.loginBtn}>Login</button>
-                <button 
-                  className={styles.themeToggle}
-                  onClick={() => setDarkMode(!darkMode)}
-                >
-                  {darkMode ? '☀️' : '🌙'}
-                </button>
-              </div>
-            </Col>
-          </Row>
-        </Container>
-      </nav>
+  
+  
 
       {/* Carousel Section */}
       <section className={styles.carouselSection}>
@@ -440,6 +416,7 @@ const Home = () => {
         </Container>
       </footer>
     </div>
+    </>
   );
 };
 
