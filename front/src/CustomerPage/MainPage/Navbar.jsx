@@ -1,193 +1,251 @@
 // Navbar.jsx
-import React, { useState } from 'react';
-import nav_style from './Navbar.module.css';
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import navStyles from './Navbar.module.css';
+import Container from "react-bootstrap/Container";
+import Nav from "react-bootstrap/Nav";
+import Navbar from "react-bootstrap/Navbar";
+import Form from "react-bootstrap/Form";
+import Button from "react-bootstrap/Button";
+import Dropdown from "react-bootstrap/Dropdown";
+import Image from "react-bootstrap/Image";
+// Replaced react-bootstrap-icons (not installed) with react-icons equivalents
+import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaBars, FaTimes } from 'react-icons/fa';
 
-export const Navbar = () => {
+export const AppNavbar = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState(null);
+  const mainBarRef = useRef(null);
+  const categoriesBarRef = useRef(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // for small screen categories bar toggle icon swap
+  const [isMobile, setIsMobile] = useState(false);
 
-  // Categories data
-  const categories = [
-    {
-      id: 1,
-      name: "Bridal",
-      subcategories: ["Bridal Dresses", "Bridal Makeup", "Bridal Accessories", "Complete Bridal Packages"]
-    },
-    {
-      id: 2,
-      name: "Wedding",
-      subcategories: ["Wedding Dresses", "Groom Services", "Wedding Decor", "Invitation Cards"]
-    },
-    {
-      id: 3,
-      name: "Clothing",
-      subcategories: ["Women's Dresses", "Men's Clothing", "Kids Clothing", "Traditional Wear"]
-    },
-    {
-      id: 4,
-      name: "Shoes",
-      subcategories: ["Women's Shoes", "Men's Shoes", "Kids Shoes", "Formal Shoes"]
-    },
-    {
-      id: 5,
-      name: "Beauty Services",
-      subcategories: ["Parlor Services", "Hair Styling", "Makeup Services", "Skincare Treatments"]
-    },
-    {
-      id: 6,
-      name: "Rental",
-      subcategories: ["Dress Rentals", "Accessory Rentals", "Groom Wear Rentals", "Party Wear Rentals"]
-    },
-    {
-      id: 7,
-      name: "Customized",
-      subcategories: ["Custom Dresses", "Tailoring Services", "Design Consultation", "Alterations"]
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 992; // match lg breakpoint
+      setIsMobile(mobile);
+      if (!mobile) setMobileMenuOpen(false); // reset when leaving mobile
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    setIsLoggedIn(!!user);
+    
+    // Check for saved theme preference
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") {
+      setDarkMode(true);
+      document.body.classList.add(navStyles.darkTheme);
     }
-  ];
+  }, [location]);
+
+  // Measure heights to avoid overlap when sticky
+  useEffect(() => {
+    const setHeights = () => {
+      if (mainBarRef.current) {
+        const h = mainBarRef.current.offsetHeight;
+        document.documentElement.style.setProperty('--nav-main-height', h + 'px');
+      }
+    };
+    setHeights();
+    window.addEventListener('resize', setHeights);
+    return () => window.removeEventListener('resize', setHeights);
+  }, []);
 
   const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    document.body.classList.toggle('dark-mode');
+    if (darkMode) {
+      setDarkMode(false);
+      document.body.classList.remove(navStyles.darkTheme);
+      localStorage.setItem("theme", "light");
+    } else {
+      setDarkMode(true);
+      document.body.classList.add(navStyles.darkTheme);
+      localStorage.setItem("theme", "dark");
+    }
   };
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const handleCategoryHover = (categoryId) => {
-    setActiveCategory(categoryId);
-  };
-
-  const handleCategoryLeave = () => {
-    setActiveCategory(null);
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    setIsLoggedIn(false);
+    window.location.href = "/parlor/home";
   };
 
   return (
-    <nav className={`${nav_style.navbar} ${darkMode ? nav_style.darkMode : ''}`}>
-      <div className={nav_style.navContainer}>
-        {/* Logo Section */}
-        <div className={nav_style.logoSection}>
-          <img src="/wa_without.png" alt="BeautyPlus Logo" className={nav_style.logo} />
-          <span className={nav_style.brandName}>BeautyPlus</span>
-        </div>
-
-        {/* Categories Menu (Desktop) */}
-        <div className={nav_style.categoriesMenu}>
-          {categories.map(category => (
-            <div 
-              key={category.id} 
-              className={nav_style.categoryItem}
-              onMouseEnter={() => handleCategoryHover(category.id)}
-              onMouseLeave={handleCategoryLeave}
+    <>
+      {/* Main Navbar */}
+  <div ref={mainBarRef} className={navStyles.stickyWrapperMain}>
+  <Navbar expand="lg" className={`${navStyles.navMain} ${darkMode ? navStyles.navDark : ''}`}>
+        <Container fluid className={navStyles.navContainer}>
+          {/* Left side - Logo */}
+          <div className={navStyles.navLogoSection}>
+            <Navbar.Brand 
+              onClick={() => navigate("/parlor/home")} 
+              className={navStyles.navBrand}
             >
-              <button className={nav_style.categoryBtn}>
-                {category.name}
-                <i className="fas fa-chevron-down"></i>
-              </button>
-              
-              {/* Dropdown Menu */}
-              {activeCategory === category.id && (
-                <div className={nav_style.dropdownMenu}>
-                  {category.subcategories.map((subcategory, index) => (
-                    <a key={index} href="#" className={nav_style.dropdownItem}>
-                      {subcategory}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Search Bar */}
-        <div className={nav_style.searchSection}>
-          <div className={nav_style.searchBar}>
-            <input 
-              type="text" 
-              placeholder="Search products or services..." 
-              className={nav_style.searchInput}
-            />
-            <button className={nav_style.searchBtn}>
-              <i className="fas fa-search"></i>
-            </button>
-          </div>
-        </div>
-
-        {/* Auth Buttons & Dark Mode Toggle */}
-        <div className={nav_style.authSection}>
-          <button className={nav_style.loginBtn}>Login</button>
-          <button className={nav_style.signupBtn}>Sign Up</button>
-          <button 
-            className={nav_style.themeToggle}
-            onClick={toggleDarkMode}
-            aria-label="Toggle dark mode"
-          >
-            {darkMode ? '☀️' : '🌙'}
-          </button>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button 
-          className={nav_style.mobileMenuBtn}
-          onClick={toggleMenu}
-          aria-label="Toggle menu"
-        >
-          <span className={nav_style.menuIcon}></span>
-          <span className={nav_style.menuIcon}></span>
-          <span className={nav_style.menuIcon}></span>
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      {isMenuOpen && (
-        <div className={nav_style.mobileMenu}>
-          {/* Mobile Search */}
-          <div className={nav_style.mobileSearch}>
-            <div className={nav_style.searchBar}>
-              <input 
-                type="text" 
-                placeholder="Search..." 
-                className={nav_style.searchInput}
+              <img 
+                src="/wa_without.png" 
+                alt="Wedding Aura" 
+                className={navStyles.navLogo} 
               />
-              <button className={nav_style.searchBtn}>
-                <i className="fas fa-search"></i>
-              </button>
-            </div>
+            </Navbar.Brand>
           </div>
 
-          {/* Mobile Categories */}
-          <div className={nav_style.mobileCategories}>
-            {categories.map(category => (
-              <div key={category.id} className={nav_style.mobileCategoryItem}>
-                <button 
-                  className={nav_style.mobileCategoryBtn}
-                  onClick={() => setActiveCategory(activeCategory === category.id ? null : category.id)}
-                >
-                  {category.name}
-                  <i className={`fas fa-chevron-${activeCategory === category.id ? 'up' : 'down'}`}></i>
-                </button>
-                
-                {activeCategory === category.id && (
-                  <div className={nav_style.mobileDropdown}>
-                    {category.subcategories.map((subcategory, index) => (
-                      <a key={index} href="#" className={nav_style.mobileDropdownItem}>
-                        {subcategory}
-                      </a>
-                    ))}
-                  </div>
+          {/* Center - Search Bar */}
+          <div className={navStyles.navCenterSection}>
+            <Form className={navStyles.navSearchForm}>
+              <div className={navStyles.navSearchContainer}>
+                <Form.Control
+                  type="search"
+                  placeholder="Search for products or services..."
+                  className={navStyles.navSearchInput}
+                  aria-label="Search"
+                />
+                <Button className={navStyles.navSearchBtn}>
+                  <Search size={18} />
+                </Button>
+              </div>
+            </Form>
+          </div>
+
+          {/* Right side - Theme toggle and Auth */}
+          <div className={navStyles.navRightSection}>
+            <div className={navStyles.navUtils}>
+              <Button 
+                variant="link" 
+                className={navStyles.navThemeToggle}
+                onClick={toggleDarkMode}
+                aria-label="Toggle dark mode"
+              >
+                {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+              </Button>
+
+              {/* Auth section */}
+              <div className={navStyles.navAuthButtons}>
+                {!isLoggedIn ? (
+                  <>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => navigate("/login")} 
+                      className={navStyles.navAuthBtn}
+                    >
+                      Login
+                    </Button>
+                    <Button 
+                      variant="primary" 
+                      onClick={() => navigate("/signup")} 
+                      className={navStyles.navAuthBtn}
+                    >
+                      Signup
+                    </Button>
+                  </>
+                ) : (
+                  <Dropdown align="end">
+                    <Dropdown.Toggle variant="link" className={navStyles.navProfileDropdown}>
+                      <Image 
+                        src="/profile.png" 
+                        roundedCircle 
+                        className={navStyles.navProfileImg} 
+                        alt="Profile" 
+                      />
+                    </Dropdown.Toggle>
+
+                    <Dropdown.Menu className={navStyles.navDropdownMenu}>
+                      <Dropdown.Item 
+                        onClick={() => navigate("/profile")}
+                        className={navStyles.navDropdownItem}
+                      >
+                        <Person className={navStyles.navDropdownIcon} />
+                        My Profile
+                      </Dropdown.Item>
+                      <Dropdown.Divider />
+                      <Dropdown.Item 
+                        onClick={handleLogout}
+                        className={navStyles.navDropdownItem}
+                      >
+                        <BoxArrowRight className={navStyles.navDropdownIcon} />
+                        Logout
+                      </Dropdown.Item>
+                    </Dropdown.Menu>
+                  </Dropdown>
                 )}
               </div>
-            ))}
+            </div>
           </div>
+        </Container>
+      </Navbar>
+  </div>
 
-          {/* Mobile Auth Buttons */}
-          <div className={nav_style.mobileAuthSection}>
-            <button className={nav_style.mobileLoginBtn}>Login</button>
-            <button className={nav_style.mobileSignupBtn}>Sign Up</button>
-          </div>
-        </div>
-      )}
-    </nav>
+      {/* Categories Navbar */}
+  <div ref={categoriesBarRef} className={navStyles.stickyWrapperCategories}>
+  <Navbar expand="lg" className={`${navStyles.navCategoriesBar} ${darkMode ? navStyles.navDark : ''}`}>
+        <Container fluid>
+          {isMobile ? (
+            <button
+              className={`${navStyles.navCategoriesToggle} ${mobileMenuOpen ? navStyles.navCategoriesToggleActive : ''}`}
+              aria-controls="categories-navbar"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(v => !v)}
+            >
+              {mobileMenuOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
+            </button>
+          ) : (
+            <Navbar.Toggle 
+              aria-controls="categories-navbar" 
+              className={navStyles.navCategoriesToggle}
+            />
+          )}
+          <Navbar.Collapse id="categories-navbar" className={navStyles.navCategoriesCollapse} in={mobileMenuOpen || undefined}>
+            <Nav className={navStyles.navCategories}>
+              <Nav.Link 
+                onClick={() => navigate("/parlor/home")} 
+                className={navStyles.navCategoryLink}
+              >
+                Parlor Services
+              </Nav.Link>
+              <Nav.Link 
+                onClick={() => navigate("/wedding/home")} 
+                className={navStyles.navCategoryLink}
+              >
+                Wedding Dresses
+              </Nav.Link>
+              <Nav.Link 
+                disabled 
+                className={navStyles.navCategoryLink}
+              >
+                Rental Dresses
+              </Nav.Link>
+              <Nav.Link 
+                disabled 
+                className={navStyles.navCategoryLink}
+              >
+                Shoes
+              </Nav.Link>
+              <Nav.Link 
+                disabled 
+                className={navStyles.navCategoryLink}
+              >
+                Accessories
+              </Nav.Link>
+              <Nav.Link 
+                disabled 
+                className={navStyles.navCategoryLink}
+              >
+                Customization
+              </Nav.Link>
+            </Nav>
+          </Navbar.Collapse>
+        </Container>
+      </Navbar>
+  </div>
+    </>
   );
 };
+
+export { AppNavbar as Navbar };
