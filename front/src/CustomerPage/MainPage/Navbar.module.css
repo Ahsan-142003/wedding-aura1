@@ -31,22 +31,23 @@
   --nav-categories-bg: #f2f3f5; /* light grey for second navbar */
 }
 
-/* Main Navbar */
-.stickyWrapperMain {
-  position: sticky;
+/* Combined fixed wrapper (both navbars locked to top, no gap) */
+.navFixedWrapper {
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1040;
+  background: var(--nav-bg-color);
 }
 
-.stickyWrapperCategories {
-  position: sticky;
-  top: calc(var(--nav-main-height) - 3px); /* increased overlap */
-  z-index: 1035;
-}
+.navMainWrapper, .navCategoriesWrapper { width: 100%; }
+
+.navSpacer { height: var(--combined-nav-height, 140px); }
 
 .navMain {
   background-color: var(--nav-bg-color);
-  border-bottom: none; /* remove line so bars touch */
+  border-bottom: none; /* remove; we'll draw separator with categories bar */
   padding: 0.5rem 1rem 0.45rem;
   transition: all 0.3s ease;
   min-height: 80px;
@@ -278,25 +279,20 @@
 
 /* Categories Navbar */
 .navCategoriesBar {
-  background-color: var(--nav-categories-bg); /* light/dark grey based on theme */
-  border-top: none;
+  background-color: var(--nav-categories-bg);
+  border-top: 2px solid var(--nav-separator-fill, var(--nav-border-color)); /* visible line if any gap */
   border-bottom: 1px solid var(--nav-border-color);
-  margin-top: 0; /* handled by sticky offset now */
-  padding: 0.18rem 0.75rem 0.3rem; /* slightly tighter */
+  padding: 0.18rem 0.75rem 0.3rem;
   transition: all 0.3s ease;
-  position: relative;
+  margin: 0;
+  margin-top: -2px; /* pull up to cover potential seam */
 }
 
-/* safety overlay to cover any sub-pixel seam */
-.navCategoriesBar::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--nav-bg-color);
-}
+/* Light/Dark custom fill color for separator (adjustable) */
+:root { --nav-separator-fill: #ffffff; }
+.darkTheme { --nav-separator-fill: #1a1a2e; }
+
+/* removed ::before seam overlay to avoid white line showing between navbars */
 
 .navCategoriesToggle {
   border-color: var(--nav-accent-color) !important;
@@ -391,15 +387,17 @@
   .navSearchForm {
     max-width: 100%;
   }
-  
+  /* keep login & signup on one line */
   .navAuthButtons {
-    flex-direction: column;
-    gap: 0.5rem;
+    flex-direction: row;
+    gap: 0.55rem;
+    justify-content: center;
+    flex-wrap: nowrap;
   }
-  
   .navAuthBtn {
-    padding: 0.5rem 1.2rem;
-    font-size: 0.85rem;
+    padding: 0.48rem 1rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
   }
   
   .navProfileImg {

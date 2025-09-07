@@ -19,6 +19,7 @@ export const AppNavbar = () => {
   const [darkMode, setDarkMode] = useState(false);
   const mainBarRef = useRef(null);
   const categoriesBarRef = useRef(null);
+  const wrapperRef = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // for small screen categories bar toggle icon swap
   const [isMobile, setIsMobile] = useState(false);
 
@@ -45,18 +46,29 @@ export const AppNavbar = () => {
     }
   }, [location]);
 
-  // Measure heights to avoid overlap when sticky
+  // Measure heights for fixed wrapper & spacer
   useEffect(() => {
     const setHeights = () => {
-      if (mainBarRef.current) {
-        const h = mainBarRef.current.offsetHeight;
-        document.documentElement.style.setProperty('--nav-main-height', h + 'px');
-      }
+      const mainH = mainBarRef.current ? mainBarRef.current.offsetHeight : 0;
+      const catH = categoriesBarRef.current ? categoriesBarRef.current.offsetHeight : 0;
+      document.documentElement.style.setProperty('--nav-main-height', mainH + 'px');
+      document.documentElement.style.setProperty('--nav-categories-height', catH + 'px');
+      document.documentElement.style.setProperty('--combined-nav-height', (mainH + catH) + 'px');
     };
     setHeights();
     window.addEventListener('resize', setHeights);
     return () => window.removeEventListener('resize', setHeights);
   }, []);
+
+  // Recalculate when mobile menu toggles (height change)
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const mainH = mainBarRef.current ? mainBarRef.current.offsetHeight : 0;
+      const catH = categoriesBarRef.current ? categoriesBarRef.current.offsetHeight : 0;
+      document.documentElement.style.setProperty('--combined-nav-height', (mainH + catH) + 'px');
+    }, 50);
+    return () => clearTimeout(id);
+  }, [mobileMenuOpen]);
 
   const toggleDarkMode = () => {
     if (darkMode) {
@@ -79,9 +91,10 @@ export const AppNavbar = () => {
 
   return (
     <>
+    <div ref={wrapperRef} className={navStyles.navFixedWrapper}>
       {/* Main Navbar */}
-  <div ref={mainBarRef} className={navStyles.stickyWrapperMain}>
-  <Navbar expand="lg" className={`${navStyles.navMain} ${darkMode ? navStyles.navDark : ''}`}>
+      <div ref={mainBarRef} className={navStyles.navMainWrapper}>
+        <Navbar expand="lg" className={`${navStyles.navMain} ${darkMode ? navStyles.navDark : ''}`}>
         <Container fluid className={navStyles.navContainer}>
           {/* Left side - Logo */}
           <div className={navStyles.navLogoSection}>
@@ -179,12 +192,11 @@ export const AppNavbar = () => {
             </div>
           </div>
         </Container>
-      </Navbar>
-  </div>
-
+        </Navbar>
+      </div>
       {/* Categories Navbar */}
-  <div ref={categoriesBarRef} className={navStyles.stickyWrapperCategories}>
-  <Navbar expand="lg" className={`${navStyles.navCategoriesBar} ${darkMode ? navStyles.navDark : ''}`}>
+      <div ref={categoriesBarRef} className={navStyles.navCategoriesWrapper}>
+        <Navbar expand="lg" className={`${navStyles.navCategoriesBar} ${darkMode ? navStyles.navDark : ''}`}>
         <Container fluid>
           {isMobile ? (
             <button
@@ -242,8 +254,10 @@ export const AppNavbar = () => {
             </Nav>
           </Navbar.Collapse>
         </Container>
-      </Navbar>
-  </div>
+        </Navbar>
+      </div>
+    </div>
+    <div className={navStyles.navSpacer} aria-hidden="true" />
     </>
   );
 };

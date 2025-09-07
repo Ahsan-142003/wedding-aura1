@@ -221,10 +221,9 @@ const Home = () => {
             <p className={styles.saleSubtitle}>Limited time offers - Don't miss out!</p>
           </div>
           
-          <Row className={styles.saleProductsRow}>
+          <div className={styles.saleProductsGrid}>
             {saleProducts.map((item) => (
-              <Col lg={4} md={6} key={item._id} className={styles.saleProductCol}>
-                <div className={`${styles.saleProductCard} ${styles.pulseAnimation}`}>
+              <div key={item._id} className={`${styles.saleProductCard} ${styles.pulseAnimation}`}>
                   <div className={styles.saleRibbon}>
                     <span>{item.discount}% OFF</span>
                   </div>
@@ -265,9 +264,8 @@ const Home = () => {
                     </button>
                   </div>
                 </div>
-              </Col>
             ))}
-          </Row>
+          </div>
           
           <div className={styles.showMoreContainer}>
             <button className={styles.showMoreBtn}>
@@ -283,7 +281,7 @@ const Home = () => {
           <h2 className={styles.sectionTitle}>Categories</h2>
           <Row className={styles.categoriesRow}>
             {categories.map(category => (
-              <Col key={category.id} className={styles.categoryCol}>
+              <Col xs={6} sm={4} md={3} lg={2} key={category.id} className={styles.categoryCol}>
                 <div className={styles.categoryCard}>
                   <div className={styles.categoryImage}>
                     <img src={category.image} alt={category.name} />

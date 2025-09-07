@@ -216,6 +216,30 @@
   margin: 0 -8px;
 }
 
+/* New unified grid for sale products (mirrors main productsGrid breakpoints) */
+.saleProductsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 1200px) {
+  .saleProductsGrid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 992px) {
+  .saleProductsGrid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px) {
+  .saleProductsGrid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+}
+@media (max-width: 576px) {
+  .saleProductsGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+@media (max-width: 340px) {
+  .saleProductsGrid { grid-template-columns: 1fr; }
+}
+
 .saleProductCol {
   flex: 0 0 20%;
   max-width: 20%;
@@ -1082,7 +1106,8 @@
 
 @media (max-width: 576px) {
   .productsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr); /* keep 2 per row on very small screens */
+    gap: 12px;
   }
   
   .authButtons {
@@ -1117,5 +1142,12 @@
   
   .saleTitle::before, .saleTitle::after {
     display: none;
+  }
+}
+
+/* Ultra-small devices: fall back to single column below ~340px */
+@media (max-width: 340px) {
+  .productsGrid {
+    grid-template-columns: 1fr !important; /* one card per row on extra small screens */
   }
 }
