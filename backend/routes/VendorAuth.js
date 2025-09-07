@@ -86,13 +86,20 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Invalid password' });
     }
 
+
     const token = jwt.sign(
       { id: vendor._id, role: vendor.role },
       'your_jwt_secret', // Use process.env.JWT_SECRET in production
       { expiresIn: '7d' }
     );
 
-    res.json({ token, vendor });
+    // Fetch all vendor details from VendorDetails
+    const vendorDetails = await VendorDetails.findOne({ email: vendor.email });
+    if (!vendorDetails) {
+      return res.status(400).json({ error: 'Vendor details not found. Please complete your profile.' });
+    }
+
+    res.json({ token, vendor: vendorDetails });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
   }

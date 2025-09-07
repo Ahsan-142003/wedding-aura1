@@ -72,7 +72,9 @@ router.post(
         }));
       }
 
+
       const newService = new Service({
+        vendorId: req.body.vendorId,
         name: req.body.name,
         category: req.body.category,
         price: Number(req.body.price),
@@ -99,10 +101,12 @@ router.post(
 
 
 
-// Get all services
+
+// Get all services for a specific vendor
 router.get('/', async (req, res) => {
   try {
-    const services = await Service.find({});
+    const filter = req.query.vendorId ? { vendorId: req.query.vendorId } : {};
+    const services = await Service.find(filter);
     res.json(services);
   } catch (err) {
     console.error('Error fetching services:', err);

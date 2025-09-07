@@ -6,22 +6,59 @@ const ParlorDashboard = () => {
   const [serviceCount, setServiceCount] = useState(0);
   const [bookings, setBookings] = useState([]);
   const [uniqueClients, setUniqueClients] = useState(0);
+  const [vendor, setVendor] = useState({});
+
+  // Helper to get display name
+  const getDisplayName = () => {
+    if (vendor.firstName && vendor.lastName) return vendor.firstName + ' ' + vendor.lastName;
+    if (vendor.firstName) return vendor.firstName;
+    if (vendor.lastName) return vendor.lastName;
+    return 'Vendor';
+  };
+
+  // Helper to get profile picture
+  const getProfilePicture = () => {
+    if (vendor.profilePicture) return `http://localhost:5000/uploads/vendorProfiles/${vendor.profilePicture}`;
+    return 'https://i.pravatar.cc/40';
+  };
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/services')
+    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+    setVendor(vendorInfo || {});
+    const vendorId = vendorInfo?._id;
+
+    // Fetch only this vendor's services
+    fetch(`http://localhost:5000/api/services?vendorId=${vendorId}`)
       .then(res => res.json())
       .then(data => setServiceCount(Array.isArray(data) ? data.length : 0))
       .catch(() => setServiceCount(0));
 
-    fetch('http://localhost:5000/api/bookings')
-      .then(res => res.ok ? res.json() : [])
-      .then(data => setBookings(Array.isArray(data) ? data : []))
-      .catch(() => setBookings([]));
-
-    fetch('http://localhost:5000/api/bookings/clients-served')
+    // Fetch only this vendor's bookings (by their services)
+    fetch(`http://localhost:5000/api/services?vendorId=${vendorId}`)
       .then(res => res.json())
-      .then(data => setUniqueClients(data.count || 0))
-      .catch(() => setUniqueClients(0));
+      .then(async (services) => {
+        if (!Array.isArray(services) || services.length === 0) {
+          setBookings([]);
+          setUniqueClients(0);
+          return;
+        }
+        const serviceIds = services.map(s => s._id);
+        // Fetch all bookings, then filter by serviceId
+        const bookingsRes = await fetch('http://localhost:5000/api/bookings');
+        const allBookings = await bookingsRes.json();
+        const vendorBookings = allBookings.filter(b => serviceIds.includes(b.serviceId));
+        setBookings(vendorBookings);
+        // Unique clients by customerPhone
+        const uniquePhones = new Set(vendorBookings.map(b => b.customerPhone));
+        setUniqueClients(uniquePhones.size);
+      })
+      .catch(() => {
+        setBookings([]);
+        setUniqueClients(0);
+      });
+
+    // Debug: log vendorInfo to help trace issues
+    console.log('Dashboard vendorInfo:', vendorInfo);
   }, []);
 
   const updateBookingStatus = async (id, status) => {
@@ -55,8 +92,16 @@ const ParlorDashboard = () => {
         <div className={style.header}>
           <h2>Parlor Dashboard</h2>
           <div className={style.userInfo}>
-            <img src="https://i.pravatar.cc/40" alt="User" />
-            <span>Sofia - Parlor Owner</span>
+            <img
+              src={vendor && vendor.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendor.profilePicture}` : 'https://i.pravatar.cc/40'}
+              alt="User"
+              style={{ borderRadius: '50%', width: 40, height: 40, objectFit: 'cover' }}
+            />
+            <span>
+              {vendor && (vendor.firstName || vendor.lastName)
+                ? `${vendor.firstName || ''} ${vendor.lastName || ''}`.trim()
+                : 'Vendor'}
+            </span>
           </div>
         </div>
 

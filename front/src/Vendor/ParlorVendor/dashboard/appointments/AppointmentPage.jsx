@@ -39,9 +39,19 @@ const AppointmentPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        // Get vendor info
+        const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+        const vendorId = vendorInfo?._id;
+        // Get all services for this vendor
+        const servicesRes = await fetch(`http://localhost:5000/api/services?vendorId=${vendorId}`);
+        const services = await servicesRes.json();
+        const serviceIds = Array.isArray(services) ? services.map(s => s._id) : [];
+        // Get all bookings
         const bookingsRes = await fetch('http://localhost:5000/api/bookings');
         const bookingsData = await bookingsRes.json();
-        setBookings(bookingsData);
+        // Only show bookings for this vendor's services
+        const vendorBookings = bookingsData.filter(b => serviceIds.includes(b.serviceId));
+        setBookings(vendorBookings);
         setLoading(false);
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -205,9 +215,17 @@ const AppointmentPage = () => {
             <button className={styles.refreshButton} onClick={refreshData}>
               <FaSync /> Refresh
             </button>
+            {/* Vendor profile info */}
             <div className={styles.userInfo}>
-              <img src="https://i.pravatar.cc/40" alt="Vendor" className={styles.userAvatar} />
-              <span className={styles.userName}>Vendor</span>
+              {(() => {
+                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+                const profilePic = vendorInfo.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}` : 'https://i.pravatar.cc/40';
+                const displayName = (vendorInfo.firstName || vendorInfo.lastName) ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim() : 'Vendor';
+                return <>
+                  <img src={profilePic} alt={displayName} className={styles.userAvatar} />
+                  <span className={styles.userName}>{displayName}</span>
+                </>;
+              })()}
             </div>
           </div>
         </div>

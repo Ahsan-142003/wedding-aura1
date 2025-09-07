@@ -23,12 +23,26 @@ const Login = () => {
 });
 
       // Save token or vendor in localStorage
-      localStorage.setItem('vendorToken', response.data.token);
-      localStorage.setItem('vendorInfo', JSON.stringify(response.data.vendor));
 
-      alert('Login successful!');
-      // Redirect to VendorDetailPage
-      window.location.href = '/vendor/details';
+  localStorage.setItem('vendorToken', response.data.token);
+  localStorage.setItem('vendorInfo', JSON.stringify(response.data.vendor));
+  // Debug: Log what is being stored
+  console.log('Saved vendorInfo:', response.data.vendor);
+
+      // Redirect based on approval and role
+      const vendor = response.data.vendor;
+      if (!vendor.isApproved) {
+        alert('Your account is not approved yet. Please wait for admin approval.');
+        window.location.href = '/vendor/details';
+        return;
+      }
+      if (vendor.role === 'Wedding Shop') {
+        window.location.href = '/wedding/dashboard';
+      } else if (vendor.role === 'Parlor') {
+        window.location.href = '/parlor/dashboard';
+      } else {
+        window.location.href = '/vendor/details';
+      }
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed');
     } finally {

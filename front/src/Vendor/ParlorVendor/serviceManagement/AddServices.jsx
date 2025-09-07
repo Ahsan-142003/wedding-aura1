@@ -208,10 +208,15 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
     formData.append('location', newService.location);
     formData.append('startDate', newService.startDate);
     formData.append('endDate', newService.endDate);
-    
+
+  // Add vendorId from localStorage
+  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+  const vendorId = vendorInfo?._id;
+  formData.append('vendorId', vendorId);
+
     // Add schedule data - ensure proper stringification
     formData.append('commonDays', JSON.stringify(newService.commonDays));
-    
+
     // Process common slots to ensure proper format (remove maxBookings)
     const processedCommonSlots = newService.commonSlots.map(slot => ({
       time: slot.time || ''
@@ -226,7 +231,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
       }));
     });
     formData.append('customDaySlots', JSON.stringify(processedCustomSlots));
-    
+
     // Add images
     formData.append('image', newService.image);
     newService.gallery.forEach(file => formData.append('gallery', file));

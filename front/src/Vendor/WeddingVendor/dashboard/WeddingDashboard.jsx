@@ -1,9 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from '../sidebar/Sidebar';
 import style from './WeddingDashboard.module.css';
+
 const WeddingDashboard = () => {
-  
- 
+  const [vendor, setVendor] = useState({});
+
+  useEffect(() => {
+    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+    setVendor(vendorInfo || {});
+  }, []);
 
   return (
     <div className={style.dashboardContainer}>
@@ -12,8 +17,12 @@ const WeddingDashboard = () => {
         <div className={style.header}>
           <h2>Wedding Dashboard</h2>
           <div className={style.userInfo}>
-            <img src="https://i.pravatar.cc/40" alt="User" />
-            <span> Wedding Vendor</span>
+            <img
+              src={vendor.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendor.profilePicture}` : 'https://i.pravatar.cc/40'}
+              alt="User"
+              style={{ borderRadius: '50%', width: 40, height: 40, objectFit: 'cover' }}
+            />
+            <span>{vendor.firstName} {vendor.lastName}</span>
           </div>
         </div>
 

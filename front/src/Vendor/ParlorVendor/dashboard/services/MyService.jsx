@@ -39,7 +39,8 @@ const MyService = () => {
     try {
       setIsRefreshing(true);
       setLoading(true);
-      const response = await axios.get('http://localhost:5000/api/services');
+  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+  const response = await axios.get(`http://localhost:5000/api/services?vendorId=${vendorInfo._id}`);
       setServices(response.data);
       setFilteredServices(response.data);
       setError(null);
@@ -132,6 +133,11 @@ const MyService = () => {
     };
   };
 
+  // Get vendor info from localStorage
+  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+  const profilePic = vendorInfo.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}` : 'https://i.pravatar.cc/40';
+  const displayName = (vendorInfo.firstName || vendorInfo.lastName) ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim() : 'Vendor';
+
   return (
     <div className={styles.containerGrid}>
       <div className={styles.sidebarWrapper}>
@@ -153,8 +159,8 @@ const MyService = () => {
           </div>
           
           <div className={styles.userInfo}>
-            <img src="https://i.pravatar.cc/40" alt="Parlor Owner" className={styles.userAvatar} />
-            <span className={styles.userName}>Parlor Owner</span>
+            <img src={profilePic} alt={displayName} className={styles.userAvatar} />
+            <span className={styles.userName}>{displayName}</span>
           </div>
         </div>
 

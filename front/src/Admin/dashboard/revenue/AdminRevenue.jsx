@@ -112,7 +112,7 @@ const AdminRevenue = () => {
   const growthPercentage = 12.5; // Sample growth data
 
   // Function to render the revenue chart bars
-  const renderChartBars = () => {
+  const renderChartBars = () => {  
     const maxRevenue = Math.max(...revenueData.map(item => item.revenue));
     return revenueData.map((item, index) => {
       const heightPercentage = maxRevenue ? (item.revenue / maxRevenue) * 100 : 0;
