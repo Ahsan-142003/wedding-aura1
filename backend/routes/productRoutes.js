@@ -51,7 +51,9 @@ router.post(
 				return res.status(400).json({ error: 'Cover image required' });
 			}
 
+			console.log('Creating product for vendorId:', req.body.vendorId);
 			const newProduct = new Product({
+				vendorId: req.body.vendorId,
 				name: req.body.name,
 				category: req.body.category,
 				price: Number(req.body.price),
@@ -92,6 +94,7 @@ router.post(
 				}
 
 				const newProduct = new Product({
+					vendorId: req.body.vendorId,
 					name: req.body.name,
 					category: req.body.category,
 					price: Number(req.body.price),
@@ -115,7 +118,10 @@ router.post(
 // Get all products
 router.get('/', async (req, res) => {
 	try {
-		const products = await Product.find({});
+		const filter = req.query.vendorId ? { vendorId: req.query.vendorId } : {};
+		console.log('Fetching products with filter:', filter);
+		const products = await Product.find(filter);
+		console.log('Products found:', products.length);
 		res.json(products);
 	} catch (err) {
 		console.error('Error fetching products:', err);

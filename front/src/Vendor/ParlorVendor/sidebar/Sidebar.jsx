@@ -3,7 +3,16 @@ import { Link } from 'react-router-dom';
 import logo from '../assets/images/logo.png';
 import styles from './Sidebar.module.css';
 
+import { useNavigate } from 'react-router-dom';
+
 const Sidebar = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('vendorInfo');
+    navigate('/vendor/login'); // Change this route if your login page is different
+  };
+
   return (
     <aside className={styles.sidebar1}>
       <img src={logo} alt="Wedding Aura Logo" className={styles.logo} />
@@ -17,7 +26,7 @@ const Sidebar = () => {
         <Link to="/settings" className={styles.link}>Settings</Link>
 
         <div>
-          <button className={styles.logoutBtn}>Log Out</button>
+          <button className={styles.logoutBtn} onClick={handleLogout}>Log Out</button>
         </div>
       </nav>
     </aside>

@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from '../sidebar/Sidebar';
 import style from './WeddingDashboard.module.css';
+import { useNavigate } from 'react-router-dom';
 
 const WeddingDashboard = () => {
   const [vendor, setVendor] = useState({});
+  const navigate = useNavigate();
 
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-    setVendor(vendorInfo || {});
-  }, []);
+    if (!vendorInfo) {
+      navigate('/vendor/login', { replace: true });
+      return;
+    }
+    setVendor(vendorInfo);
+  }, [navigate]);
 
   return (
     <div className={style.dashboardContainer}>
@@ -32,8 +38,6 @@ const WeddingDashboard = () => {
           <div className={style.card}><h3>Clients</h3><p>4</p></div>
           <div className={style.card}><h3>Est. Revenue</h3><p>Rs. 3</p></div>
         </div>
-
-        
       </main>
     </div>
   );

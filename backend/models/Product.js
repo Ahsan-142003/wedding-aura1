@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 // Product schema cloned in style/structure from Service schema
 const productSchema = new mongoose.Schema({
+	vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
 	name: { type: String, required: true },
 	category: { type: String, required: true },
 	price: { type: Number, required: true },

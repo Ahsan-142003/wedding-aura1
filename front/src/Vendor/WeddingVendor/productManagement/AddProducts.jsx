@@ -98,6 +98,13 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
+      const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+      const vendorId = vendorInfo?._id;
+      if (!vendorId) {
+        alert('Vendor not logged in. Please log in again.');
+        setIsSubmitting(false);
+        return;
+      }
       const formData = new FormData();
       formData.append('name', product.name);
       formData.append('category', product.category);
@@ -105,11 +112,12 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       formData.append('description', product.description);
       formData.append('location', product.location);
       formData.append('stock', product.stock);
+      formData.append('vendorId', vendorId);
       if (product.deliveryFee !== '') formData.append('deliveryFee', product.deliveryFee);
       if (product.image) formData.append('image', product.image);
       product.gallery.forEach(file => formData.append('gallery', file));
 
-  const response = await axios.post('http://localhost:5000/api/products/add', formData, {
+      const response = await axios.post('http://localhost:5000/api/products/add', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       onProductAdded(response.data);

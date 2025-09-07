@@ -38,7 +38,15 @@ const MyProducts = () => {
     try {
       setIsRefreshing(true);
       setLoading(true);
-      const response = await axios.get('http://localhost:5000/api/products');
+      const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+      const vendorId = vendorInfo?._id;
+      if (!vendorId) {
+        setError('Vendor not logged in. Please log in again.');
+        setLoading(false);
+        setIsRefreshing(false);
+        return;
+      }
+      const response = await axios.get(`http://localhost:5000/api/products?vendorId=${vendorId}`);
       setProducts(response.data);
       setFilteredProducts(response.data);
       setError(null);
@@ -52,7 +60,13 @@ const MyProducts = () => {
   };
 
   useEffect(() => {
-  fetchProducts();
+    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+    if (!vendorInfo) {
+      navigate('/vendor/login', { replace: true });
+      return;
+    }
+    fetchProducts();
+    // eslint-disable-next-line
   }, []);
 
   const applyFilters = () => {
@@ -152,8 +166,21 @@ const MyProducts = () => {
           </div>
           
           <div className={styles.userInfo}>
-            <img src="https://i.pravatar.cc/40" alt="Parlor Owner" className={styles.userAvatar} />
-            <span className={styles.userName}>Wedding Vendor</span>
+            {(() => {
+              const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+              const profileUrl = vendorInfo.profilePicture
+                ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
+                : 'https://i.pravatar.cc/40';
+              const name = vendorInfo.firstName || vendorInfo.lastName
+                ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
+                : 'Wedding Vendor';
+              return (
+                <>
+                  <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
+                  <span className={styles.userName}>{name}</span>
+                </>
+              );
+            })()}
           </div>
         </div>
 

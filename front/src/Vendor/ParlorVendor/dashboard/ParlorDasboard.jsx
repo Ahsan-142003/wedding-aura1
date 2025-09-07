@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from '../sidebar/Sidebar';
 import style from './ParlorDashboard.module.css';
+import { useNavigate } from 'react-router-dom';
 
 const ParlorDashboard = () => {
   const [serviceCount, setServiceCount] = useState(0);
   const [bookings, setBookings] = useState([]);
   const [uniqueClients, setUniqueClients] = useState(0);
   const [vendor, setVendor] = useState({});
+  const navigate = useNavigate();
 
   // Helper to get display name
   const getDisplayName = () => {
@@ -24,6 +26,10 @@ const ParlorDashboard = () => {
 
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+      if (!vendorInfo) {
+        navigate('/vendor/login', { replace: true });
+      return;
+    }
     setVendor(vendorInfo || {});
     const vendorId = vendorInfo?._id;
 
