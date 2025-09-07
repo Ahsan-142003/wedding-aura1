@@ -308,6 +308,12 @@
   justify-content: center;
 }
 
+@media (max-width: 992px) {
+  /* When collapsed (Bootstrap adds 'collapse' class plus not 'show'), make inner height 0 to avoid spacer gap */
+  .navCategoriesCollapse.collapse:not(.show) { display:block; height:0 !important; overflow:hidden; padding:0; }
+  .navCategoriesWrapper { transition:height .3s ease; }
+}
+
 .navCategories {
   display: flex;
   gap: 0.15rem;

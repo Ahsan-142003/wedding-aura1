@@ -62,13 +62,19 @@ export const AppNavbar = () => {
 
   // Recalculate when mobile menu toggles (height change)
   useEffect(() => {
-    const id = setTimeout(() => {
-      const mainH = mainBarRef.current ? mainBarRef.current.offsetHeight : 0;
-      const catH = categoriesBarRef.current ? categoriesBarRef.current.offsetHeight : 0;
+    const adjust = () => {
+      const mainH = mainBarRef.current?.offsetHeight || 0;
+      // If mobile + menu closed, categories collapse height should be 0 (avoid white gap)
+      let catH = 0;
+      if (!isMobile || mobileMenuOpen) {
+        catH = categoriesBarRef.current?.offsetHeight || 0;
+      }
       document.documentElement.style.setProperty('--combined-nav-height', (mainH + catH) + 'px');
-    }, 50);
+    };
+    adjust();
+    const id = setTimeout(adjust, 120); // second pass after animation
     return () => clearTimeout(id);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, isMobile]);
 
   const toggleDarkMode = () => {
     if (darkMode) {
@@ -207,7 +213,9 @@ export const AppNavbar = () => {
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(v => !v)}
             >
-              {mobileMenuOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
+              <span style={{fontSize:'13px', fontWeight:600}}>
+                {mobileMenuOpen ? 'Hide Categories' : 'Show Categories'}
+              </span>
             </button>
           ) : (
             <Navbar.Toggle 
