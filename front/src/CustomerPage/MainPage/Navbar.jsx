@@ -110,8 +110,6 @@ export const AppNavbar = () => {
               onClick={() => navigate(homePath)} 
               className={navStyles.navBrand}
             >
-
-              
               <img 
                 src="/wa_without.png" 
                 alt="Wedding Aura" 
