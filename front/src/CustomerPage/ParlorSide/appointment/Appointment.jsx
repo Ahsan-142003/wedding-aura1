@@ -3,7 +3,7 @@ import AppointmentsSidebar from './AppointmentsSidebar';
 import { useParams, useNavigate } from 'react-router-dom';
 import styles from './Appointment.module.css';
 import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
-import { ParlorNavbar } from '../home/ParlorNavbar';
+import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 
 const Appointment = () => {
   const { id } = useParams();
@@ -205,7 +205,7 @@ const handleSubmit = async (e) => {
 
   return (
     <>
-      <ParlorNavbar/>
+  <MainNavbar />
       <div className={styles.container}>
         <div className={styles.header}>
           <h1>Book Your Appointment</h1>

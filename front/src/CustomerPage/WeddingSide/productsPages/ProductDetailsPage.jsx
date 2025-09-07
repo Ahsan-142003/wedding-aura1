@@ -4,7 +4,7 @@ import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
-import { WeddingNavbar } from '../home/WeddingNavbar';
+import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import WeddingFooter from '../home/WeddingFooter';
 import styles from './ProductDetailsPage.module.css';
 import defaultImage from '../assets/images/w7.png';
@@ -99,7 +99,7 @@ const ProductDetailsPage = () => {
 
   return (
     <div className={styles.productPage}>
-  <WeddingNavbar />
+  <Navbar />
 
 <section className={styles.heroBanner}>
   <div

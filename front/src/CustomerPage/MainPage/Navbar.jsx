@@ -82,11 +82,13 @@ export const AppNavbar = () => {
     }
   };
 
+  const isWedding = location.pathname.startsWith('/wedding');
+  const homePath = isWedding ? '/wedding/home' : '/parlor/home';
   const handleLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     setIsLoggedIn(false);
-    window.location.href = "/parlor/home";
+    window.location.href = homePath;
   };
 
   return (
@@ -99,7 +101,7 @@ export const AppNavbar = () => {
           {/* Left side - Logo */}
           <div className={navStyles.navLogoSection}>
             <Navbar.Brand 
-              onClick={() => navigate("/parlor/home")} 
+              onClick={() => navigate(homePath)} 
               className={navStyles.navBrand}
             >
               <img 
@@ -215,16 +217,10 @@ export const AppNavbar = () => {
           )}
           <Navbar.Collapse id="categories-navbar" className={navStyles.navCategoriesCollapse} in={mobileMenuOpen || undefined}>
             <Nav className={navStyles.navCategories}>
-              <Nav.Link 
-                onClick={() => navigate("/parlor/home")} 
-                className={navStyles.navCategoryLink}
-              >
+              <Nav.Link onClick={() => navigate('/parlor/home')} className={navStyles.navCategoryLink}>
                 Parlor Services
               </Nav.Link>
-              <Nav.Link 
-                onClick={() => navigate("/wedding/home")} 
-                className={navStyles.navCategoryLink}
-              >
+              <Nav.Link onClick={() => navigate('/wedding/home')} className={navStyles.navCategoryLink}>
                 Wedding Dresses
               </Nav.Link>
               <Nav.Link 

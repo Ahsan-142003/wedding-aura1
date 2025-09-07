@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Profile.module.css';
-import { ParlorNavbar } from '../home/ParlorNavbar';
+import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import profileImage from '../assets/images/profile.avif';
 
 import {
@@ -106,7 +106,7 @@ const Profile = () => {
 
   return (
     <>
-      <ParlorNavbar />
+  <MainNavbar />
       <div className={styles.profilePageContainer}>
         <div className={styles.profileCover}>
           <div className={styles.coverGradient}></div>

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Container, Row, Col, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { WeddingNavbar } from './WeddingNavbar';
+import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import WeddingFooter from './WeddingFooter';
 import styles from './WeddingHome.module.css';
 import Gigs from './Gigs';
@@ -108,7 +108,7 @@ export const WeddingHome = () => {
 
   return (
     <div className={styles.royalWeddingMart}>
-      <WeddingNavbar />
+  <Navbar />
       
       {/* Main Banner */}
       <section className={styles.grandBanner}>

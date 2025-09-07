@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ParlorNavbar } from '../home/ParlorNavbar';
+import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import styles from './Confirmation.module.css';
 
 const Confirmation = () => {
@@ -15,7 +15,7 @@ const Confirmation = () => {
 
   return (
     <>
-      <ParlorNavbar />
+  <MainNavbar />
       <div className={styles.container}>
         <div className={styles.confirmationCard}>
           <div className={styles.header}>

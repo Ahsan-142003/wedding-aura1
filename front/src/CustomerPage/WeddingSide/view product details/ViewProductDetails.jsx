@@ -4,7 +4,7 @@ import axios from 'axios';
 import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
-import { WeddingNavbar } from '../home/WeddingNavbar';
+import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import WeddingFooter from '../home/WeddingFooter';
 import defaultImage from '../assets/images/w7.png';
 import CartSidebar from '../cart sidebar/cartSidebar';
@@ -129,7 +129,7 @@ const ViewProductDetails = () => {
 
   return (
     <>
-      <WeddingNavbar />
+  <Navbar />
       <div className={styles.container}>
         <div className={styles.productLayout}>
           {/* Image Gallery Column */}

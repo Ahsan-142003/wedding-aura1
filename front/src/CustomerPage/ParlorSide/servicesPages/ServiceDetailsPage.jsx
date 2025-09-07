@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
-import { ParlorNavbar } from '../home/ParlorNavbar';
+import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import ParlorFooter from '../home/ParlorFooter';
 import styles from './ServiceDetailsPage.module.css';
 import defaultImage from '../assets/images/bridalMakeup.jpg';
@@ -68,7 +68,7 @@ const ServiceDetailsPage = () => {
 
   return (
     <div>
-      <ParlorNavbar />
+  <MainNavbar />
 
       <section className={styles.heroBanner}>
   <div

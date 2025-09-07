@@ -67,7 +67,8 @@
 @media (max-width: 1200px) { .productsGrid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 992px) { .productsGrid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 768px)  { .productsGrid { grid-template-columns: repeat(2, 1fr); gap: 15px; } }
-@media (max-width: 576px)  { .productsGrid { grid-template-columns: 1fr; } }
+@media (max-width: 576px)  { .productsGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+@media (max-width: 340px)  { .productsGrid { grid-template-columns: 1fr; } }
 
 /* Card styles replicated from WeddingHome */
 .productCard {

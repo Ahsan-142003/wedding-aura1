@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiUpload, FiEdit, FiCalendar, FiUser, FiMapPin } from 'react-icons/fi';
-import { ParlorNavbar } from '../home/ParlorNavbar';
+import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import styles from './UpdateProfile.module.css';
 import profileImage from '../assets/images/profile.avif';
 
@@ -86,7 +86,7 @@ export const UpdateProfile = () => {
 
   return (
     <>
-      <ParlorNavbar />
+  <MainNavbar />
       <div className={styles.updateProfileContainer}>
         <div className={styles.updateProfileContent}>
           <button className={styles.backButton} onClick={() => navigate(-1)}>

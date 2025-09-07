@@ -113,35 +113,37 @@ const Gigs = () => {
           <div className={styles.productInfo}>
             <h4 className={styles.productTitle}>{item.name}</h4>
 
-            {/* Price Section with 20% OFF */}
+            {/* Price Section (price row + badge on new line for consistent layout) */}
             <div className={styles.priceWrapper}>
               {(() => {
                 const original = Number(item.price) || 0;
                 const discounted = Math.round(original * 0.8);
                 return (
                   <>
-                    <span className={styles.currentPrice}>Rs.{discounted}</span>
-                    {original > 0 && (
-                      <span className={styles.originalPrice}>Rs.{original}</span>
-                    )}
+                    <div className={styles.priceRow}>
+                      <span className={`${styles.currentPrice} ${String(discounted).length > 7 ? styles.longPrice : ''}`}>Rs.{discounted}</span>
+                      {original > 0 && (
+                        <span className={`${styles.originalPrice} ${String(original).length > 7 ? styles.longPrice : ''}`}>Rs.{original}</span>
+                      )}
+                    </div>
                     <span className={styles.discountBadge}>20% OFF</span>
                   </>
                 );
               })()}
             </div>
 
-            {/* Location + Rating */}
+            {/* Location + Rating (styled like reference) */}
             <div className={styles.ratingWrapper}>
               <span className={styles.locationInline}>
                 <FaMapMarkerAlt className={styles.locationIcon} /> {item.location || '—'}
               </span>
               <span className={styles.inlineDivider}></span>
               <div className={styles.starRating}>
-                {[...Array(5)].map((_, i) => (
-                  <span key={i} className={styles.emptyStar}>★</span>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <span key={i} className={i < 4 ? styles.filledStar : styles.emptyStar}>★</span>
                 ))}
               </div>
-              <span className={styles.reviewCount}>(0)</span>
+              <span className={styles.reviewCount}>(120)</span>
             </div>
 
             {/* Add to Cart Button */}
