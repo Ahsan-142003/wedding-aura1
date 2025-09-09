@@ -65,6 +65,7 @@ import VendorRequests from './Admin/dashboard/vendor requests/VendorRequests';
 import AllVendors from './Admin/dashboard/all vendors/AllVendors';
 
 import AdminRevenue from './Admin/dashboard/revenue/AdminRevenue';
+import AddCategory from './Admin/dashboard/add category/AddCategory';
 
 import AdminLogin from './Admin/adminAuthentication/AdminLogin';
 import AdminSignup from './Admin/adminAuthentication/AdminSignup';
@@ -156,6 +157,7 @@ function App() {
         <Route path="vendors" element={<VendorRequests />} />
         <Route path="all-vendors" element={<AllVendors />} />
         <Route path="revenue" element={<AdminRevenue/>} />
+  <Route path="add-category" element={<AddCategory/>} />
       </Route>
 
         {/* Admin auth routes */}
