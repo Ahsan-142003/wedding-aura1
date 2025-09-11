@@ -3,8 +3,17 @@ import styles from './AddCategory.module.css';
 import axios from 'axios';
 
 const AddCategory = () => {
+  // Helper to convert relative image URLs (e.g. /uploads/...) to absolute
+  const toAbsoluteUrl = (url) => {
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url)) return url;
+    return `http://localhost:5000${url.startsWith('/') ? url : '/' + url}`;
+  };
+
   const [productCategories, setProductCategories] = useState([]);
   const [serviceCategories, setServiceCategories] = useState([]);
+  const [productView, setProductView] = useState('table'); // 'gallery' | 'table'
+  const [serviceView, setServiceView] = useState('table'); // 'gallery' | 'table'
   const [newCategory, setNewCategory] = useState({
     name: '',
     subtitle: '',
@@ -22,8 +31,8 @@ const AddCategory = () => {
     try {
       setLoading(true);
       const [prodRes, servRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/categories/products'),
-        axios.get('http://localhost:5000/api/categories/services')
+        axios.get('http://localhost:5000/api/admin/categories/product'),
+        axios.get('http://localhost:5000/api/admin/categories/service')
       ]);
       setProductCategories(prodRes.data || []);
       setServiceCategories(servRes.data || []);
@@ -78,7 +87,7 @@ const AddCategory = () => {
         formData.append('image', newCategory.image);
       }
 
-      await axios.post('http://localhost:5000/api/categories', formData, {
+      await axios.post('http://localhost:5000/api/admin/categories', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -111,7 +120,7 @@ const AddCategory = () => {
         formData.append('image', editingCategory.image);
       }
 
-      await axios.put(`http://localhost:5000/api/categories/${editingCategory._id}`, formData, {
+      await axios.put(`http://localhost:5000/api/admin/categories/${editingCategory._id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -134,7 +143,7 @@ const AddCategory = () => {
 
     try {
       setLoading(true);
-      await axios.delete(`http://localhost:5000/api/categories/${id}`);
+      await axios.delete(`http://localhost:5000/api/admin/categories/${id}`);
       showMessage('Category deleted successfully', 'success');
       fetchCategories();
     } catch (error) {
@@ -146,7 +155,7 @@ const AddCategory = () => {
 
   const startEditing = (category) => {
     setEditingCategory({ ...category });
-    setImagePreview(category.imageUrl || null);
+    setImagePreview(category.imageUrl ? toAbsoluteUrl(category.imageUrl) : null);
     setImageName(category.imageUrl ? 'Current image' : '');
   };
 
@@ -180,17 +189,13 @@ const AddCategory = () => {
             <h2 className={styles.formTitle}>
               {editingCategory ? 'Edit Category' : 'Add New Category'}
             </h2>
-            
           </div>
 
           <div className={styles.formGrid}>
             {/* Left column: text fields */}
             <div className={styles.formCol}>
               <div className={styles.formGroup}>
-                <label className={styles.label}>
-                  <span className={styles.labelIcon}>📛</span>
-                  Category Name
-                </label>
+                <label className={styles.label}>Category Name</label>
                 <input
                   type="text"
                   placeholder="Enter category name"
@@ -204,10 +209,7 @@ const AddCategory = () => {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.label}>
-                  <span className={styles.labelIcon}>📝</span>
-                  Subtitle
-                </label>
+                <label className={styles.label}>Subtitle</label>
                 <input
                   type="text"
                   placeholder="Enter category subtitle"
@@ -221,10 +223,7 @@ const AddCategory = () => {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.label}>
-                  <span className={styles.labelIcon}>🏷️</span>
-                  Type
-                </label>
+                <label className={styles.label}>Type</label>
                 <div className={styles.typeSelector}>
                   <button
                     type="button"
@@ -255,10 +254,7 @@ const AddCategory = () => {
             {/* Right column: image field */}
             <div className={styles.formCol}>
               <div className={styles.formGroup}>
-                <label className={styles.label}>
-                  <span className={styles.labelIcon}>🖼️</span>
-                  Image
-                </label>
+                <label className={styles.label}>Image</label>
                 <div className={styles.fileInputContainer}>
                   <input
                     id="catImage"
@@ -289,7 +285,6 @@ const AddCategory = () => {
                         }
                       }}
                     >
-                      <span className={styles.removeIcon}>🗑️</span>
                       Remove
                     </button>
                   </div>
@@ -329,24 +324,32 @@ const AddCategory = () => {
         </div>
 
         {/* Right: Live Preview */}
-  <div className={styles.previewSection}>
+        <div className={styles.previewSection}>
           {(() => {
             const data = editingCategory || newCategory;
             const placeholderImg = '/profile.png';
-            const imgSrc = imagePreview || data.imageUrl || placeholderImg;
+            const imgSrc = imagePreview || (data.imageUrl ? toAbsoluteUrl(data.imageUrl) : placeholderImg);
             const title = data.name?.trim() || 'Category Name';
             const subtitle = data.subtitle?.trim() || 'Subtitle will appear here';
-            const type = data.type || 'product';
             
             return (
               <div className={styles.previewCard}>
-                <div className={styles.previewImageWrap}>
-                  <img src={imgSrc} alt="category" />
-                </div>
-                <div className={styles.previewContent}>
-                  <h3 className={styles.previewTitleText}>{title}</h3>
-                  <p className={styles.previewSubtitleText}>{subtitle}</p>
-                  <div className={styles.previewDivider}></div>             
+                <div className={styles.card}>
+                  <div className={styles.cardImage}>
+                    {imgSrc ? (
+                      <img src={imgSrc} alt="category" />
+                    ) : (
+                      <div className={styles.imagePlaceholder}>
+                        <span className={styles.placeholderIcon}>📷</span>
+                        No Image
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.cardContent}>
+                    <h3 className={styles.cardTitle}>{title}</h3>
+                    <p className={styles.cardSubtitle}>{subtitle}</p>
+                    <div className={styles.cardDivider1}></div>
+                  </div>
                 </div>
               </div>
             );
@@ -358,10 +361,15 @@ const AddCategory = () => {
         <div className={styles.categorySection}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionIcon}>📦</span>
               Product Categories
             </h2>
-            <div className={styles.sectionCount}>{productCategories.length} categories</div>
+            <div className={styles.sectionHeaderRight}>
+              <div className={styles.sectionCount}>{productCategories.length} categories</div>
+              <div className={styles.viewToggle}>
+                <button className={productView === 'gallery' ? styles.viewActive : ''} onClick={() => setProductView('gallery')}>Gallery</button>
+                <button className={productView === 'table' ? styles.viewActive : ''} onClick={() => setProductView('table')}>Table</button>
+              </div>
+            </div>
           </div>
           {productCategories.length === 0 ? (
             <div className={styles.emptyState}>
@@ -370,55 +378,88 @@ const AddCategory = () => {
               <p className={styles.emptySubtext}>Add your first product category above</p>
             </div>
           ) : (
-            <div className={styles.cardsGrid}>
-              {productCategories.map(category => (
-                <div key={category._id} className={styles.card}>
-                  <div className={styles.cardImage}>
-                    {category.imageUrl ? (
-                      <img src={category.imageUrl} alt={category.name} />
-                    ) : (
-                      <div className={styles.imagePlaceholder}>
-                        <span className={styles.placeholderIcon}>🖼️</span>
-                        No Image
-                      </div>
-                    )}
-                    <div className={styles.cardBadge}>Product</div>
+            productView === 'table' ? (
+              <div className={styles.tableContainer}>
+                <table className={styles.dataTable}>
+                  <thead>
+                    <tr>
+                      <th>Image</th>
+                      <th>Name</th>
+                      <th>Subtitle</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {productCategories.map(category => (
+                      <tr key={category._id}>
+                        <td className={styles.tableImageCell}>
+                          {category.imageUrl ? (
+                            <img className={styles.tableThumb} src={toAbsoluteUrl(category.imageUrl)} alt={category.name} />
+                          ) : (
+                            <div className={styles.tableNoImg}>No Image</div>
+                          )}
+                        </td>
+                        <td className={styles.tableName}>{category.name}</td>
+                        <td className={styles.tableSubtitle}>{category.subtitle}</td>
+                        <td className={styles.tableActions}>
+                          <button className={styles.editButton} onClick={() => startEditing(category)} disabled={loading}>
+                            <span className={styles.buttonIcon}>✏️</span> Edit
+                          </button>
+                          <button className={styles.deleteButton} onClick={() => handleDeleteCategory(category._id)} disabled={loading}>
+                            <span className={styles.buttonIcon}>🗑️</span> Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className={styles.cardsGrid}>
+                {productCategories.map(category => (
+                  <div key={category._id} className={styles.card}>
+                    <div className={styles.cardImage}>
+                      {category.imageUrl ? (
+                        <img src={toAbsoluteUrl(category.imageUrl)} alt={category.name} />
+                      ) : (
+                        <div className={styles.imagePlaceholder}>
+                          <span className={styles.placeholderIcon}>📷</span>
+                          No Image
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.cardContent}>
+                      <h3 className={styles.cardTitle}>{category.name}</h3>
+                      <p className={styles.cardSubtitle}>{category.subtitle}</p>
+                      <div className={styles.cardDivider1}></div>
+                    </div>
+                    <div className={styles.cardActions}>
+                      <button className={styles.editButton} onClick={() => startEditing(category)} disabled={loading}>
+                        <span className={styles.buttonIcon}>✏️</span> Edit
+                      </button>
+                      <button className={styles.deleteButton} onClick={() => handleDeleteCategory(category._id)} disabled={loading}>
+                        <span className={styles.buttonIcon}>🗑️</span> Delete
+                      </button>
+                    </div>
                   </div>
-                  <div className={styles.cardContent}>
-                    <h3 className={styles.cardTitle}>{category.name}</h3>
-                    <p className={styles.cardSubtitle}>{category.subtitle}</p>
-                  </div>
-                  <div className={styles.cardActions}>
-                    <button 
-                      className={styles.editButton}
-                      onClick={() => startEditing(category)}
-                      disabled={loading}
-                    >
-                      <span className={styles.buttonIcon}>✏️</span>
-                      Edit
-                    </button>
-                    <button 
-                      className={styles.deleteButton}
-                      onClick={() => handleDeleteCategory(category._id)}
-                      disabled={loading}
-                    >
-                      <span className={styles.buttonIcon}>🗑️</span>
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )
           )}
         </div>
 
         <div className={styles.categorySection}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionIcon}>🔧</span>
               Service Categories
             </h2>
-            <div className={styles.sectionCount}>{serviceCategories.length} categories</div>
+            <div className={styles.sectionHeaderRight}>
+              <div className={styles.sectionCount}>{serviceCategories.length} categories</div>
+              <div className={styles.viewToggle}>
+                <button className={serviceView === 'gallery' ? styles.viewActive : ''} onClick={() => setServiceView('gallery')}>Gallery</button>
+                <button className={serviceView === 'table' ? styles.viewActive : ''} onClick={() => setServiceView('table')}>Table</button>
+              </div>
+            </div>
           </div>
           {serviceCategories.length === 0 ? (
             <div className={styles.emptyState}>
@@ -427,45 +468,73 @@ const AddCategory = () => {
               <p className={styles.emptySubtext}>Add your first service category above</p>
             </div>
           ) : (
-            <div className={styles.cardsGrid}>
-              {serviceCategories.map(category => (
-                <div key={category._id} className={styles.card}>
-                  <div className={styles.cardImage}>
-                    {category.imageUrl ? (
-                      <img src={category.imageUrl} alt={category.name} />
-                    ) : (
-                      <div className={styles.imagePlaceholder}>
-                        <span className={styles.placeholderIcon}>🖼️</span>
-                        No Image
-                      </div>
-                    )}
-                    <div className={styles.cardBadge}>Service</div>
+            serviceView === 'table' ? (
+              <div className={styles.tableContainer}>
+                <table className={styles.dataTable}>
+                  <thead>
+                    <tr>
+                      <th>Image</th>
+                      <th>Name</th>
+                      <th>Subtitle</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {serviceCategories.map(category => (
+                      <tr key={category._id}>
+                        <td className={styles.tableImageCell}>
+                          {category.imageUrl ? (
+                            <img className={styles.tableThumb} src={toAbsoluteUrl(category.imageUrl)} alt={category.name} />
+                          ) : (
+                            <div className={styles.tableNoImg}>No Image</div>
+                          )}
+                        </td>
+                        <td className={styles.tableName}>{category.name}</td>
+                        <td className={styles.tableSubtitle}>{category.subtitle}</td>
+                        <td className={styles.tableActions}>
+                          <button className={styles.editButton} onClick={() => startEditing(category)} disabled={loading}>
+                            <span className={styles.buttonIcon}>✏️</span> Edit
+                          </button>
+                          <button className={styles.deleteButton} onClick={() => handleDeleteCategory(category._id)} disabled={loading}>
+                            <span className={styles.buttonIcon}>🗑️</span> Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className={styles.cardsGrid}>
+                {serviceCategories.map(category => (
+                  <div key={category._id} className={styles.card}>
+                    <div className={styles.cardImage}>
+                      {category.imageUrl ? (
+                        <img src={toAbsoluteUrl(category.imageUrl)} alt={category.name} />
+                      ) : (
+                        <div className={styles.imagePlaceholder}>
+                          <span className={styles.placeholderIcon}>📷</span>
+                          No Image
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.cardContent}>
+                      <h3 className={styles.cardTitle}>{category.name}</h3>
+                      <p className={styles.cardSubtitle}>{category.subtitle}</p>
+                      <div className={styles.cardDivider1}></div>
+                    </div>
+                    <div className={styles.cardActions}>
+                      <button className={styles.editButton} onClick={() => startEditing(category)} disabled={loading}>
+                        <span className={styles.buttonIcon}>✏️</span> Edit
+                      </button>
+                      <button className={styles.deleteButton} onClick={() => handleDeleteCategory(category._id)} disabled={loading}>
+                        <span className={styles.buttonIcon}>🗑️</span> Delete
+                      </button>
+                    </div>
                   </div>
-                  <div className={styles.cardContent}>
-                    <h3 className={styles.cardTitle}>{category.name}</h3>
-                    <p className={styles.cardSubtitle}>{category.subtitle}</p>
-                  </div>
-                  <div className={styles.cardActions}>
-                    <button 
-                      className={styles.editButton}
-                      onClick={() => startEditing(category)}
-                      disabled={loading}
-                    >
-                      <span className={styles.buttonIcon}>✏️</span>
-                      Edit
-                    </button>
-                    <button 
-                      className={styles.deleteButton}
-                      onClick={() => handleDeleteCategory(category._id)}
-                      disabled={loading}
-                    >
-                      <span className={styles.buttonIcon}>🗑️</span>
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )
           )}
         </div>
       </div>
