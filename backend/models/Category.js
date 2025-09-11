@@ -2,10 +2,10 @@ const mongoose = require('mongoose');
 
 const CategorySchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
-    subtitle: { type: String, default: '' },
+    name: { type: String, required: true, trim: true, minlength: 1 },
+    subtitle: { type: String, required: true, trim: true, minlength: 1 },
     type: { type: String, enum: ['product', 'service'], required: true },
-    imageUrl: { type: String, default: '' },
+    imageUrl: { type: String, required: true, minlength: 1 },
   },
   { timestamps: true }
 );

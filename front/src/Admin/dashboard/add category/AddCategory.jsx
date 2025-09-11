@@ -72,8 +72,15 @@ const AddCategory = () => {
   };
 
   const handleAddCategory = async () => {
-    if (!newCategory.name.trim()) {
-      showMessage('Category name is required', 'error');
+    const name = (newCategory.name || '').trim();
+    const subtitle = (newCategory.subtitle || '').trim();
+    const type = (newCategory.type || '').trim();
+    if (!name || !subtitle || !type) {
+      showMessage('Name, subtitle and type are required', 'error');
+      return;
+    }
+    if (!newCategory.image) {
+      showMessage('Image is required', 'error');
       return;
     }
 
@@ -87,7 +94,7 @@ const AddCategory = () => {
         formData.append('image', newCategory.image);
       }
 
-      await axios.post('http://localhost:5000/api/admin/categories', formData, {
+  await axios.post('http://localhost:5000/api/admin/categories', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -99,15 +106,18 @@ const AddCategory = () => {
       setImageName('');
       fetchCategories();
     } catch (error) {
-      showMessage('Failed to add category', 'error');
+      const msg = error?.response?.data?.message || 'Failed to add category';
+      showMessage(msg, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleEditCategory = async () => {
-    if (!editingCategory.name.trim()) {
-      showMessage('Category name is required', 'error');
+    const name = (editingCategory.name || '').trim();
+    const subtitle = (editingCategory.subtitle || '').trim();
+    if (!name || !subtitle) {
+      showMessage('Name and subtitle are required', 'error');
       return;
     }
 
@@ -120,7 +130,7 @@ const AddCategory = () => {
         formData.append('image', editingCategory.image);
       }
 
-      await axios.put(`http://localhost:5000/api/admin/categories/${editingCategory._id}`, formData, {
+  await axios.put(`http://localhost:5000/api/admin/categories/${editingCategory._id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -132,7 +142,8 @@ const AddCategory = () => {
       setImageName('');
       fetchCategories();
     } catch (error) {
-      showMessage('Failed to update category', 'error');
+      const msg = error?.response?.data?.message || 'Failed to update category';
+      showMessage(msg, 'error');
     } finally {
       setLoading(false);
     }

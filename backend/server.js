@@ -20,6 +20,10 @@ app.use('/api/auth', require('./routes/auth'));
 const adminRoutes = require('./routes/adminRoutes');
 app.use('/api/admin', adminRoutes);
 
+// Category routes (mounted under /api/admin to preserve current frontend URLs)
+const categoryRoutes = require('./routes/categoryRoutes');
+app.use('/api/admin', categoryRoutes);
+
 
 // vendor authentication
 
