@@ -35,7 +35,7 @@ export const AdminDashboard = () => {
   return (
     <div className={styles.dashboardContainer}>
       <header className={styles.dashboardHeader}>
-        <h1>Vendor Management Dashboard 1</h1>
+        <h1>Vendor Management Dashboard</h1>
         <div className={styles.userProfile}>
           <span>Admin</span>
           <div className={styles.avatar}></div>
