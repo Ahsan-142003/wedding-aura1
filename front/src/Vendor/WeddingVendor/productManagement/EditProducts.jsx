@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FiArrowLeft, FiUpload, FiPlus, FiTrash2, FiMapPin, FiDollarSign, FiEdit } from 'react-icons/fi';
+import { FiArrowLeft, FiUpload,  FiMapPin,  FiEdit } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';

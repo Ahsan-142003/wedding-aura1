@@ -6,8 +6,8 @@ import
 { 
   FiRefreshCw, FiPlus, 
   FiEye, FiEdit, FiTrash2, FiMapPin, 
-  FiGrid, FiList, FiClock, 
-  FiCalendar
+  FiGrid, FiList, 
+  
 } from 'react-icons/fi';
 
 import styles from './MyProducts.module.css';
