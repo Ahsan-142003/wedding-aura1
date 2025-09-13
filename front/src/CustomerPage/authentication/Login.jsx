@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import style from './Login.module.css';
 import loginSvg from './images/login.svg';
 import logo from './images/logo.png';
@@ -9,6 +9,27 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark';
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const body = document.body;
+    if (darkMode) {
+      body.classList.add('darkMode');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      body.classList.remove('darkMode');
+      localStorage.setItem('theme', 'light');
+    }
+    // Dispatch a custom event so other components listening can react
+    window.dispatchEvent(new Event('themeChange'));
+  }, [darkMode]);
+
+  const toggleTheme = () => setDarkMode(prev => !prev);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,6 +56,9 @@ const Login = () => {
   
   return (
     <div className={style.loginPage}>
+      <button type="button" onClick={toggleTheme} className={style.themeToggle} aria-label="Toggle theme">
+        {darkMode ? '🌙' : '☀️'}
+      </button>
       <div className={style.loginContainer}>
         <div className={style.loginBox}>
           <div className={style.loginHeader}>

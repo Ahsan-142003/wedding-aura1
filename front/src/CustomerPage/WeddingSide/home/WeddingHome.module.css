@@ -1,6 +1,5 @@
 /* Page background parity with Home.module.css */
 .royalWeddingMart {
-  font-family: 'Poppins', sans-serif;
   background-color: #f8f9fa;
   color: #333;
   transition: all 0.3s ease;
@@ -68,6 +67,7 @@
 }
 
 .bannerText {
+  font-family: 'Poppins', sans-serif;
   font-size: 1.5rem;
   margin-bottom: 2.5rem;
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
@@ -117,7 +117,6 @@
   padding-top: 60px;
   /* Match Home.module.css page background; inherit from parent */
   background-color: transparent;
-  font-family: 'Poppins', sans-serif;
 }
 
 .fullWidthContainer {
@@ -143,6 +142,7 @@
   /* Keep -webkit first for Safari, then standard */
   -webkit-background-clip: text;
   background-clip: text;
+    font-family: 'Poppins', sans-serif;
   -webkit-text-fill-color: transparent;
 }
 
@@ -157,6 +157,7 @@
 }
 
 .headerDivider {
+    font-family: 'Poppins', sans-serif;
   width: 100px;
   height: 2px;
   background: linear-gradient(to right, #D51C5C, #EE2B4C);
@@ -250,6 +251,7 @@
 
 .categorySubtitle {
   font-size: 14px;
+    font-family: 'Poppins', sans-serif;
   color: #777;
   margin-bottom: 10px;
   font-weight: 400;

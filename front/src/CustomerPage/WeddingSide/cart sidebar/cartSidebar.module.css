@@ -64,34 +64,50 @@
   right: 0;
 }
 
+/* Close button (aligned like Appointments sidebar) */
 .panelCloseBtn {
   position: absolute;
-  top: 15px;
-  right: 15px;
+  top: 1rem;
+  left: 1rem;
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: 1.8rem;
   cursor: pointer;
-  color: #666;
-  z-index: 10;
+  color: #6c757d;
+  transition: all 0.25s ease;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
 }
 
 .panelCloseBtn:hover {
-  color: #333;
+  color: #D51C5C;
+  background-color: #f8f9fa;
 }
 
+:global(.darkMode) .panelCloseBtn { color:#b0b8c2; }
+:global(.darkMode) .panelCloseBtn:hover { background:#2f3a49; color:#fff; }
+
+/* Header similar to appointments styling */
 .panelHeader {
-  padding: 20px;
+  margin-top: 2rem; /* leave space for close button */
+  margin-bottom: 1rem;
+  padding: 0 20px 1rem 20px;
   border-bottom: 1px solid #eee;
-  background-color: #f9f9f9;
+  background: transparent;
 }
 
-:global(.darkMode) .panelHeader { background:#202a36; border-color:#344150; }
+:global(.darkMode) .panelHeader { border-color:#344150; background:transparent; }
 
 .panelTitle {
   margin: 0;
-  color: #333;
-  font-size: 1.5rem;
+  color: #212529;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 :global(.darkMode) .panelTitle { color:#f2f5f8; }

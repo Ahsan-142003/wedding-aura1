@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FiUser, FiMail, FiCalendar, FiLock } from 'react-icons/fi';
 import style from './Signup.module.css';
 import signupSvg from './images/login.svg';
@@ -15,6 +15,26 @@ const Signup = () => {
     password: '',
     confirmPassword: '',
   });
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark';
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const body = document.body;
+    if (darkMode) {
+      body.classList.add('darkMode');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      body.classList.remove('darkMode');
+      localStorage.setItem('theme', 'light');
+    }
+    window.dispatchEvent(new Event('themeChange'));
+  }, [darkMode]);
+
+  const toggleTheme = () => setDarkMode(prev => !prev);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -63,6 +83,9 @@ const Signup = () => {
 
   return (
     <div className={style.container}>
+      <button type="button" onClick={toggleTheme} className={style.themeToggle} aria-label="Toggle theme">
+        {darkMode ? '🌙' : '☀️'}
+      </button>
       <div className={style.wrapper}>
         <div className={style.formContainer}>
           <div className={style.header}>
