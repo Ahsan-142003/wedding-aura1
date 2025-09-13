@@ -22,6 +22,19 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
+/* Dark Mode */
+:global(.darkMode) .cartPopup { background:#2d2d2d; box-shadow:0 12px 38px rgba(0,0,0,0.65); border:1px solid #3a3a3a; }
+:global(.darkMode) .popupHeader h3 { color:#ff5d84; }
+:global(.darkMode) .productInfo h4 { color:#f2f2f2; }
+:global(.darkMode) .closeButton { color:#bbb; }
+:global(.darkMode) .closeButton:hover { color:#fff; }
+:global(.darkMode) .continueButton { color:#ff5d84; border-color:#ff5d84 !important; }
+:global(.darkMode) .continueButton:hover { background:#3a3a3a; }
+:global(.darkMode) .viewCartButton { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:0 4px 16px rgba(0,0,0,0.5); }
+:global(.darkMode) .viewCartButton:hover { background:linear-gradient(135deg,#ff4d7a,#d51c5c); }
+:global(.darkMode) .checkoutButton { background:#ff9f00; box-shadow:0 4px 16px rgba(0,0,0,0.45); }
+:global(.darkMode) .checkoutButton:hover { background:#ffae26; }
+
 .closeButton {
   position: absolute;
   top: 1rem;

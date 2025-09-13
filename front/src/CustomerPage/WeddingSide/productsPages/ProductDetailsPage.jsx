@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
-import WeddingFooter from '../home/WeddingFooter';
+import { Footer } from '../../MainPage/Footer';
 import styles from './ProductDetailsPage.module.css';
 import defaultImage from '../assets/images/w7.png';
 import CartSidebar from '../cart sidebar/cartSidebar';
@@ -186,7 +186,7 @@ const ProductDetailsPage = () => {
         </div>
       </section>
 
-      <WeddingFooter />
+  <Footer />
   {/* Fixed cart sidebar trigger/panel on right center */}
   <CartSidebar />
   {/* Cart Popup Modal */}

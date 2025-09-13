@@ -29,6 +29,9 @@
   padding-right: 0.8rem;
 }
 
+/* Dark mode trigger */
+:global(.darkMode) .panelTrigger { box-shadow:-2px 2px 10px rgba(0,0,0,0.55); }
+
 .panelIcon {
   font-size: 1.1rem;
   transform: rotate(90deg);
@@ -54,6 +57,8 @@
   flex-direction: column;
   overflow-x: hidden; /* prevent horizontal scrollbar */
 }
+
+:global(.darkMode) .appointmentsPanel { background:#242c3a; box-shadow:-4px 0 24px rgba(0,0,0,0.6); }
 
 .appointmentsPanelOpen {
   right: 0;
@@ -81,11 +86,15 @@
   background-color: #f9f9f9;
 }
 
+:global(.darkMode) .panelHeader { background:#202a36; border-color:#344150; }
+
 .panelTitle {
   margin: 0;
   color: #333;
   font-size: 1.5rem;
 }
+
+:global(.darkMode) .panelTitle { color:#f2f5f8; }
 
 .loadingState {
   display: flex;
@@ -130,6 +139,8 @@
   font-size: 16px;
 }
 
+:global(.darkMode) .emptyText { color:#a3adb7; }
+
 .bookNowBtn {
   background-color: #d23b3b;
   color: white;
@@ -166,6 +177,8 @@
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
+:global(.darkMode) .bookingCard { background:#2d3642; border-color:#3a4754; box-shadow:0 4px 14px rgba(0,0,0,0.55); }
+
 .bookingHeader {
   display: flex;
   justify-content: space-between;
@@ -183,6 +196,8 @@
   word-break: break-word;
   max-width: 100%;
 }
+
+:global(.darkMode) .serviceName { color:#f4f7fa; }
 
 .statusBadge {
   padding: 4px 8px;
@@ -225,6 +240,8 @@
   color: #666;
 }
 
+:global(.darkMode) .detailLabel { color:#93a1af; }
+
 .viewServiceBtn {
   width: 100%;
   background-color: #f8f9fa;
@@ -236,6 +253,9 @@
   font-size: 14px;
   transition: all 0.2s;
 }
+
+:global(.darkMode) .viewServiceBtn { background:#2d3642; border-color:#44525f; color:#f2f5f8; }
+:global(.darkMode) .viewServiceBtn:hover { background:#374554; }
 
 .viewServiceBtn:hover {
   background-color: #e9ecef;
@@ -249,6 +269,8 @@
   flex-direction: column;
   gap: 10px;
 }
+
+:global(.darkMode) .cartActions { background:#202a36; border-color:#344150; }
 
 .cartTotal {
   display: flex;
@@ -269,6 +291,9 @@
   transition: background-color 0.2s;
 }
 
+:global(.darkMode) .checkoutBtn { background:linear-gradient(135deg,#28a745,#4fd369); box-shadow:0 4px 16px rgba(0,0,0,0.5); }
+:global(.darkMode) .checkoutBtn:hover { background:linear-gradient(135deg,#2fc451,#62e07a); }
+
 .checkoutBtn:hover {
   background-color: #218838;
 }
@@ -282,6 +307,9 @@
   cursor: pointer;
   transition: all 0.2s;
 }
+
+:global(.darkMode) .continueShoppingBtn { color:#a3adb7; border-color:#44525f; }
+:global(.darkMode) .continueShoppingBtn:hover { background:#2d3642; }
 
 .continueShoppingBtn:hover {
   background-color: #f1f1f1;
@@ -307,6 +335,9 @@
   font-weight: bold;
 }
 
+:global(.darkMode) .quantityBtn { background:#2d3642; border-color:#44525f; color:#f2f5f8; }
+:global(.darkMode) .quantityBtn:hover { background:#374554; }
+
 .quantityDisplay {
   min-width: 30px;
   text-align: center;
@@ -321,6 +352,9 @@
   margin-top: 10px;
   text-decoration: underline;
 }
+
+:global(.darkMode) .removeBtn { color:#ff6f7d; }
+:global(.darkMode) .removeBtn:hover { color:#ff8893; }
 
 .removeBtn:hover {
   color: #bd2130;

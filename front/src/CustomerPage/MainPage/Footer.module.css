@@ -148,6 +148,65 @@
   font-weight: 600;
 }
 
+/* ---------------- Dark Mode Overrides ---------------- */
+:global(.darkMode) .footer {
+  background: linear-gradient(135deg, #242c3a, #1a1f29);
+  color: #c9d1d9;
+  border-top: 4px solid;
+  border-image: linear-gradient(90deg, #d51c5c, #ff4d7a) 1;
+}
+
+:global(.darkMode) .footerAbout p,
+:global(.darkMode) .footerLinks ul li a,
+:global(.darkMode) .footerContact p,
+:global(.darkMode) .footerContact p a,
+:global(.darkMode) .footerBottom {
+  color: #b3bdc9;
+}
+
+:global(.darkMode) .footerLinks h4,
+:global(.darkMode) .footerContact h4,
+:global(.darkMode) .footerSocial h4 {
+  color: #ff4d7a;
+}
+
+:global(.darkMode) .footerLinks h4::after,
+:global(.darkMode) .footerContact h4::after,
+:global(.darkMode) .footerSocial h4::after {
+  background: linear-gradient(90deg, #d51c5c, #ff4d7a);
+}
+
+:global(.darkMode) .footerLinks ul li a:hover,
+:global(.darkMode) .footerContact p a:hover {
+  color: #ff4d7a;
+}
+
+:global(.darkMode) .socialIcons a {
+  background: radial-gradient(circle at 30% 30%, #303b49, #1f2732);
+  color: #ff4d7a;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+:global(.darkMode) .socialIcons a:hover {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(213,28,92,0.45);
+}
+
+:global(.darkMode) .footerBottom {
+  border-top: 1px solid #2f3a46;
+}
+
+:global(.darkMode) .footerBottom strong {
+  color: #ff4d7a;
+}
+
+/* Improve logo visibility on dark bg without changing asset */
+:global(.darkMode) .footerLogo {
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)) brightness(1.05);
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .footerContainer {

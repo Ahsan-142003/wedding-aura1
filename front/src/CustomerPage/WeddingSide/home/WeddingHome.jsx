@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Container, Row, Col, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
-import WeddingFooter from './WeddingFooter';
+import { Footer } from '../../MainPage/Footer';
 import styles from './WeddingHome.module.css';
 import Gigs from './Gigs';
 import CartSidebar from '../cart sidebar/cartSidebar';
@@ -169,7 +169,7 @@ export const WeddingHome = () => {
 
             <br />
             <br />
-  <WeddingFooter />
+  <Footer />
   {/* Fixed cart sidebar trigger/panel on right center, like Parlor home */}
   <CartSidebar />
     </div>

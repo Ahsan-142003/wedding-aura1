@@ -4,7 +4,7 @@ import styles from './ParlorHome.module.css';
 import ParlorServices from './ParlorServices';
 import Gigs from './Gigs';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
-import ParlorFooter from './ParlorFooter';
+import { Footer } from '../../MainPage/Footer';
 
 export const ParlorHome = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -43,7 +43,7 @@ export const ParlorHome = () => {
         <Gigs />
       </div>
 
-      <ParlorFooter />
+  <Footer />
     <AppointmentsSidebar />
     </>
   );

@@ -139,6 +139,11 @@
 .quickViewBtn { font-size:12px; padding:8px 20px; border-radius:20px; font-weight:600; transition:all .3s; border:none; background:#fff; }
 .quickViewBtn:hover { background:#D51C5C; color:#fff; }
 
+/* Stronger dark mode override so white bar never shows on hover */
+:global(.darkMode) .quickViewOverlay { background:rgba(45,45,45,0.92); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+:global(.darkMode) .quickViewBtn { background:#333; color:#eee; border:1px solid #444; }
+:global(.darkMode) .quickViewBtn:hover { background:linear-gradient(135deg,#d51c5c,#ff4d7a); color:#fff; border-color:#ff4d7a; }
+
 .productInfo { padding:15px; position:relative; text-align:left; flex:1; display:flex; flex-direction:column; }
 .productTitle { font-size:14px; font-weight:600; margin-bottom:8px; color:#333; transition:color .3s; line-height:1.3; height:36px; overflow:hidden; display:-webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .productCard:hover .productTitle { color:#D51C5C; }

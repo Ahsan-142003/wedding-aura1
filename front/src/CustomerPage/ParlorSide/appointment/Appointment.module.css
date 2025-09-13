@@ -6,6 +6,9 @@
   color: #333;
 }
 
+/* Dark mode container */
+:global(.darkMode) .container { color:#e5e5e5; }
+
 .header {
   text-align: center;
   margin-bottom: 3rem;
@@ -29,12 +32,17 @@
   gap: 3rem;
 }
 
+/* Global dark body background already #1a1a1a; add section layering */
+:global(.darkMode) .content { color:#ddd; }
+
 .serviceCard {
   background: white;
   border-radius: 1rem;
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
 }
+
+:global(.darkMode) .serviceCard { background:#2d2d2d; box-shadow:0 8px 28px rgba(0,0,0,0.55); border:1px solid #3a3a3a; }
 
 .imageCarousel {
   position: relative;
@@ -45,6 +53,8 @@
   overflow: hidden;
   background-color: #f5f5f5;
 }
+
+:global(.darkMode) .imageCarousel { background:#1f1f1f; }
 
 .serviceImage {
   width: 100%;
@@ -100,6 +110,7 @@
   margin-bottom: 1rem;
   color: #111827;
 }
+:global(.darkMode) .serviceInfo h2 { color:#f5f5f5; }
 
 .meta {
   display: flex;
@@ -115,6 +126,7 @@
   font-size: 0.9rem;
   color: #6b7280;
 }
+:global(.darkMode) .meta span { color:#a0a4ac; }
 
 .meta svg {
   color: #EE2B4C;
@@ -125,6 +137,7 @@
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
+:global(.darkMode) .description { color:#b5b9c2; }
 
 .price {
   font-size: 1.7rem;
@@ -140,6 +153,8 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
 }
 
+:global(.darkMode) .bookingForm { background:#2d2d2d; box-shadow:0 8px 28px rgba(0,0,0,0.55); border:1px solid #3a3a3a; }
+
 .formGroup {
   margin-bottom: 1.5rem;
 }
@@ -152,6 +167,7 @@
   margin-bottom: 0.5rem;
   color: #374151;
 }
+:global(.darkMode) .formGroup label { color:#d1d5db; }
 
 .formGroup label svg {
   color: #D51C5C;
@@ -165,6 +181,21 @@
   font-size: 1rem;
   transition: all 0.2s;
 }
+
+:global(.darkMode) .formGroup input { background:#1f1f1f; border-color:#3a3a3a; color:#e5e5e5; }
+:global(.darkMode) .formGroup input::placeholder { color:#777; }
+:global(.darkMode) .formGroup input:focus { border-color:#ff4d7a; box-shadow:0 0 0 3px rgba(255,77,122,0.25); }
+
+/* Dark mode specific tweaks for native date picker */
+:global(.darkMode) input[type="date"] { color-scheme: dark; /* hint supporting browsers to use dark popover */ }
+:global(.darkMode) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(70%) saturate(140%) hue-rotate(310deg); opacity:.9; transition:opacity .2s ease, transform .2s ease; }
+:global(.darkMode) input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity:1; transform:scale(1.1); }
+/* Placeholder segments (before a date chosen) */
+:global(.darkMode) input[type="date"]::-webkit-datetime-edit { color:#888; }
+:global(.darkMode) input[type="date"]::-webkit-datetime-edit-text { color:#666; }
+:global(.darkMode) input[type="date"]::-webkit-datetime-edit-month-field,
+:global(.darkMode) input[type="date"]::-webkit-datetime-edit-day-field,
+:global(.darkMode) input[type="date"]::-webkit-datetime-edit-year-field { color:#e5e5e5; }
 
 .formGroup input:focus {
   outline: none;
@@ -190,6 +221,7 @@
   flex-wrap: wrap;
 }
 
+
 .slot {
   padding: 0.5rem 1rem;
   background: #f9fafb;
@@ -198,6 +230,11 @@
   cursor: pointer;
   transition: all 0.2s;
 }
+
+:global(.darkMode) .slot { background:#262626; border-color:#3a3a3a; color:#d7d7d7; }
+:global(.darkMode) .slot:hover { background:#303030; }
+:global(.darkMode) .slot.active { background:linear-gradient(135deg,#d51c5c,#ff4d7a); border-color:#ff4d7a; color:#fff; box-shadow:0 0 0 2px rgba(255,77,122,0.35); }
+:global(.darkMode) .slot.disabled { background:#1e1e1e; border-color:#2c2c2c; color:#555; }
 
 .slot:hover {
   background: #f3f4f6;
@@ -232,6 +269,10 @@
   cursor: pointer;
   transition: all 0.2s;
 }
+
+:global(.darkMode) .submitBtn { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:0 4px 18px rgba(0,0,0,0.55); }
+:global(.darkMode) .submitBtn:hover { background:linear-gradient(135deg,#ff4d7a,#d51c5c); box-shadow:0 6px 22px rgba(0,0,0,0.65); }
+:global(.darkMode) .submitBtn:disabled { background:linear-gradient(135deg,#8a2545,#a72c53); }
 
 .submitBtn:hover {
   background: linear-gradient(to right, #C2185B, #DD2C4C);
@@ -274,6 +315,8 @@
   border-radius: 0.5rem;
   text-align: center;
 }
+
+:global(.darkMode) .noSlots { background:#262626; color:#9ca3af; }
 
 /* Add this to your existing .slots class */
 .slots {

@@ -5,7 +5,7 @@ import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
-import ParlorFooter from '../home/ParlorFooter';
+import { Footer } from '../../MainPage/Footer';
 import styles from './ServiceDetailsPage.module.css';
 import defaultImage from '../assets/images/bridalMakeup.jpg';
 
@@ -153,7 +153,7 @@ const ServiceDetailsPage = () => {
         </div>
       </section>
 
-      <ParlorFooter />
+  <Footer />
       <AppointmentsSidebar />
     </div>
   );

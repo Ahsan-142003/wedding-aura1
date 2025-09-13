@@ -73,7 +73,7 @@
   overflow-x: auto;
   scroll-behavior: smooth;
   padding: 0.5rem;
-  scrollbar-width: none; /* Hide scrollbar for Firefox */
+  /* Hide scrollbar cross-browser: we'll rely on ::-webkit-scrollbar for WebKit/Chromium; Firefox default acceptable */
   -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
 }
 
@@ -372,4 +372,48 @@
   font-size: 1.2rem;
   color: #D51C5C;
 }
+
+/* ================= Dark Mode Overrides ================= */
+:global(.darkMode) .container { background:#1a1a1a; }
+:global(.darkMode) .productLayout { color:#e8e8e8; }
+:global(.darkMode) .productTitle { color:#f2f2f2; }
+:global(.darkMode) .ratingSection .reviewCount { color:#aaa; }
+:global(.darkMode) .brandSection { color:#bbb; }
+:global(.darkMode) .description { color:#ccc; }
+:global(.darkMode) .deliveryFee { color:#999; }
+:global(.darkMode) .mainImageContainer { background:#232323; border-color:#333; }
+:global(.darkMode) .thumbnail { background:#242424; border-color:#333; }
+:global(.darkMode) .activeThumbnail { border:2px solid #ff4d7a; }
+:global(.darkMode) .sliderArrowLeft,
+:global(.darkMode) .sliderArrowRight { background:#2d2d2d; border-color:#3a3a3a; color:#eee; }
+:global(.darkMode) .sliderArrowLeft:hover,
+:global(.darkMode) .sliderArrowRight:hover { background:linear-gradient(135deg,#d51c5c,#ff4d7a); color:#fff; border-color:#ff4d7a; }
+:global(.darkMode) .quantityControls button { background:#2d2d2d; border-color:#3a3a3a; color:#eee; }
+:global(.darkMode) .quantityControls button:disabled { background:#1f1f1f; color:#555; }
+:global(.darkMode) .addToCartButton { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:0 4px 14px rgba(0,0,0,0.45); }
+:global(.darkMode) .addToCartButton:hover { background:linear-gradient(135deg,#ff4d7a,#d51c5c); }
+:global(.darkMode) .buyNowButton { background:linear-gradient(135deg,#ff9f00,#ffb833); color:#222; font-weight:600; }
+:global(.darkMode) .buyNowButton:hover { filter:brightness(1.05); }
+:global(.darkMode) .wishlistButton { position:relative; background:transparent; color:#ff5d84; width:46px; height:46px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; transition:all .35s cubic-bezier(.4,0,.2,1); }
+.wishlistActive { outline:none; }
+/* circular base layer */
+:global(.darkMode) .wishlistButton::before { content:""; position:absolute; inset:0; background:#3d3d3d; border-radius:50%; box-shadow:0 2px 10px rgba(0,0,0,.45), inset 0 0 0 1px #484848; transition:inherit; }
+/* hover subtle */
+:global(.darkMode) .wishlistButton:hover::before { background:#464646; box-shadow:0 4px 14px rgba(0,0,0,.6), inset 0 0 0 1px #555; }
+/* active gradient */
+:global(.darkMode) .wishlistButton.wishlistActive::before { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:0 6px 20px rgba(0,0,0,.7), 0 0 0 2px rgba(255,77,122,.35); }
+:global(.darkMode) .wishlistButton.wishlistActive { transform:scale(1.1); }
+:global(.darkMode) .wishlistButton:active { transform:scale(.9); }
+:global(.darkMode) .wishlistButton svg { position:relative; z-index:1; stroke-width:2.1; color:currentColor; fill:none; }
+:global(.darkMode) .wishlistButton.wishlistActive .wishlisted { color:#fff; fill:#fff; }
+:global(.darkMode) .deliveryCard,
+:global(.darkMode) .returnCard { background:#2d2d2d; border:1px solid #3a3a3a; color:#ddd; box-shadow:0 6px 18px rgba(0,0,0,0.55); }
+:global(.darkMode) .deliveryCard h3,
+:global(.darkMode) .returnCard h3 { color:#f2f2f2; }
+:global(.darkMode) .deliveryAddress { border-color:#3a3a3a; }
+:global(.darkMode) .changeButton { color:#ff4d7a; }
+:global(.darkMode) .freeShipping { color:#bbb; }
+:global(.darkMode) .codBadge { background:rgba(40,160,60,0.15); color:#7dd97d; }
+:global(.darkMode) .loadingSpinner { border-color:rgba(255,77,122,0.25); border-top-color:#ff4d7a; }
+:global(.darkMode) .errorContainer { color:#ff4d7a; }
 

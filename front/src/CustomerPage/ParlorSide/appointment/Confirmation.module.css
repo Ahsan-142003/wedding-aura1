@@ -14,6 +14,8 @@
   margin: 0 auto;
 }
 
+:global(.darkMode) .confirmationCard { background:#2d2d2d; box-shadow:0 8px 28px rgba(0,0,0,0.55); border:1px solid #3a3a3a; }
+
 .header {
   text-align: center;
   margin-bottom: 2rem;
@@ -25,10 +27,14 @@
   margin-bottom: 0.5rem;
 }
 
+:global(.darkMode) .header h1 { color:#ff4d7a; }
+
 .header p {
   color: #6b7280;
   font-size: 1.1rem;
 }
+
+:global(.darkMode) .header p { color:#a0a4ac; }
 
 .bookingDetails, .customerDetails {
   margin: 2rem 0;
@@ -37,6 +43,8 @@
   border-radius: 0.5rem;
 }
 
+:global(.darkMode) .bookingDetails, :global(.darkMode) .customerDetails { background:#242424; border:1px solid #333; }
+
 .bookingDetails h2, .customerDetails h2 {
   color: #111827;
   font-size: 1.3rem;
@@ -44,6 +52,8 @@
   border-bottom: 1px solid #e5e7eb;
   padding-bottom: 0.5rem;
 }
+
+:global(.darkMode) .bookingDetails h2, :global(.darkMode) .customerDetails h2 { color:#f5f5f5; border-color:#3a3a3a; }
 
 .detailItem {
   display: flex;
@@ -56,9 +66,13 @@
   color: #374151;
 }
 
+:global(.darkMode) .detailItem span:first-child { color:#d1d5db; }
+
 .detailItem span:last-child {
   color: #4b5563;
 }
+
+:global(.darkMode) .detailItem span:last-child { color:#a7adb5; }
 
 .pendingStatus {
   color: #f59e0b;
@@ -74,6 +88,8 @@
   border-left: 4px solid #22c55e;
 }
 
+:global(.darkMode) .note { background:#143021; color:#6ce7a5; border-left-color:#35d57a; }
+
 .homeButton {
   display: block;
   width: 100%;
@@ -87,6 +103,9 @@
   cursor: pointer;
   transition: all 0.2s;
 }
+
+:global(.darkMode) .homeButton { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:0 4px 18px rgba(0,0,0,0.55); }
+:global(.darkMode) .homeButton:hover { background:linear-gradient(135deg,#ff4d7a,#d51c5c); }
 
 .homeButton:hover {
   background: #C2185B;

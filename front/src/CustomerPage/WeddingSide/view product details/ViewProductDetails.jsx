@@ -5,7 +5,7 @@ import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from '
 import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
-import WeddingFooter from '../home/WeddingFooter';
+import { Footer } from '../../MainPage/Footer';
 import defaultImage from '../assets/images/w7.png';
 import CartSidebar from '../cart sidebar/cartSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
@@ -241,8 +241,9 @@ const ViewProductDetails = () => {
               </motion.button>
 
               <button 
-                className={styles.wishlistButton}
+                className={`${styles.wishlistButton} ${isWishlisted ? styles.wishlistActive : ''}`}
                 onClick={toggleWishlist}
+                aria-pressed={isWishlisted}
               >
                 <FiHeart className={isWishlisted ? styles.wishlisted : ''} />
               </button>
@@ -297,7 +298,7 @@ const ViewProductDetails = () => {
 
       {/* Fixed cart sidebar trigger/panel on right center */}
       <CartSidebar />
-      <WeddingFooter />
+  <Footer />
     </>
   );
 };

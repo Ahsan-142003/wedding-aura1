@@ -9,13 +9,15 @@
   height: 100vh;
   background-color: #ffffff;
   box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: 1300; /* above navbar (1040) and most overlays */
   padding: 1.5rem;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   transform: translateX(100%);
   display: flex;
   flex-direction: column;
 }
+
+:global(.darkMode) .appointmentsPanel { background:#242c3a; box-shadow:-4px 0 20px rgba(0,0,0,0.5); }
 
 .appointmentsPanelOpen {
   transform: translateX(0);
@@ -32,7 +34,7 @@
   padding: 1rem 0.6rem;
   border-radius: 8px 0 0 8px;
   cursor: pointer;
-  z-index: 999;
+  z-index: 1301; /* ensure trigger stays clickable above navbar */
   font-weight: 600;
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -42,6 +44,8 @@
   transition: all 0.2s ease;
   box-shadow: -2px 2px 5px rgba(0, 0, 0, 0.1);
 }
+
+:global(.darkMode) .panelTrigger { box-shadow:-2px 2px 10px rgba(0,0,0,0.5); }
 
 .panelTrigger:hover {
   background-color: #EE2B4C;
@@ -72,6 +76,9 @@
   background-color: #f8f9fa;
 }
 
+:global(.darkMode) .panelCloseBtn { color:#b0b8c2; }
+:global(.darkMode) .panelCloseBtn:hover { background:#2f3a49; color:#fff; }
+
 /* Header */
 .panelHeader {
   margin-top: 2rem;
@@ -80,12 +87,16 @@
   border-bottom: 1px solid #e9ecef;
 }
 
+:global(.darkMode) .panelHeader { border-color:#37424f; }
+
 .panelTitle {
   font-size: 1.4rem;
   color: #212529;
   font-weight: 600;
   text-align: center;
 }
+
+:global(.darkMode) .panelTitle { color:#f2f5f8; }
 
 /* Empty state */
 .emptyState {
@@ -110,6 +121,8 @@
   font-size: 1rem;
 }
 
+:global(.darkMode) .emptyText { color:#a4adb7; }
+
 /* Loading state */
 .loadingState {
   display: flex;
@@ -129,6 +142,8 @@
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
 }
+
+:global(.darkMode) .spinner { border-color:rgba(255,255,255,0.15); }
 
 @keyframes spin {
   0% { transform: rotate(0deg); }
@@ -151,6 +166,9 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
+:global(.darkMode) .bookNowBtn { box-shadow:0 3px 10px rgba(0,0,0,0.6); }
+:global(.darkMode) .bookNowBtn:hover { box-shadow:0 6px 16px rgba(0,0,0,0.7); }
 
 .bookNowBtn:hover {
   background-color: #EE2B4C;
@@ -192,6 +210,8 @@
   transition: all 0.2s ease;
 }
 
+:global(.darkMode) .bookingCard { background:#2d3642; border-left-color:#ff4d7a; box-shadow:0 4px 12px rgba(0,0,0,0.55); }
+
 .bookingCard:hover {
   transform: translateY(-2px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -211,6 +231,8 @@
   font-weight: 600;
   max-width: 70%;
 }
+
+:global(.darkMode) .serviceName { color:#f4f7fa; }
 
 /* Status badges */
 .statusBadge {
@@ -260,6 +282,8 @@
   margin-bottom: 0.2rem;
 }
 
+:global(.darkMode) .detailLabel { color:#88939f; }
+
 /* View Service button */
 .viewServiceBtn {
   margin-top: 0.8rem;
@@ -274,6 +298,9 @@
   transition: all 0.2s ease;
   width: 100%;
 }
+
+:global(.darkMode) .viewServiceBtn { color:#ff5d84; border-color:#ff5d84; }
+:global(.darkMode) .viewServiceBtn:hover { background:#ff5d84; color:#fff; }
 
 .viewServiceBtn:hover {
   background-color: #D51C5C;

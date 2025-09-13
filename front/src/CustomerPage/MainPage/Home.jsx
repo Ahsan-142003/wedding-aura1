@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
 import { Navbar } from './Navbar';
+import { Footer } from './Footer';
 import styles from './Home.module.css';
 
 const Home = () => {
@@ -395,45 +396,10 @@ const Home = () => {
           </div>
         </Container>
       </section>
-
-      {/* Footer */}
-      <footer className={styles.footer}>
-        <Container>
-          <Row>
-            <Col md={4}>
-              <h5>BeautyPlus</h5>
-              <p>Your one-stop destination for beauty products and services</p>
-            </Col>
-            <Col md={2}>
-              <h6>Quick Links</h6>
-              <ul>
-                <li><a href="#">About Us</a></li>
-                <li><a href="#">Contact</a></li>
-                <li><a href="#">FAQs</a></li>
-              </ul>
-            </Col>
-            <Col md={3}>
-              <h6>Categories</h6>
-              <ul>
-                <li><a href="#">Skincare</a></li>
-                <li><a href="#">Haircare</a></li>
-                <li><a href="#">Makeup</a></li>
-              </ul>
-            </Col>
-            <Col md={3}>
-              <h6>Connect With Us</h6>
-              <div className={styles.socialIcons}>
-                <a href="#"><i className="fab fa-facebook"></i></a>
-                <a href="#"><i className="fab fa-instagram"></i></a>
-                <a href="#"><i className="fab fa-twitter"></i></a>
-              </div>
-            </Col>
-          </Row>
-          <div className={styles.footerBottom}>
-            <p>&copy; {new Date().getFullYear()} BeautyPlus. All rights reserved.</p>
-          </div>
-        </Container>
-      </footer>
+      <br />
+<br />
+  {/* Footer */}
+  <Footer />
     </div>
     </>
   );
