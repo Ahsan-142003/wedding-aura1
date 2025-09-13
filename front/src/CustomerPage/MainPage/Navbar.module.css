@@ -193,6 +193,40 @@
   justify-content: center;
 }
 
+/* Wishlist Heart Button (next to theme toggle) */
+.navWishlistBtn {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .25s ease, filter .25s ease;
+  border-radius: 8px; /* for focus ring shape */
+}
+
+.navWishlistBtn:hover { transform: translateY(-2px); }
+.navWishlistBtn:active { transform: scale(.88); }
+
+.navWishlistBtn svg { color: var(--nav-accent-color); width: 22px; height: 22px; transition: color .35s ease, filter .35s ease; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); }
+
+/* Active - gradient fill only heart */
+.navWishlistActive svg {
+  background: linear-gradient(135deg,#d51c5c,#ff4d7a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 8px rgba(213,28,92,0.55));
+}
+
+/* Dark theme tweaks */
+.darkTheme .navWishlistBtn svg { color:#ff4d7a; }
+.darkTheme .navWishlistActive svg { filter: drop-shadow(0 3px 10px rgba(0,0,0,0.75)); }
+
+.navWishlistBtn:focus-visible { outline:2px solid var(--nav-accent-color); outline-offset:2px; }
+
 .navAuthButtons {
   display: flex;
   gap: 0.8rem;

@@ -10,7 +10,7 @@ import Button from "react-bootstrap/Button";
 import Dropdown from "react-bootstrap/Dropdown";
 import Image from "react-bootstrap/Image";
 // Replaced react-bootstrap-icons (not installed) with react-icons equivalents
-import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaBars, FaTimes } from 'react-icons/fa';
+import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaBars, FaTimes, FaHeart } from 'react-icons/fa';
 
 export const AppNavbar = () => {
   const navigate = useNavigate();
@@ -22,6 +22,7 @@ export const AppNavbar = () => {
   const wrapperRef = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // for small screen categories bar toggle icon swap
   const [isMobile, setIsMobile] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
 
   useEffect(() => {
     const handleResize = () => {
@@ -32,6 +33,21 @@ export const AppNavbar = () => {
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Load wishlist count (assumes localStorage 'wishlist' is JSON array of ids)
+  useEffect(() => {
+    const loadWishlist = () => {
+      try {
+        const raw = localStorage.getItem('wishlist');
+        if (!raw) { setWishlistCount(0); return; }
+        const arr = JSON.parse(raw);
+        setWishlistCount(Array.isArray(arr) ? arr.length : 0);
+      } catch { setWishlistCount(0); }
+    };
+    loadWishlist();
+    window.addEventListener('wishlistUpdated', loadWishlist);
+    return () => window.removeEventListener('wishlistUpdated', loadWishlist);
   }, []);
 
   useEffect(() => {
@@ -152,6 +168,31 @@ export const AppNavbar = () => {
                 {darkMode ? <Sun size={20} /> : <Moon size={20} />}
               </Button>
 
+              {/* Wishlist Heart */}
+              <button
+                type="button"
+                className={`${navStyles.navWishlistBtn} ${wishlistCount > 0 ? navStyles.navWishlistActive : ''}`}
+                aria-label={wishlistCount > 0 ? `View wishlist (${wishlistCount})` : 'View wishlist'}
+                onClick={() => navigate('/wishlist')}
+              >
+                <FaHeart size={19} />
+                {wishlistCount > 0 && (
+                  <span style={{
+                    position:'absolute',
+                    top:'-6px',
+                    right:'-6px',
+                    background:'#ff2d68',
+                    color:'#fff',
+                    borderRadius:'14px',
+                    padding:'2px 6px',
+                    fontSize:'0.65rem',
+                    fontWeight:600,
+                    letterSpacing:'0.5px',
+                    boxShadow:'0 2px 6px rgba(0,0,0,0.4)'
+                  }}>{wishlistCount}</span>
+                )}
+              </button>
+
               {/* Auth section */}
               <div className={navStyles.navAuthButtons}>
                 {!isLoggedIn ? (
@@ -230,6 +271,9 @@ export const AppNavbar = () => {
           )}
           <Navbar.Collapse id="categories-navbar" className={navStyles.navCategoriesCollapse} in={mobileMenuOpen || undefined}>
             <Nav className={navStyles.navCategories}>
+              <Nav.Link onClick={() => navigate('/')} className={navStyles.navCategoryLink}>
+                Home
+              </Nav.Link>
               <Nav.Link onClick={() => navigate('/parlor/home')} className={navStyles.navCategoryLink}>
                 Parlor Services
               </Nav.Link>
@@ -259,6 +303,10 @@ export const AppNavbar = () => {
                 className={navStyles.navCategoryLink}
               >
                 Customization
+              </Nav.Link>
+              
+              <Nav.Link onClick={() => navigate('/parlor/home')} className={navStyles.navCategoryLink}>
+                SALE
               </Nav.Link>
             </Nav>
           </Navbar.Collapse>
