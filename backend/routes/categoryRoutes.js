@@ -104,4 +104,64 @@ router.delete('/categories/:id', async (req, res) => {
   }
 });
 
+// Public: service categories with service counts (for parlor / customer side)
+// Returns: [{ _id, name, subtitle, imageUrl, count }]
+router.get('/public/service-categories-with-count', async (req, res) => {
+  try {
+    // Fetch service categories
+    const serviceCats = await Category.find({ type: 'service' }).lean();
+    if (serviceCats.length === 0) return res.json([]);
+
+    // Build counts via aggregation on Service collection
+    const Service = require('../models/Service');
+    const counts = await Service.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } }
+    ]);
+    const countMap = counts.reduce((acc, c) => { acc[c._id] = c.count; return acc; }, {});
+
+    const result = serviceCats
+      .map(c => ({
+        _id: c._id,
+        name: c.name,
+        subtitle: c.subtitle,
+        imageUrl: c.imageUrl.startsWith('/') ? c.imageUrl : '/' + c.imageUrl,
+        count: countMap[c.name] || 0
+      }))
+      .sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+    res.json(result);
+  } catch (err) {
+    console.error('Error building service categories with counts', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// Public: product categories with product counts (wedding side)
+// Returns: [{ _id, name, subtitle, imageUrl, count }]
+router.get('/public/product-categories-with-count', async (req, res) => {
+  try {
+    const productCats = await Category.find({ type: 'product' }).lean();
+    if (productCats.length === 0) return res.json([]);
+
+    const Product = require('../models/Product');
+    const counts = await Product.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } }
+    ]);
+    const countMap = counts.reduce((acc, c) => { acc[c._id] = c.count; return acc; }, {});
+
+    const result = productCats.map(c => ({
+      _id: c._id,
+      name: c.name,
+      subtitle: c.subtitle,
+      imageUrl: c.imageUrl.startsWith('/') ? c.imageUrl : '/' + c.imageUrl,
+      count: countMap[c.name] || 0
+    })).sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+    res.json(result);
+  } catch (err) {
+    console.error('Error building product categories with counts', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
 module.exports = router;

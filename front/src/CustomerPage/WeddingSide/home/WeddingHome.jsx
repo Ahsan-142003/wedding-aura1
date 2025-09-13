@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import axios from 'axios';
 import { Container, Row, Col, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
@@ -12,68 +13,33 @@ export const WeddingHome = () => {
   const scrollRef = useRef(null);
   const [wishlist, setWishlist] = useState([]);
 
-  const weddingCategories = [
-    {
-      name: "Bridal Lehengas",
-      subtitle: "Designer Lehengas",
-      img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "120+"
-    },
-    {
-      name: "Sarees",
-      subtitle: "Traditional & Modern",
-      img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "90+"
-    },
-    {
-      name: "Groom Sherwanis",
-      subtitle: "Royal Sherwanis",
-      img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "80+"
-    },
-    {
-      name: "Bridal Jewelry",
-      subtitle: "Necklaces, Earrings & More",
-      img: "https://images.unsplash.com/photo-1519125323398-675f0ddb6308?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "200+"
-    },
-    {
-      name: "Footwear",
-      subtitle: "Heels & Juttis",
-      img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "70+"
-    },
-    {
-      name: "Clutches & Bags",
-      subtitle: "Wedding Accessories",
-      img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "40+"
-    },
-    {
-      name: "Wedding Gifts",
-      subtitle: "Unique Favors",
-      img: "https://images.unsplash.com/photo-1464983953574-0892a716854b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "60+"
-    },
-    {
-      name: "Wedding Decor Items",
-      subtitle: "Decorative Pieces",
-      img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "50+"
-    },
-    {
-      name: "Wedding Cakes",
-      subtitle: "Designer Cakes",
-      img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "25+"
-    },
-    {
-      name: "Wedding Invitations",
-      subtitle: "Creative Cards",
-      img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
-      items: "35+"
-    }
-  ];
+  // Dynamic product (wedding) categories
+  const [weddingCategories, setWeddingCategories] = useState([]); // { name, subtitle, imageUrl, count }
+  const [catLoading, setCatLoading] = useState(true);
+  const [catError, setCatError] = useState('');
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setCatLoading(true); setCatError('');
+        const res = await axios.get('http://localhost:5000/api/admin/public/product-categories-with-count');
+        const list = res.data || [];
+        const normalized = list.map(c => ({
+          name: c.name,
+          subtitle: c.subtitle,
+          img: c.imageUrl.startsWith('http') ? c.imageUrl : `http://localhost:5000${c.imageUrl}`,
+          items: (c.count || 0) + '+'
+        }));
+        setWeddingCategories(normalized);
+      } catch (err) {
+        console.error('Failed to load product categories', err);
+        setCatError('Failed to load categories');
+      } finally {
+        setCatLoading(false);
+      }
+    };
+    load();
+  }, []);
 
   
   const scrollLeft = () => {
@@ -144,26 +110,35 @@ export const WeddingHome = () => {
             </button>
             
             <div className={styles.categoriesScroll} ref={scrollRef}>
-              {weddingCategories.map((category, index) => (
-                <div key={index} className={styles.categoryItem}>
-                  <Link to={`/products/${encodeURIComponent(category.name)}`} className={styles.categoryLink}>
-                    <div className={styles.categoryImageBox}>
-                      <img 
-                        src={category.img} 
-                        alt={category.name} 
-                        className={styles.categoryImage}
-                        loading="lazy"
-                      />
-                      <span className={styles.itemsBadge}>{category.items}</span>
-                    </div>
-                    <div className={styles.categoryContent}>
-                      <h4 className={styles.categoryName}>{category.name}</h4>
-                      <p className={styles.categorySubtitle}>{category.subtitle}</p>
-                      <div className={styles.categoryDivider}></div>
-                    </div>
-                  </Link>
-                </div>
-              ))}
+              {catLoading ? (
+                <div className={styles.loadingPlaceholder}>Loading categories...</div>
+              ) : catError ? (
+                <div className={styles.errorPlaceholder}>{catError}</div>
+              ) : weddingCategories.length === 0 ? (
+                <div className={styles.emptyPlaceholder}>No categories found</div>
+              ) : (
+                weddingCategories.map((category, index) => (
+                  <div key={index} className={styles.categoryItem}>
+                    <Link to={`/products/${encodeURIComponent(category.name)}`} className={styles.categoryLink}>
+                      <div className={styles.categoryImageBox}>
+                        <img 
+                          src={category.img} 
+                          alt={category.name} 
+                          className={styles.categoryImage}
+                          loading="lazy"
+                          onError={(e)=>{ e.currentTarget.src='http://localhost:5000/uploads/categories/default-placeholder.png'; e.currentTarget.onerror=null; }}
+                        />
+                        <span className={styles.itemsBadge}>{category.items}</span>
+                      </div>
+                      <div className={styles.categoryContent}>
+                        <h4 className={styles.categoryName}>{category.name}</h4>
+                        <p className={styles.categorySubtitle}>{category.subtitle}</p>
+                        <div className={styles.categoryDivider}></div>
+                      </div>
+                    </Link>
+                  </div>
+                ))
+              )}
             </div>
             
             <button 
