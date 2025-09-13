@@ -79,6 +79,10 @@ const MyProducts = () => {
       navigate('/vendor/login', { replace: true });
       return;
     }
+    if (vendorInfo.role !== 'Wedding Shop') {
+      navigate('/parlor/dashboard', { replace: true });
+      return;
+    }
     fetchProducts();
     fetchProductCategories();
     // eslint-disable-next-line
