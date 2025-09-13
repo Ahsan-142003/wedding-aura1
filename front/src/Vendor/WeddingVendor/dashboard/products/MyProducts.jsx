@@ -6,8 +6,7 @@ import
 { 
   FiRefreshCw, FiPlus, 
   FiEye, FiEdit, FiTrash2, FiMapPin, 
-  FiGrid, FiList, 
-  
+  FiGrid, FiList, FiInbox
 } from 'react-icons/fi';
 
 import styles from './MyProducts.module.css';
@@ -29,10 +28,25 @@ const MyProducts = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('card');
   const navigate = useNavigate();
+  // Dynamic product categories from admin (type: product)
+  const [productCategories, setProductCategories] = useState([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [catError, setCatError] = useState('');
 
-  const categories = [
-    'Invitations','Decorations','Attire','Jewelry','Gifts','Other'
-  ];
+  const fetchProductCategories = async () => {
+    try {
+      setCatLoading(true);
+      setCatError('');
+  const res = await axios.get('http://localhost:5000/api/admin/categories/product');
+  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  setProductCategories(sorted);
+    } catch (err) {
+      console.error('Failed to load product categories', err);
+      setCatError('Failed to load categories');
+    } finally {
+      setCatLoading(false);
+    }
+  };
 
   const fetchProducts = async () => {
     try {
@@ -66,6 +80,7 @@ const MyProducts = () => {
       return;
     }
     fetchProducts();
+    fetchProductCategories();
     // eslint-disable-next-line
   }, []);
 
@@ -200,8 +215,13 @@ const MyProducts = () => {
               className={styles.select}
             >
               <option value="">All Categories</option>
-              {categories.map((cat, i) => (
-                <option key={i} value={cat}>{cat}</option>
+              {catLoading && <option disabled>Loading...</option>}
+              {catError && !catLoading && <option disabled>{catError}</option>}
+              {!catLoading && !catError && productCategories.length === 0 && (
+                <option disabled>No categories</option>
+              )}
+              {!catLoading && !catError && productCategories.map(cat => (
+                <option key={cat._id} value={cat.name}>{cat.name}</option>
               ))}
             </select>
           </div>
@@ -264,11 +284,9 @@ const MyProducts = () => {
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className={styles.emptyState}>
-            <img 
-              src="/empty-state.svg" 
-              alt="No products found" 
-              className={styles.emptyStateImg} 
-            />
+            <div className={styles.emptyStateIconWrap}>
+              <FiInbox className={styles.emptyStateIcon} />
+            </div>
             <h3>No products found</h3>
             <p>Try adjusting your filters or add a new product</p>
             <button 

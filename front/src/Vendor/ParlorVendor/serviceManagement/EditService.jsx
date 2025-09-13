@@ -69,10 +69,29 @@ const EditService = () => {
   const [existingGallery, setExistingGallery] = useState([]);
   const [removedExistingImage, setRemovedExistingImage] = useState(false);
 
-  const categories = [
-    'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
-    'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
-  ];
+  // Dynamic service categories
+  const [serviceCategories, setServiceCategories] = useState([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [catError, setCatError] = useState('');
+
+  const fetchServiceCategories = async (currentCat) => {
+    try {
+      setCatLoading(true);
+      setCatError('');
+      const res = await axios.get('http://localhost:5000/api/admin/categories/service');
+      let list = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      // Ensure current category (from existing service) appears even if removed from admin later
+      if (currentCat && currentCat.trim() && !list.some(c => c.name.toLowerCase() === currentCat.toLowerCase())) {
+        list = [...list, { _id: 'temp-current', name: currentCat }].sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      }
+      setServiceCategories(list);
+    } catch (err) {
+      console.error('Failed to load service categories', err);
+      setCatError('Failed to load categories');
+    } finally {
+      setCatLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchService = async () => {
@@ -128,6 +147,12 @@ const EditService = () => {
     };
     fetchService();
   }, [serviceId]);
+
+  // Fetch categories (after service fetch we know current category; add separate effect)
+  useEffect(() => {
+    fetchServiceCategories(formData.category);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.category]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -361,8 +386,13 @@ const EditService = () => {
               <label className={styles.label}>Category*</label>
               <select className={styles.select} name="category" value={formData.category} onChange={handleChange} required>
                 <option value="">Select a category</option>
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
+                {catLoading && <option value="" disabled>Loading categories...</option>}
+                {catError && <option value="" disabled>{catError}</option>}
+                {!catLoading && !catError && serviceCategories.length === 0 && (
+                  <option value="" disabled>No categories found</option>
+                )}
+                {serviceCategories.map(cat => (
+                  <option key={cat._id || cat.name} value={cat.name}>{cat.name}</option>
                 ))}
               </select>
             </div>

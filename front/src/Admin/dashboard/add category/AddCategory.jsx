@@ -47,8 +47,10 @@ const AddCategory = () => {
         axios.get('http://localhost:5000/api/admin/categories/product'),
         axios.get('http://localhost:5000/api/admin/categories/service')
       ]);
-      setProductCategories(prodRes.data || []);
-      setServiceCategories(servRes.data || []);
+        const sortedProducts = (prodRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+        const sortedServices = (servRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+        setProductCategories(sortedProducts);
+        setServiceCategories(sortedServices);
       
       // Update dashboard stats
       updateDashboardStats(prodRes.data || [], servRes.data || []);

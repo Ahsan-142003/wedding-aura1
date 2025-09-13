@@ -49,8 +49,9 @@ const EditProducts = () => {
       try {
         setCatLoading(true);
         setCatError('');
-        const res = await axios.get('http://localhost:5000/api/admin/categories/product');
-        setCategories(res.data || []);
+  const res = await axios.get('http://localhost:5000/api/admin/categories/product');
+  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  setCategories(sorted);
       } catch (err) {
         console.error('Failed to load categories', err);
         setCatError('Failed to load categories');

@@ -30,10 +30,25 @@ const MyService = () => {
   const [viewMode, setViewMode] = useState('card');
   const navigate = useNavigate();
 
-  const categories = [
-    'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
-    'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
-  ];
+  // Dynamic service categories fetched from admin service categories
+  const [serviceCategories, setServiceCategories] = useState([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [catError, setCatError] = useState('');
+
+  const fetchServiceCategories = async () => {
+    try {
+      setCatLoading(true);
+      setCatError('');
+  const res = await axios.get('http://localhost:5000/api/admin/categories/service');
+  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  setServiceCategories(sorted);
+    } catch (err) {
+      console.error('Failed to load service categories', err);
+      setCatError('Failed to load categories');
+    } finally {
+      setCatLoading(false);
+    }
+  };
 
   const fetchServices = async () => {
     try {
@@ -55,6 +70,7 @@ const MyService = () => {
 
   useEffect(() => {
     fetchServices();
+    fetchServiceCategories();
   }, []);
 
   const applyFilters = () => {
@@ -180,8 +196,17 @@ const MyService = () => {
               className={styles.select}
             >
               <option value="">All Categories</option>
-              {categories.map((cat, i) => (
-                <option key={i} value={cat}>{cat}</option>
+              {catLoading && (
+                <option disabled>Loading...</option>
+              )}
+              {catError && !catLoading && (
+                <option disabled>{catError}</option>
+              )}
+              {!catLoading && !catError && serviceCategories.length === 0 && (
+                <option disabled>No categories</option>
+              )}
+              {!catLoading && !catError && serviceCategories.map(cat => (
+                <option key={cat._id} value={cat.name}>{cat.name}</option>
               ))}
             </select>
           </div>
