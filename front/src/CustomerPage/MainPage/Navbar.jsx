@@ -43,6 +43,7 @@ export const AppNavbar = () => {
     if (savedTheme === "dark") {
       setDarkMode(true);
       document.body.classList.add(navStyles.darkTheme);
+      document.body.classList.add('darkMode'); // global body class for page background
     }
   }, [location]);
 
@@ -80,11 +81,15 @@ export const AppNavbar = () => {
     if (darkMode) {
       setDarkMode(false);
       document.body.classList.remove(navStyles.darkTheme);
+      document.body.classList.remove('darkMode');
       localStorage.setItem("theme", "light");
+      window.dispatchEvent(new CustomEvent('themeChange', { detail: { dark: false } }));
     } else {
       setDarkMode(true);
       document.body.classList.add(navStyles.darkTheme);
+      document.body.classList.add('darkMode');
       localStorage.setItem("theme", "dark");
+      window.dispatchEvent(new CustomEvent('themeChange', { detail: { dark: true } }));
     }
   };
 
@@ -107,7 +112,7 @@ export const AppNavbar = () => {
           {/* Left side - Logo */}
           <div className={navStyles.navLogoSection}>
             <Navbar.Brand 
-              onClick={() => navigate(homePath)} 
+              onClick={() => navigate('/')} 
               className={navStyles.navBrand}
             >
               <img 

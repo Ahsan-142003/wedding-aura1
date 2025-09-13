@@ -276,6 +276,12 @@
   fill: #D51C5C;
 }
 
+/* Dark mode enhancements for wishlist (pressed selected state) */
+:global(.darkMode) .wishlistButton { background:#3d3d3d; color:#ff5d84; width:42px; height:42px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 10px rgba(0,0,0,0.45); transition:all .3s ease; }
+:global(.darkMode) .wishlistButton:hover,
+:global(.darkMode) .wishlisted { background:linear-gradient(135deg,#d51c5c,#ff4d7a); color:#fff; fill:#fff; box-shadow:0 4px 18px rgba(0,0,0,0.65),0 0 0 2px rgba(255,77,122,0.35); transform:scale(1.1); }
+:global(.darkMode) .wishlistButton:active { transform:scale(0.9); filter:brightness(.9); }
+
 /* Delivery Column */
 .deliveryCard,
 .returnCard {

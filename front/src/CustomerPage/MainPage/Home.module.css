@@ -718,9 +718,9 @@
   flex-direction: column;
 }
 
-.darkMode .productCard {
+:global(.darkMode) .productCard {
   background: #2d2d2d;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
   border-color: #444;
 }
 
@@ -749,11 +749,25 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-.darkMode .wishlistBtn {
-  background: #3d3d3d;
-  color: #D51C5C;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+:global(.darkMode) .wishlistBtn {
+  background: #3a3a3a;
+  color: #ff6d91; /* slightly brighter heart */
+  box-shadow: 0 2px 10px rgba(0,0,0,0.55);
+  border: 1px solid #4a4a4a;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
+
+:global(.darkMode) .wishlistBtn:hover,
+:global(.darkMode) .activeWishlist {
+  background: linear-gradient(135deg,#d51c5c,#ff4d7a); /* stronger brand gradient when selected */
+  color: #ffffff;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.65), 0 0 0 2px rgba(255,77,122,0.35);
+  transform: scale(1.1);
+}
+
+/* Press (active) feedback for dark mode */
+:global(.darkMode) .wishlistBtn:active { transform: scale(0.9); filter: brightness(0.9); }
 
 .wishlistBtn:hover, .activeWishlist {
   background: #D51C5C;

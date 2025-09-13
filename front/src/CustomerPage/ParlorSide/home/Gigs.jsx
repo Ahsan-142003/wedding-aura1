@@ -31,6 +31,7 @@ const Gigs = () => {
   const navigate = useNavigate();
   const [gigsData, setGigsData] = useState([]);
   const [wishlist, setWishlist] = useState([]);
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     const fetchGigs = async () => {
@@ -70,8 +71,18 @@ const Gigs = () => {
     return starsArr;
   };
 
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') setDarkMode(true);
+    const handler = (e) => {
+      if (e && e.detail && typeof e.detail.dark === 'boolean') setDarkMode(e.detail.dark);
+    };
+    window.addEventListener('themeChange', handler);
+    return () => window.removeEventListener('themeChange', handler);
+  }, []);
+
   return (
-    <section className={style.gigsSection}>
+    <section className={`${style.gigsSection} ${darkMode ? 'darkMode' : ''}`}>
       <Container>
         <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
         <h2 className={style.gigsSubTitle}>Check Our Premium Beauty</h2>

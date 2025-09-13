@@ -1,11 +1,27 @@
 // Home.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
 import { Navbar } from './Navbar';
 import styles from './Home.module.css';
 
 const Home = () => {
   const [darkMode, setDarkMode] = useState(false);
+
+  // Sync with Navbar dark mode via custom event (no global index.css changes)
+  useEffect(() => {
+    // initial load from localStorage (same key Navbar uses)
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') {
+      setDarkMode(true);
+    }
+    const handler = (e) => {
+      if (e && e.detail && typeof e.detail.dark === 'boolean') {
+        setDarkMode(e.detail.dark);
+      }
+    };
+    window.addEventListener('themeChange', handler);
+    return () => window.removeEventListener('themeChange', handler);
+  }, []);
   const [wishlist, setWishlist] = useState([]);
   
   // Sample data for products and services

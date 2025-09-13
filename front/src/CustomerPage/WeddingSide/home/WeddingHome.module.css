@@ -6,10 +6,29 @@
   transition: all 0.3s ease;
 }
 
+/* (Old .royalWeddingMart.darkMode kept for backward compatibility; new global darkMode approach below) */
 .royalWeddingMart.darkMode {
   background-color: #1a1a1a;
   color: #f8f9fa;
 }
+
+/* Global body class based dark mode (parity with Parlor side) */
+:global(.darkMode) .royalWeddingMart { background:#1a1a1a; color:#f8f9fa; }
+
+/* Dark surfaces for horizontal category cards */
+:global(.darkMode) .categoryLink { background:#2d2d2d; color:#e8e8e8; box-shadow:0 5px 18px rgba(0,0,0,0.55); }
+:global(.darkMode) .categoryLink:hover { box-shadow:0 18px 30px rgba(0,0,0,0.7); }
+:global(.darkMode) .categoryName { color:#fafafa; }
+:global(.darkMode) .categorySubtitle { color:#b5b5b5; }
+:global(.darkMode) .itemsBadge { background:rgba(0,0,0,0.55); }
+:global(.darkMode) .scrollButton { background:linear-gradient(135deg,#2a2a2a 0%,#ff5d84 100%); color:#ffd5e1; box-shadow:0 4px 12px rgba(0,0,0,0.6); }
+:global(.darkMode) .scrollButton:hover { box-shadow:0 6px 18px rgba(0,0,0,0.75); }
+
+/* Featured products / generic product cards (reuse same surface) */
+:global(.darkMode) .productCard { background:#2d2d2d; border-color:#3a3a3a; box-shadow:0 5px 15px rgba(0,0,0,0.6); }
+:global(.darkMode) .productTitle { color:#f2f2f2; }
+:global(.darkMode) .originalPrice { color:#888; }
+
 
 
 

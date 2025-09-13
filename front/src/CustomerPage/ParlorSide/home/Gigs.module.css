@@ -8,10 +8,29 @@
 }
 
 /* optional dark mode parity if a parent adds .darkMode */
-.darkMode .gigsSection {
+:global(.darkMode) .gigsSection {
   background-color: #1a1a1a;
   color: #f8f9fa;
 }
+
+/* Dark mode card adjustments */
+:global(.darkMode) .productCard,
+:global(.darkMode) .gigCard { background:#2d2d2d; border-color:#3a3a3a; box-shadow:0 5px 15px rgba(0,0,0,0.6); }
+:global(.darkMode) .productTitle, 
+:global(.darkMode) .serviceName { color:#f2f2f2; }
+:global(.darkMode) .originalPrice { color:#888; }
+:global(.darkMode) .wishlistBtn { background:#3d3d3d; color:#ff5d84; box-shadow:0 2px 8px rgba(0,0,0,0.5); transition:all .3s ease; }
+:global(.darkMode) .wishlistBtn:hover,
+:global(.darkMode) .activeWishlist { background:linear-gradient(135deg,#d51c5c,#ff4d7a); color:#fff; box-shadow:0 4px 18px rgba(0,0,0,0.65),0 0 0 2px rgba(255,77,122,0.35); transform:scale(1.1); }
+:global(.darkMode) .wishlistBtn:active { transform:scale(0.9); filter:brightness(.9); }
+:global(.darkMode) .quickViewOverlay { background:rgba(30,30,30,0.92); }
+:global(.darkMode) .quickViewBtn { background:#333; color:#eee; }
+:global(.darkMode) .quickViewBtn:hover { background:#ff2f66; }
+:global(.darkMode) .addToCartBtn { background:linear-gradient(135deg,#ff2f66,#ff6d91); }
+:global(.darkMode) .addToCartBtn:hover { background:linear-gradient(135deg,#ff6d91,#ff2f66); }
+:global(.darkMode) .inlineDivider { background:#444; }
+:global(.darkMode) .locationInline { color:#bbb; }
+:global(.darkMode) .reviewCount { color:#999; }
 
 /* Updated to match WeddingHome collectionsTitle */
 .gigsMainTitle {

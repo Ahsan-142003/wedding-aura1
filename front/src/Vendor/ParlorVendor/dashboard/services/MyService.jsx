@@ -69,15 +69,6 @@ const MyService = () => {
   };
 
   useEffect(() => {
-    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-    if (!vendorInfo) {
-      navigate('/vendor/login', { replace: true });
-      return;
-    }
-    if (vendorInfo.role !== 'Parlor') {
-      navigate('/wedding/dashboard', { replace: true });
-      return;
-    }
     fetchServices();
     fetchServiceCategories();
   }, []);

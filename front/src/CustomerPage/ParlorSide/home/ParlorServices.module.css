@@ -1,4 +1,7 @@
+
+
 .servicesContainer1 { max-width:95%; margin:50px auto 10px; padding:0 40px; position:relative; font-family:'Poppins',sans-serif; }
+
 
 .servicesHeader1 {
   text-align: center;
@@ -62,7 +65,21 @@
 
 .scrollButton { background:#fff; border:none; width:50px; height:50px; border-radius:50%; font-size:20px; color:#D51C5C; cursor:pointer; position:absolute; z-index:2; display:flex; align-items:center; justify-content:center; transition:all .3s ease; background:linear-gradient(135deg,#f7f7f7 0%,#ff899d 100%); box-shadow:0 4px 10px rgba(213,28,92,0.3); }
 
+/* Dark Mode overrides */
+:global(.darkMode) .serviceCard1 { background:#2d2d2d; color:#e8e8e8; box-shadow:0 5px 18px rgba(0,0,0,0.55); }
+:global(.darkMode) .serviceCard1:hover { box-shadow:0 18px 30px rgba(0,0,0,0.7); }
+:global(.darkMode) .cardContent1 h3 { color:#fafafa; }
+:global(.darkMode) .cardContent1 h4 { color:#b5b5b5; }
+:global(.darkMode) .itemsBadge { background:rgba(0,0,0,0.55); }
+:global(.darkMode) .scrollButton { background:linear-gradient(135deg,#2a2a2a 0%,#ff5d84 100%); color:#ffd5e1; box-shadow:0 4px 12px rgba(0,0,0,0.6); }
+:global(.darkMode) .scrollButton:hover { box-shadow:0 6px 18px rgba(0,0,0,0.75); }
+
 .scrollButton:hover { transform:scale(1.1); box-shadow:0 6px 15px rgba(213,28,92,0.4); }
+
+/* Container background + subtle surface adjustments in dark mode */
+:global(.darkMode) .servicesContainer1 { background:#1a1a1a; border-radius:12px; padding:40px 40px 50px; }
+:global(.darkMode) .servicesSubTitle { color:#c7b4be; }
+:global(.darkMode) .servicesScroll { background:transparent; }
 
 .left { left:-25px; }
 .right { right:-25px; }

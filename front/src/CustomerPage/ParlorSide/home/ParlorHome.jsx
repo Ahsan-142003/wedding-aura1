@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import styles from './ParlorHome.module.css';
 import ParlorServices from './ParlorServices';
@@ -7,10 +7,25 @@ import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import ParlorFooter from './ParlorFooter';
 
 export const ParlorHome = () => {
+  const [darkMode, setDarkMode] = useState(false);
+
+  // Sync dark mode with Navbar (no index.css changes)
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') setDarkMode(true);
+    const handler = (e) => {
+      if (e && e.detail && typeof e.detail.dark === 'boolean') {
+        setDarkMode(e.detail.dark);
+      }
+    };
+    window.addEventListener('themeChange', handler);
+    return () => window.removeEventListener('themeChange', handler);
+  }, []);
+
   return (
     <>
-      <div className={styles.content}>
-  <MainNavbar />
+      <div className={`${styles.content} ${darkMode ? 'darkMode' : ''}`}>
+        <MainNavbar />
 
         {/* Hero Section */}
         <section className={`${styles.hero} ${styles['hero-main']}`}>

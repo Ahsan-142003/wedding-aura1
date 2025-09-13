@@ -5,12 +5,7 @@
   box-sizing: border-box;
 }
 
-body {
-  font-family: "Poppins", sans-serif;
-  color: #333;
-  background-color: #f8f9fa; /* Match Home.module.css */
-  transition: all 0.3s ease;
-}
+/* Removed direct body styling so global index.css controls page bg (light/dark) */
 
 .App {
   min-height: 100vh;
@@ -26,9 +21,22 @@ body {
 }
 
 /* Optional dark mode parity */
-.darkMode .content {
+:global(.darkMode) .content {
   background-color: #1a1a1a;
   color: #f8f9fa;
+}
+
+/* Dark mode adjustments for hero and CTA */
+:global(.darkMode) .hero-main {
+  filter: brightness(0.85) contrast(1.05);
+}
+
+:global(.darkMode) .cta-button {
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.65);
+}
+
+:global(.darkMode) .cta-button:hover {
+  box-shadow: 0 10px 28px rgba(213, 28, 92, 0.75);
 }
 
 /* Hero Section */

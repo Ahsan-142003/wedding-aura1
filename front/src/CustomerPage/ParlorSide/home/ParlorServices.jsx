@@ -9,6 +9,7 @@ const ParlorServices = () => {
   const [serviceCards, setServiceCards] = useState([]); // { title, subtitle, imageUrl, count }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -43,8 +44,19 @@ const ParlorServices = () => {
   const scrollLeft = () => { if (scrollRef.current) scrollRef.current.scrollBy({ left: -320, behavior: 'smooth' }); };
   const scrollRight = () => { if (scrollRef.current) scrollRef.current.scrollBy({ left: 320, behavior: 'smooth' }); };
 
+  // sync dark mode via custom event
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') setDarkMode(true);
+    const handler = (e) => {
+      if (e && e.detail && typeof e.detail.dark === 'boolean') setDarkMode(e.detail.dark);
+    };
+    window.addEventListener('themeChange', handler);
+    return () => window.removeEventListener('themeChange', handler);
+  }, []);
+
   return (
-    <div className={style.servicesContainer1}>
+    <div className={`${style.servicesContainer1} ${darkMode ? 'darkMode' : ''}`}>
       <div className={style.servicesHeader1}>
         <h1 className={style.servicesMainTitle}>Our Services</h1>
         <h2 className={style.servicesSubTitle}>Premium Beauty Treatments</h2>
