@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash, FaCalendarAlt } from 'react-icons/fa';
@@ -56,6 +56,27 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
+  // Dynamic service categories
+  const [serviceCategories, setServiceCategories] = useState([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [catError, setCatError] = useState('');
+
+  useEffect(() => {
+    const fetchServiceCategories = async () => {
+      try {
+        setCatLoading(true);
+        setCatError('');
+        const res = await axios.get('http://localhost:5000/api/admin/categories/service');
+        setServiceCategories(res.data || []);
+      } catch (err) {
+        console.error('Failed to load service categories', err);
+        setCatError('Failed to load categories');
+      } finally {
+        setCatLoading(false);
+      }
+    };
+    fetchServiceCategories();
+  }, []);
   
   const removeGalleryImage = (index) => {
     // revoke the specific preview URL
@@ -291,23 +312,22 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
               <label className={style.label}>
                 Category*
               </label>
-              <select 
+              <select
                 className={style.select}
-                name="category" 
-                value={newService.category} 
-                onChange={handleChange} 
+                name="category"
+                value={newService.category}
+                onChange={handleChange}
                 required
               >
                 <option value="">Select a category</option>
-                <option value="Manicure">Manicure</option>
-                <option value="Pedicure">Pedicure</option>
-                <option value="Bridal Makeup">Bridal Makeup</option>
-                <option value="Groom Makeup">Groom Makeup</option>
-                <option value="Henna">Henna</option>
-                <option value="Skin Treatment">Skin Treatment</option>
-                <option value="Hair Treatment">Hair Treatment</option>
-                <option value="Nail Art">Nail Art</option>
-                <option value="Facial">Facial</option>
+                {catLoading && <option value="" disabled>Loading categories...</option>}
+                {catError && <option value="" disabled>{catError}</option>}
+                {!catLoading && !catError && serviceCategories.length === 0 && (
+                  <option value="" disabled>No categories found</option>
+                )}
+                {serviceCategories.map(cat => (
+                  <option key={cat._id} value={cat.name}>{cat.name}</option>
+                ))}
               </select>
             </div>
 

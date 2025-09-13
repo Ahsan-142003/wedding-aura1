@@ -7,7 +7,7 @@ import
   FiRefreshCw, FiPlus, 
   FiEye, FiEdit, FiTrash2, FiMapPin, 
   FiGrid, FiList, FiClock, 
-  FiCalendar
+  FiCalendar, FiInbox
 } from 'react-icons/fi';
 
 import styles from './MyService.module.css';
@@ -244,15 +244,13 @@ const MyService = () => {
           </div>
         ) : filteredServices.length === 0 ? (
           <div className={styles.emptyState}>
-            <img 
-              src="/empty-state.svg" 
-              alt="No services found" 
-              className={styles.emptyStateImg} 
-            />
+            <div className={styles.emptyStateIconWrap}>
+              <FiInbox className={styles.emptyStateIcon} />
+            </div>
             <h3>No services found</h3>
             <p>Try adjusting your filters or add a new service</p>
-            <button 
-              className={styles.addBtn} 
+            <button
+              className={styles.addBtn}
               onClick={() => navigate('/add-service')}
             >
               <FiPlus className={styles.btnIcon} />

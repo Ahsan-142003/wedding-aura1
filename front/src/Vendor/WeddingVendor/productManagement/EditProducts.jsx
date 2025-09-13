@@ -39,19 +39,27 @@ const EditProducts = () => {
   const [existingGallery, setExistingGallery] = useState([]); // product existing images we may keep/remove
   const [removedExistingImage, setRemovedExistingImage] = useState(false); // track if existing cover image removed
 
-  // Wedding categories aligned with customer-facing WeddingHome and AddProducts
-  const weddingCategories = [
-    'Bridal Lehengas',
-    'Sarees',
-    'Groom Sherwanis',
-    'Bridal Jewelry',
-    'Footwear',
-    'Clutches & Bags',
-    'Wedding Gifts',
-    'Wedding Decor Items',
-    'Wedding Cakes',
-    'Wedding Invitations'
-  ];
+  // Dynamic categories fetched from backend (product type categories)
+  const [categories, setCategories] = useState([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [catError, setCatError] = useState('');
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setCatLoading(true);
+        setCatError('');
+        const res = await axios.get('http://localhost:5000/api/admin/categories/product');
+        setCategories(res.data || []);
+      } catch (err) {
+        console.error('Failed to load categories', err);
+        setCatError('Failed to load categories');
+      } finally {
+        setCatLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -236,12 +244,17 @@ const EditProducts = () => {
               <label className={styles.label}>Category*</label>
               <select className={styles.select} name="category" value={formData.category} onChange={handleChange} required>
                 <option value="">Select a category</option>
-                {/* Show current category if it's not in the predefined list (for legacy data) */}
-                {formData.category && !weddingCategories.includes(formData.category) && (
+                {catLoading && <option value="" disabled>Loading categories...</option>}
+                {catError && <option value="" disabled>{catError}</option>}
+                {!catLoading && !catError && categories.length === 0 && (
+                  <option value="" disabled>No categories found</option>
+                )}
+                {/* Show current category if it exists but backend list empty or missing it */}
+                {formData.category && !catLoading && !catError && categories.length > 0 && !categories.some(c => c.name === formData.category) && (
                   <option value={formData.category}>{formData.category} (current)</option>
                 )}
-                {weddingCategories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
+                {categories.map(cat => (
+                  <option key={cat._id} value={cat.name}>{cat.name}</option>
                 ))}
               </select>
             </div>

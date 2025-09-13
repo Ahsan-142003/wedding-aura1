@@ -131,7 +131,9 @@ const AddCategory = () => {
       });
 
       showMessage('Category added successfully', 'success');
-      setNewCategory({ name: '', subtitle: '', type: 'product', image: null });
+      // Reset form keeping current active section type
+      const resetType = activeSection === 'service' ? 'service' : 'product';
+      setNewCategory({ name: '', subtitle: '', type: resetType, image: null });
       setImagePreview(null);
       setImageName('');
       fetchCategories();
@@ -219,6 +221,10 @@ const AddCategory = () => {
       // Clear editing when switching sections
       if (editingCategory) {
         cancelEditing();
+      }
+      // Ensure new category form type matches target section when not editing
+      if (!editingCategory) {
+        setNewCategory(prev => ({ ...prev, type: section === 'service' ? 'service' : 'product' }));
       }
     }
   };
