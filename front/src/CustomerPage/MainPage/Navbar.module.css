@@ -373,6 +373,19 @@
   transform: translateY(-2px);
 }
 
+/* Active link state */
+.navActiveLink {
+  background: linear-gradient(90deg,var(--nav-accent-color),var(--nav-accent-hover)) !important;
+  color:#fff !important;
+  box-shadow:0 4px 10px rgba(213,28,92,0.35);
+}
+.darkTheme .navActiveLink { box-shadow:0 4px 14px rgba(213,28,92,0.55); }
+
+.navActiveLink:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter:brightness(1.05);
+}
+
 .navCategoryLink:disabled {
   opacity: 0.5;
   cursor: not-allowed;

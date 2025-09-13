@@ -111,6 +111,12 @@ export const AppNavbar = () => {
 
   const isWedding = location.pathname.startsWith('/wedding');
   const homePath = isWedding ? '/wedding/home' : '/parlor/home';
+  const currentPath = location.pathname;
+
+  const isActive = (pathStarts) => {
+    if (Array.isArray(pathStarts)) return pathStarts.some(p => currentPath.startsWith(p));
+    return currentPath.startsWith(pathStarts);
+  };
   const handleLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
@@ -271,41 +277,41 @@ export const AppNavbar = () => {
           )}
           <Navbar.Collapse id="categories-navbar" className={navStyles.navCategoriesCollapse} in={mobileMenuOpen || undefined}>
             <Nav className={navStyles.navCategories}>
-              <Nav.Link onClick={() => navigate('/')} className={navStyles.navCategoryLink}>
+              <Nav.Link onClick={() => navigate('/')} className={`${navStyles.navCategoryLink} ${isActive('/home') || currentPath==='/' ? navStyles.navActiveLink : ''}`}>
                 Home
               </Nav.Link>
-              <Nav.Link onClick={() => navigate('/parlor/home')} className={navStyles.navCategoryLink}>
+              <Nav.Link onClick={() => navigate('/parlor/home')} className={`${navStyles.navCategoryLink} ${isActive('/parlor') ? navStyles.navActiveLink : ''}`}>
                 Parlor Services
               </Nav.Link>
-              <Nav.Link onClick={() => navigate('/wedding/home')} className={navStyles.navCategoryLink}>
+              <Nav.Link onClick={() => navigate('/wedding/home')} className={`${navStyles.navCategoryLink} ${isActive('/wedding') ? navStyles.navActiveLink : ''}`}>
                 Wedding Dresses
               </Nav.Link>
               <Nav.Link 
                 disabled 
-                className={navStyles.navCategoryLink}
+                className={`${navStyles.navCategoryLink} ${isActive('/rental') ? navStyles.navActiveLink : ''}`}
               >
                 Rental Dresses
               </Nav.Link>
               <Nav.Link 
                 disabled 
-                className={navStyles.navCategoryLink}
+                className={`${navStyles.navCategoryLink} ${isActive('/shoes') ? navStyles.navActiveLink : ''}`}
               >
                 Shoes
               </Nav.Link>
               <Nav.Link 
                 disabled 
-                className={navStyles.navCategoryLink}
+                className={`${navStyles.navCategoryLink} ${isActive('/accessories') ? navStyles.navActiveLink : ''}`}
               >
                 Accessories
               </Nav.Link>
               <Nav.Link 
                 disabled 
-                className={navStyles.navCategoryLink}
+                className={`${navStyles.navCategoryLink} ${isActive('/customization') ? navStyles.navActiveLink : ''}`}
               >
                 Customization
               </Nav.Link>
               
-              <Nav.Link onClick={() => navigate('/parlor/home')} className={navStyles.navCategoryLink}>
+              <Nav.Link onClick={() => navigate('/parlor/home')} className={`${navStyles.navCategoryLink} ${isActive('/sale') ? navStyles.navActiveLink : ''}`}>
                 SALE
               </Nav.Link>
             </Nav>
