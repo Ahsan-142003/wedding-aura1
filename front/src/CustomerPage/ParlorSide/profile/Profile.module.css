@@ -190,6 +190,11 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+:global(.darkMode) .profileCard {
+  background: #232b35;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+}
+
 .profileCard:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
@@ -200,6 +205,15 @@
   align-items: center;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+.cardHeader h2, .cardHeader h3 {
+  color: #222831;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.5px;
+}
+:global(.darkMode) .cardHeader h2, :global(.darkMode) .cardHeader h3 {
+  color: #f8f9fa;
 }
 
 .cardIcon {
@@ -229,19 +243,21 @@
   margin-bottom: 0.3rem;
 }
 
-.infoItem p {
-  color: #2d2d2d;
-  font-weight: 500;
+.infoItem span {
+  color: #555;
+  font-size: 0.95rem;
+  display: block;
+  margin-bottom: 0.3rem;
 }
-
-.addressInput {
-  width: 100%;
-  padding: 10px 15px;
-  margin-bottom: 15px;
-  border-radius: 8px;
-  border: 1px solid #D51C5C;
-  font-size: 0.9rem;
-  transition: border-color 0.3s ease;
+.infoItem p {
+  color: #222831;
+  font-weight: 600;
+}
+:global(.darkMode) .infoItem span {
+  color: #bfc8d6;
+}
+:global(.darkMode) .infoItem p {
+  color: #f8f9fa;
 }
 
 .addressInput:focus {
