@@ -17,7 +17,7 @@ const ParlorServices = () => {
         setLoading(true);
         setError('');
         // Fetch consolidated service categories with counts & images from backend
-        const res = await axios.get('http://localhost:5000/api/admin/public/service-categories-with-count');
+        const res = await axios.get('http://localhost:5000/api/category/public/service-categories-with-count');
         const list = res.data || [];
         const cards = list.map(c => {
           const relative = c.imageUrl || '';

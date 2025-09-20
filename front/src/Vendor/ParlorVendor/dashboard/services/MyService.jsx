@@ -39,7 +39,7 @@ const MyService = () => {
     try {
       setCatLoading(true);
       setCatError('');
-  const res = await axios.get('http://localhost:5000/api/admin/categories/service');
+  const res = await axios.get('http://localhost:5000/api/category/categories/service');
   const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   setServiceCategories(sorted);
     } catch (err) {

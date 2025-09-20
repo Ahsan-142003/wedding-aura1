@@ -35,7 +35,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       try {
         setCatLoading(true);
         setCatError('');
-  const res = await axios.get('http://localhost:5000/api/admin/categories/product');
+  const res = await axios.get('http://localhost:5000/api/category/categories/product');
   // Expecting array of category objects with name; sort A-Z case-insensitive
   const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   setCategories(sorted);

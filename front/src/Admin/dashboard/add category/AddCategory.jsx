@@ -44,8 +44,8 @@ const AddCategory = () => {
     try {
       setLoading(true);
       const [prodRes, servRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/admin/categories/product'),
-        axios.get('http://localhost:5000/api/admin/categories/service')
+        axios.get('http://localhost:5000/api/category/categories/product'),
+        axios.get('http://localhost:5000/api/category/categories/service')
       ]);
         const sortedProducts = (prodRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
         const sortedServices = (servRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
@@ -126,7 +126,7 @@ const AddCategory = () => {
         formData.append('image', newCategory.image);
       }
 
-      await axios.post('http://localhost:5000/api/admin/categories', formData, {
+  await axios.post('http://localhost:5000/api/category/categories', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -164,7 +164,7 @@ const AddCategory = () => {
         formData.append('image', editingCategory.image);
       }
 
-      await axios.put(`http://localhost:5000/api/admin/categories/${editingCategory._id}`, formData, {
+  await axios.put(`http://localhost:5000/api/category/categories/${editingCategory._id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -188,7 +188,7 @@ const AddCategory = () => {
 
     try {
       setLoading(true);
-      await axios.delete(`http://localhost:5000/api/admin/categories/${id}`);
+  await axios.delete(`http://localhost:5000/api/category/categories/${id}`);
       showMessage('Category deleted successfully', 'success');
       fetchCategories();
     } catch (error) {

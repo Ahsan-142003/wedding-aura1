@@ -156,18 +156,15 @@ const Home = () => {
     
   ];
 
-  const categories = [
-    { id: 1, name: "Skincare", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2tpbmNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" },
-    { id: 2, name: "Haircare", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpcmNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" },
-    { id: 3, name: "Makeup", image: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFrZXVwfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" },
-    { id: 4, name: "Spa", image: "https://images.unsplash.com/photo-1544164350-19d3309757a6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3BhfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" },
-    { id: 5, name: "Nails", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmFpbCUyMGNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" },
-    { id: 4, name: "Spa", image: "https://images.unsplash.com/photo-1544164350-19d3309757a6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3BhfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" },
-    { id: 5, name: "Nails", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmFpbCUyMGNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" },
-  { id: 4, name: "Spa", image: "https://images.unsplash.com/photo-1544164350-19d3309757a6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3BhfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" },
-    { id: 5, name: "Nails", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmFpbCUyMGNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" }
-  
-  ];
+
+  // Fetch random-mixed categories from backend
+  const [categories, setCategories] = useState([]);
+  useEffect(() => {
+    fetch('/api/category/categories/random-mixed')
+      .then(r => r.json())
+      .then(data => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => setCategories([]));
+  }, []);
 
   const toggleWishlist = (id) => {
     if (wishlist.includes(id)) {
@@ -178,6 +175,10 @@ const Home = () => {
   };
 
   const getImageUrl = (url) => {
+    // If url starts with '/', prepend backend host for dev
+    if (url && url.startsWith('/')) {
+      return `http://localhost:5000${url}`;
+    }
     return url;
   };
 
@@ -298,10 +299,10 @@ const Home = () => {
           <h2 className={styles.sectionTitle}>Categories</h2>
           <Row className={styles.categoriesRow}>
             {categories.map(category => (
-              <Col xs={6} sm={4} md={3} lg={2} key={category.id} className={styles.categoryCol}>
+              <Col xs={6} sm={4} md={3} lg={2} key={category._id} className={styles.categoryCol}>
                 <div className={styles.categoryCard}>
                   <div className={styles.categoryImage}>
-                    <img src={category.image} alt={category.name} />
+                    <img src={getImageUrl(category.imageUrl)} alt={category.name} />
                   </div>
                   <h4 className={styles.categoryName}>{category.name}</h4>
                 </div>

@@ -1,3 +1,4 @@
+
 const express = require('express');
 const Category = require('../models/Category');
 const multer = require('multer');
@@ -5,6 +6,14 @@ const path = require('path');
 const fs = require('fs');
 
 const router = express.Router();
+
+// GET /categories/random-mixed
+// Returns: [{ _id, name, imageUrl }], random mix of product & service categories (2-10)
+
+// GET /categories/random-mixed
+// Returns: [{ _id, name, imageUrl }], random mix of product & service categories (2-10)
+
+
 
 // storage for category images
 const catStorage = multer.diskStorage({
@@ -160,6 +169,31 @@ router.get('/public/product-categories-with-count', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('Error building product categories with counts', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+
+
+// Home.jsx mai categories display horahi
+
+router.get('/categories/random-mixed', async (req, res) => {
+  try {
+    const [products, services] = await Promise.all([
+      Category.find({ type: 'product' }).lean(),
+      Category.find({ type: 'service' }).lean()
+    ]);
+    let all = [...products, ...services].map(c => ({
+      _id: c._id,
+      name: c.name,
+      imageUrl: c.imageUrl || c.image // fallback if needed
+    }));
+    // Shuffle
+    all = all.sort(() => Math.random() - 0.5);
+    // Pick random count between 2 and 10 (max available)
+    const count = Math.max(2, Math.min(10, all.length));
+    res.json(all.slice(0, count));
+  } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });

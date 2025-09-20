@@ -78,7 +78,7 @@ const EditService = () => {
     try {
       setCatLoading(true);
       setCatError('');
-      const res = await axios.get('http://localhost:5000/api/admin/categories/service');
+  const res = await axios.get('http://localhost:5000/api/category/categories/service');
       let list = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       // Ensure current category (from existing service) appears even if removed from admin later
       if (currentCat && currentCat.trim() && !list.some(c => c.name.toLowerCase() === currentCat.toLowerCase())) {

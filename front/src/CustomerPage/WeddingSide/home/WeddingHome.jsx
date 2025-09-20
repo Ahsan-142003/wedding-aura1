@@ -22,7 +22,7 @@ export const WeddingHome = () => {
     const load = async () => {
       try {
         setCatLoading(true); setCatError('');
-        const res = await axios.get('http://localhost:5000/api/admin/public/product-categories-with-count');
+        const res = await axios.get('http://localhost:5000/api/category/public/product-categories-with-count');
         const list = res.data || [];
         const normalized = list.map(c => ({
           name: c.name,

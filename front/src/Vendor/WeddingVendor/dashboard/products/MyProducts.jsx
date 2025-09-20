@@ -37,7 +37,7 @@ const MyProducts = () => {
     try {
       setCatLoading(true);
       setCatError('');
-  const res = await axios.get('http://localhost:5000/api/admin/categories/product');
+  const res = await axios.get('http://localhost:5000/api/category/categories/product');
   const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   setProductCategories(sorted);
     } catch (err) {
