@@ -25,79 +25,33 @@ const Home = () => {
   }, []);
   const [wishlist, setWishlist] = useState([]);
   
-  // Sample data for products and services
-  const products = [
-    {
-      _id: 1,
-      name: "Premium Facial Kit",
-      price: 2500,
-      image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZmFjaWFsJTIwa2l0fGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
-      location: "Lahore"
-    },
-    {
-      _id: 2,
-      name: "Hair Care Package",
-      price: 3500,
-      image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpcmNhcmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
-      location: "Karachi"
-    },
-    {
-      _id: 3,
-      name: "Bridal Makeover",
-      price: 15342342000,
-      image: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YnJpZGFsJTIwbWFrZW92ZXJ8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
-      location: "Islamabad"
-    },
-    {
-      _id: 4,
-      name: "Spa Treatment Package",
-      price: 5000,
-      image: "https://images.unsplash.com/photo-1544164350-19d3309757a6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3BhJTIwdHJlYXRtZW50fGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
-      location: "Rawalpindi"
-    },
-    {
-      _id: 5,
-      name: "Professional Haircut",
-      price: 1200,
-      image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpcmN1dHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
-      location: "Faisalabad"
-    },
-    {
-      _id: 6,
-      name: "Manicure & Pedicure Set",
-      price: 2800,
-      image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFuaWN1cmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
-      location: "Multan"
-    },
-    {
-      _id: 7,
-      name: "Luxury Facial Treatment",
-      price: 4500,
-      image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGZhY2lhbCUyMHRyZWF0bWVudHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
-      location: "Lahore"
-    },
-    {
-      _id: 8,
-      name: "Hair Coloring Service",
-      price: 3200,
-      image: "https://images.unsplash.com/photo-1536599424079-6d48d236f7cc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFpciUyMGNvbG9yaW5nfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
-      location: "Karachi"
-    },
-    {
-      _id: 9,
-      name: "Makeup Consultation",
-      price: 2000,
-      image: "https://images.unsplash.com/photo-1596466596120-2a8e4b5d1a51?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFrZXVwJTIwY29uc3VsdGF0aW9ufGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
-      location: "Islamabad"
-    },
-    {
-      _id: 10,
-      name: "Full Body Massage",
-      price: 4000,
-      image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFzc2FnZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
-      location: "Rawalpindi"
-    }
-  ];
+  // All products and services (randomized)
+  const [items, setItems] = useState([]);
+
+  useEffect(() => {
+    const fetchAll = async () => {
+      try {
+        const base = 'http://localhost:5000';
+        const [prodRes, servRes] = await Promise.all([
+          fetch(`${base}/api/products`).then(r => r.json()),
+          fetch(`${base}/api/services`).then(r => r.json())
+        ]);
+        // Add type to each
+        const products = (prodRes || []).map(p => ({ ...p, _type: 'product' }));
+        const services = (servRes || []).map(s => ({ ...s, _type: 'service' }));
+        // Merge and shuffle
+        const merged = [...products, ...services];
+        for (let i = merged.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [merged[i], merged[j]] = [merged[j], merged[i]];
+        }
+        setItems(merged);
+      } catch {
+        setItems([]);
+      }
+    };
+    fetchAll();
+  }, []);
 
   // Special sale products with bigger discounts
   const saleProducts = [
@@ -159,11 +113,43 @@ const Home = () => {
 
   // Fetch random-mixed categories from backend
   const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState('');
   useEffect(() => {
-    fetch('/api/category/categories/random-mixed')
-      .then(r => r.json())
-      .then(data => setCategories(Array.isArray(data) ? data : []))
-      .catch(() => setCategories([]));
+    const base = 'http://localhost:5000';
+    setCategoriesLoading(true);
+    setCategoriesError('');
+    fetch(`${base}/api/category/categories/random-mixed`)
+      .then(r => {
+        if (!r.ok) {
+          const msg = `Categories fetch failed ${r.status} ${r.statusText}`;
+          console.error(msg);
+          setCategoriesError(msg);
+          setCategories([]);
+          setCategoriesLoading(false);
+          return null;
+        }
+        return r.json();
+      })
+      .then(data => {
+        if (data === null) return;
+        if (!Array.isArray(data)) {
+          const msg = 'Categories response is not an array';
+          console.error(msg, data);
+          setCategoriesError(msg);
+          setCategories([]);
+          setCategoriesLoading(false);
+          return;
+        }
+        setCategories(data);
+        setCategoriesLoading(false);
+      })
+      .catch(err => {
+        console.error('Categories fetch error', err);
+        setCategoriesError(String(err));
+        setCategories([]);
+        setCategoriesLoading(false);
+      });
   }, []);
 
   const toggleWishlist = (id) => {
@@ -298,7 +284,14 @@ const Home = () => {
         <div className={styles.categoriesFullWidth}>
           <h2 className={styles.sectionTitle}>Categories</h2>
           <Row className={styles.categoriesRow}>
-            {categories.map(category => (
+            {categoriesLoading ? (
+              <div style={{ padding: 16 }}>Loading categories...</div>
+            ) : categoriesError ? (
+              <div style={{ padding: 16, color: 'crimson' }}>Error loading categories: {categoriesError}</div>
+            ) : categories.length === 0 ? (
+              <div style={{ padding: 16 }}>No categories available</div>
+            ) : (
+              categories.map(category => (
               <Col xs={6} sm={4} md={3} lg={2} key={category._id} className={styles.categoryCol}>
                 <div className={styles.categoryCard}>
                   <div className={styles.categoryImage}>
@@ -307,7 +300,8 @@ const Home = () => {
                   <h4 className={styles.categoryName}>{category.name}</h4>
                 </div>
               </Col>
-            ))}
+              ))
+            )}
           </Row>
         </div>
       </section>
@@ -317,18 +311,20 @@ const Home = () => {
         <Container>
           <h2 className={styles.sectionTitle}>Products & Services</h2>
           <div className={styles.productsGrid}>
-            {products.map((item) => (
+            {items.map((item) => (
               <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
-                {/* Wishlist Button */}
-                <button
-                  type="button"
-                  className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
-                  onClick={() => toggleWishlist(item._id)}
-                >
-                  <i className="fas fa-heart"></i>
-                </button>
+                {/* Wishlist Button for products only */}
+                {item._type === 'product' && (
+                  <button
+                    type="button"
+                    className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
+                    onClick={() => toggleWishlist(item._id)}
+                  >
+                    <i className="fas fa-heart"></i>
+                  </button>
+                )}
 
-                {/* Product Image */}
+                {/* Image */}
                 <div className={styles.productImageWrapper}>
                   <img
                     src={getImageUrl(item.image)}
@@ -347,25 +343,29 @@ const Home = () => {
                   </div>
                 </div>
 
-                {/* Product Info */}
+                {/* Info */}
                 <div className={styles.productInfo}>
                   <h4 className={styles.productTitle}>{item.name}</h4>
 
-                  {/* Price Section with 20% OFF */}
+                  {/* Price Section with 20% OFF for products, normal for services */}
                   <div className={styles.priceWrapper}>
-                    {(() => {
-                      const original = Number(item.price) || 0;
-                      const discounted = Math.round(original * 0.8);
-                      return (
-                        <>
-                          <span className={styles.currentPrice}>Rs.{discounted}</span>
-                          {original > 0 && (
-                            <span className={styles.originalPrice}>Rs.{original}</span>
-                          )}
-                          <span className={styles.discountBadge}>20% OFF</span>
-                        </>
-                      );
-                    })()}
+                    {item._type === 'product' ? (
+                      (() => {
+                        const original = Number(item.price) || 0;
+                        const discounted = Math.round(original * 0.8);
+                        return (
+                          <>
+                            <span className={styles.currentPrice}>Rs.{discounted}</span>
+                            {original > 0 && (
+                              <span className={styles.originalPrice}>Rs.{original}</span>
+                            )}
+                            <span className={styles.discountBadge}>20% OFF</span>
+                          </>
+                        );
+                      })()
+                    ) : (
+                      <span className={styles.currentPrice}>Rs.{item.price}</span>
+                    )}
                   </div>
 
                   {/* Location + Rating */}
@@ -382,14 +382,23 @@ const Home = () => {
                     <span className={styles.reviewCount}>(0)</span>
                   </div>
 
-                  {/* Add to Cart Button */}
+                  {/* Action Button */}
                   <div className={styles.cartBtnContainer}>
-                    <Button
-                      variant="primary"
-                      className={styles.addToCartBtn}
-                    >
-                      <i className="fas fa-shopping-cart"></i> Add to Cart
-                    </Button>
+                    {item._type === 'product' ? (
+                      <Button
+                        variant="primary"
+                        className={styles.addToCartBtn}
+                      >
+                        <i className="fas fa-shopping-cart"></i> Add to Cart
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="success"
+                        className={styles.addToCartBtn}
+                      >
+                        <i className="fas fa-calendar-check"></i> Book Appointment
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

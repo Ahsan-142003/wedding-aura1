@@ -63,17 +63,7 @@ router.post('/categories', catUpload.single('image'), async (req, res) => {
   }
 });
 
-// List categories by type
-router.get('/categories/:type', async (req, res) => {
-  try {
-    const type = req.params.type.toLowerCase();
-    if (!['product', 'service'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
-    const list = await Category.find({ type }).sort({ createdAt: -1 });
-    res.json(list);
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
-  }
-});
+// ...existing code...
 
 // Update category
 router.put('/categories/:id', catUpload.single('image'), async (req, res) => {
@@ -176,13 +166,15 @@ router.get('/public/product-categories-with-count', async (req, res) => {
 
 
 // Home.jsx mai categories display horahi
-
+// Home.jsx mai categories display horahi
 router.get('/categories/random-mixed', async (req, res) => {
   try {
+    console.log('[categoryRoutes] GET /categories/random-mixed called');
     const [products, services] = await Promise.all([
       Category.find({ type: 'product' }).lean(),
       Category.find({ type: 'service' }).lean()
     ]);
+    console.log(`[categoryRoutes] found ${products.length} product-cats and ${services.length} service-cats`);
     let all = [...products, ...services].map(c => ({
       _id: c._id,
       name: c.name,
@@ -190,9 +182,22 @@ router.get('/categories/random-mixed', async (req, res) => {
     }));
     // Shuffle
     all = all.sort(() => Math.random() - 0.5);
-    // Pick random count between 2 and 10 (max available)
-    const count = Math.max(2, Math.min(10, all.length));
-    res.json(all.slice(0, count));
+  // Pick random count between 2 and 10 (max available)
+  const count = Math.max(2, Math.min(10, all.length));
+  console.log(`[categoryRoutes] returning ${Math.min(count, all.length)} categories`);
+  res.json(all.slice(0, count));
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// List categories by type (keep after specific routes so 'random-mixed' doesn't match :type)
+router.get('/categories/:type', async (req, res) => {
+  try {
+    const type = req.params.type.toLowerCase();
+    if (!['product', 'service'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
+    const list = await Category.find({ type }).sort({ createdAt: -1 });
+    res.json(list);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }

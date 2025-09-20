@@ -7,6 +7,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 import './App.css';
 import Home from './CustomerPage/MainPage/Home';
+import Wishlist from './CustomerPage/MainPage/Wishlist';
 import { ParlorHome } from './CustomerPage/ParlorSide/home/ParlorHome';
 import ServiceDetailsPage from './CustomerPage/ParlorSide/servicesPages/ServiceDetailsPage';
 import Appointment from './CustomerPage/ParlorSide/appointment/Appointment';
@@ -100,6 +101,7 @@ function App() {
           {/* Authentication Routes */}
           <Route path='/login' element={<Login />}/>
           <Route path='/signup' element={<Signup />}/>
+          <Route path='/wishlist' element={<Wishlist />}/>
 
 
           {/* Profile Routes */} 
