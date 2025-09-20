@@ -77,7 +77,7 @@
 .scrollButton:hover { transform:scale(1.1); box-shadow:0 6px 15px rgba(213,28,92,0.4); }
 
 /* Container background + subtle surface adjustments in dark mode */
-:global(.darkMode) .servicesContainer1 { background:#1a1a1a; border-radius:12px; padding:40px 40px 50px; }
+:global(.darkMode) .servicesContainer1 { background:#1a1a1a; border-radius:12px; }
 :global(.darkMode) .servicesSubTitle { color:#c7b4be; }
 :global(.darkMode) .servicesScroll { background:transparent; }
 

@@ -178,6 +178,7 @@ const Gigs = () => {
         getImageUrl={getImageUrl}
       />
   </div>
+
   </div>
   );
 };
