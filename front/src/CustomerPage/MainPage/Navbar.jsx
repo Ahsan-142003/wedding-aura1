@@ -284,7 +284,7 @@ export const AppNavbar = () => {
                 Parlor Services
               </Nav.Link>
               <Nav.Link onClick={() => navigate('/wedding/home')} className={`${navStyles.navCategoryLink} ${isActive('/wedding') ? navStyles.navActiveLink : ''}`}>
-                Wedding Dresses
+                Wedding Products
               </Nav.Link>
               <Nav.Link 
                 disabled 

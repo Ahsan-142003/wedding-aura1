@@ -313,8 +313,8 @@ const Home = () => {
           <div className={styles.productsGrid}>
             {items.map((item) => (
               <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
-                {/* Wishlist Button for products only */}
-                {item._type === 'product' && (
+                {/* Wishlist Button for products and services */}
+                {(item._type === 'product' || item._type === 'service') && (
                   <button
                     type="button"
                     className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
