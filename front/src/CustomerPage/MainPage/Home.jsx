@@ -111,43 +111,35 @@ const Home = () => {
   ];
 
 
-  // Fetch random-mixed categories from backend
-  const [categories, setCategories] = useState([]);
+  // Fetch categories separately for services (parlor) and products (wedding)
+  const [serviceCats, setServiceCats] = useState([]);
+  const [productCats, setProductCats] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState('');
   useEffect(() => {
     const base = 'http://localhost:5000';
     setCategoriesLoading(true);
     setCategoriesError('');
-    fetch(`${base}/api/category/categories/random-mixed`)
-      .then(r => {
-        if (!r.ok) {
-          const msg = `Categories fetch failed ${r.status} ${r.statusText}`;
-          console.error(msg);
-          setCategoriesError(msg);
-          setCategories([]);
-          setCategoriesLoading(false);
-          return null;
-        }
+    Promise.all([
+      fetch(`${base}/api/category/categories/service`).then(r => {
+        if (!r.ok) throw new Error(`Service categories fetch failed ${r.status}`);
+        return r.json();
+      }),
+      fetch(`${base}/api/category/categories/product`).then(r => {
+        if (!r.ok) throw new Error(`Product categories fetch failed ${r.status}`);
         return r.json();
       })
-      .then(data => {
-        if (data === null) return;
-        if (!Array.isArray(data)) {
-          const msg = 'Categories response is not an array';
-          console.error(msg, data);
-          setCategoriesError(msg);
-          setCategories([]);
-          setCategoriesLoading(false);
-          return;
-        }
-        setCategories(data);
+    ])
+      .then(([services, products]) => {
+        setServiceCats(Array.isArray(services) ? services : []);
+        setProductCats(Array.isArray(products) ? products : []);
         setCategoriesLoading(false);
       })
       .catch(err => {
         console.error('Categories fetch error', err);
         setCategoriesError(String(err));
-        setCategories([]);
+        setServiceCats([]);
+        setProductCats([]);
         setCategoriesLoading(false);
       });
   }, []);
@@ -283,24 +275,119 @@ const Home = () => {
       <section className={styles.categoriesSection}>
         <div className={styles.categoriesFullWidth}>
           <h2 className={styles.sectionTitle}>Categories</h2>
+
+          {/* Row 1: Parlor / Services (show 4 tiles: 1 Show All + 3 random service categories) */}
+          <Row className={styles.categoriesRow} style={{ marginBottom: 16 }}>
+            {categoriesLoading ? (
+              <div style={{ padding: 16 }}>Loading categories...</div>
+            ) : categoriesError ? (
+              <div style={{ padding: 16, color: 'crimson' }}>Error loading categories: {categoriesError}</div>
+            ) : serviceCats.length === 0 ? (
+              <div style={{ padding: 16 }}>No parlor categories available</div>
+            ) : (
+              (() => {
+                // pick up to 4 random service categories
+                const copy = [...serviceCats];
+                for (let i = copy.length - 1; i > 0; i--) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                const chosen = copy.slice(0, Math.min(4, copy.length));
+                // First tile: Show all services (navigate to parlor categories page)
+                const tiles = [
+                  { special: 'showAll', title: 'Show all Parlor Categories', to: '/parlor/categories' },
+                  ...chosen
+                ];
+                return tiles.map((category, idx) => (
+                  <Col xs={6} sm={4} md={3} lg={2} key={category._id || `parlor-${idx}`} className={styles.categoryCol}>
+                    <div
+                      className={styles.categoryCard}
+                      style={{ cursor: category.special ? 'pointer' : 'default' }}
+                      onClick={() => {
+                        if (category.special) window.location.href = category.to;
+                      }}
+                    >
+                      <div className={styles.categoryImage}>
+                        {category.special ? (
+                          <img src={getImageUrl('/uploads/categories/show-all.png')}
+                            alt={category.title} />
+                        ) : (
+                          (category.imageUrl || category.image) ? (
+                            <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
+                          ) : (
+                            // fallback placeholder when image is missing
+                            <div style={{
+                              background: '#333',
+                              color: '#fff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              height: '100%'
+                            }}>{category.name}</div>
+                          )
+                        )}
+                      </div>
+                      <h4 className={styles.categoryName}>{category.special ? category.title : category.name}</h4>
+                    </div>
+                  </Col>
+                ));
+              })()
+            )}
+          </Row>
+
+          {/* Row 2: Wedding / Products (show 4 tiles: 1 Show All + 3 random product categories) */}
           <Row className={styles.categoriesRow}>
             {categoriesLoading ? (
               <div style={{ padding: 16 }}>Loading categories...</div>
             ) : categoriesError ? (
               <div style={{ padding: 16, color: 'crimson' }}>Error loading categories: {categoriesError}</div>
-            ) : categories.length === 0 ? (
-              <div style={{ padding: 16 }}>No categories available</div>
+            ) : productCats.length === 0 ? (
+              <div style={{ padding: 16 }}>No wedding categories available</div>
             ) : (
-              categories.map(category => (
-              <Col xs={6} sm={4} md={3} lg={2} key={category._id} className={styles.categoryCol}>
-                <div className={styles.categoryCard}>
-                  <div className={styles.categoryImage}>
-                    <img src={getImageUrl(category.imageUrl)} alt={category.name} />
-                  </div>
-                  <h4 className={styles.categoryName}>{category.name}</h4>
-                </div>
-              </Col>
-              ))
+              (() => {
+                const copy = [...productCats];
+                for (let i = copy.length - 1; i > 0; i--) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                const chosen = copy.slice(0, Math.min(4, copy.length));
+                const tiles = [
+                  { special: 'showAll', title: 'Show all Wedding Categories', to: '/wedding/categories' },
+                  ...chosen
+                ];
+                return tiles.map((category, idx) => (
+                  <Col xs={6} sm={4} md={3} lg={2} key={category._id || `wedding-${idx}`} className={styles.categoryCol}>
+                    <div
+                      className={styles.categoryCard}
+                      style={{ cursor: category.special ? 'pointer' : 'default' }}
+                      onClick={() => {
+                        if (category.special) window.location.href = category.to;
+                      }}
+                    >
+                      <div className={styles.categoryImage}>
+                        {category.special ? (
+                          <img src={getImageUrl('/uploads/categories/show-all-wedding.png')}
+                            alt={category.title} />
+                        ) : (
+                          (category.imageUrl || category.image) ? (
+                            <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
+                          ) : (
+                            <div style={{
+                              background: '#333',
+                              color: '#fff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              height: '100%'
+                            }}>{category.name}</div>
+                          )
+                        )}
+                      </div>
+                      <h4 className={styles.categoryName}>{category.special ? category.title : category.name}</h4>
+                    </div>
+                  </Col>
+                ));
+              })()
             )}
           </Row>
         </div>
