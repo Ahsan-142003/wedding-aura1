@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
@@ -23,6 +23,7 @@ const ServiceDetailsPage = () => {
   const { category } = useParams();
   const [gigsData, setGigsData] = useState([]);
   const [image, setImage] = useState(defaultImage);
+  const location = useLocation();
   const [wishlist, setWishlist] = useState([]);
   const navigate = useNavigate();
 
@@ -37,18 +38,40 @@ const ServiceDetailsPage = () => {
       }
     };
 
-    const bannerMap = {
-      'Bridal Makeup': require('../assets/images/bridalMakeup.jpg'),
-      'Groom Makeup': require('../assets/images/groommakeup.jpg'),
-      'Hair Treatment': require('../assets/images/HairTreatment.jpg'),
-      'Facial': require('../assets/images/facial.jpg'),
-      'Henna': require('../assets/images/hena.jpg'),
-      'Nail Art': require('../assets/images/nailart.webp'),
-      'Manicure': require('../assets/images/menicure.jpg'),
-      'Pedicure': require('../assets/images/pedicure.jpg'),
-      'Skin Treatment': require('../assets/images/SkinTreatment.jpg'),
+    const pickBanner = async () => {
+      // 1) prefer passed image from navigation state
+      const passed = location?.state?.categoryImage;
+      if (passed) {
+        setImage(passed);
+        return;
+      }
+
+      // 2) otherwise fetch service categories from backend and look up this category's image
+      try {
+        const base = 'http://localhost:5000';
+        const res = await fetch(`${base}/api/category/categories/service`);
+        if (!res.ok) throw new Error('Failed to fetch category list');
+        const cats = await res.json();
+        const catName = decodeURIComponent(category);
+        const found = (cats || []).find(c => (c.name || c.title || '').toString() === catName.toString());
+        if (found) {
+          const imgPath = found.imageUrl || found.image || '';
+          if (imgPath) {
+            const resolved = imgPath.startsWith('http') ? imgPath : `${base}${imgPath.startsWith('/') ? '' : '/'}${imgPath}`;
+            setImage(resolved);
+            return;
+          }
+        }
+      } catch (err) {
+        // ignore and fall back
+        console.warn('Could not resolve category image from backend', err);
+      }
+
+      // 3) fallback to default
+      setImage(defaultImage);
     };
-    setImage(bannerMap[decodeURIComponent(category)] || defaultImage);
+
+    pickBanner();
     fetchServices();
   }, [category]);
 

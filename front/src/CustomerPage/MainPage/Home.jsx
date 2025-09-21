@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { useNavigate } from 'react-router-dom';
 import styles from './Home.module.css';
 
 const Home = () => {
@@ -116,6 +117,7 @@ const Home = () => {
   const [productCats, setProductCats] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState('');
+  const navigate = useNavigate();
   useEffect(() => {
     const base = 'http://localhost:5000';
     setCategoriesLoading(true);
@@ -301,9 +303,9 @@ const Home = () => {
           ) : (
             (() => {
               const tiles = [
-                { special: 'showAll', title: 'Parlor Categories', to: '/parlor/categories' },
+                { special: 'showAll', title: 'Parlor Categories', to: '/parlor/home' },
                 ...serviceCats,
-                { special: 'showAll', title: 'Parlor Categories', to: '/parlor/categories' } // duplicate at end
+                { special: 'showAll', title: 'Parlor Categories', to: '/parlor/home' } // duplicate at end
               ];
               
               return tiles.map((category, idx) => (
@@ -312,7 +314,15 @@ const Home = () => {
                     className={styles.categoryCard}
                     style={{ cursor: category.special ? 'pointer' : 'default' }}
                     onClick={() => {
-                      if (category.special) window.location.href = category.to;
+                      if (category.special) {
+                        // Use SPA navigation for the 'show all' card
+                        navigate(category.to);
+                      } else {
+                        // Navigate to ServiceDetailsPage for this category and pass the image
+                        const catName = category.name || category.title || '';
+                        const img = getImageUrl(category.imageUrl || category.image) || '';
+                        navigate(`/services/${encodeURIComponent(catName)}`, { state: { categoryImage: img } });
+                      }
                     }}
                   >
                     <div className={styles.categoryImage}>
@@ -360,9 +370,9 @@ const Home = () => {
           ) : (
             (() => {
               const tiles = [
-                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/categories' },
+                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/home' },
                 ...productCats,
-                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/categories' } // duplicate at end
+                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/home' } // duplicate at end
               ];
               
               return tiles.map((category, idx) => (
@@ -371,7 +381,14 @@ const Home = () => {
                     className={styles.categoryCard}
                     style={{ cursor: category.special ? 'pointer' : 'default' }}
                     onClick={() => {
-                      if (category.special) window.location.href = category.to;
+                      if (category.special) {
+                        navigate(category.to);
+                      } else {
+                        const catName = category.name || category.title || '';
+                        const img = getImageUrl(category.imageUrl || category.image) || '';
+                        // Navigate to ProductDetailsPage and pass image in state
+                        navigate(`/products/${encodeURIComponent(catName)}`, { state: { categoryImage: img } });
+                      }
                     }}
                   >
                     <div className={styles.categoryImage}>

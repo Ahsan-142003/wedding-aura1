@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
@@ -26,6 +26,7 @@ const ProductDetailsPage = () => {
   const [products, setProducts] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [image, setImage] = useState(defaultImage);
+  const location = useLocation();
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const quantity = 1;
@@ -42,19 +43,57 @@ const ProductDetailsPage = () => {
       }
     };
 
-    const bannerMap = {
-      'Bridal Lehengas': require('../assets/images/w1.webp'),
-      'Sarees': require('../assets/images/w2.webp'),
-      'Groom Sherwanis': require('../assets/images/w3.webp'),
-      'Bridal Jewelry': require('../assets/images/w8.png'),
-      'Footwear': require('../assets/images/w7.png'),
-      'Clutches & Bags': require('../assets/images/w2.webp'),
-      'Wedding Gifts': require('../assets/images/w1.webp'),
-      'Wedding Decor Items': require('../assets/images/w3.webp'),
-      'Wedding Cakes': require('../assets/images/w7.png'),
-      'Wedding Invitations': require('../assets/images/w8.png'),
+    const pickBanner = async () => {
+      // 1) prefer passed image from navigation state
+      const passed = location?.state?.categoryImage;
+      if (passed) {
+        setImage(passed);
+        return;
+      }
+
+      // 2) fetch product categories and try to find matching category with an image
+      try {
+        const base = 'http://localhost:5000';
+        const res = await fetch(`${base}/api/category/categories/product`);
+        if (!res.ok) throw new Error('Failed to fetch category list');
+        const cats = await res.json();
+        const catNameRaw = decodeURIComponent(category || '');
+        const catName = (catNameRaw || '').toString().trim().toLowerCase();
+        let found = null;
+        // Try exact id match if param looks like an ObjectId
+        if (!found && /^[0-9a-fA-F]{24}$/.test(catNameRaw)) {
+          found = (cats || []).find(c => c._id && c._id.toString() === catNameRaw);
+        }
+        // Try exact name (case-insensitive)
+        if (!found) {
+          found = (cats || []).find(c => (c.name || '').toString().trim().toLowerCase() === catName);
+        }
+        // Try subtitle
+        if (!found) {
+          found = (cats || []).find(c => (c.subtitle || '').toString().trim().toLowerCase() === catName);
+        }
+        // Try partial name match
+        if (!found) {
+          found = (cats || []).find(c => (c.name || '').toString().toLowerCase().includes(catName));
+        }
+        if (found) {
+          const imgPath = found.imageUrl || found.image || '';
+          if (imgPath) {
+            // Use existing helper to resolve backend-relative paths
+            const resolved = getImageUrl(imgPath.startsWith('http') ? imgPath : imgPath);
+            setImage(resolved);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not resolve category image from backend', err);
+      }
+
+      // 3) fallback to default
+      setImage(defaultImage);
     };
-    setImage(bannerMap[decodeURIComponent(category)] || defaultImage);
+
+    pickBanner();
     fetchProducts();
   }, [category]);
 
