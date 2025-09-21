@@ -160,6 +160,14 @@ const Home = () => {
     return url;
   };
 
+  const scrollSlider = (type, direction) => {
+  const slider = document.getElementById(`${type}CategoriesSlider`);
+  if (slider) {
+    const scrollAmount = 300; // Adjust this value as needed
+    slider.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+  }
+};
+
   return (
   <>
   {/* Navbar */}
@@ -216,7 +224,7 @@ const Home = () => {
             <h2 className={styles.saleTitle}>On Sale Products</h2>
             <p className={styles.saleSubtitle}>Limited time offers - Don't miss out!</p>
           </div>
-          
+
           <div className={styles.saleProductsGrid}>
             {saleProducts.map((item) => (
               <div key={item._id} className={`${styles.saleProductCard} ${styles.pulseAnimation}`}>
@@ -271,127 +279,129 @@ const Home = () => {
         </Container>
       </section>
 
-      {/* Categories Section */}
-      <section className={styles.categoriesSection}>
-        <div className={styles.categoriesFullWidth}>
-          <h2 className={styles.sectionTitle}>Categories</h2>
+  <section className={styles.categoriesSection}>
+    <Container>
+    <h2 className={styles.sectionTitle}>Categories</h2>
 
-          {/* Row 1: Parlor / Services (show 4 tiles: 1 Show All + 3 random service categories) */}
-          <Row className={styles.categoriesRow} style={{ marginBottom: 16 }}>
-            {categoriesLoading ? (
-              <div style={{ padding: 16 }}>Loading categories...</div>
-            ) : categoriesError ? (
-              <div style={{ padding: 16, color: 'crimson' }}>Error loading categories: {categoriesError}</div>
-            ) : serviceCats.length === 0 ? (
-              <div style={{ padding: 16 }}>No parlor categories available</div>
-            ) : (
-              (() => {
-                // pick up to 4 random service categories
-                const copy = [...serviceCats];
-                for (let i = copy.length - 1; i > 0; i--) {
-                  const j = Math.floor(Math.random() * (i + 1));
-                  [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-                const chosen = copy.slice(0, Math.min(4, copy.length));
-                // First tile: Show all services (navigate to parlor categories page)
-                const tiles = [
-                  { special: 'showAll', title: 'Show all Parlor Categories', to: '/parlor/categories' },
-                  ...chosen
-                ];
-                return tiles.map((category, idx) => (
-                  <Col xs={6} sm={4} md={3} lg={2} key={category._id || `parlor-${idx}`} className={styles.categoryCol}>
-                    <div
-                      className={styles.categoryCard}
-                      style={{ cursor: category.special ? 'pointer' : 'default' }}
-                      onClick={() => {
-                        if (category.special) window.location.href = category.to;
-                      }}
-                    >
-                      <div className={styles.categoryImage}>
-                        {category.special ? (
-                          <img src={getImageUrl('/uploads/categories/show-all.png')}
-                            alt={category.title} />
+    {/* Row 1: Parlor / Services */}
+    <div className={styles.categorySliderContainer}>
+      
+      <div className={styles.categorySliderWrapper}>
+        <button className={`${styles.sliderArrow} ${styles.sliderArrowPrev}`} onClick={() => scrollSlider('service', -1)}>
+          <i className="fas fa-chevron-left"></i>
+        </button>
+        
+        <div className={styles.categorySlider} id="serviceCategoriesSlider">
+          {categoriesLoading ? (
+            <div className={styles.categoryLoading}>Loading categories...</div>
+          ) : categoriesError ? (
+            <div className={styles.categoryError}>Error loading categories: {categoriesError}</div>
+          ) : serviceCats.length === 0 ? (
+            <div className={styles.categoryEmpty}>No parlor categories available</div>
+          ) : (
+            (() => {
+              const tiles = [
+                { special: 'showAll', title: 'Parlor Categories', to: '/parlor/categories' },
+                ...serviceCats,
+                { special: 'showAll', title: 'Parlor Categories', to: '/parlor/categories' } // duplicate at end
+              ];
+              
+              return tiles.map((category, idx) => (
+                <div key={category._id || `parlor-${idx}`} className={styles.categorySlideItem}>
+                  <div
+                    className={styles.categoryCard}
+                    style={{ cursor: category.special ? 'pointer' : 'default' }}
+                    onClick={() => {
+                      if (category.special) window.location.href = category.to;
+                    }}
+                  >
+                    <div className={styles.categoryImage}>
+                      {category.special ? (
+                        <img src="/parlor.jpg" alt={category.title} />
+                      ) : (
+                        (category.imageUrl || category.image) ? (
+                          <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
                         ) : (
-                          (category.imageUrl || category.image) ? (
-                            <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
-                          ) : (
-                            // fallback placeholder when image is missing
-                            <div style={{
-                              background: '#333',
-                              color: '#fff',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              height: '100%'
-                            }}>{category.name}</div>
-                          )
-                        )}
-                      </div>
-                      <h4 className={styles.categoryName}>{category.special ? category.title : category.name}</h4>
+                          <div className={styles.categoryPlaceholder}>{category.name.charAt(0)}</div>
+                        )
+                      )}
                     </div>
-                  </Col>
-                ));
-              })()
-            )}
-          </Row>
-
-          {/* Row 2: Wedding / Products (show 4 tiles: 1 Show All + 3 random product categories) */}
-          <Row className={styles.categoriesRow}>
-            {categoriesLoading ? (
-              <div style={{ padding: 16 }}>Loading categories...</div>
-            ) : categoriesError ? (
-              <div style={{ padding: 16, color: 'crimson' }}>Error loading categories: {categoriesError}</div>
-            ) : productCats.length === 0 ? (
-              <div style={{ padding: 16 }}>No wedding categories available</div>
-            ) : (
-              (() => {
-                const copy = [...productCats];
-                for (let i = copy.length - 1; i > 0; i--) {
-                  const j = Math.floor(Math.random() * (i + 1));
-                  [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-                const chosen = copy.slice(0, Math.min(4, copy.length));
-                const tiles = [
-                  { special: 'showAll', title: 'Show all Wedding Categories', to: '/wedding/categories' },
-                  ...chosen
-                ];
-                return tiles.map((category, idx) => (
-                  <Col xs={6} sm={4} md={3} lg={2} key={category._id || `wedding-${idx}`} className={styles.categoryCol}>
-                    <div
-                      className={styles.categoryCard}
-                      style={{ cursor: category.special ? 'pointer' : 'default' }}
-                      onClick={() => {
-                        if (category.special) window.location.href = category.to;
-                      }}
-                    >
-                      <div className={styles.categoryImage}>
-                        {category.special ? (
-                          <img src={getImageUrl('/uploads/categories/show-all-wedding.png')}
-                            alt={category.title} />
-                        ) : (
-                          (category.imageUrl || category.image) ? (
-                            <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
-                          ) : (
-                            <div style={{
-                              background: '#333',
-                              color: '#fff',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              height: '100%'
-                            }}>{category.name}</div>
-                          )
-                        )}
-                      </div>
-                      <h4 className={styles.categoryName}>{category.special ? category.title : category.name}</h4>
-                    </div>
-                  </Col>
-                ));
-              })()
-            )}
-          </Row>
+                    <h4 className={styles.categoryName}>
+                      {category.special ? category.title : category.name}
+                    </h4>
+                  </div>
+                </div>
+              ));
+            })()
+          )}
         </div>
-      </section>
+        
+        <button className={`${styles.sliderArrow} ${styles.sliderArrowNext}`} onClick={() => scrollSlider('service', 1)}>
+          <i className="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    {/* Row 2: Wedding / Products */}
+    <div className={styles.categorySliderContainer}>
+     
+      <div className={styles.categorySliderWrapper}>
+        <button className={`${styles.sliderArrow} ${styles.sliderArrowPrev}`} onClick={() => scrollSlider('product', -1)}>
+          <i className="fas fa-chevron-left"></i>
+        </button>
+        
+        <div className={styles.categorySlider} id="productCategoriesSlider">
+          {categoriesLoading ? (
+            <div className={styles.categoryLoading}>Loading categories...</div>
+          ) : categoriesError ? (
+            <div className={styles.categoryError}>Error loading categories: {categoriesError}</div>
+          ) : productCats.length === 0 ? (
+            <div className={styles.categoryEmpty}>No wedding categories available</div>
+          ) : (
+            (() => {
+              const tiles = [
+                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/categories' },
+                ...productCats,
+                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/categories' } // duplicate at end
+              ];
+              
+              return tiles.map((category, idx) => (
+                <div key={category._id || `wedding-${idx}`} className={styles.categorySlideItem}>
+                  <div
+                    className={styles.categoryCard}
+                    style={{ cursor: category.special ? 'pointer' : 'default' }}
+                    onClick={() => {
+                      if (category.special) window.location.href = category.to;
+                    }}
+                  >
+                    <div className={styles.categoryImage}>
+                      {category.special ? (
+                        <img src="/wedding.jpg" alt={category.title} />
+                      ) : (
+                        (category.imageUrl || category.image) ? (
+                          <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
+                        ) : (
+                          <div className={styles.categoryPlaceholder}>{category.name.charAt(0)}</div>
+                        )
+                      )}
+                    </div>
+                    <h4 className={styles.categoryName}>
+                      {category.special ? category.title : category.name}
+                    </h4>
+                  </div>
+                </div>
+              ));
+            })()
+          )}
+        </div>
+        
+        <button className={`${styles.sliderArrow} ${styles.sliderArrowNext}`} onClick={() => scrollSlider('product', 1)}>
+          <i className="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </Container>
+</section>
 
       {/* Products & Services Section */}
       <section className={styles.productsSection}>
