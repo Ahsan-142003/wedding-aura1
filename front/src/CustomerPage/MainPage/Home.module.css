@@ -645,10 +645,38 @@
 }
 
 .categoryCol {
-  flex: 0 0 20%;
-  max-width: 20%;
+  flex: 0 0 18%;
+  max-width: 18%;
+  padding: 0 8px;
+  margin-bottom: 18px;
+}
+
+/* Fixed first column (Show All) */
+.categoryFixedCol {
+  flex: 0 0 180px;
+  max-width: 180px;
+  padding: 0 8px;
+  margin-bottom: 18px;
+}
+
+/* Column that contains the horizontal scroller */
+.categoryScrollCol {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 0 10px;
   margin-bottom: 25px;
+}
+
+.scrollRow {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.scrollItem {
+  flex: 0 0 auto;
+  width: 130px; /* smaller cards in the slider */
 }
 
 .categoryCard {
@@ -659,6 +687,9 @@
   transition: all 0.3s;
   cursor: pointer;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .darkMode .categoryCard {
@@ -672,7 +703,8 @@
 }
 
 .categoryImage {
-  height: 150px;
+  width: 100%;
+  aspect-ratio: 1/1; /* make image area square */
   overflow: hidden;
 }
 
@@ -688,11 +720,11 @@
 }
 
 .categoryName {
-  padding: 15px;
+  padding: 10px;
   font-weight: 600;
   color: #333;
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .darkMode .categoryName {
@@ -1070,6 +1102,17 @@
     flex: 0 0 33.333333%;
     max-width: 33.333333%;
   }
+  /* adjust fixed/scroll columns on small screens */
+  .categoryFixedCol {
+    flex: 0 0 160px;
+    max-width: 160px;
+  }
+  .categoryScrollCol {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .scrollItem { width: 130px; }
+  .categoryCard { min-width: 130px; }
   
   .customCarousel {
     max-height: 350px;
