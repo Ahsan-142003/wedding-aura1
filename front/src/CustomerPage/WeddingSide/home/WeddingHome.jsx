@@ -119,7 +119,11 @@ export const WeddingHome = () => {
               ) : (
                 weddingCategories.map((category, index) => (
                   <div key={index} className={styles.categoryItem}>
-                    <Link to={`/products/${encodeURIComponent(category.name)}`} className={styles.categoryLink}>
+                    <Link
+                      to={`/products/${encodeURIComponent(category.name)}`}
+                      state={{ categoryImage: category.img }}
+                      className={styles.categoryLink}
+                    >
                       <div className={styles.categoryImageBox}>
                         <img 
                           src={category.img} 

@@ -119,9 +119,9 @@ router.post(
 router.get('/', async (req, res) => {
 	try {
 		const filter = req.query.vendorId ? { vendorId: req.query.vendorId } : {};
-		console.log('Fetching products with filter:', filter);
+		if (process.env.NODE_ENV !== 'production') console.log('Fetching products with filter:', filter);
 		const products = await Product.find(filter);
-		console.log('Products found:', products.length);
+		if (process.env.NODE_ENV !== 'production') console.log('Products found:', products.length);
 		res.json(products);
 	} catch (err) {
 		console.error('Error fetching products:', err);

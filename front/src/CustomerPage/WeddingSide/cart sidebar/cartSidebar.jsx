@@ -23,11 +23,27 @@ const CartSidebar = () => {
       if (response.ok) {
         const data = await response.json();
         setCartItems(Array.isArray(data) ? data : []);
+      } else if (response.status === 401) {
+        // Token missing/invalid/expired — clear and avoid noisy retries
+        try {
+          const body = await response.json();
+          console.warn('Cart fetch unauthorized:', body);
+        } catch (e) {
+          console.warn('Cart fetch unauthorized (no json body)');
+        }
+        localStorage.removeItem('token');
+        setCartItems([]);
       } else {
-        console.error('Failed to fetch cart items');
+        // Log response body to get better diagnostics
+        try {
+          const errBody = await response.json();
+          console.error('Failed to fetch cart items:', response.status, errBody);
+        } catch (e) {
+          console.error('Failed to fetch cart items, status:', response.status);
+        }
       }
     } catch (error) {
-      console.error('Error fetching cart items:', error);
+      console.error('Error fetching cart items (network):', error);
     } finally {
       setLoading(false);
     }
@@ -70,13 +86,23 @@ const CartSidebar = () => {
         },
         body: JSON.stringify({ quantity: newQuantity })
       });
-      
       if (response.ok) {
         setCartItems(prevItems => 
           prevItems.map(item => 
             item._id === itemId ? { ...item, quantity: newQuantity } : item
           )
         );
+      } else if (response.status === 401) {
+        // Invalid token while performing protected action
+        localStorage.removeItem('token');
+        navigate('/login');
+      } else {
+        try {
+          const err = await response.json();
+          console.error('Update quantity failed:', err);
+        } catch (e) {
+          console.error('Update quantity failed, status:', response.status);
+        }
       }
     } catch (error) {
       console.error('Error updating quantity:', error);
@@ -92,9 +118,18 @@ const CartSidebar = () => {
           'Authorization': `Bearer ${token}`
         }
       });
-      
       if (response.ok) {
         setCartItems(prevItems => prevItems.filter(item => item._id !== itemId));
+      } else if (response.status === 401) {
+        localStorage.removeItem('token');
+        navigate('/login');
+      } else {
+        try {
+          const err = await response.json();
+          console.error('Remove item failed:', err);
+        } catch (e) {
+          console.error('Remove item failed, status:', response.status);
+        }
       }
     } catch (error) {
       console.error('Error removing item:', error);
@@ -133,13 +168,6 @@ const CartSidebar = () => {
       )}
 
 
-{/* 
-
-
-
-
-
-*/}
 
       {/* Sidebar when open */}
       {isOpen && (
@@ -169,7 +197,7 @@ const CartSidebar = () => {
                 className={styles.bookNowBtn}
                 onClick={() => {
                   setIsOpen(false);
-                  navigate('/products');
+                  navigate('/wedding/home');
                 }}
               >
                 Continue Shopping

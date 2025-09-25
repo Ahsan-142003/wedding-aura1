@@ -26,18 +26,27 @@ const Gigs = () => {
   };
 
   React.useEffect(() => {
+    let mounted = true;
+    const controller = new AbortController();
     const fetchProducts = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/products');
+        const res = await axios.get('http://localhost:5000/api/products', { signal: controller.signal });
+        if (!mounted) return;
         setProducts(res.data || []);
       } catch (e) {
+        if (e.name === 'CanceledError' || e.name === 'AbortError') return;
         console.error('Failed to load products', e);
         setError('Failed to load products');
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     };
     fetchProducts();
+
+    return () => {
+      mounted = false;
+      controller.abort();
+    };
   }, []);
 
   const handleAddToCart = async (item) => {
