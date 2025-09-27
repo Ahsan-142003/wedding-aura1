@@ -57,7 +57,9 @@ const ServiceDetailsPage = () => {
         if (found) {
           const imgPath = found.imageUrl || found.image || '';
           if (imgPath) {
-            const resolved = imgPath.startsWith('http') ? imgPath : `${base}${imgPath.startsWith('/') ? '' : '/'}${imgPath}`;
+            const resolved = imgPath.startsWith('http')
+              ? imgPath
+              : `${base}${imgPath.startsWith('/') ? '' : '/'}${encodeURI(imgPath)}`;
             setImage(resolved);
             return;
           }
@@ -78,7 +80,11 @@ const ServiceDetailsPage = () => {
   const getImageUrl = (path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
-    return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+    // Encode spaces, single quotes, and special characters in the path
+    let cleanPath = path.startsWith('/') ? path : '/' + path;
+    cleanPath = cleanPath.replace(/'/g, '%27');
+    const encodedPath = encodeURI(cleanPath);
+    return `http://localhost:5000${encodedPath}`;
   };
 
   const handleBookClick = (gig) => {
