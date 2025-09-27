@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
-import defaultImage from '../assets/images/w7.png';
+// default image removed — return empty string when no image path
 import CartSidebar from '../cart sidebar/cartSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
@@ -36,7 +36,7 @@ const ViewProductDetails = () => {
   }, [id]);
 
   const getImageUrl = (path) => {
-    if (!path) return defaultImage;
+    if (!path) return '';
     const raw = String(path);
     if (/^https?:\/\//i.test(raw)) return raw;
     let normalized = raw.replace(/\\/g, '/').replace(/^backend\//i, '');
@@ -135,11 +135,15 @@ const ViewProductDetails = () => {
           {/* Image Gallery Column */}
           <div className={styles.imageColumn}>
             <div className={styles.mainImageContainer}>
-              <img 
-                src={getImageUrl(images[selectedImage])} 
-                alt={product.name}
-                className={styles.mainImage}
-              />
+              {getImageUrl(images[selectedImage]) ? (
+                <img 
+                  src={getImageUrl(images[selectedImage])} 
+                  alt={product.name}
+                  className={styles.mainImage}
+                />
+              ) : (
+                <div className={styles.noImagePlaceholder}></div>
+              )}
             </div>
             
             <div className={styles.thumbnailSlider}>

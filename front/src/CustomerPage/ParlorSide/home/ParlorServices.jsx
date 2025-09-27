@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import style from './ParlorServices.module.css';
+import catStyles from '../../WeddingSide/home/WeddingHome.module.css';
 
 const ParlorServices = () => {
 
@@ -71,24 +72,24 @@ const ParlorServices = () => {
             <div className={style.errorPlaceholder}>{error}</div>
           ) : serviceCards.length === 0 ? (
             <div className={style.emptyPlaceholder}>No services found</div>
-          ) : (
+            ) : (
             serviceCards.map((service, index) => (
-              <div key={index} className={style.serviceItem}>
-                <Link to={`/services/${encodeURIComponent(service.title)}`} className={style.serviceCard1}>
-                  <div className={style.cardImageContainer1}>
+              <div key={index} className={catStyles.categoryItem}>
+                <Link to={`/services/${encodeURIComponent(service.title)}`} className={catStyles.categoryLink}>
+                  <div className={catStyles.categoryImageBox}>
                     <img 
                       src={service.imageUrl} 
                       alt={service.title} 
-                      className={style.cardImage1} 
+                      className={catStyles.categoryImage} 
                       loading="lazy" 
                       onError={(e)=>{ e.currentTarget.src = 'http://localhost:5000/uploads/categories/default-placeholder.png'; e.currentTarget.onerror=null; }}
                     />
-                    <span className={style.itemsBadge}>{service.items}</span>
+                    <span className={catStyles.itemsBadge}>{service.items}</span>
                   </div>
-                  <div className={style.cardContent1}>
-                    <h3>{service.title}</h3>
-                    <h4>{service.subtitle}</h4>
-                    <div className={style.cardDivider1}></div>
+                  <div className={catStyles.categoryContent}>
+                    <h4 className={catStyles.categoryName}>{service.title}</h4>
+                    <p className={catStyles.categorySubtitle}>{service.subtitle}</p>
+                    <div className={catStyles.categoryDivider}></div>
                   </div>
                 </Link>
               </div>

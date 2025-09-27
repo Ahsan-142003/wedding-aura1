@@ -37,7 +37,7 @@
 .carouselContainer { position:relative; display:flex; align-items:center; }
 .servicesScroll { display:flex; overflow-x:auto; gap:25px; padding:20px 0; scroll-behavior:smooth; -ms-overflow-style:none; }
 .servicesScroll::-webkit-scrollbar { display:none; }
-.serviceItem { flex:0 0 300px; transition:all .3s ease; }
+.serviceItem { flex:0 0 220px; transition:all .3s ease; }
 
 .serviceCard1 { display:flex; flex-direction:column; height:100%; background:#fff; overflow:hidden; text-decoration:none; color:#333; transition:all .3s ease; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
 
@@ -45,23 +45,22 @@
   transform: translateY(-10px);
   box-shadow: 0 15px 30px rgba(213, 28, 92, 0.2);
 }
-
-.cardImageContainer1 { height:380px; overflow:hidden; position:relative; }
+.cardImageContainer1 { height:260px; overflow:hidden; position:relative; }
 
 .cardImage1 { width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
 
 .serviceCard1:hover .cardImage1 { transform:scale(1.05); }
 
-.cardContent1 { padding:20px 15px; text-align:center; }
+.cardContent1 { padding:14px 12px; text-align:center; }
 
-.cardContent1 h3 { font-size:18px; margin-bottom:5px; color:#000; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+.cardContent1 h3 { font-size:16px; margin-bottom:5px; color:#000; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
 
-.cardContent1 h4 { font-size:14px; color:#777; margin-bottom:10px; font-weight:400; letter-spacing:1px; }
+.cardContent1 h4 { font-size:13px; color:#777; margin-bottom:8px; font-weight:400; letter-spacing:1px; }
 
 .cardDivider1 { width:40px; height:2px; background:linear-gradient(to right,#D51C5C,#EE2B4C); margin:10px auto; }
 
 /* Items badge */
-.itemsBadge { position:absolute; bottom:15px; left:15px; background:rgba(0,0,0,0.7); color:#fff; padding:5px 15px; border-radius:20px; font-size:.8rem; font-weight:600; }
+.itemsBadge { position:absolute; bottom:12px; left:12px; background:rgba(0,0,0,0.7); color:#fff; padding:4px 10px; border-radius:16px; font-size:.75rem; font-weight:600; }
 
 .scrollButton { background:#fff; border:none; width:50px; height:50px; border-radius:50%; font-size:20px; color:#D51C5C; cursor:pointer; position:absolute; z-index:2; display:flex; align-items:center; justify-content:center; transition:all .3s ease; background:linear-gradient(135deg,#f7f7f7 0%,#ff899d 100%); box-shadow:0 4px 10px rgba(213,28,92,0.3); }
 
@@ -84,4 +83,4 @@
 .left { left:-25px; }
 .right { right:-25px; }
 
-@media (max-width: 768px) { .serviceItem { flex:0 0 260px; } .cardImageContainer1 { height:320px; } .servicesMainTitle { font-size:28px; letter-spacing:2px; } .servicesSubTitle { font-size:14px; letter-spacing:3px; } .scrollButton { width:40px; height:40px; font-size:16px; } .left { left:-15px; } .right { right:-15px; } }
+@media (max-width: 768px) { .serviceItem { flex:0 0 180px; } .cardImageContainer1 { height:200px; } .servicesMainTitle { font-size:28px; letter-spacing:2px; } .servicesSubTitle { font-size:14px; letter-spacing:3px; } .scrollButton { width:40px; height:40px; font-size:16px; } .left { left:-15px; } .right { right:-15px; } }

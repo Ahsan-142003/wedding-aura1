@@ -361,3 +361,54 @@
   color: #EE2B4C;
   text-decoration: underline;
 }
+
+/* --- Compact card overrides (applied to replace above defaults) --- */
+.categoryItem {
+  /* smaller, more compact cards */
+  flex: 0 0 220px;
+  transition: all 0.3s ease;
+}
+
+.categoryImageBox {
+  /* reduced image height for a more compact card */
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+}
+
+.categoryName {
+  font-size: 16px;
+  margin-bottom: 5px;
+  color: black;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.categorySubtitle {
+  font-size: 13px;
+  font-family: 'Poppins', sans-serif;
+  color: #777;
+  margin-bottom: 8px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.itemsBadge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .categoryItem { flex: 0 0 180px; }
+  .categoryImageBox { height: 200px; }
+  .categoryName { font-size: 14px; }
+  .categorySubtitle { font-size: 12px; }
+}

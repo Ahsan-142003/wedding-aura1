@@ -353,70 +353,76 @@ const Home = () => {
     </div>
 
     {/* Row 2: Wedding / Products */}
-    <div className={styles.categorySliderContainer}>
-     
-      <div className={styles.categorySliderWrapper}>
-        <button className={`${styles.sliderArrow} ${styles.sliderArrowPrev}`} onClick={() => scrollSlider('product', -1)}>
-          <i className="fas fa-chevron-left"></i>
-        </button>
-        
-        <div className={styles.categorySlider} id="productCategoriesSlider">
-          {categoriesLoading ? (
-            <div className={styles.categoryLoading}>Loading categories...</div>
-          ) : categoriesError ? (
-            <div className={styles.categoryError}>Error loading categories: {categoriesError}</div>
-          ) : productCats.length === 0 ? (
-            <div className={styles.categoryEmpty}>No wedding categories available</div>
-          ) : (
-            (() => {
-              const tiles = [
-                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/home' },
-                ...productCats,
-                { special: 'showAll', title: 'Wedding Categories', to: '/wedding/home' } // duplicate at end
-              ];
-              
-              return tiles.map((category, idx) => (
-                <div key={category._id || `wedding-${idx}`} className={styles.categorySlideItem}>
-                  <div
-                    className={styles.categoryCard}
-                    style={{ cursor: category.special ? 'pointer' : 'default' }}
-                    onClick={() => {
-                      if (category.special) {
-                        navigate(category.to);
-                      } else {
-                        const catName = category.name || category.title || '';
-                        const img = getImageUrl(category.imageUrl || category.image) || '';
-                        // Navigate to ProductDetailsPage and pass image in state
-                        navigate(`/products/${encodeURIComponent(catName)}`, { state: { categoryImage: img } });
-                      }
-                    }}
-                  >
-                    <div className={styles.categoryImage}>
-                      {category.special ? (
-                        <img src="/wedding.jpg" alt={category.title} />
-                      ) : (
-                        (category.imageUrl || category.image) ? (
-                          <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
-                        ) : (
-                          <div className={styles.categoryPlaceholder}>{category.name.charAt(0)}</div>
-                        )
-                      )}
-                    </div>
-                    <h4 className={styles.categoryName}>
-                      {category.special ? category.title : category.name}
-                    </h4>
-                  </div>
+<div className={styles.categorySliderContainer}>
+  <div className={styles.categorySliderWrapper}>
+    <button className={`${styles.sliderArrow} ${styles.sliderArrowPrev}`} onClick={() => scrollSlider('product', -1)}>
+      <i className="fas fa-chevron-left"></i>
+    </button>
+    
+    <div className={styles.categorySlider} id="productCategoriesSlider">
+      {categoriesLoading ? (
+        <div className={styles.categoryLoading}>Loading categories...</div>
+      ) : categoriesError ? (
+        <div className={styles.categoryError}>Error loading categories: {categoriesError}</div>
+      ) : productCats.length === 0 ? (
+        <div className={styles.categoryEmpty}>No wedding categories available</div>
+      ) : (
+        (() => {
+          const tiles = [
+            { special: 'showAll', title: 'Wedding Categories', to: '/wedding/home' },
+            ...productCats
+          ];
+          
+          return tiles.map((category, idx) => (
+            <div key={category._id || `wedding-${idx}`} className={styles.categorySlideItem}>
+              <div
+                className={styles.categoryCard}
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  if (category.special) {
+                    navigate(category.to);
+                  } else {
+                    const catName = category.name || category.title || '';
+                    const img = getImageUrl(category.imageUrl || category.image) || '';
+                    // Yahan properly state pass karo
+                    navigate(`/products/${encodeURIComponent(catName)}`, { 
+                      state: { 
+                        categoryImage: img,
+                        categoryName: catName
+                      } 
+                    });
+                  }
+                }}
+              >
+                <div className={styles.categoryImage}>
+                  {category.special ? (
+                    <img src="/wedding.jpg" alt={category.title} />
+                  ) : (
+                    (category.imageUrl || category.image) ? (
+                      <img src={getImageUrl(category.imageUrl || category.image)} alt={category.name} />
+                    ) : (
+                      <div className={styles.categoryPlaceholder}>{category.name.charAt(0)}</div>
+                    )
+                  )}
                 </div>
-              ));
-            })()
-          )}
-        </div>
-        
-        <button className={`${styles.sliderArrow} ${styles.sliderArrowNext}`} onClick={() => scrollSlider('product', 1)}>
-          <i className="fas fa-chevron-right"></i>
-        </button>
-      </div>
+                <h4 className={styles.categoryName}>
+                  {category.special ? category.title : category.name}
+                </h4>
+              </div>
+            </div>
+          ));
+        })()
+      )}
     </div>
+    
+    <button className={`${styles.sliderArrow} ${styles.sliderArrowNext}`} onClick={() => scrollSlider('product', 1)}>
+      <i className="fas fa-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+
+
   </Container>
 </section>
 

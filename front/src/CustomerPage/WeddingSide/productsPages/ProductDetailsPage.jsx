@@ -7,7 +7,7 @@ import axios from 'axios';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './ProductDetailsPage.module.css';
-import defaultImage from '../assets/images/w7.png';
+// default image removed — leave banner empty when no image available
 
 import CartSidebar from '../cart sidebar/cartSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
@@ -26,13 +26,14 @@ const ProductDetailsPage = () => {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
   const [wishlist, setWishlist] = useState([]);
-  const [image, setImage] = useState(defaultImage);
+  const [image, setImage] = useState('');
   const location = useLocation();
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const quantity = 1;
   const navigate = useNavigate();
+
   // helper to normalize backend-relative paths into absolute URLs
   const getImageUrl = (path) => {
     if (!path) return '';
@@ -41,8 +42,21 @@ const ProductDetailsPage = () => {
   };
 
   useEffect(() => {
-    // Fetch products for the category and determine hero image.
-    // We fetch products first so we can fall back to a product image if category image is missing.
+    // Pehle check karo ki navigation state se image mil rahi hai ya nahi
+    const passedImage = location?.state?.categoryImage;
+    const passedCategoryName = location?.state?.categoryName;
+    
+  console.log('Navigation State:', location.state);
+  console.log('Passed Image:', passedImage);
+  console.log('Passed Category Name:', passedCategoryName);
+
+    if (passedImage) {
+      // Agar navigation state se image milti hai to wahi use karo
+      setImage(getImageUrl(passedImage));
+      console.log('Using image from navigation state:', passedImage);
+    }
+
+    // Fetch products for the category
     const controller = new AbortController();
     let mounted = true;
 
@@ -51,7 +65,6 @@ const ProductDetailsPage = () => {
         const res = await fetch(`${API_BASE}/api/products/category/${encodeURIComponent(category)}`, { signal: controller.signal });
         if (!mounted) return [];
         const data = await res.json();
-        // update only when still mounted
         if (mounted) setProducts(data || []);
         return data || [];
       } catch (err) {
@@ -62,63 +75,56 @@ const ProductDetailsPage = () => {
     };
 
     const pickBanner = async (fetchedProducts) => {
-      // 1) prefer passed image from navigation state
-      const passed = location?.state?.categoryImage;
-      if (passed) {
-        setImage(getImageUrl(passed));
-        return;
-      }
+      // 1) Pehle navigation state check karo (already upar handle ho gaya)
+      // 2) Agar navigation state mein image nahi hai, tabhi fallback methods use karo
+      
+      if (!passedImage) {
+        try {
+          const base = API_BASE;
+          const endpoint = `${base}/api/category/public/product-categories-with-count`;
+          const res = await fetch(endpoint);
+          const cats = await res.json();
 
-      // 2) otherwise fetch product categories from backend and look up this category's image
-      try {
-  const base = API_BASE;
-  // Use public endpoint which returns normalized imageUrl (same as WeddingHome)
-  const endpoint = `${base}/api/category/public/product-categories-with-count`;
-  const res = await fetch(endpoint);
-  const cats = await res.json();
+          const catNameRaw = decodeURIComponent(category || '');
+          const catName = (catNameRaw || '').toString().trim();
 
-        const catNameRaw = decodeURIComponent(category || '');
-        const catName = (catNameRaw || '').toString().trim();
+          const normalize = s => (s || '').toString().replace(/[^a-z0-9]/gi, '').toLowerCase();
+          const catNorm = normalize(catName);
 
-        const normalize = s => (s || '').toString().replace(/[^a-z0-9]/gi, '').toLowerCase();
-        const catNorm = normalize(catName);
-
-        // Matching attempts: exact (case-insensitive), subtitle, normalized equality, partial include
-        let found = null;
-        found = (cats || []).find(c => (c.name || '').toString().trim().toLowerCase() === catName.toLowerCase());
-        if (!found) found = (cats || []).find(c => (c.subtitle || '').toString().trim().toLowerCase() === catName.toLowerCase());
-        if (!found) found = (cats || []).find(c => normalize(c.name) === catNorm || normalize(c.subtitle) === catNorm);
-        if (!found) found = (cats || []).find(c => (c.name || '').toString().toLowerCase().includes(catName.toLowerCase()));
-        if (found) {
-          const imgPath = found.imageUrl || found.image || '';
-          // matched category with image
-          if (imgPath) {
-            const resolved = imgPath.startsWith('http') ? imgPath : getImageUrl(imgPath);
-            setImage(resolved);
-            return;
+          let found = null;
+          found = (cats || []).find(c => (c.name || '').toString().trim().toLowerCase() === catName.toLowerCase());
+          if (!found) found = (cats || []).find(c => (c.subtitle || '').toString().trim().toLowerCase() === catName.toLowerCase());
+          if (!found) found = (cats || []).find(c => normalize(c.name) === catNorm || normalize(c.subtitle) === catNorm);
+          if (!found) found = (cats || []).find(c => (c.name || '').toString().toLowerCase().includes(catName.toLowerCase()));
+          
+          if (found) {
+            const imgPath = found.imageUrl || found.image || '';
+            if (imgPath) {
+              const resolved = imgPath.startsWith('http') ? imgPath : getImageUrl(imgPath);
+              setImage(resolved);
+              console.log('Using image from category lookup:', resolved);
+              return;
+            }
           }
-        } else {
-          // no match found, continue to fallback
-        }
-      } catch (err) {
-  console.warn('Could not resolve category image from backend');
-      }
 
-      // 3) fallback: use first product image (if fetchedProducts provided)
-      try {
-        if (fetchedProducts && fetchedProducts.length) {
-          const pimg = fetchedProducts[0].image || fetchedProducts[0].imageUrl || '';
-          if (pimg) {
-            setImage(getImageUrl(pimg));
-            return;
+          // 3) fallback: use first product image
+          if (fetchedProducts && fetchedProducts.length) {
+            const pimg = fetchedProducts[0].image || fetchedProducts[0].imageUrl || '';
+            if (pimg) {
+              setImage(getImageUrl(pimg));
+              console.log('Using image from first product:', pimg);
+              return;
+            }
           }
-        }
-      } catch (e) {
-        // ignore
-      }
 
-      // 4) fallback to default
-      setImage(defaultImage);
+          // 4) no fallback image — leave banner empty
+          setImage('');
+          console.log('No category image found, leaving banner empty');
+        } catch (err) {
+          console.warn('Could not resolve category image from backend');
+          setImage('');
+        }
+      }
     };
 
     (async () => {
@@ -130,7 +136,7 @@ const ProductDetailsPage = () => {
       mounted = false;
       controller.abort();
     };
-  }, [category]);
+  }, [category, location.state]); // location.state ko dependency mein add karo
 
   const handleQuickView = (product) => {
     if (!product?._id) return;

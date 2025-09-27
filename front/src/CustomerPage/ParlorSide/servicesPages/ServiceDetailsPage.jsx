@@ -7,7 +7,7 @@ import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icon
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './ServiceDetailsPage.module.css';
-import defaultImage from '../assets/images/bridalMakeup.jpg';
+// default image removed — leave banner empty when no image available
 
 const renderSimpleStars = (rating) => {
   const stars = [];
@@ -22,7 +22,7 @@ const renderSimpleStars = (rating) => {
 const ServiceDetailsPage = () => {
   const { category } = useParams();
   const [gigsData, setGigsData] = useState([]);
-  const [image, setImage] = useState(defaultImage);
+  const [image, setImage] = useState('');
   const location = useLocation();
   const [wishlist, setWishlist] = useState([]);
   const navigate = useNavigate();
@@ -67,8 +67,8 @@ const ServiceDetailsPage = () => {
         console.warn('Could not resolve category image from backend', err);
       }
 
-      // 3) fallback to default
-      setImage(defaultImage);
+  // 3) no fallback image — leave banner empty
+  setImage('');
     };
 
     pickBanner();
