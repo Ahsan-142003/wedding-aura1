@@ -7,6 +7,7 @@ import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icon
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './ServiceDetailsPage.module.css';
+import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 // default image removed — leave banner empty when no image available
 
 const renderSimpleStars = (rating) => {
@@ -18,6 +19,7 @@ const renderSimpleStars = (rating) => {
   }
   return stars;
 };
+
 
 const ServiceDetailsPage = () => {
   const { category } = useParams();
@@ -182,6 +184,7 @@ const ServiceDetailsPage = () => {
 
   <Footer />
       <AppointmentsSidebar />
+      <CartSidebar />
     </div>
   );
 };

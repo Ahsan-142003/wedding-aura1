@@ -5,6 +5,8 @@ import styles from './Appointment.module.css';
 import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 
+import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
+
 const Appointment = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -346,6 +348,7 @@ const handleSubmit = async (e) => {
       </div>
     
     <AppointmentsSidebar />
+    <CartSidebar />
     </>
   );
 };

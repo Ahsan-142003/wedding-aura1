@@ -5,6 +5,7 @@ import ParlorServices from './ParlorServices';
 import Gigs from './Gigs';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
+import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 
 export const ParlorHome = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -45,6 +46,7 @@ export const ParlorHome = () => {
 
   <Footer />
     <AppointmentsSidebar />
+    <CartSidebar />
     </>
   );
 };

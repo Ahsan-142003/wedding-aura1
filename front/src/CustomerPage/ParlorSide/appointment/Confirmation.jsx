@@ -2,6 +2,8 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import styles from './Confirmation.module.css';
+import AppointmentsSidebar from './AppointmentsSidebar';
+import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 
 const Confirmation = () => {
   const { state } = useLocation();
@@ -80,8 +82,12 @@ const Confirmation = () => {
           </button>
         </div>
       </div>
+      <AppointmentsSidebar />
+      <CartSidebar />
     </>
   );
 };
 
 export default Confirmation;
+
+// Sidebars mounted so users can open cart/appointments from confirmation page

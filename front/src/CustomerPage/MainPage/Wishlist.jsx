@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import styles from './Wishlist.module.css';
+import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
+import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);
@@ -50,3 +52,14 @@ const Wishlist = () => {
 };
 
 export default Wishlist;
+
+// Render sidebars globally when this page is loaded
+// (components themselves manage whether they are open)
+
+// Add sidebars so they are accessible from this page
+export const _MountSidebarsForWishlist = () => (
+  <>
+    <AppointmentsSidebar />
+    <CartSidebar />
+  </>
+);

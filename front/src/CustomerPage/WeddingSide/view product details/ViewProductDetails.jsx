@@ -8,6 +8,7 @@ import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 // default image removed — return empty string when no image path
 import CartSidebar from '../cart sidebar/cartSidebar';
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 const ViewProductDetails = () => {
@@ -126,6 +127,186 @@ const ViewProductDetails = () => {
       </div>
     );
   }
+
+  return (
+    <>
+      <Navbar />
+      <div className={styles.container}>
+        <div className={styles.productLayout}>
+          {/* Image Gallery Column */}
+          <div className={styles.imageColumn}>
+            <div className={styles.mainImageContainer}>
+              {getImageUrl(images[selectedImage]) ? (
+                <img 
+                  src={getImageUrl(images[selectedImage])} 
+                  alt={product.name}
+                  className={styles.mainImage}
+                />
+              ) : (
+                <div className={styles.noImagePlaceholder}></div>
+              )}
+            </div>
+            
+            <div className={styles.thumbnailSlider}>
+              {images.length > 4 && (
+                <button 
+                  className={styles.sliderArrowLeft}
+                  onClick={() => scrollThumbs('left')}
+                >
+                  <FiChevronLeft />
+                </button>
+              )}
+              
+              <div className={styles.thumbnailRow}>
+                {images.map((img, index) => (
+                  <div 
+                    key={index}
+                    className={`${styles.thumbnail} ${selectedImage === index ? styles.activeThumbnail : ''}`}
+                    onClick={() => setSelectedImage(index)}
+                  >
+                    <img src={getImageUrl(img)} alt={`Thumbnail ${index + 1}`} />
+                  </div>
+                ))}
+              </div>
+              
+              {images.length > 4 && (
+                <button 
+                  className={styles.sliderArrowRight}
+                  onClick={() => scrollThumbs('right')}
+                >
+                  <FiChevronRight />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Product Info Column */}
+          <div className={styles.detailsColumn}>
+            <h1 className={styles.productTitle}>{product.name}</h1>
+            
+            <div className={styles.ratingSection}>
+              <div className={styles.stars}>
+                {[...Array(5)].map((_, i) => (
+                  <FiStar key={i} className={styles.star} />
+                ))}
+              </div>
+              <span className={styles.reviewCount}>12 reviews</span>
+            </div>
+
+            <div className={styles.brandSection}>
+              <span>Brand: {product.brand || 'No Brand'}</span>
+            </div>
+
+            <div className={styles.priceSection}>
+              <div className={styles.currentPrice}>Rs. {product.price.toLocaleString()}</div>
+              {product.deliveryFee && (
+                <div className={styles.deliveryFee}>+ Rs. {product.deliveryFee} delivery fee</div>
+              )}
+            </div>
+
+            <div className={styles.description}>
+              <p>{product.description}</p>
+            </div>
+
+            <div className={styles.quantitySection}>
+              <label>Quantity:</label>
+              <div className={styles.quantityControls}>
+                <button 
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  disabled={quantity <= 1}
+                >
+                  -
+                </button>
+                <span>{quantity}</span>
+                <button 
+                  onClick={() => setQuantity(quantity + 1)}
+                  disabled={quantity >= product.stock}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.actionButtons}>
+              <motion.button 
+                className={styles.addToCartButton}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleAddToCart}
+              >
+                <FiShoppingCart /> Add to Cart
+              </motion.button>
+              
+              <motion.button 
+                className={styles.buyNowButton}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                Buy Now
+              </motion.button>
+
+              <button 
+                className={`${styles.wishlistButton} ${isWishlisted ? styles.wishlistActive : ''}`}
+                onClick={toggleWishlist}
+                aria-pressed={isWishlisted}
+              >
+                <FiHeart className={isWishlisted ? styles.wishlisted : ''} />
+              </button>
+            </div>
+          </div>
+
+          {/* Delivery Info Column */}
+          <div className={styles.deliveryColumn}>
+            <div className={styles.deliveryCard}>
+              <h3>Delivery Information</h3>
+              
+              <div className={styles.deliveryAddress}>
+                <span>Deliver to {product.location}</span>
+                <button className={styles.changeButton}>Change</button>
+              </div>
+              
+              <div className={styles.deliveryOption}>
+                <span>Standard Delivery</span>
+                <span>Estimated by {new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString()}</span>
+                <span>Rs. {product.deliveryFee || 150}</span>
+              </div>
+
+              <div className={styles.freeShipping}>
+                Free shipping on orders over Rs. 2000
+              </div>
+
+              <div className={styles.codBadge}>
+                Cash on Delivery Available
+              </div>
+            </div>
+
+            <div className={styles.returnCard}>
+              <h3>Return Policy</h3>
+              <p>14 days easy return policy</p>
+              <p>Warranty: {product.warranty || 'Not specified'}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Cart Popup Modal */}
+      <PopUpAddToCart
+        isOpen={showCartPopup}
+        onClose={() => setShowCartPopup(false)}
+        product={product}
+        quantity={quantity}
+        onViewCart={handleViewCart}
+        onCheckout={handleCheckout}
+        onContinueShopping={handleContinueShopping}
+        getImageUrl={getImageUrl}
+      />
+
+      {/* Fixed cart sidebar trigger/panel on right center */}
+  <AppointmentsSidebar />
+  <CartSidebar />
+      <Footer />
+    </>
+  );
 
   return (
     <>

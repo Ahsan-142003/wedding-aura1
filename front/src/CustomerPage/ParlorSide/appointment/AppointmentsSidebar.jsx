@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FiCalendar } from 'react-icons/fi';
 // import AppointmentServiceModal from './AppointmentServiceModal';
 import styles from './AppointmentsSidebar.module.css';
 
@@ -11,28 +12,38 @@ const AppointmentsSidebar = () => {
   // const [modalService, setModalService] = useState(null);
   // const [modalError, setModalError] = useState('');
 
-  useEffect(() => {
-    const fetchBookings = async () => {
-      const userData = localStorage.getItem('user');
-      if (!userData) return;
-      
-      try {
-        setLoading(true);
-        const user = JSON.parse(userData);
-        const response = await fetch(`http://localhost:5000/api/bookings/user/${user.email}`);
-        const data = await response.json();
-        setBookings(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error('Error fetching bookings:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (isOpen) {
-      fetchBookings();
+  // Fetch bookings (used to show count even when panel is closed)
+  const fetchBookings = async () => {
+    const userData = localStorage.getItem('user');
+    if (!userData) {
+      setBookings([]);
+      return;
     }
+    try {
+      setLoading(true);
+      const user = JSON.parse(userData);
+      const response = await fetch(`http://localhost:5000/api/bookings/user/${user.email}`);
+      const data = await response.json();
+      setBookings(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch when panel opens
+  useEffect(() => {
+    if (isOpen) fetchBookings();
   }, [isOpen]);
+
+  // Initial fetch to populate the count and listen for updates
+  useEffect(() => {
+    fetchBookings();
+    const handler = () => fetchBookings();
+    window.addEventListener('bookings:updated', handler);
+    return () => window.removeEventListener('bookings:updated', handler);
+  }, []);
 
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
@@ -51,9 +62,15 @@ const AppointmentsSidebar = () => {
     <>
       {/* Vertical tab when closed */}
       {!isOpen && (
-        <div className={styles.panelTrigger} onClick={toggleSidebar}>
-          Appointments
-        </div>
+        <button
+          type="button"
+          className={styles.panelTrigger}
+          onClick={toggleSidebar}
+          aria-label={`Open appointments, ${bookings.length} appointment${bookings.length === 1 ? '' : 's'}`}
+        >
+          <FiCalendar className={styles.panelIcon} />
+          <span className={styles.panelText}>Appointments ({bookings.length})</span>
+        </button>
       )}
 
       {/* Sidebar when open */}

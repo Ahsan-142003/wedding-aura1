@@ -3,6 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
+import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
+import axios from 'axios';
+import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
 import { useNavigate } from 'react-router-dom';
 import styles from './Home.module.css';
 
@@ -118,6 +122,9 @@ const Home = () => {
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState('');
   const navigate = useNavigate();
+  const [showCartPopup, setShowCartPopup] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cartQuantity] = useState(1);
   useEffect(() => {
     const base = 'http://localhost:5000';
     setCategoriesLoading(true);
@@ -457,6 +464,21 @@ const Home = () => {
                     <Button
                       variant="light"
                       className={styles.quickViewBtn}
+                      onClick={() => {
+                        // Quick view: products -> product details, services -> service details
+                        if (item._type === 'product') {
+                          navigate(`/wedding/view-product/${item._id}`);
+                        } else {
+                          // send to service details (category-based) or appointment if ID exists
+                          if (item._id) {
+                            // some service cards link directly to appointment page
+                            navigate(`/appointment/${item._id}`, { state: { gig: item } });
+                          } else {
+                            const cat = encodeURIComponent(item.category || item.name || 'service');
+                            navigate(`/services/${cat}`);
+                          }
+                        }
+                      }}
                     >
                       <i className="fas fa-eye"></i> Quick View
                     </Button>
@@ -508,6 +530,32 @@ const Home = () => {
                       <Button
                         variant="primary"
                         className={styles.addToCartBtn}
+                        onClick={async () => {
+                          // Add product to cart and show popup
+                          try {
+                            const token = localStorage.getItem('token');
+                            if (!token) {
+                              window.location.href = '/login';
+                              return;
+                            }
+                            const API_BASE = 'http://localhost:5000';
+                            await axios.post(
+                              `${API_BASE}/api/cart/add`,
+                              { productId: item._id, quantity: cartQuantity },
+                              { headers: { Authorization: `Bearer ${token}` } }
+                            );
+                            // Refresh cart and open it
+                            window.dispatchEvent(new Event('cart:updated'));
+                            window.dispatchEvent(new Event('cart:open'));
+                            setSelectedProduct(item);
+                            setShowCartPopup(true);
+                            setTimeout(() => setShowCartPopup(false), 5000);
+                          } catch (err) {
+                            const msg = err?.response?.data?.error || err.message;
+                            alert(`Add to cart failed: ${msg}`);
+                            console.error('Add to cart failed:', err?.response?.data || err.message);
+                          }
+                        }}
                       >
                         <i className="fas fa-shopping-cart"></i> Add to Cart
                       </Button>
@@ -515,6 +563,7 @@ const Home = () => {
                       <Button
                         variant="success"
                         className={styles.addToCartBtn}
+                        onClick={() => navigate(`/appointment/${item._id}`, { state: { gig: item } })}
                       >
                         <i className="fas fa-calendar-check"></i> Book Appointment
                       </Button>
@@ -526,10 +575,28 @@ const Home = () => {
           </div>
         </Container>
       </section>
+      {/* Cart add popup (used when adding products from home) */}
+      <PopUpAddToCart
+        isOpen={showCartPopup}
+        onClose={() => setShowCartPopup(false)}
+        product={selectedProduct || {}}
+        quantity={cartQuantity}
+        onViewCart={() => {
+          window.dispatchEvent(new Event('cart:open'));
+          setShowCartPopup(false);
+        }}
+        onCheckout={() => { window.location.href = '/checkout'; }}
+        onContinueShopping={() => setShowCartPopup(false)}
+        getImageUrl={(u) => getImageUrl(u)}
+      />
       <br />
-<br />
-  {/* Footer */}
-  <Footer />
+    <br />
+      {/* Sidebars (cart & appointments) */}
+      <AppointmentsSidebar />
+      <CartSidebar />
+
+      {/* Footer */}
+      <Footer />
     </div>
     </>
   );

@@ -5,8 +5,10 @@ import { Link } from 'react-router-dom';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './WeddingHome.module.css';
+import parlorStyles from '../../ParlorSide/home/ParlorHome.module.css';
 import Gigs from './Gigs';
 import CartSidebar from '../cart sidebar/cartSidebar';
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 
 
 export const WeddingHome = () => {
@@ -76,15 +78,15 @@ export const WeddingHome = () => {
     <div className={styles.royalWeddingMart}>
   <Navbar />
       
-      {/* Main Banner */}
-      <section className={styles.grandBanner}>
+      {/* Main Banner - use Parlor hero styles for font/height/CTA while keeping wedding background */}
+      <section className={`${parlorStyles['hero-main']} ${styles.grandBanner}`}>
         <div className={styles.bannerOverlay}>
           <Container>
             <div className={styles.bannerContent}>
-              <h2 className={styles.bannerHeading}>Elevate Your Wedding Style</h2>
+              <h1 className={styles.bannerHeading}>Elevate Your Wedding Style</h1>
               <p className={styles.bannerText}>Exclusive collections for the modern bride and groom</p>
               <div className={styles.bannerButtons}>
-                <Button className={styles.mainActionButton}>Shop Bridal</Button>
+                <Button className={`${parlorStyles['cta-button']} ${styles.mainActionButton}`}>Shop Bridal</Button>
                 <Button className={styles.secondaryActionButton}>Shop Groom</Button>
               </div>
             </div>
@@ -175,6 +177,7 @@ export const WeddingHome = () => {
             <br />
   <Footer />
   {/* Fixed cart sidebar trigger/panel on right center, like Parlor home */}
+  <AppointmentsSidebar />
   <CartSidebar />
     </div>
   );

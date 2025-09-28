@@ -10,6 +10,7 @@ import styles from './ProductDetailsPage.module.css';
 // default image removed — leave banner empty when no image available
 
 import CartSidebar from '../cart sidebar/cartSidebar';
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 const renderSimpleStars = (rating) => {
@@ -248,7 +249,8 @@ const ProductDetailsPage = () => {
       </section>
 
       <Footer />
-      <CartSidebar />
+  <AppointmentsSidebar />
+  <CartSidebar />
       <PopUpAddToCart
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}
