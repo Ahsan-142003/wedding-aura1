@@ -69,7 +69,6 @@ import AdminRevenue from './Admin/dashboard/revenue/AdminRevenue';
 import AddCategory from './Admin/dashboard/add category/AddCategory';
 
 import AdminLogin from './Admin/adminAuthentication/AdminLogin';
-import AdminSignup from './Admin/adminAuthentication/AdminSignup';
 
 // import RevenueReport from './Admin/RevenueReport';
 // abc
@@ -176,7 +175,7 @@ function App() {
 
         {/* Admin auth routes */}
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/signup" element={<AdminSignup />} />
+        
 
         </Routes>
     </div>

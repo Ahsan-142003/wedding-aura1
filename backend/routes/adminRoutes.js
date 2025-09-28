@@ -1,9 +1,24 @@
 const express = require('express');
+const router = express.Router();
+const Admin = require('../models/Admin');
 const Vendor = require('../models/Vendor');
 const VendorDetails = require('../models/VendorDetails');
 // Category endpoints moved to routes/categoryRoutes.js
 const dayjs = require('dayjs');
-const router = express.Router();
+
+// Admin login route
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+  try {
+    const admin = await Admin.findOne({ email });
+    if (!admin || admin.password !== password) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    res.json({ message: 'Login successful', admin: { email: admin.email } });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
 // Reject vendor (set isRejected in both Vendor and VendorDetails, and isApproved false)
 router.put('/reject/:id', async (req, res) => {

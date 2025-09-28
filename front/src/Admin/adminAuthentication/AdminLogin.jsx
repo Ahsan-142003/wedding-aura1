@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styles from './AdminLogin.module.css'; // Make sure to create this CSS file
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
@@ -8,12 +9,12 @@ const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    // Replace with your backend API
     try {
       const res = await fetch('http://localhost:5000/api/admin/login', {
         method: 'POST',
@@ -23,9 +24,7 @@ const AdminLogin = () => {
       const data = await res.json();
       setLoading(false);
       if (res.status === 200) {
-        // Save token, redirect, etc.
-        alert('Login successful!');
-        // window.location.href = '/admin/dashboard';
+        navigate('/admin/dashboard');
       } else {
         setError(data.message || 'Invalid credentials');
       }
