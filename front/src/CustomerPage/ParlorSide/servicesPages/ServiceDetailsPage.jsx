@@ -80,10 +80,8 @@ const ServiceDetailsPage = () => {
   const getImageUrl = (path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
-    // Encode spaces, single quotes, and special characters in the path
-    let cleanPath = path.startsWith('/') ? path : '/' + path;
-    cleanPath = cleanPath.replace(/'/g, '%27');
-    const encodedPath = encodeURI(cleanPath);
+    // Encode spaces and special characters in the path
+    const encodedPath = encodeURI(path.startsWith('/') ? path : '/' + path);
     return `http://localhost:5000${encodedPath}`;
   };
 
