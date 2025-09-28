@@ -8,6 +8,17 @@ import Sidebar from '../sidebar/Sidebar';
 
 const AddProducts = ({ onProductAdded = () => {} }) => {
   const navigate = useNavigate();
+  useEffect(() => {
+    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+    if (!vendorInfo) {
+      navigate('/vendor/login', { replace: true });
+      return;
+    }
+    if (vendorInfo.role !== 'Wedding Shop') {
+      navigate('/parlor/dashboard', { replace: true });
+      return;
+    }
+  }, [navigate]);
   // Dynamic categories fetched from admin product categories
   const [categories, setCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
