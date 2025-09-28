@@ -13,6 +13,10 @@ const WeddingDashboard = () => {
       navigate('/vendor/login', { replace: true });
       return;
     }
+    if (vendorInfo.role !== 'Wedding Shop') {
+      navigate('/parlor/dashboard', { replace: true });
+      return;
+    }
     setVendor(vendorInfo);
   }, [navigate]);
 

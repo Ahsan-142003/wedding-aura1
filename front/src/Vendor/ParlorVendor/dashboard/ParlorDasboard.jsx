@@ -28,10 +28,14 @@ const ParlorDashboard = () => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
       if (!vendorInfo) {
         navigate('/vendor/login', { replace: true });
-      return;
-    }
-    setVendor(vendorInfo || {});
-    const vendorId = vendorInfo?._id;
+        return;
+      }
+      if (vendorInfo.role !== 'Parlor') {
+        navigate('/wedding/dashboard', { replace: true });
+        return;
+      }
+      setVendor(vendorInfo || {});
+      const vendorId = vendorInfo?._id;
 
     // Fetch only this vendor's services
     fetch(`http://localhost:5000/api/services?vendorId=${vendorId}`)
