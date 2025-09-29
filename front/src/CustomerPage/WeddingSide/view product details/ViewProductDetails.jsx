@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FaEye, FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
+import prodStyle from '../home/Gigs.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 // default image removed — return empty string when no image path
@@ -20,7 +22,9 @@ const ViewProductDetails = () => {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [thumbOffset, setThumbOffset] = useState(0);
   const [showCartPopup, setShowCartPopup] = useState(false);
+  const [relatedProducts, setRelatedProducts] = useState([]);
   const isLoggedIn = Boolean(localStorage.getItem('token'));
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -35,6 +39,46 @@ const ViewProductDetails = () => {
     };
     fetchProduct();
   }, [id]);
+
+  // Fetch related products once main product is loaded
+  useEffect(() => {
+    if (!product) return;
+    let mounted = true;
+    const controller = new AbortController();
+    const fetchRelated = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/api/products', { signal: controller.signal });
+        const data = await res.json();
+        if (!mounted) return;
+        let related = (Array.isArray(data) ? data : [])
+          .filter(p => p.category === product.category && p._id !== product._id)
+          .map(p => {
+            if (p.image) p.image = getImageUrl(p.image);
+            if (p.gallery && Array.isArray(p.gallery)) p.gallery = p.gallery.map(img => getImageUrl(img));
+            return p;
+          });
+
+        // Shuffle results (Fisher-Yates)
+        for (let i = related.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [related[i], related[j]] = [related[j], related[i]];
+        }
+
+        setRelatedProducts(related);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('Failed to fetch related products:', err);
+      }
+    };
+
+    fetchRelated();
+    return () => { mounted = false; controller.abort(); };
+  }, [product]);
+
+  const handleQuickView = (item) => {
+    if (!item?._id) return;
+    navigate(`/wedding/view-product/${item._id}`);
+  };
 
   const getImageUrl = (path) => {
     if (!path) return '';
@@ -51,24 +95,43 @@ const ViewProductDetails = () => {
     return [...cover, ...gallery];
   }, [product]);
 
-  const handleAddToCart = async () => {
+  // Accept optional productId to allow adding related products to cart
+  // Defensive: if called as an event handler (onClick={handleAddToCart}) the first
+  // argument will be the click event (or DOM node) which isn't serializable.
+  const handleAddToCart = async (productId = id, qty = quantity) => {
     try {
+      // detect event/DOM objects and replace with defaults
+      const looksLikeEvent = (obj) => {
+        if (!obj || typeof obj !== 'object') return false;
+        if (typeof obj.preventDefault === 'function') return true; // synthetic/native event
+        if (obj.nativeEvent) return true; // React synthetic event has nativeEvent
+        if (obj.currentTarget || obj.target) return true; // DOM event / element
+        return false;
+      };
+
+      if (looksLikeEvent(productId)) {
+        // called as plain handler: use defaults
+        productId = id;
+        qty = quantity;
+      }
+
       const token = localStorage.getItem('token');
       if (!token) {
         window.location.href = '/login';
         return;
       }
+
       const res = await axios.post(
         'http://localhost:5000/api/cart/add',
-        { productId: id, quantity },
+        { productId: productId, quantity: qty },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('Cart response:', res.data);
       window.dispatchEvent(new Event('cart:updated'));
-      
+
       // Show the cart popup
       setShowCartPopup(true);
-      
+
       // Hide the popup after 5 seconds
       setTimeout(() => {
         setShowCartPopup(false);
@@ -131,7 +194,7 @@ const ViewProductDetails = () => {
   return (
     <>
       <Navbar />
-      <div className={styles.container}>
+  <div className={`${styles.container} ${styles.appointmentTheme}`}>
         <div className={styles.productLayout}>
           {/* Image Gallery Column */}
           <div className={styles.imageColumn}>
@@ -182,7 +245,7 @@ const ViewProductDetails = () => {
 
           {/* Product Info Column */}
           <div className={styles.detailsColumn}>
-            <h1 className={styles.productTitle}>{product.name}</h1>
+            <h1 className={styles.productTitle} style={{ textAlign: 'left', marginBottom: '1rem' }}>{product.name}</h1>
             
             <div className={styles.ratingSection}>
               <div className={styles.stars}>
@@ -288,6 +351,72 @@ const ViewProductDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* Related products (same category) */}
+      {relatedProducts && relatedProducts.length > 0 && (
+        <div className="container" style={{ paddingTop: 30, paddingBottom: 30 }}>
+          <div className={styles.apptHeader}>
+            <h2 className={styles.apptSectionTitle}>More in {product?.category}</h2>
+          </div>
+          <div className={prodStyle.productsGrid}>
+            {relatedProducts.map((item) => (
+              <div key={item._id} className={`${prodStyle.productCard} ${prodStyle.hoverEffect}`}>
+                <button
+                  type="button"
+                  className={`${prodStyle.wishlistBtn}`}
+                  onClick={() => {
+                    // placeholder wishlist toggling for related items
+                    window.alert('Wishlist toggled (implement persistent wishlist if needed)');
+                  }}
+                >
+                  <FiHeart />
+                </button>
+
+                <div className={prodStyle.productImageWrapper}>
+                  <img
+                    src={item.image || 'https://via.placeholder.com/400x300?text=No+Image'}
+                    alt={item.name}
+                    className={prodStyle.productImage}
+                    loading="lazy"
+                    onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/400x300?text=Image+Not+Available'; }}
+                  />
+                  <div className={prodStyle.quickViewOverlay}>
+                    <button className={prodStyle.quickViewBtn} onClick={() => handleQuickView(item)}>
+                      <FaEye /> Quick View
+                    </button>
+                  </div>
+                </div>
+
+                <div className={prodStyle.productInfo}>
+                  <h4 className={prodStyle.productTitle}>{item.name}</h4>
+                  <div className={prodStyle.priceWrapper}>
+                    <div className={prodStyle.priceRow}>
+                      <span className={prodStyle.currentPrice}>Rs.{Math.round((Number(item.price) || 0) * 0.8)}</span>
+                      <span className={prodStyle.originalPrice}>Rs.{Number(item.price) || 0}</span>
+                    </div>
+                    <span className={prodStyle.discountBadge}>20% OFF</span>
+                  </div>
+                  <div className={prodStyle.ratingWrapper}>
+                    <span className={prodStyle.locationInline}><FaMapMarkerAlt className={prodStyle.locationIcon} /> {item.location || '—'}</span>
+                    <span className={prodStyle.inlineDivider}></span>
+                    <div className={prodStyle.starRating}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span key={i} className={i < (item.rating ? Math.floor(item.rating) : 4) ? prodStyle.filledStar : prodStyle.emptyStar}>★</span>
+                      ))}
+                    </div>
+                    <span className={prodStyle.reviewCount}>(120)</span>
+                  </div>
+                  <div className={prodStyle.cartBtnContainer}>
+                    <button className={prodStyle.addToCartBtn} onClick={() => handleAddToCart(item._id, 1)}>
+                      <FiShoppingCart style={{ marginRight: 6 }} /> Add to Cart
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Cart Popup Modal */}
       <PopUpAddToCart

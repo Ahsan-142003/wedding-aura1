@@ -3,6 +3,8 @@ import AppointmentsSidebar from './AppointmentsSidebar';
 import { useParams, useNavigate } from 'react-router-dom';
 import styles from './Appointment.module.css';
 import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { FaCalendarAlt, FaMapMarkerAlt, FaEye } from 'react-icons/fa';
+import gigStyle from '../home/Gigs.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
@@ -52,6 +54,20 @@ const Appointment = () => {
     return days[date.getDay()];
   };
 
+  // Small star renderer (same simplified approach as Gigs.jsx)
+  const renderSimpleStars = (ratingVal) => {
+    const starsArr = [];
+    const filled = Math.floor(ratingVal || 4);
+    for (let i = 1; i <= 5; i++) {
+      starsArr.push(
+        <span key={i} className={i <= filled ? gigStyle.filledStar : gigStyle.emptyStar}>★</span>
+      );
+    }
+    return starsArr;
+  };
+
+  const [relatedServices, setRelatedServices] = useState([]);
+
   useEffect(() => {
     const fetchService = async () => {
       try {
@@ -71,6 +87,36 @@ const Appointment = () => {
 
     fetchService();
   }, [id]);
+
+  // Fetch related services (same category) once main service is loaded
+  useEffect(() => {
+    if (!service) return;
+    const fetchRelated = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/api/services');
+        const data = await res.json();
+        let related = (Array.isArray(data) ? data : [])
+          .filter(s => s.category === service.category && s._id !== service._id)
+          .map(s => {
+            if (s.image) s.image = getImageUrl(s.image);
+            if (s.gallery && Array.isArray(s.gallery)) s.gallery = s.gallery.map(img => getImageUrl(img));
+            return s;
+          });
+
+        // Shuffle related services so cards appear in random order (Fisher-Yates)
+        for (let i = related.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [related[i], related[j]] = [related[j], related[i]];
+        }
+
+        setRelatedServices(related);
+      } catch (err) {
+        console.error('Failed to fetch related services:', err);
+      }
+    };
+
+    fetchRelated();
+  }, [service]);
 
   // Update available slots when date changes
   useEffect(() => {
@@ -347,6 +393,68 @@ const handleSubmit = async (e) => {
         </div>
       </div>
     
+      {/* Related services (same category) */}
+      {relatedServices && relatedServices.length > 0 && (
+        <section className={gigStyle.gigsSection} style={{ paddingTop: 30, paddingBottom: 40 }}>
+          <div className={gigStyle.container}>
+            <h2 className={gigStyle.gigsMainTitle}>More in {service?.category}</h2>
+            <div className={gigStyle.productsGrid}>
+              {relatedServices.map((gig) => (
+                <div key={gig._id} className={gigStyle.productCard + ' ' + gigStyle.hoverEffect}>
+                  <div className={gigStyle.productImageWrapper}>
+                    <img
+                      src={gig.image || 'https://via.placeholder.com/400x300?text=No+Image'}
+                      alt={gig.name}
+                      className={gigStyle.productImage}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://via.placeholder.com/400x300?text=Image+Not+Available';
+                      }}
+                    />
+                    <div className={gigStyle.quickViewOverlay}>
+                      <button
+                        type="button"
+                        className={gigStyle.quickViewBtn}
+                        onClick={() => navigate(`/appointment/${gig._id}`)}
+                      >
+                        <FaEye /> Quick View
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={gigStyle.productInfo}>
+                    <h4 className={gigStyle.productTitle}>{gig.name}</h4>
+                    <div className={gigStyle.priceWrapper}>
+                      <span className={gigStyle.currentPrice}>Rs.{gig.price ?? 'N/A'}</span>
+                    </div>
+                    <div className={gigStyle.ratingWrapper}>
+                      {gig.location && (
+                        <>
+                          <span className={gigStyle.locationInline}>
+                            <FaMapMarkerAlt className={gigStyle.locationIcon} /> {gig.location}
+                          </span>
+                          <span className={gigStyle.inlineDivider}></span>
+                        </>
+                      )}
+                      <div className={gigStyle.starRating}>{renderSimpleStars(gig.rating)}</div>
+                    </div>
+                    <div className={gigStyle.cartBtnContainer}>
+                      <button
+                        type="button"
+                        className={gigStyle.addToCartBtn}
+                        onClick={() => navigate(`/appointment/${gig._id}`)}
+                      >
+                        <FaCalendarAlt style={{ marginRight: 6 }} /> Book Appointment
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
     <AppointmentsSidebar />
     <CartSidebar />
     </>
