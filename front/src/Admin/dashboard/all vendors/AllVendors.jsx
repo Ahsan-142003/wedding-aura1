@@ -54,6 +54,11 @@ const AllVendors = () => {
   };
 
   const handleApprove = async (vendorId) => {
+    const details = vendorDetailsMap[vendorId];
+    if (!details || !details.isSubmitted) {
+      alert('Vendor has not submitted for approval.');
+      return;
+    }
     try {
       await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
       fetchVendors();
@@ -63,6 +68,11 @@ const AllVendors = () => {
   };
 
   const handleReject = async (vendorId) => {
+    const details = vendorDetailsMap[vendorId];
+    if (!details || !details.isSubmitted) {
+      alert('Vendor has not submitted for approval.');
+      return;
+    }
     try {
       await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`);
       fetchVendors();
@@ -265,12 +275,34 @@ const AllVendors = () => {
         </div>
       )}
                       <div className={styles.dropdownWrapper}>
-                        <button className={styles.dropdownButton}>
+                        <button
+                          className={styles.dropdownButton}
+                          disabled={!vendorDetailsMap[vendor._id]?.isSubmitted}
+                          title={!vendorDetailsMap[vendor._id]?.isSubmitted ? 'Vendor has not submitted for approval' : ''}
+                        >
                           <span className={styles.buttonIcon}>⋮</span> Actions
                         </button>
                         <div className={styles.dropdownMenu}>
-                          <button className={styles.dropdownItem} onClick={() => handleApprove(vendor._id)}>Approve</button>
-                          <button className={styles.dropdownItem} onClick={() => handleReject(vendor._id)}>Reject</button>
+                          <button
+                            className={styles.dropdownItem}
+                            onClick={() => {
+                              if (!vendorDetailsMap[vendor._id]?.isSubmitted) {
+                                alert('Vendor has not submitted all details for approval. Approve/Reject is not allowed.');
+                                return;
+                              }
+                              handleApprove(vendor._id);
+                            }}
+                          >Approve</button>
+                          <button
+                            className={styles.dropdownItem}
+                            onClick={() => {
+                              if (!vendorDetailsMap[vendor._id]?.isSubmitted) {
+                                alert('Vendor has not submitted all details for approval. Approve/Reject is not allowed.');
+                                return;
+                              }
+                              handleReject(vendor._id);
+                            }}
+                          >Reject</button>
                         </div>
                       </div>
                     </div>

@@ -23,6 +23,13 @@ router.post('/login', async (req, res) => {
 // Reject vendor (set isRejected in both Vendor and VendorDetails, and isApproved false)
 router.put('/reject/:id', async (req, res) => {
   try {
+    // Ensure vendor has submitted details before rejecting
+    const vendorObj = await Vendor.findById(req.params.id);
+    if (!vendorObj) return res.status(404).json({ message: 'Vendor not found' });
+    const details = await VendorDetails.findOne({ email: vendorObj.email });
+    if (!details || !details.isSubmitted) {
+      return res.status(400).json({ message: 'Vendor has not submitted details for approval.' });
+    }
     // Reject in Vendor
     const vendor = await Vendor.findByIdAndUpdate(req.params.id, { isRejected: true, isApproved: false }, { new: true });
     // Reject in VendorDetails (by email)
@@ -51,6 +58,13 @@ router.get('/vendors', async (req, res) => {
 // Approve vendor (set isApproved in both Vendor and VendorDetails)
 router.put('/approve/:id', async (req, res) => {
   try {
+    // Ensure vendor has submitted details before approving
+    const vendorObj = await Vendor.findById(req.params.id);
+    if (!vendorObj) return res.status(404).json({ message: 'Vendor not found' });
+    const details = await VendorDetails.findOne({ email: vendorObj.email });
+    if (!details || !details.isSubmitted) {
+      return res.status(400).json({ message: 'Vendor has not submitted details for approval.' });
+    }
     // Approve in Vendor (set isRejected to false)
     const vendor = await Vendor.findByIdAndUpdate(
       req.params.id,

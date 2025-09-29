@@ -20,16 +20,16 @@ const VendorRequests = () => {
       setIsLoading(true);
       const response = await axios.get('http://localhost:5000/api/admin/vendors');
       setVendors(response.data);
-      // Fetch profile images for each vendor
+      // Fetch full VendorDetails for each vendor so we can check isSubmitted and show images
       const detailsMap = {};
       await Promise.all(response.data.map(async (vendor) => {
         try {
           const detailsRes = await axios.get(`http://localhost:5000/api/vendor/details/${vendor.email}`);
-          if (detailsRes.data && detailsRes.data.imageUrls) {
-            detailsMap[vendor.email] = detailsRes.data.imageUrls.profilePicture;
+          if (detailsRes.data) {
+            detailsMap[vendor.email] = detailsRes.data; // store full details object
           }
         } catch (err) {
-          // No details or image for this vendor
+          // No details for this vendor
         }
       }));
       setVendorDetailsMap(detailsMap);
@@ -40,20 +40,34 @@ const VendorRequests = () => {
     }
   };
 
-  const handleApprove = async (vendorId) => {
+  const handleApprove = async (vendorId, vendorEmail) => {
+    const details = vendorDetailsMap[vendorEmail];
+    if (!details || !details.isSubmitted) {
+      alert('Vendor has not submitted all details for approval. Approve/Reject is not allowed.');
+      return;
+    }
     try {
       await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
       fetchVendors();
     } catch (error) {
+      const msg = error?.response?.data?.message || 'Error approving vendor';
+      alert(msg);
       console.error('Error approving vendor:', error);
     }
   };
 
-  const handleReject = async (vendorId) => {
+  const handleReject = async (vendorId, vendorEmail) => {
+    const details = vendorDetailsMap[vendorEmail];
+    if (!details || !details.isSubmitted) {
+      alert('Vendor has not submitted all details for approval. Approve/Reject is not allowed.');
+      return;
+    }
     try {
       await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`);
       fetchVendors();
     } catch (error) {
+      const msg = error?.response?.data?.message || 'Error rejecting vendor';
+      alert(msg);
       console.error('Error rejecting vendor:', error);
     }
   };
@@ -168,13 +182,27 @@ const VendorRequests = () => {
                       <div className={styles.decisionButtons}>
                         <button 
                           className={`${styles.button} ${styles.approveButton}`}
-                          onClick={() => handleApprove(vendor._id)}
+                          onClick={async () => {
+                            const details = vendorDetailsMap[vendor.email];
+                            if (!details || !details.isSubmitted) {
+                              alert('Vendor has not submitted all details for approval. Approve/Reject is not allowed.');
+                              return;
+                            }
+                            await handleApprove(vendor._id, vendor.email);
+                          }}
                         >
                           Approve
                         </button>
                         <button 
                           className={`${styles.button} ${styles.rejectButton}`}
-                          onClick={() => handleReject(vendor._id)}
+                          onClick={async () => {
+                            const details = vendorDetailsMap[vendor.email];
+                            if (!details || !details.isSubmitted) {
+                              alert('Vendor has not submitted all details for approval. Approve/Reject is not allowed.');
+                              return;
+                            }
+                            await handleReject(vendor._id, vendor.email);
+                          }}
                         >
                           Reject
                         </button>
@@ -243,18 +271,22 @@ const VendorRequests = () => {
               <button 
                 className={`${styles.button} ${styles.rejectButton}`}
                 onClick={async () => {
-                  await handleReject(selectedVendorId);
+                  await handleReject(selectedVendorId, selectedVendor && selectedVendor.isSubmitted);
                   setShowModal(false);
                 }}
+                disabled={!(selectedVendor && selectedVendor.isSubmitted)}
+                title={!(selectedVendor && selectedVendor.isSubmitted) ? 'Vendor has not submitted for approval' : ''}
               >
                 Reject Application
               </button>
               <button 
                 className={`${styles.button} ${styles.approveButton}`}
                 onClick={async () => {
-                  await handleApprove(selectedVendorId);
+                  await handleApprove(selectedVendorId, selectedVendor && selectedVendor.isSubmitted);
                   setShowModal(false);
                 }}
+                disabled={!(selectedVendor && selectedVendor.isSubmitted)}
+                title={!(selectedVendor && selectedVendor.isSubmitted) ? 'Vendor has not submitted for approval' : ''}
               >
                 Approve Vendor
               </button>
