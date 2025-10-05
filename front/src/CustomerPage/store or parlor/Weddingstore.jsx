@@ -16,14 +16,11 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   const [isFollowing, setIsFollowing] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     try {
-      // initialize from body class or saved preference
-      if (typeof document !== 'undefined' && document.body.classList.contains('darkTheme')) return true;
       const saved = localStorage.getItem('theme');
-      if (saved === 'dark') return true;
+      return saved === 'dark';
     } catch (e) {
-      // ignore in SSR-like environments
+      return false;
     }
-    return false;
   });
   const [wishlistItems, setWishlistItems] = useState(new Set());
 
@@ -48,12 +45,24 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Listen for global theme change events dispatched by Navbar
   useEffect(() => {
     const handler = (e) => {
-      // handler may receive a custom event with detail { theme: 'dark'|'light' }
       try {
-        const theme = e?.detail?.theme ?? (typeof document !== 'undefined' && document.body.classList.contains('darkTheme') ? 'dark' : 'light');
-        setDarkMode(theme === 'dark');
+        // Support both shapes: { detail: { dark: boolean } } (used in Home)
+        // and { detail: { theme: 'dark'|'light' } } (older/alternate shape)
+        if (e && e.detail) {
+          if (typeof e.detail.dark === 'boolean') {
+            setDarkMode(e.detail.dark);
+            return;
+          }
+          if (typeof e.detail.theme === 'string') {
+            setDarkMode(e.detail.theme === 'dark');
+            return;
+          }
+        }
+        // Fallback to localStorage
+        const saved = localStorage.getItem('theme');
+        setDarkMode(saved === 'dark');
       } catch (err) {
-        // no-op
+        // ignore
       }
     };
 
@@ -229,7 +238,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Loading state
   if (loading && !effectiveVendor && displayProducts.length === 0) {
     return (
-      <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkTheme : ''}`}>
+      <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkMode : ''}`}>
         <Navbar />
         <div className={styles.loadingState}>
           <div className={styles.loadingSpinner}></div>
@@ -243,7 +252,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Error state
   if (error && !effectiveVendor) {
     return (
-      <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkTheme : ''}`}>
+      <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkMode : ''}`}>
         <Navbar />
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>⚠️</div>
@@ -263,7 +272,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   }
 
   return (
-    <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkTheme : ''}`}>
+    <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkMode : ''}`}>
       <Navbar />
       
       {/* Modern Hero Section */}

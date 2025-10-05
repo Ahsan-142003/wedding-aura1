@@ -9,43 +9,64 @@
 
 /* Light Theme (Default) */
 :root {
-  --store-bg-primary: #ffffff;
-  --store-bg-secondary: #f8f9fb;
+  --store-bg-primary: #f8f9fa; /* match Home.module.css background */
+  --store-bg-secondary: #ffffff; /* cards and surfaces */
   --store-bg-card: #ffffff;
-  --store-text-primary: #222831;
-  --store-text-secondary: #5a5a5a;
+  --store-text-primary: #333333; /* match Home text */
+  --store-text-secondary: #666666;
   --store-text-light: #ffffff;
-  --store-accent-primary: #d51c5c;
-  --store-accent-secondary: #ee2b4c;
-  --store-border-primary: #e1e5ea;
-  --store-border-secondary: #d1d5db;
+  --store-accent-primary: #D51C5C; /* Home primary accent */
+  --store-accent-secondary: #EE2B4C; /* Home secondary accent */
+  --store-border-primary: #e9eef3;
+  --store-border-secondary: #dcdfe6;
   --store-shadow-light: 0 8px 24px rgba(0, 0, 0, 0.06);
   --store-shadow-medium: 0 14px 40px rgba(0, 0, 0, 0.12);
   --store-shadow-dark: 0 8px 20px rgba(0, 0, 0, 0.15);
-  --store-gradient-primary: linear-gradient(135deg, #d51c5c, #ee2b4c);
-  --store-gradient-secondary: linear-gradient(135deg, #c51a56, #e02648);
+  --store-gradient-primary: linear-gradient(90deg, #D51C5C, #EE2B4C);
+  --store-gradient-secondary: linear-gradient(90deg, #EE2B4C, #D51C5C);
   --store-overlay-light: rgba(255, 255, 255, 0.9);
-  --store-overlay-dark: rgba(0, 0, 0, 0.4);
+  --store-overlay-dark: rgba(0, 0, 0, 0.04);
 }
 
 /* Dark Theme */
-.weddingStoreContainer.darkTheme {
-  --store-bg-primary: #1a1a2e;
-  --store-bg-secondary: #16213e;
-  --store-bg-card: #16213e;
-  --store-text-primary: #e6e6e6;
-  --store-text-secondary: #c2c2d6;
+.weddingStoreContainer.darkMode {
+  --store-bg-primary: #1a1a1a; /* match Home dark background */
+  --store-bg-secondary: #2d2d2d;
+  --store-bg-card: #2d2d2d;
+  --store-text-primary: #f8f9fa; /* match Home dark text */
+  --store-text-secondary: #cfcfcf;
   --store-text-light: #ffffff;
-  --store-accent-primary: #e94584;
-  --store-accent-secondary: #ff5c9b;
-  --store-border-primary: #39394a;
-  --store-border-secondary: #2a3342;
-  --store-shadow-light: 0 8px 24px rgba(0, 0, 0, 0.2);
-  --store-shadow-medium: 0 14px 40px rgba(0, 0, 0, 0.3);
-  --store-shadow-dark: 0 8px 20px rgba(0, 0, 0, 0.25);
-  --store-gradient-primary: linear-gradient(135deg, #e94584, #ff5c9b);
-  --store-gradient-secondary: linear-gradient(135deg, #d51c5c, #ff4d7a);
-  --store-overlay-light: rgba(26, 26, 46, 0.9);
+  --store-accent-primary: #D51C5C;
+  --store-accent-secondary: #EE2B4C;
+  --store-border-primary: #3a3a3a;
+  --store-border-secondary: #2a2a2a;
+  --store-shadow-light: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --store-shadow-medium: 0 14px 40px rgba(0, 0, 0, 0.35);
+  --store-shadow-dark: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --store-gradient-primary: linear-gradient(90deg, #D51C5C, #EE2B4C);
+  --store-gradient-secondary: linear-gradient(90deg, #EE2B4C, #D51C5C);
+  --store-overlay-light: rgba(255, 255, 255, 0.04);
+  --store-overlay-dark: rgba(0, 0, 0, 0.6);
+}
+
+/* Also support the global body-level class Navbar adds: :global(.darkTheme) */
+:global(.darkTheme) .weddingStoreContainer {
+  --store-bg-primary: #1a1a1a;
+  --store-bg-secondary: #2d2d2d;
+  --store-bg-card: #2d2d2d;
+  --store-text-primary: #f8f9fa;
+  --store-text-secondary: #cfcfcf;
+  --store-text-light: #ffffff;
+  --store-accent-primary: #D51C5C;
+  --store-accent-secondary: #EE2B4C;
+  --store-border-primary: #3a3a3a;
+  --store-border-secondary: #2a2a2a;
+  --store-shadow-light: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --store-shadow-medium: 0 14px 40px rgba(0, 0, 0, 0.35);
+  --store-shadow-dark: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --store-gradient-primary: linear-gradient(90deg, #D51C5C, #EE2B4C);
+  --store-gradient-secondary: linear-gradient(90deg, #EE2B4C, #D51C5C);
+  --store-overlay-light: rgba(255, 255, 255, 0.04);
   --store-overlay-dark: rgba(0, 0, 0, 0.6);
 }
 
@@ -62,8 +83,11 @@
   overflow: hidden;
 }
 
-.darkTheme .storeHero {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+.darkMode .storeHero {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+}
+:global(.darkTheme) .storeHero {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
 }
 
 .storeHero::before {
