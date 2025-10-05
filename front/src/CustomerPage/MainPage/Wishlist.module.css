@@ -1,69 +1,78 @@
-.container {
-  padding: 32px;
-  max-width: 800px;
+/* Wishlist Container - default (day / light theme) */
+.wishlistContainer {
+  padding: 40px 24px;
+  max-width: 900px;
   margin: 40px auto;
-  background: #fff;
+  background: #ffffff; /* light theme background */
   border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 14px rgba(12,20,30,0.06);
   transition: all 0.3s ease-in-out;
+  color: #111827;
+  border: 1px solid #f1f1f1;
 }
 
-.header {
+/* Header */
+.wishlistHeader {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 24px;
+  border-bottom: 1px solid rgba(16,24,40,0.05);
+  padding-bottom: 12px;
 }
 
-.header h2 {
+.wishlistTitle {
   font-size: 28px;
   font-weight: 700;
   color: #D51C5C;
 }
 
-.icon {
+.wishlistIcon {
   color: #EE2B4C;
   width: 28px;
   height: 28px;
 }
 
-.empty {
+/* Empty State */
+.emptyMessage {
   font-size: 18px;
-  color: #888;
+  color: #666;
   text-align: center;
   margin-top: 40px;
 }
 
-.list {
+/* Item List */
+.itemList {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.item {
+.itemCard {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fafafa;
+  background: #ffffff;
   padding: 14px 18px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   border-radius: 10px;
-  border: 1px solid #eee;
+  border: 1px solid #f1f1f1;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.item:hover {
+.itemCard:hover {
   transform: translateY(-3px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  box-shadow: 0 6px 14px rgba(12,20,30,0.06);
 }
 
 .itemText {
   font-size: 16px;
   font-weight: 500;
-  color: #34495e;
+  color: #111827;
 }
 
-.remove {
+/* Buttons */
+.removeBtn {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -77,11 +86,11 @@
   font-size: 14px;
 }
 
-.remove:hover {
+.removeBtn:hover {
   background: #c0392b;
 }
 
-.clear {
+.clearBtn {
   background: linear-gradient(135deg, #D51C5C, #EE2B4C);
   color: white;
   border: none;
@@ -92,9 +101,43 @@
   font-size: 15px;
   font-weight: 600;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.clear:hover {
+.clearBtn:hover {
   transform: scale(1.05);
-  box-shadow: 0 6px 14px rgba(213, 28, 92, 0.3);
+  box-shadow: 0 6px 16px rgba(213, 28, 92, 0.12);
+}
+
+/* Dark-mode overrides - the app adds either a plain 'darkMode' class on body or a module-scoped darkTheme class */
+:global(body.darkMode) .wishlistContainer,
+:global(.darkTheme) .wishlistContainer {
+  background: #1c1c1c;
+  color: #f0f0f0;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  border: none;
+}
+
+:global(body.darkMode) .wishlistHeader,
+:global(.darkTheme) .wishlistHeader {
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+:global(body.darkMode) .itemCard,
+:global(.darkTheme) .itemCard {
+  background: #2b2b2b;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+}
+
+:global(body.darkMode) .itemText,
+:global(.darkTheme) .itemText {
+  color: #f8f8f8;
+}
+
+:global(body.darkMode) .emptyMessage,
+:global(.darkTheme) .emptyMessage {
+  color: #bbb;
 }

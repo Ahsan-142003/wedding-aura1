@@ -56,6 +56,10 @@ app.use('/api/products', productRoutes);
 const cartRoutes = require('./routes/cartRoutes');
 app.use('/api/cart', cartRoutes);
 
+// Wishlist routes
+const whishlistRoutes = require('./routes/whishlist');
+app.use('/api/whishlist', whishlistRoutes);
+
 
 
 

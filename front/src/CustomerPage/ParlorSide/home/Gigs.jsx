@@ -44,6 +44,20 @@ const Gigs = () => {
     };
 
     fetchGigs();
+    // load wishlist from server if token present
+    const loadWishlist = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return; // not logged in
+        const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
+        // server returns full wishlist entries; keep array of itemId strings
+        const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
+        setWishlist(saved);
+      } catch (err) {
+        console.warn('Could not load wishlist:', err.message || err);
+      }
+    };
+    loadWishlist();
   }, []);
 
   const getImageUrl = (path) => {
@@ -57,7 +71,24 @@ const Gigs = () => {
   };
 
   const toggleWishlist = (id) => {
-    setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+    // optimistic update + server sync
+    const token = localStorage.getItem('token');
+    if (!token) {
+      // fallback to local state for non-logged users
+      setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+      return;
+    }
+
+    // Ask server to toggle saved state for this item
+    axios.post('http://localhost:5000/api/whishlist/toggle', { itemId: id, itemType: 'Service' }, { headers: { Authorization: `Bearer ${token}` } })
+      .then(res => {
+        if (res.data && res.data.action === 'added') {
+          setWishlist(prev => [...prev, id]);
+        } else if (res.data && res.data.action === 'removed') {
+          setWishlist(prev => prev.filter(g => g !== id));
+        }
+      })
+      .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
   };
 
   // Convert numeric rating to filled/empty star spans like WeddingHome
