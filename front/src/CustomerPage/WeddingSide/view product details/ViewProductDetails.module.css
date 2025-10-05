@@ -180,6 +180,17 @@
   text-decoration: underline;
 }
 
+/* Label before store link text (day: black, dark-mode: white) */
+.storeLabel {
+  color: #111; /* day theme black */
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+:global(.darkMode) .storeLabel {
+  color: #ffffff; /* dark theme white */
+}
+
 .priceSection {
   margin-bottom: 1.5rem;
 }

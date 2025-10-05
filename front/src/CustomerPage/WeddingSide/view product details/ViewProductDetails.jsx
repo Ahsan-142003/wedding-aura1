@@ -322,7 +322,7 @@ const ViewProductDetails = () => {
                   const vid = (typeof raw === 'object') ? (raw._id || raw) : raw;
                   return (
                     <Link to={`/wedding/store/${vid}`} className={styles.storeLink}>
-                      <span style={{ color: '#ffffff', marginRight: 8 }}>Visit Our Store:</span>
+                      <span className={styles.storeLabel}>Visit Our Store:</span>
                       {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Store'}
                     </Link>
                   );
