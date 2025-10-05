@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import AppointmentsSidebar from './AppointmentsSidebar';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import styles from './Appointment.module.css';
 import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
 import { FaCalendarAlt, FaMapMarkerAlt, FaEye } from 'react-icons/fa';
@@ -67,6 +67,7 @@ const Appointment = () => {
   };
 
   const [relatedServices, setRelatedServices] = useState([]);
+  const [vendorInfo, setVendorInfo] = useState(null);
 
   useEffect(() => {
     const fetchService = async () => {
@@ -87,6 +88,86 @@ const Appointment = () => {
 
     fetchService();
   }, [id]);
+
+  // Resolve vendor/shop name once service is loaded. This is robust to different shapes
+  // of vendor references: Service.vendorId may point to Vendor._id or VendorDetails._id.
+  useEffect(() => {
+    if (!service) return;
+    let mounted = true;
+    const resolveVendor = async () => {
+      try {
+        const serviceId = service._id || service.id;
+
+        // 1) Try helper endpoint that returns vendor summary for the service (fast-path)
+        try {
+          const resp = await fetch(`http://localhost:5000/api/bookings/service/${serviceId}/vendor`);
+          if (resp.ok) {
+            const json = await resp.json();
+            if (json && json.vendor && mounted) {
+              setVendorInfo(json.vendor);
+              return;
+            }
+          }
+        } catch (e) {
+          // helper may not exist; continue
+        }
+
+        // 2) Fall back to resolving by vendorId stored on service
+        const vendorId = service.vendorId || (service.vendor && service.vendor._id) || null;
+        if (!vendorId) return;
+
+        // 2a) Try VendorDetails by id (contains shopName/profile)
+        try {
+          const r = await fetch(`http://localhost:5000/api/vendor/details/id/${vendorId}`);
+          if (r.ok) {
+            const j = await r.json();
+            const vd = j && (j.vendor || j);
+            if (vd && mounted) {
+              setVendorInfo(vd);
+              return;
+            }
+          }
+        } catch (e) { /* ignore */ }
+
+        // 2b) Try Vendor basic record by id
+        let vb = null;
+        try {
+          const r2 = await fetch(`http://localhost:5000/api/vendor/${vendorId}`);
+          if (r2.ok) {
+            const j2 = await r2.json();
+            vb = j2 && (j2.vendor || j2);
+            if (vb && mounted) setVendorInfo(vb);
+          }
+        } catch (e) { /* ignore */ }
+
+        // 2c) If we have an email (from vb or service), try VendorDetails by email to get shopName
+        const email = (vb && vb.email) || service.vendorEmail || service.email || null;
+        if (email) {
+          try {
+            const r3 = await fetch(`http://localhost:5000/api/vendor/details/${encodeURIComponent(email)}`);
+            if (r3.ok) {
+              const j3 = await r3.json();
+              const vd2 = j3 && (j3.vendor || j3);
+              if (vd2 && mounted) setVendorInfo(prev => ({ ...(prev || {}), ...vd2 }));
+            }
+          } catch (e) { /* ignore */ }
+        }
+
+      } catch (err) {
+        console.error('Failed to resolve vendor for service:', err);
+      }
+    };
+
+    resolveVendor();
+    return () => { mounted = false; };
+  }, [service]);
+
+  const formatShopName = (s) => {
+    if (!s) return 'Parlor';
+    const str = String(s).trim().replace(/\s+/g, ' ');
+    // Title case
+    return str.split(/[-\s]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  };
 
   // Fetch related services (same category) once main service is loaded
   useEffect(() => {
@@ -292,6 +373,15 @@ const handleSubmit = async (e) => {
 
             <div className={styles.serviceInfo}>
               <h2>{service.name}</h2>
+              {/* Parlor: clickable link to vendor store */}
+              {(vendorInfo || service.vendorId || service.vendor) && (
+                <p style={{ marginTop: 8 }}>
+                  <strong>Visit Our Parlor: </strong>
+                  <Link to={`/parlor/store/${vendorInfo?._id || service.vendorId || service.vendor?._id}`} style={{ color: '#c2185b', textDecoration: 'underline' }}>
+                    {formatShopName(vendorInfo?.shopName || vendorInfo?.name || service.vendorName || service.vendor?.shopName || service.vendor?.name || 'Parlor')}
+                  </Link>
+                </p>
+              )}
               <div className={styles.meta}>
                 <span><FiTag /> {service.category}</span>
                 <span><FiMapPin /> {service.location}</span>

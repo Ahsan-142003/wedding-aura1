@@ -321,8 +321,9 @@ const ViewProductDetails = () => {
                   const raw = product.vendorId;
                   const vid = (typeof raw === 'object') ? (raw._id || raw) : raw;
                   return (
-                    <Link to={`/store/${vid}`} className={styles.storeLink}>
-                      Store: {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Store'}
+                    <Link to={`/wedding/store/${vid}`} className={styles.storeLink}>
+                      <span style={{ color: '#ffffff', marginRight: 8 }}>Visit Our Store:</span>
+                      {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Store'}
                     </Link>
                   );
                 })()

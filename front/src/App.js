@@ -21,6 +21,7 @@ import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
 import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
 import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
+import Parlorstore from './CustomerPage/store or parlor/Parlorstore';
 
 
 
@@ -126,7 +127,9 @@ function App() {
           
           
           {/* Presentational vendor store (UI-only) */}
-          <Route path='/store/:vendorId' element={<Weddingstore />} />
+          <Route path='wedding/store/:vendorId' element={<Weddingstore />} />
+          {/* Parlor-specific presentational store */}
+          <Route path='/parlor/store/:vendorId' element={<Parlorstore />} />
 
 
 
