@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './Wishlist.module.css';
+import { FiHeart, FiTrash2 } from 'react-icons/fi';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 
@@ -31,16 +32,24 @@ const Wishlist = () => {
 
   return (
     <div className={styles.container}>
-      <h2>Wishlist</h2>
+      <div className={styles.header}>
+  <FiHeart className={styles.icon} />
+        <h2>My Wishlist</h2>
+      </div>
+
       {items.length === 0 ? (
-        <p>Your wishlist is empty.</p>
+        <p className={styles.empty}>Your wishlist is empty ✨</p>
       ) : (
         <>
           <ul className={styles.list}>
             {items.map(id => (
               <li key={id} className={styles.item}>
-                <span>{id}</span>
-                <button onClick={() => removeItem(id)} className={styles.remove}>Remove</button>
+                <div className={styles.itemInfo}>
+                  <span className={styles.itemText}>{id}</span>
+                </div>
+                <button onClick={() => removeItem(id)} className={styles.remove}>
+                  <FiTrash2 size={16} /> Remove
+                </button>
               </li>
             ))}
           </ul>
@@ -53,10 +62,7 @@ const Wishlist = () => {
 
 export default Wishlist;
 
-// Render sidebars globally when this page is loaded
-// (components themselves manage whether they are open)
-
-// Add sidebars so they are accessible from this page
+// Global sidebars
 export const _MountSidebarsForWishlist = () => (
   <>
     <AppointmentsSidebar />
