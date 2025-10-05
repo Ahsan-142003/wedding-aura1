@@ -1,12 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 import { FaMapMarkerAlt } from 'react-icons/fa';
+import axios from 'axios';
 import styles from './Gigs.module.css';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
+
 
 // Self-contained grid of product cards for Wedding home (DB-backed)
 const Gigs = () => {
@@ -18,6 +20,28 @@ const Gigs = () => {
   const [selectedProduct, setSelectedProduct] = React.useState(null);
   const quantity = 1;
   const navigate = useNavigate();
+  
+  // load wishlist from server if token present and keep sync
+  const loadWishlist = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
+      const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
+      setWishlist(saved);
+    } catch (err) {
+      console.warn('Could not load wishlist:', err.message || err);
+    }
+  };
+  
+  React.useEffect(() => {
+    loadWishlist();
+    const onUpdated = () => loadWishlist();
+    window.addEventListener('wishlistUpdated', onUpdated);
+  
+    return () => window.removeEventListener('wishlistUpdated', onUpdated);
+  }, []);
+  
 
   const getImageUrl = (path) => {
     if (!path) return '';
@@ -79,7 +103,22 @@ const Gigs = () => {
     if (!item?._id) return;
   navigate(`/wedding/view-product/${item._id}`);
   };
-  const toggleWishlist = (id) => setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  const toggleWishlist = (id) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+      window.dispatchEvent(new Event('wishlistUpdated'));
+      return;
+    }
+  
+    axios.post('http://localhost:5000/api/whishlist/toggle', { itemId: id, itemType: 'Product' }, { headers: { Authorization: `Bearer ${token}` } })
+      .then(res => {
+        if (res.data && res.data.action === 'added') setWishlist(prev => prev.includes(id) ? prev : [...prev, id]);
+        else if (res.data && res.data.action === 'removed') setWishlist(prev => prev.filter(x => x !== id));
+        window.dispatchEvent(new Event('wishlistUpdated'));
+      })
+      .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
+  };
 
   if (loading) return <div className={styles.loading}>Loading...</div>;
   if (error) return <div className={styles.error}>{error}</div>;

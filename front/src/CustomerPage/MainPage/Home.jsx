@@ -154,10 +154,53 @@ const Home = () => {
   }, []);
 
   const toggleWishlist = (id) => {
-    if (wishlist.includes(id)) {
-      setWishlist(wishlist.filter(item => item !== id));
+    // default local fallback for non-logged-in users or non-service items
+    return; // replaced by new implementation below via toggleWithType when needed
+  };
+
+  // Load wishlist from server and keep in sync; used for parlor/service cards
+  useEffect(() => {
+    const loadWishlist = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
+        const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
+        setWishlist(saved);
+      } catch (err) {
+        console.warn('Could not load wishlist:', err.message || err);
+      }
+    };
+    loadWishlist();
+    const onUpdated = () => loadWishlist();
+    window.addEventListener('wishlistUpdated', onUpdated);
+    return () => window.removeEventListener('wishlistUpdated', onUpdated);
+  }, []);
+
+  // Toggle that accepts item type; for parlor/service items it uses server toggle
+  const toggleWithType = (id, type) => {
+    if (type === 'service' || type === 'product' || type === 'product') {
+      const itemType = type === 'service' ? 'Service' : 'Product';
+      const token = localStorage.getItem('token');
+      if (!token) {
+        // local fallback for guests
+        setWishlist(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+        window.dispatchEvent(new Event('wishlistUpdated'));
+        return;
+      }
+      axios.post('http://localhost:5000/api/whishlist/toggle', { itemId: id, itemType }, { headers: { Authorization: `Bearer ${token}` } })
+        .then(res => {
+          if (res.data && res.data.action === 'added') {
+            setWishlist(prev => prev.includes(id) ? prev : [...prev, id]);
+          } else if (res.data && res.data.action === 'removed') {
+            setWishlist(prev => prev.filter(x => x !== id));
+          }
+          window.dispatchEvent(new Event('wishlistUpdated'));
+        })
+        .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
     } else {
-      setWishlist([...wishlist, id]);
+      // keep previous local behavior for product items for now
+      setWishlist(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
     }
   };
 
@@ -445,7 +488,7 @@ const Home = () => {
                   <button
                     type="button"
                     className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
-                    onClick={() => toggleWishlist(item._id)}
+                    onClick={() => toggleWithType(item._id, item._type)}
                   >
                     <i className="fas fa-heart"></i>
                   </button>
