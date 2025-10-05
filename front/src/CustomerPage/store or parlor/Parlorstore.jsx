@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import styles from './Weddingstore.module.css';
+import styles from './Parlorstore.module.css';
 
 const toImageUrl = (path) => {
   if (!path) return '';

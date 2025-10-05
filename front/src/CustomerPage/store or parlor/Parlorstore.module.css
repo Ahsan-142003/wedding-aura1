@@ -1,0 +1,206 @@
+/* Parlorstore.module.css - dedicated styles for Parlorstore component */
+
+.storePage {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: #222;
+}
+
+.cover {
+  position: relative;
+  height: 260px;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid #eee;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.5) 100%);
+}
+
+.headerContent {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 28px 20px;
+}
+
+.shopMeta {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 3px solid rgba(255,255,255,0.9);
+  background: #fff;
+}
+
+.shopText {
+  color: #fff;
+}
+
+.shopName {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.shopTag {
+  margin: 4px 0 0 0;
+  color: rgba(255,255,255,0.85);
+  font-size: 14px;
+}
+
+.shopDesc {
+  margin-top: 8px;
+  color: rgba(255,255,255,0.9);
+  font-size: 14px;
+}
+
+.shopContactBox {
+  background: rgba(255,255,255,0.95);
+  color: #222;
+  padding: 14px;
+  border-radius: 8px;
+  width: 260px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.contactRow {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.contactLink {
+  color: #D51C5C;
+  text-decoration: none;
+}
+
+.contactLink:hover { text-decoration: underline; }
+
+.contactActions {
+  display: flex;
+  gap: 8px;
+}
+
+.contactBtn,
+.followBtn {
+  background: #D51C5C;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.followBtn { background: #ff7a9a; }
+
+.main {
+  max-width: 1200px;
+  margin: 18px auto;
+  padding: 0 20px 60px 20px;
+}
+
+.productsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.productsCount {
+  color: #777;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+}
+
+.cardImage {
+  height: 160px;
+  background-size: cover;
+  background-position: center;
+}
+
+.cardBody {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.cardTitle {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cardLocation { color: #666; font-size: 13px; }
+.cardPrice { color: #D51C5C; font-weight: 700; margin-top: 8px; }
+
+.cardFooter {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.viewBtn {
+  background: transparent;
+  border: 1px solid #D51C5C;
+  color: #D51C5C;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.empty {
+  color: #777;
+  padding: 18px;
+}
+
+.loader {
+  padding: 20px;
+  text-align: center;
+}
+
+.error { color: #c2185b; padding: 16px; }
+
+@media (max-width: 900px) {
+  .headerContent { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .shopContactBox { width: 100%; }
+}
+
+:global(.darkMode) .shopText { color: #fff; }
+:global(.darkMode) .shopContactBox { background: rgba(28,28,28,0.9); color: #fff; }
