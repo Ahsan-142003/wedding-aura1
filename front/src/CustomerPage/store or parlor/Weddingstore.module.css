@@ -22,7 +22,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.65));
-  backdrop-filter: blur(2px);
+  /* backdrop-filter: blur(2px); */
 }
 
 .headerContent {
@@ -285,3 +285,29 @@
     height: 160px;
   }
 }
+
+/* --- Extra utilities / aliases used by JSX --- */
+/* headerInner alias for headerContent used in component */
+.headerInner { display: var(--unused, block); }
+
+/* leftMeta / rightMeta map to existing shopMeta / shopContactBox layout */
+.leftMeta { display: flex; align-items: center; gap: 20px; color: #fff; }
+.rightMeta { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+
+.contactActions { display: flex; gap: 10px; align-items: center; }
+.contactInfo { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+.followBtn, .messageBtn { font-family: 'Poppins', sans-serif; font-weight: 600; padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer; }
+.followBtn { background: rgba(255,255,255,0.12); color: #fff; }
+.messageBtn { background: rgba(255,255,255,0.18); color: #fff; }
+
+/* overlay buttons on product cards */
+.cardOverlay { position: absolute; top: 8px; right: 8px; display: flex; gap: 8px; z-index: 5; }
+.iconBtn { background: rgba(255,255,255,0.95); border: 1px solid rgba(16,24,40,0.06); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+
+.cardBody { position: relative; }
+.cardMeta { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cardRating { color:#ffb400; font-weight:600; }
+
+.productsHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.productsCount { color:#777; font-size:14px; }

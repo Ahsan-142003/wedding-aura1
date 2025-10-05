@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styles from './Wishlist.module.css';
 import { FiHeart, FiTrash2 } from 'react-icons/fi';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
@@ -8,6 +9,8 @@ import { Footer } from './Footer';
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);
+  const [isAuth, setIsAuth] = useState(Boolean(localStorage.getItem('token')));
+  const navigate = useNavigate();
 
   useEffect(() => {
     const raw = localStorage.getItem('wishlist');
@@ -17,6 +20,28 @@ const Wishlist = () => {
     } catch {
       setItems([]);
     }
+  }, []);
+
+  // keep auth state in sync (respond to login/logout in other tabs or dispatched events)
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'token') setIsAuth(Boolean(e.newValue));
+      if (e.key === 'wishlist') {
+        try {
+          const arr = e.newValue ? JSON.parse(e.newValue) : [];
+          setItems(Array.isArray(arr) ? arr : []);
+        } catch {
+          setItems([]);
+        }
+      }
+    };
+    const onAuthChange = () => setIsAuth(Boolean(localStorage.getItem('token')));
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('authChanged', onAuthChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('authChanged', onAuthChange);
+    };
   }, []);
 
   const removeItem = (id) => {
@@ -36,6 +61,18 @@ const Wishlist = () => {
     <>
       <Navbar />
       <main className={styles.wishlistContainer}>
+        {!isAuth && (
+          <div className={styles.authOverlay}>
+            <div className={styles.authBox}>
+              <h3>Please log in</h3>
+              <p>You must be logged in to view your wishlist. Please login or signup to continue.</p>
+              <div className={styles.authActions}>
+                <button className={styles.loginBtn} onClick={() => navigate('/login')}>Login</button>
+                <button className={styles.signupBtn} onClick={() => navigate('/signup')}>Signup</button>
+              </div>
+            </div>
+          </div>
+        )}
         <div className={styles.wishlistHeader}>
           <FiHeart className={styles.wishlistIcon} />
           <h2 className={styles.wishlistTitle}>My Wishlist</h2>
