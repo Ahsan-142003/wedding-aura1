@@ -33,35 +33,66 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 		setLoading(true);
 		const fetchStore = async () => {
 			try {
-				// 1) basic vendor
-				const vRes = await axios.get(`http://localhost:5000/api/vendor/${vendorId}`);
-				const vendorBasic = vRes.data && vRes.data.vendor ? vRes.data.vendor : vRes.data;
-
-				// 2) vendor details (to get shopName/profile images)
+				// 1) Try to fetch basic vendor. If not found, try vendor details by id fallback
+				let vendorBasic = null;
 				let vendorDetails = null;
+				try {
+					const vRes = await axios.get(`http://localhost:5000/api/vendor/${vendorId}`);
+					vendorBasic = vRes.data && vRes.data.vendor ? vRes.data.vendor : vRes.data;
+				} catch (err) {
+					if (err.response && err.response.status === 404) {
+						// try to get VendorDetails by id (we added this endpoint on the backend)
+						try {
+							const dById = await axios.get(`http://localhost:5000/api/vendor/details/id/${vendorId}`);
+							vendorDetails = dById.data && dById.data.vendor ? dById.data.vendor : dById.data;
+							if (mounted) setFetchedVendor(vendorDetails);
+						} catch (err2) {
+							console.warn('Vendor not found by id or details by id also failed', err2?.response?.status || err2.message);
+						}
+					} else {
+						console.error('Failed loading vendor basic:', err.message || err);
+					}
+				}
+
+				// If we have vendorBasic, try to enrich with vendor details by email
 				if (vendorBasic && vendorBasic.email) {
 					try {
 						const dRes = await axios.get(`http://localhost:5000/api/vendor/details/${encodeURIComponent(vendorBasic.email)}`);
 						vendorDetails = dRes.data && dRes.data.vendor ? dRes.data.vendor : dRes.data;
+						if (mounted && vendorDetails) setFetchedVendor(vendorDetails);
 					} catch (err) {
-						vendorDetails = vendorBasic;
+						// no details by email; we'll proceed with basic
+						console.debug('Vendor details by email not found, using vendor basic');
+						if (mounted) setFetchedVendor(vendorBasic);
 					}
-				} else {
-					vendorDetails = vendorBasic;
 				}
 
-				if (mounted) setFetchedVendor(vendorDetails || vendorBasic || null);
-
-				// 3) products for vendor
+				// 3) products for vendor (try direct vendorId first)
+				let prods = [];
 				try {
 					const pRes = await axios.get(`http://localhost:5000/api/products?vendorId=${vendorId}`);
-					const prodList = Array.isArray(pRes.data) ? pRes.data : [];
-					// normalize image urls
-					const prods = prodList.map(p => ({ ...p, image: toImageUrl(p.image) }));
-					if (mounted) setFetchedProducts(prods);
+					prods = Array.isArray(pRes.data) ? pRes.data : [];
 				} catch (err) {
-					if (mounted) setFetchedProducts([]);
+					console.warn('Error fetching products by vendorId:', err?.response?.status || err.message);
 				}
+
+				// If no products found and we have vendorDetails with email, try resolving Vendor._id by email then fetch products
+				if ((!prods || prods.length === 0) && vendorDetails?.email) {
+					try {
+						const vb = await axios.get(`http://localhost:5000/api/vendor/email/${encodeURIComponent(vendorDetails.email)}`);
+						const vendorRecord = vb.data && vb.data.vendor ? vb.data.vendor : vb.data;
+						if (vendorRecord && vendorRecord._id) {
+							const pRes2 = await axios.get(`http://localhost:5000/api/products?vendorId=${vendorRecord._id}`);
+							prods = Array.isArray(pRes2.data) ? pRes2.data : [];
+						}
+					} catch (err) {
+						console.warn('Fallback fetch by vendor email failed:', err?.response?.status || err.message);
+					}
+				}
+
+				// normalize image urls
+				const prodsNormalized = (prods || []).map(p => ({ ...p, image: toImageUrl(p.image) }));
+				if (mounted) setFetchedProducts(prodsNormalized);
 			} catch (err) {
 				console.error('Failed to load store:', err);
 				if (mounted) {
@@ -107,34 +138,75 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 
 	// compute display values (handle vendorDetails shape where profilePicture may be in imageUrls)
 	const coverImage = (v && (v.imageUrls?.profilePicture || v.profilePicture)) ? (v.imageUrls?.profilePicture || toImageUrl(v.profilePicture)) : '/images/store-cover-placeholder.jpg';
-	const displayShopName = v ? (v.shopName || `${v.firstName || ''} ${v.lastName || ''}`.trim() || 'Store') : 'Store';
+	const rawShopName = v ? (v.shopName || `${v.firstName || ''} ${v.lastName || ''}`.trim() || 'Store') : 'Store';
+
+	// format shop name to look professional
+	const formatShopName = (s) => {
+		if (!s) return 'Store';
+		s = String(s).trim();
+		// handle simple 'drmian' -> 'Dr. Mian'
+		const drConcat = s.match(/^\s*dr([A-Za-z].*)$/i);
+		if (drConcat) {
+			const rest = drConcat[1].replace(/([A-Z])/g, ' $1').trim();
+			return 'Dr. ' + rest.split(/\s+/).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+		}
+		// title case
+		return s.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+	};
+
+	const prettyShopName = formatShopName(rawShopName);
 
 	return (
 		<div className={styles.storePage}>
-			<header className={styles.cover} style={{ backgroundImage: `url(${v.imageUrls?.profilePicture || '/images/store-cover-placeholder.jpg'})` }}>
+			<header className={styles.cover} style={{ backgroundImage: `url(${coverImage})` }}>
 				<div className={styles.overlay} />
-				<div className={styles.headerContent}>
-					<div className={styles.shopInfo}>
-						<h1 className={styles.shopName}>{v.shopName}</h1>
-						<p className={styles.shopTag}>{v.city || v.address}</p>
+				<div className={styles.headerInner}>
+					<div className={styles.leftMeta}>
+						<img className={styles.avatar} src={v.imageUrls?.profilePicture || toImageUrl(v.profilePicture) || '/images/store-avatar-placeholder.png'} alt={prettyShopName} />
+						<div className={styles.shopText}>
+							<h1 className={styles.shopName}>{prettyShopName}</h1>
+							<p className={styles.shopTag}>{v.city || v.address}</p>
+							{v.description && <p className={styles.shopDesc}>{v.description}</p>}
+						</div>
 					</div>
-					<div className={styles.actions}>
-						<button className={styles.contactBtn} onClick={() => alert('Contact action (UI demo)')}>Contact Shop</button>
+					<div className={styles.rightMeta}>
+						<div className={styles.contactActions}>
+							<button className={styles.followBtn} onClick={() => alert('Followed (demo)')}>Follow</button>
+							<button className={styles.messageBtn} onClick={() => alert('Message sent (demo)')}>Message</button>
+						</div>
+						<div className={styles.contactInfo}>
+							{v.phone && <div className={styles.contactRow}>📞 <a href={`tel:${v.phone}`} className={styles.contactLink}>{v.phone}</a></div>}
+							{v.email && <div className={styles.contactRow}>✉️ <a href={`mailto:${v.email}`} className={styles.contactLink}>{v.email}</a></div>}
+							<div className={styles.contactRow}>📍 {v.city || v.address || '—'}</div>
+						</div>
 					</div>
 				</div>
 			</header>
 
 			<main className={styles.main}>
 				<section className={styles.productsSection}>
-					<h2 className={styles.sectionTitle}>Products</h2>
+					<div className={styles.productsHeader}>
+						<h2 className={styles.sectionTitle}>Products</h2>
+						<div className={styles.productsCount}>{items.length} items</div>
+					</div>
 					<div className={styles.grid}>
 						{items.map(p => (
 							<article key={p._id} className={styles.card}>
-								<div className={styles.cardImage} style={{ backgroundImage: `url(${p.image || '/images/product-placeholder.jpg'})` }} />
+								<div className={styles.cardImage} style={{ backgroundImage: `url(${p.image || '/images/product-placeholder.jpg'})` }}>
+									<div className={styles.cardOverlay}>
+										<button className={styles.iconBtn} onClick={() => onViewProduct ? onViewProduct(p._id) : alert('View product: ' + p._id)}>Quick View</button>
+										<button className={styles.iconBtn} onClick={() => alert('Added to cart (demo)')}>Add to Cart</button>
+									</div>
+								</div>
 								<div className={styles.cardBody}>
 									<h3 className={styles.cardTitle}>{p.name}</h3>
-									<p className={styles.cardPrice}>Rs {typeof p.price === 'number' ? p.price.toLocaleString() : p.price}</p>
-									<p className={styles.cardLocation}>{p.location}</p>
+									<div className={styles.priceRow}>
+										<div className={styles.cardPrice}>Rs {typeof p.price === 'number' ? p.price.toLocaleString() : p.price}</div>
+									</div>
+									<div className={styles.cardMeta}>
+										<div className={styles.cardLocation}>{p.location}</div>
+										<div className={styles.cardRating}>⭐️ 4.4</div>
+									</div>
 									<div className={styles.cardFooter}>
 										<button className={styles.viewBtn} onClick={() => onViewProduct ? onViewProduct(p._id) : alert('View product: ' + p._id)}>View</button>
 									</div>

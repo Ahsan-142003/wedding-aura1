@@ -1,25 +1,287 @@
-.storePage{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial; color:#222}
-.cover{height:260px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end}
-.overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.35),rgba(0,0,0,0.6));}
-.headerContent{position:relative;z-index:2;width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:24px 36px}
-.shopInfo{color:#fff}
-.shopName{font-size:28px;margin:0 0 6px;font-weight:700}
-.shopTag{margin:0;opacity:0.9}
-.actions{display:flex;gap:12px}
-.contactBtn{background:#fff;color:#222;border-radius:8px;padding:10px 14px;border:0;cursor:pointer;font-weight:600}
-.main{max-width:1200px;margin:28px auto;padding:0 20px}
-.sectionTitle{font-size:20px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.card{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(21,21,21,0.06);overflow:hidden;display:flex;flex-direction:column}
-.cardImage{height:160px;background-size:cover;background-position:center}
-.cardBody{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.cardTitle{font-size:16px;margin:0;font-weight:700}
-.cardPrice{color:#e65100;margin:0;font-weight:700}
-.cardLocation{font-size:13px;color:#666;margin:0}
-.cardFooter{display:flex;justify-content:flex-end}
-.viewBtn{background:#1b7cff;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
-.empty{padding:28px;text-align:center;color:#666}
-.loader{padding:40px;text-align:center}
-.error{padding:24px;color:#c53030;background:#fff5f5;border-radius:8px;margin:20px}
-@media (max-width:600px){.headerContent{padding:14px}.shopName{font-size:20px}.cardImage{height:140px}}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap');
 
+.storePage {
+  font-family: 'Poppins', sans-serif;
+  color: #2b2b2b;
+  background: #fffafc;
+  min-height: 100vh;
+}
+
+/* --- Cover / Hero Section --- */
+.cover {
+  height: 320px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid #f0dbe7;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.65));
+  backdrop-filter: blur(2px);
+}
+
+.headerContent {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 30px 48px;
+}
+
+/* --- Vendor Info --- */
+.shopMeta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: #fff;
+}
+
+.avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 3px solid rgba(255,255,255,0.3);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+
+.shopText {
+  min-width: 260px;
+}
+
+.shopName {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.shopTag {
+  margin: 0;
+  opacity: 0.95;
+  font-size: 14px;
+}
+
+.shopDesc {
+  margin-top: 8px;
+  font-size: 14px;
+  opacity: 0.9;
+  max-width: 640px;
+}
+
+/* --- Contact Box --- */
+.shopContactBox {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 14px 18px;
+  border-radius: 14px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.contactRow {
+  font-size: 14px;
+}
+
+.contactLink {
+  color: #ffe9ef;
+  text-decoration: underline;
+}
+
+.contactBtn, .visitBtn {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.contactBtn {
+  background: #fff;
+  color: #b8004b;
+  border: none;
+}
+
+.contactBtn:hover {
+  background: #ffe9ef;
+}
+
+.visitBtn {
+  background: transparent;
+  border: 1.5px solid #fff;
+  color: #fff;
+  margin-left: 10px;
+}
+
+.visitBtn:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* --- Main Section --- */
+.main {
+  max-width: 1250px;
+  margin: 40px auto;
+  padding: 0 24px 60px;
+}
+
+.sectionTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: #b8004b;
+  margin-bottom: 24px;
+  text-align: center;
+  position: relative;
+}
+
+.sectionTitle::after {
+  content: '';
+  position: absolute;
+  width: 60px;
+  height: 3px;
+  background: #f7cad0;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* --- Product Grid --- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 26px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+  border: 1px solid #f2e1eb;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.12);
+}
+
+.cardImage {
+  height: 200px;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.4s ease;
+}
+
+.card:hover .cardImage {
+  transform: scale(1.05);
+}
+
+.cardBody {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-size: 17px;
+  margin: 0;
+  font-weight: 600;
+  color: #222;
+}
+
+.cardPrice {
+  color: #b8004b;
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.cardLocation {
+  font-size: 13px;
+  color: #777;
+  margin: 0;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.viewBtn {
+  background: linear-gradient(135deg, #ff8fab, #fcb0c1);
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.viewBtn:hover {
+  background: linear-gradient(135deg, #f7819f, #fba8b8);
+  transform: translateY(-2px);
+}
+
+/* --- Utility --- */
+.empty {
+  padding: 28px;
+  text-align: center;
+  color: #666;
+}
+
+.loader {
+  padding: 40px;
+  text-align: center;
+}
+
+.error {
+  padding: 24px;
+  color: #c53030;
+  background: #fff5f5;
+  border-radius: 8px;
+  margin: 20px;
+}
+
+@media (max-width: 700px) {
+  .headerContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+  }
+
+  .shopName {
+    font-size: 22px;
+  }
+
+  .sectionTitle {
+    font-size: 22px;
+  }
+
+  .cardImage {
+    height: 160px;
+  }
+}
