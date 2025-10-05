@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { FaEye, FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
@@ -20,6 +20,7 @@ const ViewProductDetails = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [vendorInfo, setVendorInfo] = useState(null);
   const [thumbOffset, setThumbOffset] = useState(0);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -39,6 +40,63 @@ const ViewProductDetails = () => {
     };
     fetchProduct();
   }, [id]);
+
+  // Fetch vendor summary when product loads
+  useEffect(() => {
+    if (!product?.vendorId) return;
+    let mounted = true;
+    const fetchVendor = async () => {
+      try {
+        // normalize vendorId
+        const raw = product.vendorId;
+        const vendorId = (typeof raw === 'object') ? (raw._id || raw) : raw;
+        let vendorBasic = null;
+        try {
+          const res = await axios.get(`http://localhost:5000/api/vendor/${vendorId}`);
+          vendorBasic = res.data && res.data.vendor ? res.data.vendor : res.data;
+        } catch (err) {
+          // If not found, try VendorDetails by details _id as a fallback (some products may store vendorDetails._id)
+          if (err.response && err.response.status === 404) {
+            console.debug('Vendor basic not found, trying vendor details by id fallback:', vendorId);
+            try {
+              const dRes2 = await axios.get(`http://localhost:5000/api/vendor/details/id/${vendorId}`);
+              const detailsDirect = dRes2.data && dRes2.data.vendor ? dRes2.data.vendor : dRes2.data;
+              if (!mounted) return;
+              setVendorInfo(detailsDirect);
+              return;
+            } catch (err2) {
+              console.warn('Vendor details by id fallback also failed:', err2?.response?.status || err2.message);
+            }
+          }
+          throw err; // rethrow to outer catch for logging
+        }
+        if (!mounted) return;
+        // try to fetch VendorDetails by email for shopName
+        if (vendorBasic) {
+          if (vendorBasic?.email) {
+            try {
+              const dRes = await axios.get(`http://localhost:5000/api/vendor/details/${encodeURIComponent(vendorBasic.email)}`);
+              const details = dRes.data && dRes.data.vendor ? dRes.data.vendor : dRes.data;
+              if (!mounted) return;
+              setVendorInfo(details || vendorBasic);
+              return;
+            } catch (err) {
+              // fallback to vendorBasic if details by email not found
+              console.debug('Vendor details by email not found, using basic vendor record');
+              if (!mounted) return;
+              setVendorInfo(vendorBasic);
+              return;
+            }
+          }
+          setVendorInfo(vendorBasic);
+        }
+      } catch (err) {
+        console.error('Failed to fetch vendor info:', err?.response?.status, err?.message || err);
+      }
+    };
+    fetchVendor();
+    return () => { mounted = false; };
+  }, [product]);
 
   // Fetch related products once main product is loaded
   useEffect(() => {
@@ -257,7 +315,20 @@ const ViewProductDetails = () => {
             </div>
 
             <div className={styles.brandSection}>
-              <span>Brand: {product.brand || 'No Brand'}</span>
+              {/* Show Store link instead of Brand. If vendorInfo available use shop name (firstName+lastName fallback). */}
+              {product.vendorId ? (
+                (() => {
+                  const raw = product.vendorId;
+                  const vid = (typeof raw === 'object') ? (raw._id || raw) : raw;
+                  return (
+                    <Link to={`/store/${vid}`} className={styles.storeLink}>
+                      Store: {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Store'}
+                    </Link>
+                  );
+                })()
+              ) : (
+                <span>Store: Unknown</span>
+              )}
             </div>
 
             <div className={styles.priceSection}>

@@ -20,6 +20,7 @@ import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/Appointme
 import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
 import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
+import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
 
 
 
@@ -122,6 +123,10 @@ function App() {
           <Route path="/wedding/home" element={<WeddingHome />} />  
           <Route path="/products/:category" element={<ProductDetailsPage />} />
           <Route path='/wedding/view-product/:id' element={<ViewProductDetails />} />
+          
+          
+          {/* Presentational vendor store (UI-only) */}
+          <Route path='/store/:vendorId' element={<Weddingstore />} />
 
 
 

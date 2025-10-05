@@ -85,6 +85,45 @@ router.get('/details/:email', async (req, res) => {
   }
 });
 
+// Route: GET /api/vendor/details/id/:id  -> fetch vendor details by VendorDetails._id
+router.get('/details/id/:id', async (req, res) => {
+  try {
+    const details = await VendorDetails.findById(req.params.id);
+    if (!details) return res.status(404).json({ error: 'Vendor details not found' });
+
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const uploadsRoot = path.join(__dirname, '../uploads');
+    const toUrl = (folder, file) => file ? `${baseUrl}/uploads/${folder}/${file}` : '';
+
+    let paymentProofFolder = '';
+    if (details.paymentProof) {
+      if (fs.existsSync(path.join(uploadsRoot, 'vendorPayments', details.paymentProof))) {
+        paymentProofFolder = 'vendorPayments';
+      } else if (fs.existsSync(path.join(uploadsRoot, 'vendorProfiles', details.paymentProof))) {
+        paymentProofFolder = 'vendorProfiles';
+      } else {
+        paymentProofFolder = 'vendorPayments';
+      }
+    }
+
+    const response = {
+      ...details.toObject(),
+      imageUrls: {
+        cnicFront: toUrl('vendorProfiles', details.cnicFront),
+        cnicBack: toUrl('vendorProfiles', details.cnicBack),
+        profilePicture: toUrl('vendorProfiles', details.profilePicture),
+        paymentProof: details.paymentProof ? toUrl(paymentProofFolder, details.paymentProof) : ''
+      },
+      paymentProofFolder
+    };
+
+    res.json(response);
+  } catch (err) {
+    console.error('Error fetching vendor details by id:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // Ensure uploads directories exist
 const uploadDir = path.join(__dirname, '../uploads/vendorProfiles');
 const paymentDir = path.join(__dirname, '../uploads/vendorPayments');

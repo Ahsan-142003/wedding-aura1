@@ -171,6 +171,15 @@
   color: #555;
 }
 
+.storeLink {
+  color: #D51C5C;
+  font-weight: 600;
+  text-decoration: none;
+}
+.storeLink:hover {
+  text-decoration: underline;
+}
+
 .priceSection {
   margin-bottom: 1.5rem;
 }
