@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
@@ -91,8 +92,42 @@ const ServiceDetailsPage = () => {
     navigate(`/appointment/${gig._id}`, { state: { gig } });
   };
 
+  // Load wishlist from server if logged in
+  useEffect(() => {
+    const loadWishlist = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
+        const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
+        setWishlist(saved);
+      } catch (err) {
+        console.warn('Could not load wishlist:', err.message || err);
+      }
+    };
+    loadWishlist();
+  }, []);
+
   const toggleWishlist = (id) => {
-    setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+    const token = localStorage.getItem('token');
+    if (!token) {
+      // fallback to local-only behavior for non-logged-in users
+      setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);
+      window.dispatchEvent(new Event('wishlistUpdated'));
+      return;
+    }
+
+    axios.post('http://localhost:5000/api/whishlist/toggle', { itemId: id, itemType: 'Service' }, { headers: { Authorization: `Bearer ${token}` } })
+      .then(res => {
+        if (res.data && res.data.action === 'added') {
+          setWishlist(prev => prev.includes(id) ? prev : [...prev, id]);
+        } else if (res.data && res.data.action === 'removed') {
+          setWishlist(prev => prev.filter(g => g !== id));
+        }
+        // notify other parts of the app (navbar, wishlist page) to refresh counts
+        window.dispatchEvent(new Event('wishlistUpdated'));
+      })
+      .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
   };
 
   return (

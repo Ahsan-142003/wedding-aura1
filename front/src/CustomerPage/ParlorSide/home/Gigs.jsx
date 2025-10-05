@@ -58,6 +58,10 @@ const Gigs = () => {
       }
     };
     loadWishlist();
+    const onUpdated = () => loadWishlist();
+    window.addEventListener('wishlistUpdated', onUpdated);
+    
+    return () => window.removeEventListener('wishlistUpdated', onUpdated);
   }, []);
 
   const getImageUrl = (path) => {
@@ -87,6 +91,8 @@ const Gigs = () => {
         } else if (res.data && res.data.action === 'removed') {
           setWishlist(prev => prev.filter(g => g !== id));
         }
+        // keep other components in sync (navbar, details page, wishlist page)
+        window.dispatchEvent(new Event('wishlistUpdated'));
       })
       .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
   };
