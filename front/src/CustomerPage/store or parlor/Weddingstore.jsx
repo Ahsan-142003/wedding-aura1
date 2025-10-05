@@ -1,74 +1,35 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import styles from './Weddingstore.module.css';
 import { AppNavbar as Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
+import { Button } from 'react-bootstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { FaMapMarkerAlt } from 'react-icons/fa';
+import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
 
 const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   const { vendorId } = useParams();
+  const navigate = useNavigate();
+  const [darkMode, setDarkMode] = useState(false);
   const [fetchedVendor, setFetchedVendor] = useState(null);
   const [fetchedProducts, setFetchedProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('theme');
-      return saved === 'dark';
-    } catch (e) {
-      return false;
-    }
-  });
   const [wishlistItems, setWishlistItems] = useState(new Set());
+  const [showCartPopup, setShowCartPopup] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const quantity = 1;
 
   // Toggle follow status
   const toggleFollow = () => {
     setIsFollowing(prev => !prev);
   };
-
-  // Toggle wishlist item
-  const toggleWishlist = (productId) => {
-    setWishlistItems(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(productId)) {
-        newSet.delete(productId);
-      } else {
-        newSet.add(productId);
-      }
-      return newSet;
-    });
-  };
-
-  // Listen for global theme change events dispatched by Navbar
-  useEffect(() => {
-    const handler = (e) => {
-      try {
-        // Support both shapes: { detail: { dark: boolean } } (used in Home)
-        // and { detail: { theme: 'dark'|'light' } } (older/alternate shape)
-        if (e && e.detail) {
-          if (typeof e.detail.dark === 'boolean') {
-            setDarkMode(e.detail.dark);
-            return;
-          }
-          if (typeof e.detail.theme === 'string') {
-            setDarkMode(e.detail.theme === 'dark');
-            return;
-          }
-        }
-        // Fallback to localStorage
-        const saved = localStorage.getItem('theme');
-        setDarkMode(saved === 'dark');
-      } catch (err) {
-        // ignore
-      }
-    };
-
-    window.addEventListener('themeChange', handler);
-    return () => window.removeEventListener('themeChange', handler);
-  }, []);
 
   // Helper to convert backend image paths to full URL
   const toImageUrl = (path) => {
@@ -78,6 +39,84 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
     let normalized = raw.replace(/\\/g, '/').replace(/^backend\//i, '');
     if (!normalized.startsWith('/')) normalized = '/' + normalized;
     return `http://localhost:5000${normalized}`;
+  };
+
+  // Load wishlist from server
+  const loadWishlist = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const res = await axios.get('http://localhost:5000/api/whishlist', { 
+        headers: { Authorization: `Bearer ${token}` } 
+      });
+      const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
+      setWishlistItems(new Set(saved));
+    } catch (err) {
+      console.warn('Could not load wishlist:', err.message || err);
+    }
+  };
+
+  // Toggle wishlist item
+  const toggleWishlist = async (productId) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setWishlistItems(prev => {
+        const newSet = new Set(prev);
+        if (newSet.has(productId)) {
+          newSet.delete(productId);
+        } else {
+          newSet.add(productId);
+        }
+        return newSet;
+      });
+      window.dispatchEvent(new Event('wishlistUpdated'));
+      return;
+    }
+
+    try {
+      await axios.post('http://localhost:5000/api/whishlist/toggle', 
+        { itemId: productId, itemType: 'Product' }, 
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      loadWishlist(); // Reload wishlist from server
+      window.dispatchEvent(new Event('wishlistUpdated'));
+    } catch (err) {
+      console.warn('Wishlist toggle failed:', err.response?.data || err.message || err);
+    }
+  };
+
+  // Add to cart function
+  const handleAddToCart = async (item) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+      await axios.post(
+        'http://localhost:5000/api/cart/add',
+        { productId: item._id, quantity },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      // Refresh cart UI globally and show popup
+      window.dispatchEvent(new Event('cart:updated'));
+      setSelectedProduct(item);
+      setShowCartPopup(true);
+
+      // Auto-hide after 5s
+      setTimeout(() => setShowCartPopup(false), 5000);
+    } catch (err) {
+      const msg = err?.response?.data?.error || err.message;
+      alert(`Add to cart failed: ${msg}`);
+      console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
+  };
+
+  // Quick view function
+  const handleQuickView = (item) => {
+    if (!item?._id) return;
+    navigate(`/wedding/view-product/${item._id}`);
   };
 
   // Fetch vendor and products data
@@ -168,6 +207,32 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
     return () => { mounted = false; };
   }, [vendor, vendorId]);
 
+  // Load wishlist on component mount
+  useEffect(() => {
+    loadWishlist();
+    const onUpdated = () => loadWishlist();
+    window.addEventListener('wishlistUpdated', onUpdated);
+
+    return () => window.removeEventListener('wishlistUpdated', onUpdated);
+  }, []);
+
+  // Theme sync with Navbar: listen for themeChange and read localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') setDarkMode(true);
+    const handler = (e) => {
+      if (e && e.detail && typeof e.detail.dark === 'boolean') {
+        setDarkMode(e.detail.dark);
+      } else {
+        // fallback: if a plain Event('themeChange') is fired, read localStorage
+        const s = localStorage.getItem('theme');
+        setDarkMode(s === 'dark');
+      }
+    };
+    window.addEventListener('themeChange', handler);
+    return () => window.removeEventListener('themeChange', handler);
+  }, []);
+
   // Use passed props or fetched data
   const effectiveVendor = vendor || fetchedVendor;
   const effectiveProducts = (products && products.length > 0) ? products : fetchedProducts;
@@ -204,44 +269,19 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   const vendorCity = displayVendor?.city || displayVendor?.address || 'Lahore, Pakistan';
   const vendorDescription = displayVendor?.description || 'Your trusted partner for all wedding needs. We provide exceptional quality and service to make your special day unforgettable.';
 
-  // Sample testimonials
-  const testimonials = [
-    {
-      id: 1,
-      text: "The quality of their products is exceptional! My wedding decor was absolutely stunning thanks to their team.",
-      author: "Aisha Khan",
-      role: "Bride",
-      avatar: "/images/avatar1.jpg"
-    },
-    {
-      id: 2,
-      text: "Professional service and beautiful products. They made our wedding planning so much easier!",
-      author: "Ali Ahmed",
-      role: "Groom",
-      avatar: "/images/avatar2.jpg"
-    },
-    {
-      id: 3,
-      text: "Best wedding store in town! Their attention to detail and customer service is outstanding.",
-      author: "Fatima Raza",
-      role: "Event Planner",
-      avatar: "/images/avatar3.jpg"
-    }
-  ];
-
-  // Get badge type based on index
-  const getBadgeType = (index) => {
-    const types = ['Popular', 'New', 'Featured', 'Best Seller'];
-    return types[index % types.length];
+  // Calculate discounted price (20% off)
+  const calculateDiscountedPrice = (price) => {
+    const original = Number(price) || 0;
+    return Math.round(original * 0.8);
   };
 
   // Loading state
   if (loading && !effectiveVendor && displayProducts.length === 0) {
     return (
-      <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkMode : ''}`}>
+      <div className={styles.weddingStorePage}>
         <Navbar />
-        <div className={styles.loadingState}>
-          <div className={styles.loadingSpinner}></div>
+        <div className={styles.storeLoadingState}>
+          <div className={styles.storeLoadingSpinner}></div>
           <p>Loading store...</p>
         </div>
         <Footer />
@@ -252,14 +292,14 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Error state
   if (error && !effectiveVendor) {
     return (
-      <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkMode : ''}`}>
+      <div className={styles.weddingStorePage}>
         <Navbar />
-        <div className={styles.emptyState}>
-          <div className={styles.emptyIcon}>⚠️</div>
-          <h3 className={styles.emptyTitle}>Something went wrong</h3>
-          <p className={styles.emptyDescription}>{error}</p>
+        <div className={styles.storeEmptyState}>
+          <div className={styles.storeEmptyIcon}>⚠️</div>
+          <h3 className={styles.storeEmptyTitle}>Something went wrong</h3>
+          <p className={styles.storeEmptyDescription}>{error}</p>
           <button 
-            className={styles.primaryButton} 
+            className={styles.primaryActionBtn} 
             onClick={() => window.location.reload()}
             style={{marginTop: '20px'}}
           >
@@ -272,45 +312,46 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   }
 
   return (
-    <div className={`${styles.weddingStoreContainer} ${darkMode ? styles.darkMode : ''}`}>
+    <div className={`${styles.weddingStorePage} ${darkMode ? styles.darkMode : ''}`}>
       <Navbar />
       
       {/* Modern Hero Section */}
-      <section className={styles.storeHero}>
-        <div className={styles.heroContent}>
+      <section className={styles.storeHeroSection}>
+        <div className={styles.heroPattern} />
+        <div className={styles.heroContentWrapper}>
           <img 
-            className={styles.storeAvatar} 
+            className={styles.vendorProfileImage} 
             src={profileImage} 
             alt={shopName} 
           />
-          <div className={styles.storeInfo}>
-            <h1 className={styles.storeTitle}>{shopName}</h1>
-            <p className={styles.storeTagline}>Premium Wedding Solutions</p>
-            <p className={styles.storeDescription}>
+          <div className={styles.vendorInfoContainer}>
+            <h1 className={styles.storeMainTitle}>{shopName}</h1>
+            <p className={styles.storeSubtitle}>Premium Wedding Solutions</p>
+            <p className={styles.storeDescriptionText}>
               {vendorDescription}
             </p>
             
-            <div className={styles.storeStats}>
-              <div className={styles.statItem}>
-                <div className={styles.statNumber}>{displayProducts.length}+</div>
-                <p className={styles.statLabel}>Products</p>
+            <div className={styles.vendorStatsContainer}>
+              <div className={styles.statItemBox}>
+                <div className={styles.statNumberValue}>{displayProducts.length}+</div>
+                <p className={styles.statLabelText}>Products</p>
               </div>
-              <div className={styles.statItem}>
-                <div className={styles.statNumber}>4.8★</div>
-                <p className={styles.statLabel}>Rating</p>
+              <div className={styles.statItemBox}>
+                <div className={styles.statNumberValue}>4.8★</div>
+                <p className={styles.statLabelText}>Rating</p>
               </div>
-              <div className={styles.statItem}>
-                <div className={styles.statNumber}>5+</div>
-                <p className={styles.statLabel}>Years</p>
+              <div className={styles.statItemBox}>
+                <div className={styles.statNumberValue}>5+</div>
+                <p className={styles.statLabelText}>Years</p>
               </div>
             </div>
             
-            <div className={styles.storeActions}>
-              <button className={styles.primaryButton}>
+            <div className={styles.storeActionButtons}>
+              <button className={styles.primaryActionBtn}>
                 📞 Contact Now
               </button>
               <button 
-                className={styles.secondaryButton}
+                className={styles.secondaryActionBtn}
                 onClick={toggleFollow}
               >
                 {isFollowing ? '✓ Following' : '+ Follow Store'}
@@ -321,88 +362,108 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
       </section>
 
       {/* Main Content */}
-      <main className={styles.storeMain}>
+      <main className={styles.storeMainContent}>
         
         {/* Products Section */}
-        <section className={styles.productsSection}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Our Collection</h2>
-            <p className={styles.sectionSubtitle}>
+        <section className={styles.productsSectionWrapper}>
+          <div className={styles.sectionHeaderContainer}>
+            <h2 className={styles.sectionMainTitle}>Our Collection</h2>
+            <p className={styles.sectionSubtitleText}>
               Discover our exquisite range of wedding products curated to make your special day unforgettable
             </p>
           </div>
           
           {displayProducts.length > 0 ? (
-            <div className={styles.productsGrid}>
-              {displayProducts.map((product, index) => (
-                <article key={product._id} className={styles.productCard}>
-                  <div className={styles.productImageWrapper}>
-                    <img 
-                      className={styles.productImage} 
-                      src={product.image || '/images/product-placeholder.jpg'} 
-                      alt={product.name} 
+            <div className={styles.storeProductsGrid}>
+              {displayProducts.map((product) => (
+                <div key={product._id} className={styles.storeProductCard}>
+                  {/* Wishlist Button */}
+                  <button
+                    type="button"
+                    className={`${styles.storeWishlistBtn} ${wishlistItems.has(product._id) ? styles.storeWishlistActive : ''}`}
+                    onClick={() => toggleWishlist(product._id)}
+                  >
+                    <FontAwesomeIcon icon={faHeart} />
+                  </button>
+
+                  {/* Product Image */}
+                  <div className={styles.storeProductImageWrapper}>
+                    <img
+                      src={product.image || '/images/product-placeholder.jpg'}
+                      alt={product.name}
+                      className={styles.storeProductImage}
+                      loading="lazy"
                     />
-                    <div className={styles.productBadge}>
-                      {getBadgeType(index)}
-                    </div>
-                    <div className={styles.productActions}>
-                      <button 
-                        className={styles.actionBtn}
-                        onClick={() => alert(`Quick view: ${product.name}`)}
+                    {/* Quick View Overlay */}
+                    <div className={styles.storeQuickViewOverlay}>
+                      <button
+                        className={styles.storeQuickViewBtn}
+                        onClick={() => handleQuickView(product)}
                       >
-                        👁️
-                      </button>
-                      <button 
-                        className={styles.actionBtn}
-                        onClick={() => toggleWishlist(product._id)}
-                      >
-                        {wishlistItems.has(product._id) ? '❤️' : '🤍'}
+                        <FontAwesomeIcon icon={faEye} /> Quick View
                       </button>
                     </div>
                   </div>
-                  
-                  <div className={styles.productDetails}>
-                    <div className={styles.productHeader}>
-                      <h3 className={styles.productName}>{product.name}</h3>
-                      <div className={styles.productPrice}>
-                        Rs {typeof product.price === 'number' ? product.price.toLocaleString() : product.price}
+
+                  {/* Product Info */}
+                  <div className={styles.storeProductInfo}>
+                    <h4 className={styles.storeProductTitle}>{product.name}</h4>
+
+                    {/* Price Section */}
+                    <div className={styles.storePriceWrapper}>
+                      {(() => {
+                        const original = Number(product.price) || 0;
+                        const discounted = calculateDiscountedPrice(original);
+                        return (
+                          <>
+                            <div className={styles.storePriceRow}>
+                              <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
+                                Rs.{discounted}
+                              </span>
+                              {original > 0 && (
+                                <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>
+                                  Rs.{original}
+                                </span>
+                              )}
+                            </div>
+                            <span className={styles.storeDiscountBadge}>20% OFF</span>
+                          </>
+                        );
+                      })()}
+                    </div>
+
+                    {/* Location + Rating */}
+                    <div className={styles.storeRatingWrapper}>
+                      <span className={styles.storeLocationInline}>
+                        <FaMapMarkerAlt /> {product.location || '—'}
+                      </span>
+                      <span className={styles.storeInlineDivider}></span>
+                      <div className={styles.storeStarRating}>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <span key={i} className={i < 4 ? styles.storeFilledStar : styles.storeEmptyStar}>★</span>
+                        ))}
                       </div>
+                      <span className={styles.storeReviewCount}>(120)</span>
                     </div>
-                    
-                    <div className={styles.productLocation}>
-                      📍 {product.location || 'Lahore'}
-                    </div>
-                    
-                    <div className={styles.productRating}>
-                      <div className={styles.stars}>
-                        ★★★★★
-                      </div>
-                      <span className={styles.ratingText}>4.8 (124 reviews)</span>
-                    </div>
-                    
-                    <div className={styles.productFooter}>
-                      <button 
-                        className={styles.addToCartBtn}
-                        onClick={() => alert(`Added to cart: ${product.name}`)}
+
+                    {/* Add to Cart Button */}
+                    <div className={styles.storeCartBtnContainer}>
+                      <button
+                        className={styles.storeAddToCartBtn}
+                        onClick={() => handleAddToCart(product)}
                       >
-                        🛒 Add to Cart
-                      </button>
-                      <button 
-                        className={`${styles.wishlistBtn} ${wishlistItems.has(product._id) ? styles.active : ''}`}
-                        onClick={() => toggleWishlist(product._id)}
-                      >
-                        {wishlistItems.has(product._id) ? '❤️' : '🤍'}
+                        <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
                       </button>
                     </div>
                   </div>
-                </article>
+                </div>
               ))}
             </div>
           ) : (
-            <div className={styles.emptyState}>
-              <div className={styles.emptyIcon}>📦</div>
-              <h3 className={styles.emptyTitle}>No Products Available</h3>
-              <p className={styles.emptyDescription}>
+            <div className={styles.storeEmptyState}>
+              <div className={styles.storeEmptyIcon}>📦</div>
+              <h3 className={styles.storeEmptyTitle}>No Products Available</h3>
+              <p className={styles.storeEmptyDescription}>
                 This store hasn't added any products yet. Check back later for updates.
               </p>
             </div>
@@ -410,62 +471,57 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
         </section>
 
         {/* Features Section */}
-        <section className={styles.featuresSection}>
-          <h2 className={styles.featuresTitle}>Why Choose Us?</h2>
+        <section className={styles.storeFeaturesSection}>
+          <h2 className={styles.featuresMainTitle}>Why Choose Us?</h2>
           <p>We're committed to making your wedding day perfect</p>
           
-          <div className={styles.featuresGrid}>
-            <div className={styles.featureItem}>
-              <div className={styles.featureIcon}>🚚</div>
-              <h3 className={styles.featureTitle}>Free Delivery</h3>
-              <p className={styles.featureDescription}>
+          <div className={styles.featuresGridContainer}>
+            <div className={styles.featureItemBox}>
+              <div className={styles.featureIconBox}>🚚</div>
+              <h3 className={styles.featureItemTitle}>Free Delivery</h3>
+              <p className={styles.featureDescriptionText}>
                 Free delivery across the city for all orders above Rs. 10,000
               </p>
             </div>
             
-            <div className={styles.featureItem}>
-              <div className={styles.featureIcon}>⭐</div>
-              <h3 className={styles.featureTitle}>Premium Quality</h3>
-              <p className={styles.featureDescription}>
+            <div className={styles.featureItemBox}>
+              <div className={styles.featureIconBox}>⭐</div>
+              <h3 className={styles.featureItemTitle}>Premium Quality</h3>
+              <p className={styles.featureDescriptionText}>
                 All our products are carefully curated and quality checked
               </p>
             </div>
             
-            <div className={styles.featureItem}>
-              <div className={styles.featureIcon}>💝</div>
-              <h3 className={styles.featureTitle}>Customization</h3>
-              <p className={styles.featureDescription}>
+            <div className={styles.featureItemBox}>
+              <div className={styles.featureIconBox}>💝</div>
+              <h3 className={styles.featureItemTitle}>Customization</h3>
+              <p className={styles.featureDescriptionText}>
                 Customize products to match your wedding theme perfectly
               </p>
             </div>
           </div>
         </section>
 
-        {/* Testimonials Section */}
-        <section className={styles.testimonialsSection}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Happy Customers</h2>
-            <p className={styles.sectionSubtitle}>
-              Don't just take our word for it - hear from our satisfied customers
-            </p>
-          </div>
-          
-          <div className={styles.testimonialsGrid}>
-            {testimonials.map(testimonial => (
-              <div key={testimonial.id} className={styles.testimonialCard}>
-                <p className={styles.testimonialText}>"{testimonial.text}"</p>
-                <div className={styles.testimonialAuthor}>
-                  <div className={styles.authorAvatar}></div>
-                  <div className={styles.authorInfo}>
-                    <h4>{testimonial.author}</h4>
-                    <p>{testimonial.role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+       
       </main>
+
+      {/* Cart Popup Modal */}
+      <PopUpAddToCart
+        isOpen={showCartPopup}
+        onClose={() => setShowCartPopup(false)}
+        product={selectedProduct || {}}
+        quantity={quantity}
+        onViewCart={() => {
+          window.dispatchEvent(new Event('cart:open'));
+          setShowCartPopup(false);
+        }}
+        onCheckout={() => {
+          setShowCartPopup(false);
+          navigate('/checkout');
+        }}
+        onContinueShopping={() => setShowCartPopup(false)}
+        getImageUrl={toImageUrl}
+      />
 
       {/* Global sidebars */}
       <AppointmentsSidebar />
