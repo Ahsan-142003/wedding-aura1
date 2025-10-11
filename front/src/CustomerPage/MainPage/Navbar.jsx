@@ -230,6 +230,13 @@ export const AppNavbar = () => {
                     </Dropdown.Toggle>
 
                     <Dropdown.Menu className={navStyles.navDropdownMenu}>
+                      <Dropdown.Item
+                        onClick={() => navigate('/following-shops')}
+                        className={navStyles.navDropdownItem}
+                      >
+                        <FaHeart className={navStyles.navDropdownIcon} />
+                        Following Shops
+                      </Dropdown.Item>
                       <Dropdown.Item 
                         onClick={() => navigate("/profile")}
                         className={navStyles.navDropdownItem}

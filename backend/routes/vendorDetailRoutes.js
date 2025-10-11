@@ -5,7 +5,10 @@ const multer = require('multer');
 const path = require('path');
 const VendorDetails = require('../models/VendorDetails');
 const Vendor = require('../models/Vendor');
+const User = require('../models/User');
 const fs = require('fs');
+const jwt = require('jsonwebtoken');
+const SECRET_KEY = process.env.JWT_SECRET || 'weddingAura';
 
 // Route: POST /api/vendor/details/submit
 router.post('/details/submit', async (req, res) => {
@@ -337,3 +340,68 @@ router.post('/details/upload', upload.fields([
 });
 
 module.exports = router;
+
+// Follow/unfollow vendor
+// POST /api/vendor/follow/:vendorId
+router.post('/follow/:vendorId', async (req, res) => {
+  try {
+    const auth = req.headers.authorization;
+    if (!auth) return res.status(401).json({ error: 'Authorization header missing' });
+    const token = auth.split(' ')[1];
+    if (!token) return res.status(401).json({ error: 'Bearer token missing' });
+
+    let payload;
+    try {
+      payload = jwt.verify(token, SECRET_KEY);
+    } catch (err) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+
+    const userId = payload.id;
+    const vendorId = req.params.vendorId;
+
+    const user = await User.findById(userId);
+    // Try to resolve to VendorDetails first (the frontend may send VendorDetails._id)
+    let vendorDetails = await VendorDetails.findById(vendorId);
+    if (!vendorDetails) {
+      // If not found, vendorId might be Vendor._id
+      const vendor = await Vendor.findById(vendorId);
+      if (vendor && vendor.email) {
+        vendorDetails = await VendorDetails.findOne({ email: vendor.email });
+      }
+    }
+
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (!vendorDetails) return res.status(404).json({ error: 'Vendor not found' });
+
+    // Determine if already following
+    const isFollowing = Array.isArray(user.followedVendors) && user.followedVendors.some(id => id.equals(vendorDetails._id));
+
+    if (isFollowing) {
+      // Unfollow
+      user.followedVendors = (user.followedVendors || []).filter(id => !id.equals(vendorDetails._id));
+      await user.save();
+
+      vendorDetails.followers = (vendorDetails.followers || []).filter(id => !id.equals(user._id));
+      vendorDetails.followersCount = Math.max(0, (vendorDetails.followersCount || 0) - 1);
+      await vendorDetails.save();
+
+      return res.json({ action: 'unfollowed', followersCount: vendorDetails.followersCount });
+    } else {
+      // Follow
+      if (!Array.isArray(user.followedVendors)) user.followedVendors = [];
+      if (!user.followedVendors.some(id => id.equals(vendorDetails._id))) user.followedVendors.push(vendorDetails._id);
+      await user.save();
+
+      if (!Array.isArray(vendorDetails.followers)) vendorDetails.followers = [];
+      if (!vendorDetails.followers.some(id => id.equals(user._id))) vendorDetails.followers.push(user._id);
+      vendorDetails.followersCount = (vendorDetails.followersCount || 0) + 1;
+      await vendorDetails.save();
+
+      return res.json({ action: 'followed', followersCount: vendorDetails.followersCount });
+    }
+  } catch (err) {
+    console.error('Follow toggle error:', err);
+    res.status(500).json({ error: 'Server error toggling follow' });
+  }
+});

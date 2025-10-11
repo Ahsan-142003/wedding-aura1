@@ -77,6 +77,9 @@ const vendorDetailsSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  // Followers: store references to User documents and a cached count
+  followers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  followersCount: { type: Number, default: 0 },
   approvedAt: Date,
   approvedBy: {
     type: mongoose.Schema.Types.ObjectId,

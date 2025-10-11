@@ -8,6 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 import Home from './CustomerPage/MainPage/Home';
 import Wishlist from './CustomerPage/MainPage/Wishlist';
+import FollowingShops from './CustomerPage/MainPage/FollowingShops/FollowingShops';
 import { ParlorHome } from './CustomerPage/ParlorSide/home/ParlorHome';
 import ServiceDetailsPage from './CustomerPage/ParlorSide/servicesPages/ServiceDetailsPage';
 import Appointment from './CustomerPage/ParlorSide/appointment/Appointment';
@@ -130,6 +131,9 @@ function App() {
           <Route path='wedding/store/:vendorId' element={<Weddingstore />} />
           {/* Parlor-specific presentational store */}
           <Route path='/parlor/store/:vendorId' element={<Parlorstore />} />
+
+          {/* Following shops page */}
+          <Route path='/following-shops' element={<FollowingShops />} />
 
 
 

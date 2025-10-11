@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import styles from './Weddingstore.module.css';
@@ -21,14 +21,57 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
+  const followingInitialized = useRef(false);
   const [wishlistItems, setWishlistItems] = useState(new Set());
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const quantity = 1;
 
-  // Toggle follow status
-  const toggleFollow = () => {
-    setIsFollowing(prev => !prev);
+  // Toggle follow status (optimistic UI) with loading guard
+  const toggleFollow = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/login';
+      return;
+    }
+
+    if (followLoading) return; // prevent duplicate clicks
+    setFollowLoading(true);
+
+    const prevFollowing = isFollowing;
+    const oldCount = fetchedVendor?.followersCount ?? 0;
+    const optimisticCount = oldCount + (prevFollowing ? -1 : 1);
+
+    // Optimistic update
+    setIsFollowing(!prevFollowing);
+    if (fetchedVendor) setFetchedVendor(v => v ? { ...v, followersCount: optimisticCount } : v);
+
+    try {
+      const res = await axios.post(
+        `http://localhost:5000/api/vendor/follow/${fetchedVendor?._id || vendorId}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (res.data && res.data.action) {
+        // mark we initialized from a user action so initFollowing won't overwrite
+        followingInitialized.current = true;
+        setIsFollowing(res.data.action === 'followed');
+        if (fetchedVendor) {
+          setFetchedVendor(prev => prev ? { ...prev, followersCount: res.data.followersCount } : prev);
+        }
+      }
+    } catch (err) {
+      console.error('Follow toggle failed:', err?.response?.data || err.message || err);
+      // Revert optimistic update
+      setIsFollowing(prevFollowing);
+      if (fetchedVendor) setFetchedVendor(v => v ? { ...v, followersCount: oldCount } : v);
+      const serverMsg = err?.response?.data || err.message || String(err);
+      alert('Could not update follow state: ' + (serverMsg.error || serverMsg.message || JSON.stringify(serverMsg)));
+    } finally {
+      setFollowLoading(false);
+    }
   };
 
   // Helper to convert backend image paths to full URL
@@ -129,21 +172,22 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
     
     const fetchStore = async () => {
       try {
-        // Fetch vendor data
+        // Fetch vendor data. Try VendorDetails by id first (URL may contain VendorDetails._id)
         let vendorData = null;
         try {
-          const vendorRes = await axios.get(`http://localhost:5000/api/vendor/${vendorId}`);
-          vendorData = vendorRes.data?.vendor || vendorRes.data;
+          const detailsRes = await axios.get(`http://localhost:5000/api/vendor/details/id/${vendorId}`);
+          vendorData = detailsRes.data?.vendor || detailsRes.data;
         } catch (err) {
           if (err.response?.status === 404) {
+            // Fallback: try Vendor document by id
             try {
-              const detailsRes = await axios.get(`http://localhost:5000/api/vendor/details/id/${vendorId}`);
-              vendorData = detailsRes.data?.vendor || detailsRes.data;
+              const vendorRes = await axios.get(`http://localhost:5000/api/vendor/${vendorId}`);
+              vendorData = vendorRes.data?.vendor || vendorRes.data;
             } catch (err2) {
               console.warn('Vendor not found by id:', err2?.response?.status || err2.message);
             }
           } else {
-            console.error('Failed loading vendor:', err.message || err);
+            console.error('Failed loading vendor details:', err.message || err);
           }
         }
 
@@ -237,6 +281,36 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   const effectiveVendor = vendor || fetchedVendor;
   const effectiveProducts = (products && products.length > 0) ? products : fetchedProducts;
 
+  // Initialize isFollowing when vendor data becomes available
+  useEffect(() => {
+    const initFollowing = async () => {
+      if (!effectiveVendor) return;
+      const token = localStorage.getItem('token');
+      // If vendor object already contains followers array or followersCount, derive
+      if (!token) return; // not logged in
+      try {
+        // decode JWT payload to get user id (no extra network call)
+        const parts = token.split('.');
+        if (parts.length < 2) return;
+        const payload = JSON.parse(atob(parts[1]));
+        const uid = payload.id || payload?.userId || payload?.sub;
+        if (!uid) return;
+
+        if (followingInitialized.current) return; // don't overwrite after user action
+        if (Array.isArray(effectiveVendor.followers)) {
+          const isFollowingNow = effectiveVendor.followers.some(f => String(f) === String(uid));
+          setIsFollowing(!!isFollowingNow);
+          followingInitialized.current = true;
+        } else if (typeof effectiveVendor.followersCount === 'number') {
+          // we don't know if user follows if followers array isn't present; leave untouched
+        }
+      } catch (err) {
+        // ignore decode errors
+      }
+    };
+    initFollowing();
+  }, [effectiveVendor]);
+
   // Format shop name professionally
   const formatShopName = (name) => {
     if (!name) return 'Wedding Store';
@@ -268,6 +342,19 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Safe derived values
   const vendorCity = displayVendor?.city || displayVendor?.address || 'Lahore, Pakistan';
   const vendorDescription = displayVendor?.description || 'Your trusted partner for all wedding needs. We provide exceptional quality and service to make your special day unforgettable.';
+
+  // Derive followers count from vendor data (support different shapes)
+  const followersCount = (() => {
+    if (!displayVendor) return '—';
+    if (typeof displayVendor.followersCount === 'number') return displayVendor.followersCount;
+    if (typeof displayVendor.followers === 'number') return displayVendor.followers;
+    if (Array.isArray(displayVendor.followers)) return displayVendor.followers.length;
+    // fallback common keys
+    const alt = displayVendor.followers_count || displayVendor.followersCount || displayVendor.followers;
+    if (typeof alt === 'string' && /^\d+$/.test(alt)) return Number(alt);
+    if (typeof alt === 'number') return alt;
+    return '—';
+  })();
 
   // Calculate discounted price (20% off)
   const calculateDiscountedPrice = (price) => {
@@ -341,8 +428,8 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                 <p className={styles.statLabelText}>Rating</p>
               </div>
               <div className={styles.statItemBox}>
-                <div className={styles.statNumberValue}>5+</div>
-                <p className={styles.statLabelText}>Years</p>
+                <div className={styles.statNumberValue}>{typeof followersCount === 'number' ? `${followersCount}+` : followersCount}</div>
+                <p className={styles.statLabelText}>Followers</p>
               </div>
             </div>
             
@@ -353,8 +440,9 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
               <button 
                 className={styles.secondaryActionBtn}
                 onClick={toggleFollow}
+                disabled={followLoading}
               >
-                {isFollowing ? '✓ Following' : '+ Follow Store'}
+                {isFollowing ? 'Unfollow' : 'Follow'}
               </button>
             </div>
           </div>
@@ -470,37 +558,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
           )}
         </section>
 
-        {/* Features Section */}
-        <section className={styles.storeFeaturesSection}>
-          <h2 className={styles.featuresMainTitle}>Why Choose Us?</h2>
-          <p>We're committed to making your wedding day perfect</p>
-          
-          <div className={styles.featuresGridContainer}>
-            <div className={styles.featureItemBox}>
-              <div className={styles.featureIconBox}>🚚</div>
-              <h3 className={styles.featureItemTitle}>Free Delivery</h3>
-              <p className={styles.featureDescriptionText}>
-                Free delivery across the city for all orders above Rs. 10,000
-              </p>
-            </div>
-            
-            <div className={styles.featureItemBox}>
-              <div className={styles.featureIconBox}>⭐</div>
-              <h3 className={styles.featureItemTitle}>Premium Quality</h3>
-              <p className={styles.featureDescriptionText}>
-                All our products are carefully curated and quality checked
-              </p>
-            </div>
-            
-            <div className={styles.featureItemBox}>
-              <div className={styles.featureIconBox}>💝</div>
-              <h3 className={styles.featureItemTitle}>Customization</h3>
-              <p className={styles.featureDescriptionText}>
-                Customize products to match your wedding theme perfectly
-              </p>
-            </div>
-          </div>
-        </section>
+       
 
        
       </main>
@@ -533,3 +591,4 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 };
 
 export default Weddingstore;
+

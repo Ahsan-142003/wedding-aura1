@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema({
   address: { type: String, default: '' },
   password: String,
   UserImage: { type: String, default: '/uploads/userProfileImages/profile.avif' }, 
+  // Vendors this user follows
+  followedVendors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Vendor' }],
 }, { timestamps: true });
 
 
