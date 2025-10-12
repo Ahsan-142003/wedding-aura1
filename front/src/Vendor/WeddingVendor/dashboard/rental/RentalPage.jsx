@@ -60,7 +60,8 @@ const RentalPage = () => {
 				setIsRefreshing(false);
 				return;
 			}
-			const response = await axios.get(`http://localhost:5000/api/products?vendorId=${vendorId}`);
+			// Fetch rentals from rentals collection
+			const response = await axios.get(`http://localhost:5000/api/rentals?vendorId=${vendorId}`);
 			setProducts(response.data);
 			setFilteredProducts(response.data);
 			setError(null);
@@ -120,7 +121,7 @@ const RentalPage = () => {
 	const handleDelete = async (id) => {
 		if (!window.confirm('Are you sure you want to delete this rental?')) return;
 		try {
-			await axios.delete(`http://localhost:5000/api/products/${id}`);
+			await axios.delete(`http://localhost:5000/api/rentals/${id}`);
 			fetchProducts(); // Refresh the list after deletion
 		} catch (err) {
 			alert('Failed to delete rental. Please try again.');
