@@ -7,6 +7,7 @@ const rentalSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   description: { type: String, required: true },
   measurements: { type: String },
+  targetGender: { type: String, enum: ['Male', 'Female', 'Both'], default: 'Both' },
   location: { type: String, required: true },
   image: { type: String, required: true },
   gallery: [{ type: String }],

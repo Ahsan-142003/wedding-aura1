@@ -121,6 +121,13 @@ const ViewRental = () => {
               <div className={styles.detailItem}>
                 <FaInfoCircle className={styles.detailIcon} />
                 <div>
+                  <span className={styles.detailLabel}>Target Gender:</span>
+                  <span className={styles.detailValue}>{rental.targetGender || 'Both'}</span>
+                </div>
+              </div>
+              <div className={styles.detailItem}>
+                <FaInfoCircle className={styles.detailIcon} />
+                <div>
                   <span className={styles.detailLabel}>Price:</span>
                   <span className={styles.detailValue}>Rs {rental.price}</span>
                 </div>

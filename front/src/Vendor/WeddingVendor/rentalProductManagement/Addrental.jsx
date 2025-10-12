@@ -29,6 +29,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     price: '',
     description: '',
     measurements: '',
+    targetGender: 'Both',
     location: '',
     image: null,
     imageName: '',
@@ -211,6 +212,15 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
                 onChange={handleChange}
                 placeholder="e.g. chest: 38, sleeve: 24, length: 45"
               />
+            </div>
+
+            <div className={style.formGroup}>
+              <label className={style.label}>Target Gender</label>
+              <select className={style.select} name="targetGender" value={rental.targetGender} onChange={handleChange}>
+                <option value="Both">Both</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
             </div>
 
             <div className={style.formGroup}>

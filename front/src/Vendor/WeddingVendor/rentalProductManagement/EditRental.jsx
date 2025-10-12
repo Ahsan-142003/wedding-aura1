@@ -28,6 +28,7 @@ const EditRental = () => {
     description: '',
     location: '',
     measurements: '',
+    targetGender: 'Both',
     stock: 0,
     image: null,
     imageName: '',
@@ -77,6 +78,7 @@ const EditRental = () => {
           description: data.description || '',
           location: data.location || '',
           measurements: data.measurements || '',
+          targetGender: data.targetGender || 'Both',
           stock: data.stock ?? 0
         }));
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
@@ -166,6 +168,7 @@ const EditRental = () => {
       toSend.append('name', formData.name);
       toSend.append('category', formData.category);
       toSend.append('price', formData.price);
+  toSend.append('targetGender', formData.targetGender);
       toSend.append('measurements', formData.measurements);
       toSend.append('description', formData.description);
       toSend.append('location', formData.location);
@@ -237,6 +240,15 @@ const EditRental = () => {
             <div className={styles.formGroup}>
               <label className={styles.label}>Measurements</label>
               <input type="text" className={styles.input} name="measurements" value={formData.measurements} onChange={handleChange} placeholder="e.g. chest: 38, sleeve: 24, length: 45" />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label className={styles.label}>Target Gender</label>
+              <select className={styles.select} name="targetGender" value={formData.targetGender} onChange={handleChange}>
+                <option value="Both">Both</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
             </div>
             <div className={styles.formGroup}>
               <label className={styles.label}>Description*</label>

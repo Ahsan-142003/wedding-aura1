@@ -51,6 +51,7 @@ router.post(
         category: req.body.category,
         price: Number(req.body.price),
         measurements: req.body.measurements,
+        targetGender: req.body.targetGender,
         description: req.body.description,
         location: req.body.location,
         image: coverImageUrl,
@@ -94,6 +95,7 @@ router.post(
         category: req.body.category,
         price: Number(req.body.price),
         measurements: req.body.measurements,
+        targetGender: req.body.targetGender,
         description: req.body.description,
         location: req.body.location,
         image: coverImageUrl,
@@ -154,6 +156,7 @@ router.put('/:id', upload.fields([
   if (req.body.price !== undefined) allowedUpdates.price = Number(req.body.price);
   if (req.body.description !== undefined) allowedUpdates.description = req.body.description;
   if (req.body.measurements !== undefined) allowedUpdates.measurements = req.body.measurements;
+  if (req.body.targetGender !== undefined) allowedUpdates.targetGender = req.body.targetGender;
   if (req.body.location !== undefined) allowedUpdates.location = req.body.location;
   if (req.body.stock !== undefined) allowedUpdates.stock = Number(req.body.stock);
   if (req.body.deliveryFee !== undefined && req.body.deliveryFee !== '') allowedUpdates.deliveryFee = Number(req.body.deliveryFee);
