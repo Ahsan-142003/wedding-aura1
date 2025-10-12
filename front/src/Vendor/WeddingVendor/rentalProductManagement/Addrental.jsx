@@ -3,10 +3,10 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash } from 'react-icons/fa';
 
-import style from './Addrental.module.css';
+import style from './AddRental.module.css';
 import Sidebar from '../sidebar/Sidebar';
 
-const Addrental = ({ onRentalAdded = () => {} }) => {
+const AddRental = ({ onRentalAdded = () => {} }) => {
   const navigate = useNavigate();
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
@@ -274,4 +274,4 @@ const Addrental = ({ onRentalAdded = () => {} }) => {
   );
 };
 
-export default Addrental;
+export default AddRental;

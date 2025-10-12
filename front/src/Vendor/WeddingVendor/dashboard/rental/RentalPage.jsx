@@ -316,13 +316,13 @@ const RentalPage = () => {
 								<div className={styles.cardActions}>
 									<button 
 										className={styles.viewBtn}
-										onClick={() => navigate(`/view-product/${product._id}`)}
+										onClick={() => navigate(`/view-rental/${product._id}`)}
 									>
 										<FiEye /> View
 									</button>
 									<button 
 										className={styles.editBtn}
-										onClick={() => navigate(`/edit-product/${product._id}`)}
+										onClick={() => navigate(`/edit-rental/${product._id}`)}
 									>
 										<FiEdit /> Edit
 									</button>
@@ -375,14 +375,14 @@ const RentalPage = () => {
 											<div className={styles.tableActions}>
 												<button 
 													className={styles.viewBtn}
-													onClick={() => navigate(`/view-product/${product._id}`)}
+													onClick={() => navigate(`/view-rental/${product._id}`)}
 													title="View"
 												>
 													<FiEye />
 												</button>
 												<button 
 													className={styles.editBtn}
-													onClick={() => navigate(`/edit-product/${product._id}`)}
+													onClick={() => navigate(`/edit-rental/${product._id}`)}
 													title="Edit"
 												>
 													<FiEdit />
