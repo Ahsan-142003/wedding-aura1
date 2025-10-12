@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import styles from './Parlorstore.module.css';
+import styles from './ParlorStore.module.css';
 import { AppNavbar as Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
@@ -125,22 +125,23 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
     }
   };
 
-  // Book appointment function
+  // Book appointment function — navigate to Appointment page
   const handleBookAppointment = (service) => {
     const token = localStorage.getItem('token');
     if (!token) {
       window.location.href = '/login';
       return;
     }
-    
-    setSelectedService(service);
-    setShowAppointmentPopup(true);
+
+    if (!service || !service._id) return;
+    navigate(`/appointment/${service._id}`);
   };
 
   // Quick view function
   const handleQuickView = (service) => {
     if (!service?._id) return;
-    navigate(`/parlor/view-service/${service._id}`);
+    // Quick view should go to the appointment page where users can see details and book
+    navigate(`/appointment/${service._id}`);
   };
 
   // Fetch vendor and services data

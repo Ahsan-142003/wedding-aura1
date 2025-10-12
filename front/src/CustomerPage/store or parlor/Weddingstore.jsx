@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import styles from './Weddingstore.module.css';
+import styles from './WeddingStore.module.css';
 import { AppNavbar as Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
