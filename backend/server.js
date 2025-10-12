@@ -80,6 +80,32 @@ mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopol
 
 
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// Connect to MongoDB and start the server only after successful connection
+async function startServer() {
+  try {
+    // Set a short server selection timeout so connection failures surface quickly
+      await mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true, serverSelectionTimeoutMS: 10000 });
+    console.log('MongoDB connected');
+
+      // initialize default admin after connection
+      try {
+        const Admin = require('./models/Admin');
+        if (typeof Admin.initDefaultAdmin === 'function') {
+          await Admin.initDefaultAdmin();
+        }
+      } catch (err) {
+        console.warn('Could not initialize default admin:', err.message || err);
+      }
+
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  } catch (err) {
+    console.error('DB Connection Error:', err);
+    console.error('Ensure your MONGO_URI is correct and that the database is reachable (firewall, Atlas IP whitelist, credentials).');
+    // Exit process so supervisor (pm2/docker) can restart or you can fix the config
+    process.exit(1);
+  }
+}
+
+startServer();
 

@@ -16,11 +16,18 @@ const adminSchema = new mongoose.Schema({
 
 const Admin = mongoose.model('Admin', adminSchema);
 
-// Create default admin if none exists
-Admin.findOne().then(existing => {
-  if (!existing) {
-    Admin.create({ email: 'a@a.com', password: '123' });
+// Do not perform DB operations at module import time (they may run before mongoose connects).
+// Export a helper to initialize a default admin after the DB connection is established.
+Admin.initDefaultAdmin = async function() {
+  try {
+    const existing = await Admin.findOne();
+    if (!existing) {
+      await Admin.create({ email: 'a@a.com', password: '123' });
+      console.log('Default admin created');
+    }
+  } catch (err) {
+    console.error('initDefaultAdmin error:', err.message || err);
   }
-});
+};
 
 module.exports = Admin;
