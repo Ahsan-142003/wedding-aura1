@@ -52,7 +52,7 @@ import Orders from './Vendor/WeddingVendor/dashboard/orders/Orders';
 import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
 import EditProducts from './Vendor/WeddingVendor/productManagement/EditProducts';
 import ViewProducts from './Vendor/WeddingVendor/productManagement/ViewProducts';
-import AddRental from './Vendor/WeddingVendor/dashboard/rental/Addrental';
+import RentalPage from './Vendor/WeddingVendor/dashboard/rental/RentalPage';
 
 
 
@@ -151,7 +151,7 @@ function App() {
           <Route path="/wedding/dashboard" element={<WeddingDashboard />} />
           <Route path='/wedding/orders' element={<Orders />} />
           <Route path='/wedding/products' element={<MyProducts />} />
-          <Route path='/wedding/add-rental' element={<AddRental />} />
+          <Route path='/wedding/add-rental' element={<RentalPage />} />
           <Route path='/add-product' element={<AddProducts />} />
           <Route path='/edit-product/:productId' element={<EditProducts />} />
           <Route path='/view-product/:id' element={<ViewProducts />} />

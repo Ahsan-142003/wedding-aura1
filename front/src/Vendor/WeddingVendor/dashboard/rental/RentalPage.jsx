@@ -9,7 +9,7 @@ import
 	FiGrid, FiList, FiInbox
 } from 'react-icons/fi';
 
-import styles from '../products/MyProducts.module.css';
+import styles from './RentalPage.module.css';
 
 const getImageUrl = (path) => {
 	if (!path) return '';
@@ -17,7 +17,7 @@ const getImageUrl = (path) => {
 	return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
 };
 
-const AddRental = () => {
+const RentalPage = () => {
 	const [products, setProducts] = useState([]);
 	const [filteredProducts, setFilteredProducts] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -406,4 +406,4 @@ const AddRental = () => {
 	);
 };
 
-export default AddRental;
+export default RentalPage;
