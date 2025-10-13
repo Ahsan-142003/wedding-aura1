@@ -26,6 +26,7 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
   const [showAppointmentPopup, setShowAppointmentPopup] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
 
+  
   // Toggle follow status (optimistic UI) with loading guard
   const toggleFollow = async () => {
     const token = localStorage.getItem('token');
