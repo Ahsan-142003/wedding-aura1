@@ -297,7 +297,7 @@ export const AppNavbar = () => {
                 disabled 
                 className={`${navStyles.navCategoryLink} ${isActive('/rental') ? navStyles.navActiveLink : ''}`}
               >
-                Rental Dresses
+                Rental Products
               </Nav.Link>
               <Nav.Link 
                 disabled 
