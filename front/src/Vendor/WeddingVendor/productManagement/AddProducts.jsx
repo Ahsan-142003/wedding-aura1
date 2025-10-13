@@ -156,6 +156,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       <div className={style.sidebarWrapper}>
         <Sidebar />
       </div>
+      ahsan
 
       <div className={style.mainContent}>
         <div className={style.header}>
