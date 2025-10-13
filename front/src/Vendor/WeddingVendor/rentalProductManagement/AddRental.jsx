@@ -154,7 +154,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       <div className={style.sidebarWrapper}>
         <Sidebar />
       </div>
-ahsan
+
       <div className={style.mainContent}>
         <div className={style.header}>
           <button onClick={() => navigate('/wedding/add-rental')} className={style.backButton}>
@@ -285,3 +285,4 @@ ahsan
 };
 
 export default AddRental;
+
