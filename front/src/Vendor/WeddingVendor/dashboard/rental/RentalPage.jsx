@@ -28,20 +28,20 @@ const RentalPage = () => {
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [viewMode, setViewMode] = useState('card');
 	const navigate = useNavigate();
-	// Dynamic product categories from admin (type: product)
-	const [productCategories, setProductCategories] = useState([]);
+	// Dynamic rental categories from admin (type: rental)
+	const [rentalCategories, setRentalCategories] = useState([]);
 	const [catLoading, setCatLoading] = useState(false);
 	const [catError, setCatError] = useState('');
 
-	const fetchProductCategories = async () => {
+	const fetchRentalCategories = async () => {
 		try {
 			setCatLoading(true);
 			setCatError('');
-	const res = await axios.get('http://localhost:5000/api/category/categories/product');
-	const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-	setProductCategories(sorted);
+			const res = await axios.get('http://localhost:5000/api/category/categories/rental');
+			const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+			setRentalCategories(sorted);
 		} catch (err) {
-			console.error('Failed to load product categories', err);
+			console.error('Failed to load rental categories', err);
 			setCatError('Failed to load categories');
 		} finally {
 			setCatLoading(false);
@@ -84,8 +84,8 @@ const RentalPage = () => {
 			navigate('/parlor/dashboard', { replace: true });
 			return;
 		}
-		fetchProducts();
-		fetchProductCategories();
+	fetchProducts();
+	fetchRentalCategories();
 		// eslint-disable-next-line
 	}, []);
 
@@ -196,10 +196,10 @@ const RentalPage = () => {
 							<option value="">All Categories</option>
 							{catLoading && <option disabled>Loading...</option>}
 							{catError && !catLoading && <option disabled>{catError}</option>}
-							{!catLoading && !catError && productCategories.length === 0 && (
+							{!catLoading && !catError && rentalCategories.length === 0 && (
 								<option disabled>No categories</option>
 							)}
-							{!catLoading && !catError && productCategories.map(cat => (
+							{!catLoading && !catError && rentalCategories.map(cat => (
 								<option key={cat._id} value={cat.name}>{cat.name}</option>
 							))}
 						</select>

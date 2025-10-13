@@ -12,6 +12,7 @@ const AddCategory = () => {
 
   const [productCategories, setProductCategories] = useState([]);
   const [serviceCategories, setServiceCategories] = useState([]);
+  const [rentalCategories, setRentalCategories] = useState([]);
   const [newCategory, setNewCategory] = useState({
     name: '',
     subtitle: '',
@@ -26,9 +27,11 @@ const AddCategory = () => {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [productView, setProductView] = useState('table');
   const [serviceView, setServiceView] = useState('table');
+  const [rentalView, setRentalView] = useState('table');
   // toolbar controls (initially implementing for product; can mirror for service later)
   const [productSearch, setProductSearch] = useState('');
   const [serviceSearch, setServiceSearch] = useState('');
+  const [rentalSearch, setRentalSearch] = useState('');
 
   // Dashboard stats
   const [dashboardStats, setDashboardStats] = useState({
@@ -43,17 +46,20 @@ const AddCategory = () => {
   const fetchCategories = async () => {
     try {
       setLoading(true);
-      const [prodRes, servRes] = await Promise.all([
+      const [prodRes, servRes, rentalRes] = await Promise.all([
         axios.get('http://localhost:5000/api/category/categories/product'),
-        axios.get('http://localhost:5000/api/category/categories/service')
+        axios.get('http://localhost:5000/api/category/categories/service'),
+        axios.get('http://localhost:5000/api/category/categories/rental')
       ]);
-        const sortedProducts = (prodRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-        const sortedServices = (servRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-        setProductCategories(sortedProducts);
-        setServiceCategories(sortedServices);
+      const sortedProducts = (prodRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      const sortedServices = (servRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      const sortedRentals = (rentalRes.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      setProductCategories(sortedProducts);
+      setServiceCategories(sortedServices);
+      setRentalCategories(sortedRentals);
       
       // Update dashboard stats
-      updateDashboardStats(prodRes.data || [], servRes.data || []);
+      updateDashboardStats(prodRes.data || [], servRes.data || [], rentalRes.data || []);
     } catch (error) {
       showMessage('Failed to fetch categories', 'error');
     } finally {
@@ -62,14 +68,15 @@ const AddCategory = () => {
   };
 
   // Update dashboard statistics
-  const updateDashboardStats = (productCats, serviceCats) => {
-    const allCategories = [...productCats, ...serviceCats];
+  const updateDashboardStats = (productCats, serviceCats, rentalCats) => {
+    const allCategories = [...productCats, ...serviceCats, ...(rentalCats || [])];
     const categoriesWithImages = allCategories.filter(cat => cat.imageUrl).length;
     
     setDashboardStats({
       totalCategories: allCategories.length,
       productCategories: productCats.length,
       serviceCategories: serviceCats.length,
+      // rental count not included in dashboardStats object previously; keep compatibility by exposing total only
       categoriesWithImages: categoriesWithImages,
       categoriesWithoutImages: allCategories.length - categoriesWithImages
     });
@@ -103,10 +110,10 @@ const AddCategory = () => {
     }
   };
 
-  const handleAddCategory = async () => {
+  const handleAddCategory = async (forceType) => {
     const name = (newCategory.name || '').trim();
     const subtitle = (newCategory.subtitle || '').trim();
-    const type = (newCategory.type || '').trim();
+    const type = (forceType || newCategory.type || '').trim();
     if (!name || !subtitle || !type) {
       showMessage('Name, subtitle and type are required', 'error');
       return;
@@ -119,9 +126,9 @@ const AddCategory = () => {
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append('name', newCategory.name);
-      formData.append('subtitle', newCategory.subtitle);
-      formData.append('type', newCategory.type);
+  formData.append('name', newCategory.name);
+  formData.append('subtitle', newCategory.subtitle);
+  formData.append('type', type);
       if (newCategory.image) {
         formData.append('image', newCategory.image);
       }
@@ -133,9 +140,9 @@ const AddCategory = () => {
       });
 
       showMessage('Category added successfully', 'success');
-      // Reset form keeping current active section type
-      const resetType = activeSection === 'service' ? 'service' : 'product';
-      setNewCategory({ name: '', subtitle: '', type: resetType, image: null });
+  // Reset form keeping current active section type
+  const resetType = activeSection === 'service' ? 'service' : (activeSection === 'rental' ? 'rental' : 'product');
+  setNewCategory({ name: '', subtitle: '', type: resetType, image: null });
       setImagePreview(null);
       setImageName('');
       fetchCategories();
@@ -203,7 +210,9 @@ const AddCategory = () => {
     setImagePreview(category.imageUrl ? toAbsoluteUrl(category.imageUrl) : null);
     setImageName(category.imageUrl ? 'Current image' : '');
     // Switch to the appropriate section based on category type
-    setActiveSection(category.type === 'product' ? 'product' : 'service');
+    if (category.type === 'product') setActiveSection('product');
+    else if (category.type === 'service') setActiveSection('service');
+    else if (category.type === 'rental') setActiveSection('rental');
     
     // Scroll to top when editing
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -245,6 +254,13 @@ const AddCategory = () => {
       return text.includes(serviceSearch.toLowerCase());
     });
   }, [serviceCategories, serviceSearch]);
+
+  const filteredRentalCategories = useMemo(() => {
+    return rentalCategories.filter(cat => {
+      const text = cat.name.toLowerCase();
+      return text.includes(rentalSearch.toLowerCase());
+    });
+  }, [rentalCategories, rentalSearch]);
 
   return (
     <div className={styles.container}>
@@ -288,6 +304,17 @@ const AddCategory = () => {
                 Manage and View →
               </button>
             </div>
+
+            <div className={styles.statCard}>
+              <div className={styles.statHeaderRow}>
+                <span className={styles.statIcon}>🏷️</span>
+                <span className={styles.statTitle}>Rental Categories</span>
+              </div>
+              <h3 className={styles.statNumber}>{rentalCategories.length}</h3>
+              <button className={styles.statAction} onClick={() => toggleSection('rental')}>
+                Manage and View →
+              </button>
+            </div>
           </div>
 
           <div className={styles.servicesOverview}>
@@ -319,6 +346,22 @@ const AddCategory = () => {
                   ))
                 ) : (
                   <p className={styles.noServices}>No service categories added yet</p>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.servicesSection}>
+              <h2 className={styles.servicesTitle}>Rental Categories</h2>
+              <div className={styles.servicesList}>
+                {rentalCategories.length > 0 ? (
+                  rentalCategories.map((category, index) => (
+                    <div key={category._id} className={styles.serviceItem}>
+                      <span className={styles.serviceNumber}>{index + 1}.</span>
+                      <span className={styles.serviceName}>{category.name}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className={styles.noServices}>No rental categories added yet</p>
                 )}
               </div>
             </div>
@@ -836,6 +879,274 @@ const AddCategory = () => {
           ) : (
             <div className={styles.cardsGrid}>
               {filteredServiceCategories.map(category => (
+                <div key={category._id} className={styles.card}>
+                  <div className={styles.cardImage}>
+                    {category.imageUrl ? (
+                      <img src={toAbsoluteUrl(category.imageUrl)} alt={category.name} />
+                    ) : (
+                      <div className={styles.imagePlaceholder}>
+                        <span className={styles.placeholderIcon}>📷</span>
+                        No Image
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.cardContent}>
+                    <h3 className={styles.cardTitle}>{category.name}</h3>
+                    <p className={styles.cardSubtitle}>{category.subtitle}</p>
+                    <div className={styles.cardDivider1}></div>
+                  </div>
+                  <div className={styles.galleryCardActions}>
+                    <button className={styles.editButton} onClick={() => startEditing(category)} disabled={loading}>
+                      <span className={styles.buttonIcon}>✏️</span> Edit
+                    </button>
+                    <button className={styles.deleteButton} onClick={() => handleDeleteCategory(category._id)} disabled={loading}>
+                      <span className={styles.buttonIcon}>🗑️</span> Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {/* Rental Categories Section */}
+      {activeSection === 'rental' && (
+        <div className={styles.categorySection}>
+          <div className={styles.sectionHeader}>
+            <button className={styles.backButton} onClick={() => setActiveSection('dashboard')}>
+              ← Back 
+            </button>
+            <h2 className={styles.sectionTitle}>
+              Rental Categories
+            </h2>
+            <div className={styles.sectionHeaderRight}>
+              <div className={styles.sectionCount}>{rentalCategories.length} categories</div>
+            </div>
+          </div>
+
+          <div className={styles.formAndPreview}>
+            {/* Left: Form */}
+            <div className={styles.formSection}>
+              <div className={styles.formHeader}>
+                <h2 className={styles.formTitle}>
+                  {editingCategory ? 'Edit Category' : 'Add New Rental Category'}
+                </h2>
+              </div>
+
+              <div className={styles.formGrid}>
+                {/* Left column: text fields */}
+                <div className={styles.formCol}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.label}>Category Name</label>
+                    <input
+                      type="text"
+                      placeholder="Enter category name"
+                      className={styles.input}
+                      value={editingCategory ? editingCategory.name : newCategory.name}
+                      onChange={(e) => editingCategory
+                        ? setEditingCategory({ ...editingCategory, name: e.target.value })
+                        : setNewCategory({ ...newCategory, name: e.target.value })
+                      }
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label className={styles.label}>Subtitle</label>
+                    <input
+                      type="text"
+                      placeholder="Enter category subtitle"
+                      className={styles.input}
+                      value={editingCategory ? editingCategory.subtitle : newCategory.subtitle}
+                      onChange={(e) => editingCategory
+                        ? setEditingCategory({ ...editingCategory, subtitle: e.target.value })
+                        : setNewCategory({ ...newCategory, subtitle: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* Right column: image field */}
+                <div className={styles.formCol}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.label}>Image</label>
+                    <div className={styles.fileInputContainer}>
+                      <input
+                        id="catImage"
+                        type="file"
+                        accept="image/*"
+                        className={styles.hiddenFileInput}
+                        onChange={handleImageChange}
+                      />
+                      <label htmlFor="catImage" className={styles.fileButton}>
+                        <span className={styles.fileButtonIcon}>📁</span>
+                        Choose Image
+                      </label>
+                      {imageName && <span className={styles.imageName}>{imageName}</span>}
+                    </div>
+                    {imagePreview && (
+                      <div className={styles.imagePreview}>
+                        <img src={imagePreview} alt="Preview" />
+                        <button
+                          type="button"
+                          className={styles.removeImageBtn}
+                          onClick={() => {
+                            setImagePreview(null);
+                            setImageName('');
+                            if (editingCategory) {
+                              setEditingCategory({ ...editingCategory, image: null });
+                            } else {
+                              setNewCategory({ ...newCategory, image: null });
+                            }
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.formActions}>
+                {editingCategory ? (
+                  <>
+                    <button
+                      className={styles.cancelButton}
+                      onClick={cancelEditing}
+                      disabled={loading}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className={styles.primaryButton}
+                      onClick={handleEditCategory}
+                      disabled={loading}
+                    >
+                      {loading ? <span className={styles.spinner}></span> : 'Update Category'}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    className={styles.primaryButton}
+                    onClick={() => handleAddCategory('rental')}
+                    disabled={loading}
+                  >
+                    {loading ? <span className={styles.spinner}></span> : 'Add Category'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Live Preview */}
+            <div className={styles.previewSection}>
+              {(() => {
+                const data = editingCategory || newCategory;
+                const placeholderImg = '/profile.png';
+                const imgSrc = imagePreview || (data.imageUrl ? toAbsoluteUrl(data.imageUrl) : placeholderImg);
+                const title = data.name?.trim() || 'Category Name';
+                const subtitle = data.subtitle?.trim() || 'Subtitle will appear here';
+                
+                return (
+                  <div className={styles.card}>
+                    <div className={styles.cardImage}>
+                      {imgSrc ? (
+                        <img src={imgSrc} alt="category" />
+                      ) : (
+                        <div className={styles.imagePlaceholder}>
+                          <span className={styles.placeholderIcon}>📷</span>
+                          No Image
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.cardContent}>
+                      <h3 className={styles.cardTitle}>{title}</h3>
+                      <p className={styles.cardSubtitle}>{subtitle}</p>
+                      <div className={styles.cardDivider1}></div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+
+          {/* Rental Categories List */}
+          <div className={styles.listToolbar}>
+            <div className={styles.toolbarLeft}>
+              <h3 className={styles.toolbarTitle}>All Categories</h3>
+              <input
+                type="text"
+                placeholder="Search..."
+                className={styles.searchInput}
+                value={rentalSearch}
+                onChange={(e)=>setRentalSearch(e.target.value)}
+              />
+              {rentalSearch && (
+                <button
+                  type="button"
+                  className={styles.clearSearchBtn}
+                  onClick={()=>setRentalSearch('')}
+                  aria-label="Clear search"
+                >×</button>
+              )}
+            </div>
+            <div className={styles.toolbarRight}>
+              <div className={styles.viewToggle}>
+                <button 
+                  className={rentalView === 'table' ? styles.viewActive : ''} 
+                  onClick={() => setRentalView('table')}
+                >Table View</button>
+                <button 
+                  className={rentalView === 'gallery' ? styles.viewActive : ''} 
+                  onClick={() => setRentalView('gallery')}
+                >Gallery View</button>
+              </div>
+            </div>
+          </div>
+          {filteredRentalCategories.length === 0 ? (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyIcon}>🏷️</div>
+              <p className={styles.emptyMessage}>No rental categories yet</p>
+              <p className={styles.emptySubtext}>Add your first rental category above</p>
+            </div>
+          ) : rentalView === 'table' ? (
+            <div className={styles.tableContainer}>
+              <table className={styles.dataTable}>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Subtitle</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRentalCategories.map(category => (
+                    <tr key={category._id}>
+                      <td className={styles.tableImageCell}>
+                        {category.imageUrl ? (
+                          <img className={styles.tableThumb} src={toAbsoluteUrl(category.imageUrl)} alt={category.name} />
+                        ) : (
+                          <div className={styles.tableNoImg}>No Image</div>
+                        )}
+                      </td>
+                      <td className={styles.tableName}>{category.name}</td>
+                      <td className={styles.tableSubtitle}>{category.subtitle}</td>
+                      <td className={styles.tableActions}>
+                        <button className={styles.editButton} onClick={() => startEditing(category)} disabled={loading}>
+                          <span className={styles.buttonIcon}>✏️</span> Edit
+                        </button>
+                        <button className={styles.deleteButton} onClick={() => handleDeleteCategory(category._id)} disabled={loading}>
+                          <span className={styles.buttonIcon}>🗑️</span> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.cardsGrid}>
+              {filteredRentalCategories.map(category => (
                 <div key={category._id} className={styles.card}>
                   <div className={styles.cardImage}>
                     {category.imageUrl ? (

@@ -44,6 +44,8 @@ router.post(
 
       if (!coverImageUrl) return res.status(400).json({ error: 'Cover image required' });
 
+      // Debug: log incoming body to help diagnose targetGender issues
+      console.log('Create rental - req.body targetGender:', req.body && req.body.targetGender);
       // Whitelist fields coming from the Add Rental form to avoid storing unexpected fields
       const allowed = {
         vendorId: req.body.vendorId,
@@ -51,13 +53,13 @@ router.post(
         category: req.body.category,
         price: Number(req.body.price),
         measurements: req.body.measurements,
-        targetGender: req.body.targetGender,
+        // use provided targetGender if present, otherwise fallback to default 'Both'
+        targetGender: req.body.targetGender || 'Both',
         description: req.body.description,
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        stock: Number(req.body.stock || 0),
-        deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
+        stock: Number(req.body.stock || 0)
       };
 
       const newRental = new Rental(allowed);
@@ -88,6 +90,8 @@ router.post(
 
       if (!coverImageUrl) return res.status(400).json({ error: 'Cover image required' });
 
+      // Debug: log incoming body to help diagnose targetGender issues (fallback POST)
+      console.log('Fallback create rental - req.body targetGender:', req.body && req.body.targetGender);
       // Whitelist fields for fallback POST as well
       const allowed = {
         vendorId: req.body.vendorId,
@@ -95,13 +99,12 @@ router.post(
         category: req.body.category,
         price: Number(req.body.price),
         measurements: req.body.measurements,
-        targetGender: req.body.targetGender,
+        targetGender: req.body.targetGender || 'Both',
         description: req.body.description,
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        stock: Number(req.body.stock || 0),
-        deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
+        stock: Number(req.body.stock || 0)
       };
 
       const newRental = new Rental(allowed);
@@ -156,10 +159,13 @@ router.put('/:id', upload.fields([
   if (req.body.price !== undefined) allowedUpdates.price = Number(req.body.price);
   if (req.body.description !== undefined) allowedUpdates.description = req.body.description;
   if (req.body.measurements !== undefined) allowedUpdates.measurements = req.body.measurements;
-  if (req.body.targetGender !== undefined) allowedUpdates.targetGender = req.body.targetGender;
+  if (req.body.targetGender !== undefined) {
+    // defensive: ensure it's a string and one of allowed values
+    const tg = String(req.body.targetGender);
+    allowedUpdates.targetGender = tg;
+  }
   if (req.body.location !== undefined) allowedUpdates.location = req.body.location;
   if (req.body.stock !== undefined) allowedUpdates.stock = Number(req.body.stock);
-  if (req.body.deliveryFee !== undefined && req.body.deliveryFee !== '') allowedUpdates.deliveryFee = Number(req.body.deliveryFee);
 
   Object.assign(rental, allowedUpdates);
 

@@ -50,8 +50,8 @@ const EditRental = () => {
       try {
         setCatLoading(true);
         setCatError('');
-        // backend supports only 'product' or 'service' types; rentals reuse product categories
-        const res = await axios.get('http://localhost:5000/api/category/categories/product');
+  // fetch only categories of type 'rental' so edit form shows matching categories
+  const res = await axios.get('http://localhost:5000/api/category/categories/rental');
         const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
         setCategories(sorted);
       } catch (err) {

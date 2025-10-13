@@ -46,8 +46,8 @@ router.post('/categories', catUpload.single('image'), async (req, res) => {
     if (!name || !subtitle || !type) {
       return res.status(400).json({ message: 'name, subtitle and type are required' });
     }
-    if (!['product', 'service'].includes(type)) {
-      return res.status(400).json({ message: 'Invalid type. Must be product or service' });
+    if (!['product', 'service', 'rental'].includes(type)) {
+      return res.status(400).json({ message: 'Invalid type. Must be product, service or rental' });
     }
     if (!req.file) {
       return res.status(400).json({ message: 'Image is required' });
@@ -168,6 +168,33 @@ router.get('/public/product-categories-with-count', async (req, res) => {
   }
 });
 
+// Public: rental categories with rental counts
+router.get('/public/rental-categories-with-count', async (req, res) => {
+  try {
+    const rentalCats = await Category.find({ type: 'rental' }).lean();
+    if (rentalCats.length === 0) return res.json([]);
+
+    const Rental = require('../models/Rental');
+    const counts = await Rental.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } }
+    ]);
+    const countMap = counts.reduce((acc, c) => { acc[c._id] = c.count; return acc; }, {});
+
+    const result = rentalCats.map(c => ({
+      _id: c._id,
+      name: c.name,
+      subtitle: c.subtitle,
+      imageUrl: c.imageUrl.startsWith('/') ? c.imageUrl : '/' + c.imageUrl,
+      count: countMap[c.name] || 0
+    })).sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+    res.json(result);
+  } catch (err) {
+    console.error('Error building rental categories with counts', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
 
 
 // Home.jsx mai categories display horahi
@@ -200,7 +227,7 @@ router.get('/categories/random-mixed', async (req, res) => {
 router.get('/categories/:type', async (req, res) => {
   try {
     const type = req.params.type.toLowerCase();
-    if (!['product', 'service'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
+    if (!['product', 'service', 'rental'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
     const list = await Category.find({ type }).sort({ createdAt: -1 });
     res.json(list);
   } catch (err) {

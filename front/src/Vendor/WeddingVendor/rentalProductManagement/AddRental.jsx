@@ -36,7 +36,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     gallery: [],
     galleryCount: 0,
     stock: 0,
-    deliveryFee: ''
+    // deliveryFee removed
   });
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
@@ -47,7 +47,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       try {
         setCatLoading(true);
         setCatError('');
-        const res = await axios.get('http://localhost:5000/api/category/categories/product');
+  const res = await axios.get('http://localhost:5000/api/category/categories/rental');
         const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
         setCategories(sorted);
       } catch (err) {
@@ -129,10 +129,10 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       formData.append('price', rental.price);
   formData.append('measurements', rental.measurements);
       formData.append('description', rental.description);
+    formData.append('targetGender', rental.targetGender);
       formData.append('location', rental.location);
       formData.append('stock', rental.stock);
       formData.append('vendorId', vendorId);
-      if (rental.deliveryFee !== '') formData.append('deliveryFee', rental.deliveryFee);
       if (rental.image) formData.append('image', rental.image);
       rental.gallery.forEach(file => formData.append('gallery', file));
 
@@ -229,8 +229,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
             </div>
 
             <div className={style.formGroup}>
-              <label className={style.label}>Delivery Fee (Rs)</label>
-              <input type="number" className={style.input} name="deliveryFee" value={rental.deliveryFee} onChange={handleChange} min="0" placeholder="Optional" />
+              {/* Delivery fee removed */}
             </div>
           </div>
 

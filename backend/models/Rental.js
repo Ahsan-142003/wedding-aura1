@@ -12,7 +12,7 @@ const rentalSchema = new mongoose.Schema({
   image: { type: String, required: true },
   gallery: [{ type: String }],
   stock: { type: Number, required: true, default: 0 },
-  deliveryFee: { type: Number },
+  // deliveryFee removed
   // Additional rental-specific fields can be added later (deposit, availability windows, etc.)
 }, { timestamps: true });
 

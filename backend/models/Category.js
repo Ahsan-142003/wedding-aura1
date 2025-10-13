@@ -4,7 +4,7 @@ const CategorySchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 1 },
     subtitle: { type: String, required: true, trim: true, minlength: 1 },
-    type: { type: String, enum: ['product', 'service'], required: true },
+  type: { type: String, enum: ['product', 'service', 'rental'], required: true },
     imageUrl: { type: String, required: true, minlength: 1 },
   },
   { timestamps: true }
