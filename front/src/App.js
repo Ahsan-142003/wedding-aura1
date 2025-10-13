@@ -53,6 +53,10 @@ import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
 import EditProducts from './Vendor/WeddingVendor/productManagement/EditProducts';
 import ViewProducts from './Vendor/WeddingVendor/productManagement/ViewProducts';
 import RentalPage from './Vendor/WeddingVendor/dashboard/rental/RentalPage';
+import CustomizePage from './Vendor/WeddingVendor/dashboard/customize/CustomizePage';
+import AddCustomize from './Vendor/WeddingVendor/customizeProducts/AddCustomize';
+import EditCustomize from './Vendor/WeddingVendor/customizeProducts/EditCustomize';
+import ViewCustomize from './Vendor/WeddingVendor/customizeProducts/ViewCustomize';
 import AddRental from './Vendor/WeddingVendor/rentalProductManagement/AddRental';
 import EditRental from './Vendor/WeddingVendor/rentalProductManagement/EditRental';
 import ViewRental from './Vendor/WeddingVendor/rentalProductManagement/ViewRental';
@@ -154,8 +158,13 @@ function App() {
           <Route path="/wedding/dashboard" element={<WeddingDashboard />} />
           <Route path='/wedding/orders' element={<Orders />} />
           <Route path='/wedding/products' element={<MyProducts />} />
+          <Route path='/wedding/customize' element={<CustomizePage />} />
+          <Route path='/wedding/add-customize' element={<AddCustomize />} />
+          <Route path='/edit-customize/:id' element={<EditCustomize />} />
+          <Route path='/view-customize/:id' element={<ViewCustomize />} />
           <Route path='/wedding/add-rental' element={<RentalPage />} />
           <Route path='/add-product' element={<AddProducts />} />
+          <Route path='/add-customize' element={<AddCustomize />} />
           <Route path='/add-rental' element={<AddRental />} />
           <Route path='/edit-product/:productId' element={<EditProducts />} />
           <Route path='/edit-rental/:rentalId' element={<EditRental />} />

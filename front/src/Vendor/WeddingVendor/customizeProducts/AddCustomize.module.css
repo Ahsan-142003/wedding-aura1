@@ -1,0 +1,429 @@
+/* Main Layout */
+.container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebarWrapper {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.mainContent {
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header Styles */
+.header {
+  margin-bottom: 2rem;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+}
+
+.backButton:hover {
+  background: #5649c0;
+  transform: translateY(-2px);
+}
+
+.backIcon {
+  font-size: 1rem;
+}
+
+.heading {
+  color: #2d3436;
+  font-size: 1.8rem;
+  margin: 0 0 2rem 0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.headingIcon {
+  color: #6c5ce7;
+}
+
+/* Form Styles */
+.editForm {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 2rem;
+  background: white;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.formLeft, .formRight {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.formGroup {
+  margin-bottom: 1.5rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #2d3436;
+}
+
+.subLabel {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.labelIcon {
+  margin-right: 0.5rem;
+  color: #6c5ce7;
+}
+
+.input, .select, .textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* File Upload Styles */
+.uploadLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px dashed #bdbdbd;
+  font-size: 0.95rem;
+}
+
+.uploadLabel:hover {
+  background-color: #eeeeee;
+}
+
+.fileInput {
+  display: none;
+}
+
+.fileName {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.5rem;
+}
+
+/* Image Previews */
+.imagePreview {
+  margin-top: 1rem;
+}
+
+.imagePreview img {
+  width: 100%;
+  max-width: 180px; /* reduced from 300px */
+  height: 180px; /* fixed square for consistency */
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  border: 1px solid #eee;
+}
+
+.imagePreview {
+  position: relative;
+  display: inline-block;
+}
+
+.removeImageBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background .25s ease;
+}
+
+.removeImageBtn:hover { background: #e53935; }
+
+.galleryPreview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.galleryImage {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.galleryImage img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+}
+
+.galleryActionsRow {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: .5rem;
+}
+
+.clearGalleryBtn {
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background .25s ease;
+}
+
+.clearGalleryBtn:hover { background: #e53935; }
+
+/* Date Range Inputs */
+.dateRangeInputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Common Days Selection */
+.commonDaysSelection {
+  margin-bottom: 1.5rem;
+}
+
+.commonDaysSelection label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: #2d3436;
+}
+
+.daysCheckboxGroup {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.8rem;
+}
+
+.dayCheckbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  background: #f5f5f5;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dayCheckbox input {
+  margin-right: 0.5rem;
+}
+
+/* Schedule Sections */
+.commonSlotsSection, .customSlotsSection {
+  background-color: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 1.5rem;
+}
+
+.commonSlotsSection h4, .customSlotsSection h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  color: #2d3436;
+}
+
+.customSlotsSection p {
+  margin: 0 0 1.5rem 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Day Slot Sections */
+.daySlotSection {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.daySlotSection h5 {
+  margin: 0 0 1rem 0;
+  color: #2d3436;
+  font-size: 0.95rem;
+}
+
+.noSlotsMessage {
+  text-align: center;
+  padding: 1rem;
+  color: #666;
+  font-size: 0.9rem;
+  background: #fafafa;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+/* Slot Rows */
+.slotRow {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+  align-items: flex-end;
+}
+
+.slotInputGroup {
+  flex: 1;
+}
+
+.slotInput {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.removeSlotBtn {
+  background: #ff5252;
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.removeSlotBtn:hover {
+  background: #e53935;
+}
+
+/* Add Buttons */
+.addSlotBtn, .addCustomSlotBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 0.5rem;
+}
+
+.addSlotBtn:hover {
+  background: #5649c0;
+}
+
+.addCustomSlotBtn {
+  background: #00b894;
+  margin-top: 1rem;
+}
+
+.addCustomSlotBtn:hover {
+  background: #00a884;
+}
+
+/* Form Footer */
+.formFooter {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.submitButton {
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.6rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(108,92,231,0.18);
+}
+
+.submitButton:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.galleryImage .removeSlotBtn { /* tiny adjustment */
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .editForm { grid-template-columns: 1fr; }
+  .galleryPreview { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+}
