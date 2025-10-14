@@ -137,8 +137,9 @@ const RentalCategoryPage = () => {
 
       <main className={styles.main}>
         <div className={styles.containerGrid}>
+          <div className={styles.productsGrid}>
           {rentals.map((item) => (
-            <div key={item._id} className={`${styles.productCard}`}>
+            <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
               <button
                 type="button"
                 className={`${styles.wishlistBtn || ''} ${wishlist.includes(item._id) ? styles.activeWishlist || '' : ''}`}
@@ -196,6 +197,7 @@ const RentalCategoryPage = () => {
               </div>
             </div>
           ))}
+          </div>
         </div>
       </main>
 
