@@ -293,10 +293,7 @@ export const AppNavbar = () => {
               <Nav.Link onClick={() => navigate('/wedding/home')} className={`${navStyles.navCategoryLink} ${isActive('/wedding') ? navStyles.navActiveLink : ''}`}>
                 Wedding Products
               </Nav.Link>
-              <Nav.Link 
-                disabled 
-                className={`${navStyles.navCategoryLink} ${isActive('/rental') ? navStyles.navActiveLink : ''}`}
-              >
+              <Nav.Link onClick={() => navigate('/rental/home')} className={`${navStyles.navCategoryLink} ${isActive('/rental') ? navStyles.navActiveLink : ''}`}>
                 Rental Products
               </Nav.Link>
               <Nav.Link 

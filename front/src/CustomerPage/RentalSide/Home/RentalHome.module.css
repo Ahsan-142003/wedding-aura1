@@ -1,0 +1,442 @@
+/* RentalHome local styles (copied & adapted from WeddingHome.module.css) */
+
+/* Hero & CTA - local overrides for RentalHome */
+.hero-main {
+  height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cta-button {
+  background: linear-gradient(135deg, #2b9ad9, #1fc8a2);
+  color: white;
+  border: none;
+  padding: 12px 36px;
+  font-size: 1rem;
+  border-radius: 28px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.cta-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(31,200,162,0.18);
+}
+
+/* Page background parity */
+.royalWeddingMart {
+  background-color: #f8f9fa;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.royalWeddingMart.darkMode {
+  background-color: #1a1a1a;
+  color: #f8f9fa;
+}
+
+:global(.darkMode) .royalWeddingMart { background:#1a1a1a; color:#f8f9fa; }
+
+:global(.darkMode) .categoryLink { background:#2d2d2d; color:#e8e8e8; box-shadow:0 5px 18px rgba(0,0,0,0.55); }
+:global(.darkMode) .categoryLink:hover { box-shadow:0 18px 30px rgba(0,0,0,0.7); }
+:global(.darkMode) .categoryName { color:#fafafa; }
+:global(.darkMode) .categorySubtitle { color:#b5b5b5; }
+:global(.darkMode) .itemsBadge { background:rgba(0,0,0,0.55); }
+:global(.darkMode) .scrollButton { background:linear-gradient(135deg,#2a2a2a 0%,#ff5d84 100%); color:#ffd5e1; box-shadow:0 4px 12px rgba(0,0,0,0.6); }
+:global(.darkMode) .scrollButton:hover { box-shadow:0 6px 18px rgba(0,0,0,0.75); }
+
+:global(.darkMode) .productCard { background:#2d2d2d; border-color:#3a3a3a; box-shadow:0 5px 15px rgba(0,0,0,0.6); }
+:global(.darkMode) .productTitle { color:#f2f2f2; }
+:global(.darkMode) .originalPrice { color:#888; }
+
+/* Main Banner */
+.grandBanner {
+  height: 550px;
+  background: linear-gradient(rgba(203, 138, 146, 0.3), rgba(250, 92, 118, 0.3)), 
+              url('../assets/images/w7.png');
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.bannerOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+}
+
+.bannerContent {
+  text-align: center;
+  color: white;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.bannerHeading {
+   font-family: "Playfair Display", serif;
+  font-size: 62px;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.bannerText {
+  font-size: 22px;
+  margin-bottom: 30px;
+  max-width: 600px; /* keep paragraph narrow for good measure */
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  line-height: 1.45;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.bannerButtons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.mainActionButton {
+  background: linear-gradient(135deg, #D51C5C, #EE2B4C);
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  font-size: 1.1rem;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.4);
+}
+
+.mainActionButton:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(213, 28, 92, 0.6);
+}
+
+.secondaryActionButton {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+  padding: 15px 40px;
+  font-size: 1.1rem;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.secondaryActionButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-3px);
+}
+
+/* Wedding Collections Section */
+.weddingCollections {
+  padding-top: 60px;
+  /* Match Home.module.css page background; inherit from parent */
+  background-color: transparent;
+}
+
+.fullWidthContainer {
+  
+  max-width: 95%;
+  margin: 0 auto;
+  padding: 0 50px;
+}
+
+.collectionsHeader {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.collectionsTitle {
+   font-size: 36px;
+  color: #D51C5C;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  /* Keep -webkit first for Safari, then standard */
+  -webkit-background-clip: text;
+  background-clip: text;
+    font-family: 'Poppins', sans-serif;
+  -webkit-text-fill-color: transparent;
+}
+
+.collectionsSubtitle {
+  font-size: 18px;
+  color: #996888;
+  letter-spacing: 5px;
+  margin-bottom: 15px;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-style: italic;
+}
+
+.headerDivider {
+    font-family: 'Poppins', sans-serif;
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  margin: 0 auto;
+}
+
+.carouselContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.categoriesScroll {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  gap: 25px;
+  padding: 20px 0;
+  -ms-overflow-style: none;
+}
+
+.categoriesScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.categoryItem {
+  flex: 0 0 300px;
+  transition: all 0.3s ease;
+}
+
+.categoryLink {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  overflow: hidden;
+  text-decoration: none;
+  color: #333;
+  transition: all 0.3s ease;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.categoryLink:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 30px rgba(213, 28, 92, 0.2);
+}
+
+.categoryImageBox {
+  height: 380px;
+  position: relative;
+  overflow: hidden;
+}
+
+.categoryImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.categoryLink:hover .categoryImage {
+  transform: scale(1.05);
+}
+
+.itemsBadge {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.categoryContent {
+  padding: 20px 15px;
+  text-align: center;
+}
+
+.categoryName {
+  font-size: 18px;
+  margin-bottom: 5px;
+  color: black;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.categorySubtitle {
+  font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+  color: #777;
+  margin-bottom: 10px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.categoryDivider {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  margin: 10px auto;
+}
+
+.scrollButton {
+  background-color: white;
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: #D51C5C;
+  cursor: pointer;
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #f7f7f7 0%, #ff899d 100%);
+  box-shadow: 0 4px 10px rgba(213, 28, 92, 0.3);
+}
+
+.scrollButton:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 15px rgba(213, 28, 92, 0.4);
+}
+
+.scrollLeft {
+  left: -25px;
+}
+
+.scrollRight {
+  right: -25px;
+}
+
+/* Featured Products Section */
+.featuredProductsSection {
+  padding-top: 50px ;
+  
+}
+
+/* Custom wide container for Featured Products (1400px max width) */
+.wide1400Container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.sectionHeaderWithLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  
+}
+
+.sectionHeaderWithLink .collectionsHeader {
+  width: 100%;
+}
+
+.sectionHeaderWithLink .viewAllLink {
+  align-self: center;
+  margin-top: 10px;
+}
+.sectionTitle {
+  font-size: 2.5rem;
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+}
+
+.sectionTitle:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+}
+
+.sectionSubtitle {
+  font-size: 1.2rem;
+  color: #777;
+}
+
+.viewAllLink {
+  color: #D51C5C;
+  font-weight: 600;
+  text-decoration: none;
+  padding-bottom: 15px;
+}
+
+.viewAllLink:hover {
+  color: #EE2B4C;
+  text-decoration: underline;
+}
+
+/* --- Compact card overrides (applied to replace above defaults) --- */
+.categoryItem {
+  /* smaller, more compact cards */
+  flex: 0 0 220px;
+  transition: all 0.3s ease;
+}
+
+.categoryImageBox {
+  /* reduced image height for a more compact card */
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+}
+
+.categoryName {
+  font-size: 16px;
+  margin-bottom: 5px;
+  color: black;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.categorySubtitle {
+  font-size: 13px;
+  font-family: 'Poppins', sans-serif;
+  color: #777;
+  margin-bottom: 8px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.itemsBadge {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .categoryItem { flex: 0 0 180px; }
+  .categoryImageBox { height: 200px; }
+  .categoryName { font-size: 14px; }
+  .categorySubtitle { font-size: 12px; }
+}
+
