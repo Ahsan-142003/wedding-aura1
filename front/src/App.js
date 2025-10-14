@@ -19,8 +19,8 @@ import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/Appointme
 
 
 import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
-import RentalHome from './CustomerPage/RentalSide/Home/RentalHome';
-import RentalCategoryPage from './CustomerPage/RentalSide/Category page/RentalCategoryPage';
+import RentalHome from './CustomerPage/RentalSide/home/RentalHome';
+import RentalCategoryPage from './CustomerPage/RentalSide/rental product pages/RentalProductPage';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
 import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
 import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
@@ -132,11 +132,16 @@ function App() {
 
           {/* Wedding Routes */}
           
-          <Route path="/wedding/home" element={<WeddingHome />} />  
-          <Route path="/rental/home" element={<RentalHome />} />  
-          <Route path="/rentals/category/:category" element={<RentalCategoryPage />} />  
+          <Route path="/wedding/home" element={<WeddingHome />} />      
           <Route path="/products/:category" element={<ProductDetailsPage />} />
           <Route path='/wedding/view-product/:id' element={<ViewProductDetails />} />
+
+
+          {/* Rental Routes */}
+
+          <Route path="/rental/home" element={<RentalHome />} /> 
+          <Route path="/rental/products/:category" element={<RentalCategoryPage />} /> 
+
           
           
           {/* Presentational vendor store (UI-only) */}

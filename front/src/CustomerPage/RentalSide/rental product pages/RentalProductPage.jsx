@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
-import styles from './RentalCategoryPage.module.css';
+import styles from './RentalProductPage.module.css';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
@@ -11,7 +11,7 @@ import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 
-const RentalCategoryPage = () => {
+const RentalProductPage = () => {
   const { category } = useParams();
   const [rentals, setRentals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -209,4 +209,4 @@ const RentalCategoryPage = () => {
   );
 };
 
-export default RentalCategoryPage;
+export default RentalProductPage;
