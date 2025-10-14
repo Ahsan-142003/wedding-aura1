@@ -18,6 +18,7 @@ const Gigs = () => {
   const quantity = 1;
   const navigate = useNavigate();
 
+  
   React.useEffect(() => {
     const loadWishlist = async () => {
       try {

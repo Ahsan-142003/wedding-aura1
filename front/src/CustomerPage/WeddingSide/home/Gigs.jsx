@@ -110,6 +110,7 @@ const Gigs = () => {
       window.dispatchEvent(new Event('wishlistUpdated'));
       return;
     }
+    
   
     axios.post('http://localhost:5000/api/whishlist/toggle', { itemId: id, itemType: 'Product' }, { headers: { Authorization: `Bearer ${token}` } })
       .then(res => {
