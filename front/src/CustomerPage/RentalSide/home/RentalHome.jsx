@@ -83,7 +83,7 @@ const RentalHome = () => {
 							) : (
 								rentalCategories.map((category, index) => (
 									<div key={index} className={styles.categoryItem}>
-										<Link to={`/rentals/category/${encodeURIComponent(category.name)}`} state={{ categoryImage: category.img }} className={styles.categoryLink}>
+										<Link to={`/rental/products/${encodeURIComponent(category.name)}`} state={{ categoryImage: category.img }} className={styles.categoryLink}>
 											<div className={styles.categoryImageBox}>
 												<img src={category.img} alt={category.name} className={styles.categoryImage} loading="lazy" onError={(e)=>{ e.currentTarget.src='http://localhost:5000/uploads/categories/default-placeholder.png'; e.currentTarget.onerror=null; }} />
 												<span className={styles.itemsBadge}>{category.items}</span>
