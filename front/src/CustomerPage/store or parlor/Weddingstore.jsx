@@ -99,8 +99,8 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
     }
   };
 
-  // Toggle wishlist item
-  const toggleWishlist = async (productId) => {
+  // Toggle wishlist item (supports Product or Rental)
+  const toggleWishlist = async (productId, itemType = 'Product') => {
     const token = localStorage.getItem('token');
     if (!token) {
       setWishlistItems(prev => {
@@ -118,7 +118,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 
     try {
       await axios.post('http://localhost:5000/api/whishlist/toggle', 
-        { itemId: productId, itemType: 'Product' }, 
+        { itemId: productId, itemType }, 
         { headers: { Authorization: `Bearer ${token}` } }
       );
       loadWishlist(); // Reload wishlist from server
@@ -213,6 +213,16 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
           console.warn('Error fetching products by vendorId:', err?.response?.status || err.message);
         }
 
+        // Also fetch rentals created by this vendor and include them in the store listing
+        let rentalsData = [];
+        try {
+          const rentalsRes = await axios.get(`http://localhost:5000/api/rentals?vendorId=${vendorId}`);
+          rentalsData = Array.isArray(rentalsRes.data) ? rentalsRes.data : [];
+        } catch (err) {
+          // Not all vendors have rentals; don't treat as fatal
+          console.debug('No rentals found or error fetching rentals:', err?.response?.status || err.message);
+        }
+
         // If no products found and we have vendor email, try alternative approach
         if (productsData.length === 0 && vendorData?.email) {
           try {
@@ -227,15 +237,25 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
           }
         }
 
-        // Normalize image URLs for products
+        // Normalize image URLs and tag type
         const normalizedProducts = productsData.map(p => ({
           ...p,
+          __itemType: 'Product',
           image: toImageUrl(p.image)
         }));
 
+        const normalizedRentals = rentalsData.map(r => ({
+          ...r,
+          __itemType: 'Rental',
+          image: toImageUrl(r.image)
+        }));
+
+        // Combine products + rentals (products first)
+        const combined = [...normalizedProducts, ...normalizedRentals];
+
         if (mounted) {
           setFetchedVendor(vendorData);
-          setFetchedProducts(normalizedProducts);
+          setFetchedProducts(combined);
         }
       } catch (err) {
         console.error('Failed to load store:', err);
@@ -469,7 +489,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                   <button
                     type="button"
                     className={`${styles.storeWishlistBtn} ${wishlistItems.has(product._id) ? styles.storeWishlistActive : ''}`}
-                    onClick={() => toggleWishlist(product._id)}
+                    onClick={() => toggleWishlist(product._id, product.__itemType === 'Rental' ? 'Rental' : 'Product')}
                   >
                     <FontAwesomeIcon icon={faHeart} />
                   </button>
@@ -486,7 +506,10 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                     <div className={styles.storeQuickViewOverlay}>
                       <button
                         className={styles.storeQuickViewBtn}
-                        onClick={() => handleQuickView(product)}
+                        onClick={() => {
+                          if (product.__itemType === 'Rental') navigate(`/rental/view-product/${product._id}`);
+                          else handleQuickView(product);
+                        }}
                       >
                         <FontAwesomeIcon icon={faEye} /> Quick View
                       </button>
@@ -497,27 +520,33 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                   <div className={styles.storeProductInfo}>
                     <h4 className={styles.storeProductTitle}>{product.name}</h4>
 
-                    {/* Price Section */}
+                    {/* Price Section (handle Product vs Rental) */}
                     <div className={styles.storePriceWrapper}>
-                      {(() => {
-                        const original = Number(product.price) || 0;
-                        const discounted = calculateDiscountedPrice(original);
-                        return (
-                          <>
-                            <div className={styles.storePriceRow}>
-                              <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
-                                Rs.{discounted}
-                              </span>
-                              {original > 0 && (
-                                <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>
-                                  Rs.{original}
+                      {product.__itemType === 'Rental' ? (
+                        <div className={styles.storePriceRow}>
+                          <span className={`${styles.storeCurrentPrice} ${String(product.price).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{product.price}</span>
+                        </div>
+                      ) : (
+                        (() => {
+                          const original = Number(product.price) || 0;
+                          const discounted = calculateDiscountedPrice(original);
+                          return (
+                            <>
+                              <div className={styles.storePriceRow}>
+                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
+                                  Rs.{discounted}
                                 </span>
-                              )}
-                            </div>
-                            <span className={styles.storeDiscountBadge}>20% OFF</span>
-                          </>
-                        );
-                      })()}
+                                {original > 0 && (
+                                  <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>
+                                    Rs.{original}
+                                  </span>
+                                )}
+                              </div>
+                              <span className={styles.storeDiscountBadge}>20% OFF</span>
+                            </>
+                          );
+                        })()
+                      )}
                     </div>
 
                     {/* Location + Rating */}
@@ -534,14 +563,17 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                       <span className={styles.storeReviewCount}>(120)</span>
                     </div>
 
-                    {/* Add to Cart Button */}
+                    {/* Action Button (Add to Cart / Book Now) */}
                     <div className={styles.storeCartBtnContainer}>
-                      <button
-                        className={styles.storeAddToCartBtn}
-                        onClick={() => handleAddToCart(product)}
-                      >
-                        <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
-                      </button>
+                      {product.__itemType === 'Rental' ? (
+                        <button className={styles.storeAddToCartBtn} onClick={() => handleAddToCart(product)}>
+                          <FontAwesomeIcon icon={faShoppingCart} /> Book Now
+                        </button>
+                      ) : (
+                        <button className={styles.storeAddToCartBtn} onClick={() => handleAddToCart(product)}>
+                          <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -568,6 +600,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}
         product={selectedProduct || {}}
+        itemType={selectedProduct?.__itemType}
         quantity={quantity}
         onViewCart={() => {
           window.dispatchEvent(new Event('cart:open'));

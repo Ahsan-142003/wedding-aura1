@@ -349,7 +349,7 @@ const ViewRentalProduct = () => {
         </div>
       )}
 
-      <PopUpAddToCart isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} product={rental} quantity={quantity} onViewCart={handleViewCart} onCheckout={handleCheckout} onContinueShopping={handleContinueShopping} getImageUrl={getImageUrl} />
+  <PopUpAddToCart isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} product={rental} itemType={'Rental'} quantity={quantity} onViewCart={handleViewCart} onCheckout={handleCheckout} onContinueShopping={handleContinueShopping} getImageUrl={getImageUrl} />
 
       <AppointmentsSidebar />
       <CartSidebar />

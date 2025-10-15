@@ -11,7 +11,8 @@ const PopUpAddToCart = ({
   onViewCart, 
   onCheckout, 
   onContinueShopping,
-  getImageUrl 
+  getImageUrl,
+  itemType // optional: 'Product' | 'Rental'
 }) => {
   if (!isOpen) return null;
 
@@ -32,7 +33,7 @@ const PopUpAddToCart = ({
         
         <div className={styles.popupHeader}>
           <div className={styles.successIcon}>✓</div>
-          <h3>This Item Has Been Added In Your Cart</h3>
+          <h3>{itemType === 'Rental' ? 'This rental has been added to your cart' : 'This item has been added to your cart'}</h3>
         </div>
         
         <div className={styles.productInfo}>

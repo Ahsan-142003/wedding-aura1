@@ -165,6 +165,7 @@ const Gigs = () => {
           isOpen={showCartPopup}
           onClose={() => setShowCartPopup(false)}
           product={selectedItem || {}}
+          itemType={'Rental'}
           quantity={quantity}
           onViewCart={() => { window.dispatchEvent(new Event('cart:open')); setShowCartPopup(false); }}
           onCheckout={() => { setShowCartPopup(false); navigate('/checkout'); }}
