@@ -81,7 +81,7 @@ const Gigs = () => {
 
   const handleQuickView = (item) => {
     if (!item?._id) return;
-    navigate(`/rental/view/${item._id}`);
+    navigate(`/rental/view-product/${item._id}`);
   };
 
   const toggleWishlist = (id) => {
@@ -154,7 +154,7 @@ const Gigs = () => {
 
               <div className={styles.cartBtnContainer}>
                 <Button variant="primary" className={styles.addToCartBtn} onClick={() => handleAddToCart(item)}>
-                  <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
+                  <FontAwesomeIcon icon={faShoppingCart} /> Book Now
                 </Button>
               </div>
             </div>

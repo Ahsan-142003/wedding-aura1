@@ -24,6 +24,7 @@ import RentalHome from './CustomerPage/RentalSide/home/RentalHome';
 import RentalProductPage from './CustomerPage/RentalSide/rental product pages/RentalProductPage';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
 import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
+import ViewRentalProduct from './CustomerPage/RentalSide/view rental product details/ViewRentalProduct';
 import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
 import Parlorstore from './CustomerPage/store or parlor/Parlorstore';
 
@@ -142,6 +143,7 @@ function App() {
 
           <Route path="/rental/home" element={<RentalHome />} />
           <Route path="/rental/products/:category" element={<RentalProductPage />} /> 
+          <Route path='/rental/view-product/:id' element={<ViewRentalProduct />} />
 
           
           
