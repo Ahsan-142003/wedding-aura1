@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FiArrowLeft, FiUpload, FiMapPin, FiEdit } from 'react-icons/fi';
-import { FaTrash } from 'react-icons/fa';
+import { FiArrowLeft, FiUpload, FiMapPin, FiEdit, FiType } from 'react-icons/fi';
+import { FaTrash, FaPlus, FaRuler, FaPalette } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditCustomize.module.css';
@@ -29,10 +29,14 @@ const EditCustomize = () => {
     measurements: '',
     targetGender: 'Both',
     stock: 0,
-    image: null,
-    imageName: '',
-    gallery: [],
-    galleryCount: 0
+    deliveryFee: '',
+    // New customization fields
+    productionTime: 7,
+    minOrderQuantity: 1,
+    customizationInstructions: '',
+    customizationOptions: [],
+    availableColors: [],
+    availableSizes: []
   });
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
@@ -44,6 +48,7 @@ const EditCustomize = () => {
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
 
+  // Fetch categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -62,12 +67,14 @@ const EditCustomize = () => {
     fetchCategories();
   }, []);
 
+  // Fetch item data
   useEffect(() => {
     const fetchItem = async () => {
       try {
         const res = await axios.get(`http://localhost:5000/api/customize/${id}`);
         const data = res.data;
         setItem(data);
+        
         setFormData(prev => ({
           ...prev,
           name: data.name || '',
@@ -77,8 +84,17 @@ const EditCustomize = () => {
           location: data.location || '',
           measurements: data.measurements || '',
           targetGender: data.targetGender || 'Both',
-          stock: data.stock ?? 0
+          stock: data.stock ?? 0,
+          deliveryFee: data.deliveryFee || '',
+          // New fields with fallbacks
+          productionTime: data.productionTime || 7,
+          minOrderQuantity: data.minOrderQuantity || 1,
+          customizationInstructions: data.customizationInstructions || '',
+          customizationOptions: data.customizationOptions || [],
+          availableColors: data.availableColors || ['#FFFFFF', '#000000'],
+          availableSizes: data.availableSizes || []
         }));
+        
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
         setExistingGallery(data.gallery || []);
         setGalleryPreviewUrls([]);
@@ -92,6 +108,83 @@ const EditCustomize = () => {
     if (id) fetchItem();
   }, [id]);
 
+  // Customization options handlers
+  const addCustomizationOption = () => {
+    setFormData(prev => ({
+      ...prev,
+      customizationOptions: [
+        ...prev.customizationOptions,
+        {
+          type: 'text',
+          label: 'New Customization',
+          placeholder: 'Enter details',
+          required: false,
+          maxLength: 50
+        }
+      ]
+    }));
+  };
+
+  const updateCustomizationOption = (index, field, value) => {
+    setFormData(prev => {
+      const updatedOptions = [...prev.customizationOptions];
+      updatedOptions[index] = { ...updatedOptions[index], [field]: value };
+      return { ...prev, customizationOptions: updatedOptions };
+    });
+  };
+
+  const removeCustomizationOption = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      customizationOptions: prev.customizationOptions.filter((_, i) => i !== index)
+    }));
+  };
+
+  const addColorOption = () => {
+    setFormData(prev => ({
+      ...prev,
+      availableColors: [...prev.availableColors, '#FFFFFF']
+    }));
+  };
+
+  const updateColorOption = (index, color) => {
+    setFormData(prev => {
+      const updatedColors = [...prev.availableColors];
+      updatedColors[index] = color;
+      return { ...prev, availableColors: updatedColors };
+    });
+  };
+
+  const removeColorOption = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      availableColors: prev.availableColors.filter((_, i) => i !== index)
+    }));
+  };
+
+  const addSizeOption = () => {
+    setFormData(prev => ({
+      ...prev,
+      availableSizes: [...prev.availableSizes, '']
+    }));
+  };
+
+  const updateSizeOption = (index, size) => {
+    setFormData(prev => {
+      const updatedSizes = [...prev.availableSizes];
+      updatedSizes[index] = size;
+      return { ...prev, availableSizes: updatedSizes };
+    });
+  };
+
+  const removeSizeOption = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      availableSizes: prev.availableSizes.filter((_, i) => i !== index)
+    }));
+  };
+
+  // Existing handlers
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -159,6 +252,7 @@ const EditCustomize = () => {
 
   const clearExistingGallery = () => setExistingGallery([]);
 
+  // Submit handler with new fields
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -171,11 +265,21 @@ const EditCustomize = () => {
       toSend.append('description', formData.description);
       toSend.append('location', formData.location);
       toSend.append('stock', formData.stock);
+      toSend.append('deliveryFee', formData.deliveryFee);
+      
+      // New customization fields
+      toSend.append('productionTime', formData.productionTime);
+      toSend.append('minOrderQuantity', formData.minOrderQuantity);
+      toSend.append('customizationInstructions', formData.customizationInstructions);
+      toSend.append('customizationOptions', JSON.stringify(formData.customizationOptions));
+      toSend.append('availableColors', JSON.stringify(formData.availableColors));
+      toSend.append('availableSizes', JSON.stringify(formData.availableSizes));
 
       if (formData.image) toSend.append('image', formData.image);
-      formData.gallery.forEach(file => toSend.append('gallery', file));
+      const galleryFiles = Array.isArray(formData.gallery) ? formData.gallery : [];
+      galleryFiles.forEach(file => toSend.append('gallery', file));
 
-      if (formData.gallery.length === 0) {
+      if (galleryFiles.length === 0) {
         toSend.append('retainGallery', JSON.stringify(existingGallery));
       }
 
@@ -183,7 +287,9 @@ const EditCustomize = () => {
         toSend.append('removeImage', 'true');
       }
 
-      await axios.put(`http://localhost:5000/api/customize/${id}`, toSend, { headers: { 'Content-Type': 'multipart/form-data' } });
+      await axios.put(`http://localhost:5000/api/customize/${id}`, toSend, { 
+        headers: { 'Content-Type': 'multipart/form-data' } 
+      });
       navigate('/wedding/customize');
     } catch (err) {
       console.error('Error updating customization:', err);
@@ -197,133 +303,488 @@ const EditCustomize = () => {
   return (
     <div className={styles.container}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
+      
       <div className={styles.mainContent}>
         <div className={styles.header}>
           <button onClick={() => navigate('/wedding/customize')} className={styles.backButton}>
             <FiArrowLeft className={styles.backIcon} /> Back to My Customizations
           </button>
-          <h1 className={styles.heading}><FiEdit className={styles.headingIcon} /> Edit Customization</h1>
+          <h1 className={styles.heading}>
+            <FiEdit className={styles.headingIcon} /> Edit Customization
+          </h1>
         </div>
+
         <form className={styles.editForm} onSubmit={handleSubmit}>
-          <div className={styles.formLeft}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Item Name*</label>
-              <input type="text" className={styles.input} name="name" value={formData.name} onChange={handleChange} required placeholder="e.g. Personalized Invite" />
-            </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Category*</label>
-              <select className={styles.select} name="category" value={formData.category} onChange={handleChange} required>
-                <option value="">Select a category</option>
-                {catLoading && <option value="" disabled>Loading categories...</option>}
-                {catError && <option value="" disabled>{catError}</option>}
-                {!catLoading && !catError && categories.length === 0 && (
-                  <option value="" disabled>No categories found</option>
-                )}
-                {formData.category && !catLoading && !catError && categories.length > 0 && !categories.some(c => c.name === formData.category) && (
-                  <option value={formData.category}>{formData.category} (current)</option>
-                )}
-                {categories.map(cat => (<option key={cat._id} value={cat.name}>{cat.name}</option>))}
-              </select>
-            </div>
-            <div className={styles.formRow}>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>Price (Rs)*</label>
-                <input type="number" className={styles.input} name="price" value={formData.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
+          {/* Basic Information Section */}
+          <div className={styles.formSection}>
+            <h3 className={styles.sectionTitle}>Basic Information</h3>
+            
+            <div className={styles.formColumns}>
+              <div className={styles.formColumn}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Item Name*</label>
+                  <input 
+                    type="text" 
+                    className={styles.input} 
+                    name="name" 
+                    value={formData.name} 
+                    onChange={handleChange} 
+                    required 
+                    placeholder="e.g. Personalized Wedding Invite" 
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Category*</label>
+                  <select 
+                    className={styles.select} 
+                    name="category" 
+                    value={formData.category} 
+                    onChange={handleChange} 
+                    required
+                  >
+                    <option value="">Select a category</option>
+                    {catLoading && <option value="" disabled>Loading categories...</option>}
+                    {catError && <option value="" disabled>{catError}</option>}
+                    {!catLoading && !catError && categories.length === 0 && (
+                      <option value="" disabled>No categories found</option>
+                    )}
+                    {formData.category && !catLoading && !catError && categories.length > 0 && !categories.some(c => c.name === formData.category) && (
+                      <option value={formData.category}>{formData.category} (current)</option>
+                    )}
+                    {categories.map(cat => (
+                      <option key={cat._id} value={cat.name}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Price (Rs)*</label>
+                  <input 
+                    type="number" 
+                    className={styles.input} 
+                    name="price" 
+                    value={formData.price} 
+                    onChange={handleChange} 
+                    min="1" 
+                    required 
+                    placeholder="e.g. 2500" 
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Production Time (Days)*</label>
+                  <input 
+                    type="number" 
+                    className={styles.input} 
+                    name="productionTime" 
+                    value={formData.productionTime} 
+                    onChange={handleChange} 
+                    min="1" 
+                    required 
+                    placeholder="Days needed to produce" 
+                  />
+                </div>
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>Stock*</label>
-                <input type="number" className={styles.input} name="stock" value={formData.stock} onChange={handleChange} min="0" required placeholder="Available pieces" />
+
+              <div className={styles.formColumn}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Stock Quantity*</label>
+                  <input 
+                    type="number" 
+                    className={styles.input} 
+                    name="stock" 
+                    value={formData.stock} 
+                    onChange={handleChange} 
+                    min="0" 
+                    required 
+                    placeholder="Available pieces" 
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Minimum Order Quantity*</label>
+                  <input 
+                    type="number" 
+                    className={styles.input} 
+                    name="minOrderQuantity" 
+                    value={formData.minOrderQuantity} 
+                    onChange={handleChange} 
+                    min="1" 
+                    required 
+                    placeholder="Minimum pieces per order" 
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Gender</label>
+                  <select 
+                    className={styles.select} 
+                    name="targetGender" 
+                    value={formData.targetGender} 
+                    onChange={handleChange}
+                  >
+                    <option value="Both">Both</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Delivery Fee (Rs)</label>
+                  <input 
+                    type="number" 
+                    className={styles.input} 
+                    name="deliveryFee" 
+                    value={formData.deliveryFee} 
+                    onChange={handleChange} 
+                    min="0" 
+                    placeholder="Optional delivery charge" 
+                  />
+                </div>
               </div>
-            </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Measurements</label>
-              <input type="text" className={styles.input} name="measurements" value={formData.measurements} onChange={handleChange} placeholder="e.g. dimensions, size details" />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Target Gender</label>
-              <select className={styles.select} name="targetGender" value={formData.targetGender} onChange={handleChange}>
-                <option value="Both">Both</option>
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-              </select>
-            </div>
-            <div className={styles.formGroup}>
               <label className={styles.label}>Description*</label>
-              <textarea className={styles.textarea} name="description" value={formData.description} onChange={handleChange} required placeholder="Describe the customization item..." />
+              <textarea 
+                className={styles.textarea} 
+                name="description" 
+                value={formData.description} 
+                onChange={handleChange} 
+                required 
+                placeholder="Describe the customization item..." 
+              />
             </div>
+
             <div className={styles.formGroup}>
-              <label className={styles.label}><FiMapPin className={styles.labelIcon} />Location*</label>
-              <input type="text" className={styles.input} name="location" value={formData.location} onChange={handleChange} required placeholder="e.g. Model Town Branch" />
+              <label className={styles.label}>Customization Instructions</label>
+              <textarea 
+                className={styles.textarea} 
+                name="customizationInstructions" 
+                value={formData.customizationInstructions} 
+                onChange={handleChange} 
+                placeholder="Provide instructions for customers on how to customize this product..." 
+                rows="3"
+              />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                <FaRuler className={styles.labelIcon} /> 
+                Measurements/Specifications
+              </label>
+              <input
+                type="text"
+                className={styles.input}
+                name="measurements"
+                value={formData.measurements}
+                onChange={handleChange}
+                placeholder="e.g. dimensions, size details, material specifications"
+              />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                <FiMapPin className={styles.labelIcon} />
+                Location*
+              </label>
+              <input 
+                type="text" 
+                className={styles.input} 
+                name="location" 
+                value={formData.location} 
+                onChange={handleChange} 
+                required 
+                placeholder="e.g. Model Town Branch" 
+              />
             </div>
           </div>
-          <div className={styles.formRight}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiUpload className={styles.labelIcon} />Cover Image*</label>
-              <label className={styles.uploadLabel}>
-                <input type="file" className={styles.fileInput} name="image" accept="image/*" onChange={handleImageChange} />
-                Choose File
-              </label>
-              {formData.imageName && !removedExistingImage && <p className={styles.fileName}>Selected: {formData.imageName}</p>}
-              {!formData.imageName && imagePreviewUrl && item && item.image && !removedExistingImage && (
-                <p className={styles.fileName}>Current: {item.image.split('/').pop()}</p>
-              )}
-              {(imagePreviewUrl || (item && item.image)) && !removedExistingImage && (
-                <div className={styles.imagePreview}>
-                  <img src={imagePreviewUrl || getImageUrl(item.image)} alt="Cover Preview" />
-                  <button type="button" className={styles.removeImageBtn} onClick={removeCoverImage} title="Remove cover"><FaTrash /></button>
-                </div>
-              )}
-              {removedExistingImage && !formData.image && (
-                <p className={styles.fileName} style={{color:'#ff5252'}}>Cover image removed. Please upload a new one before saving.</p>
-              )}
-            </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiUpload className={styles.labelIcon} />Gallery Images (max 10)</label>
-              <label className={styles.uploadLabel}>
-                <input type="file" className={styles.fileInput} name="gallery" multiple accept="image/*" onChange={handleGalleryChange} />
-                Choose Files
-              </label>
-              {formData.galleryCount > 0 && (
-                <p className={styles.fileName}>{formData.galleryCount} image(s) selected</p>
-              )}
-              {formData.galleryCount === 0 && existingGallery.length > 0 && (
-                <p className={styles.fileName}>{existingGallery.length} current image(s)</p>
-              )}
-              {(galleryPreviewUrls.length > 0 || existingGallery.length > 0) && (
-                <div className={styles.galleryPreview}>
-                  {galleryPreviewUrls.length > 0 ? (
-                    galleryPreviewUrls.map((url, index) => (
-                      <div key={`new-${index}`} className={styles.galleryImage}>
-                        <img src={url} alt={`gallery-${index}`} />
-                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeNewGalleryImage(index)} title="Remove image"><FaTrash /></button>
-                      </div>
-                    ))
-                  ) : (
-                    existingGallery.map((img, index) => (
-                      <div key={`existing-${index}`} className={styles.galleryImage}>
-                        <img src={getImageUrl(img)} alt={`gallery-${index}`} />
-                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeExistingGalleryImage(index)} title="Remove image"><FaTrash /></button>
-                      </div>
-                    ))
-                  )}
-                  <div className={styles.galleryActionsRow}>
-                    {galleryPreviewUrls.length > 0 ? (
-                      <button type="button" className={styles.clearGalleryBtn} onClick={clearNewGallery}>Remove All</button>
-                    ) : existingGallery.length > 0 ? (
-                      <button type="button" className={styles.clearGalleryBtn} onClick={clearExistingGallery}>Remove All</button>
-                    ) : null}
+
+          {/* Customization Options Section */}
+          <div className={styles.formSection}>
+            <h3 className={styles.sectionTitle}>Customization Options</h3>
+            
+            {/* Customization Fields */}
+            <div className={styles.customizationOptions}>
+              <div className={styles.optionHeader}>
+                <h4 className={styles.optionTitle}>
+                  <FiType className={styles.optionIcon} />
+                  Customization Fields
+                </h4>
+                <button 
+                  type="button" 
+                  className={styles.addOptionBtn}
+                  onClick={addCustomizationOption}
+                >
+                  <FaPlus /> Add Field
+                </button>
+              </div>
+              
+              {formData.customizationOptions.map((option, index) => (
+                <div key={index} className={styles.optionRow}>
+                  <div className={styles.optionInputs}>
+                    <select
+                      className={styles.optionSelect}
+                      value={option.type}
+                      onChange={(e) => updateCustomizationOption(index, 'type', e.target.value)}
+                    >
+                      <option value="text">Text</option>
+                      <option value="number">Number</option>
+                      <option value="date">Date</option>
+                      <option value="file">File Upload</option>
+                    </select>
+                    
+                    <input
+                      type="text"
+                      className={styles.optionInput}
+                      placeholder="Field Label"
+                      value={option.label}
+                      onChange={(e) => updateCustomizationOption(index, 'label', e.target.value)}
+                    />
+                    
+                    <input
+                      type="text"
+                      className={styles.optionInput}
+                      placeholder="Placeholder text"
+                      value={option.placeholder}
+                      onChange={(e) => updateCustomizationOption(index, 'placeholder', e.target.value)}
+                    />
+                    
+                    <div className={styles.optionCheckbox}>
+                      <input
+                        type="checkbox"
+                        id={`required-${index}`}
+                        checked={option.required}
+                        onChange={(e) => updateCustomizationOption(index, 'required', e.target.checked)}
+                      />
+                      <label htmlFor={`required-${index}`}>Required</label>
+                    </div>
                   </div>
+                  
+                  <button
+                    type="button"
+                    className={styles.removeOptionBtn}
+                    onClick={() => removeCustomizationOption(index)}
+                  >
+                    <FaTrash />
+                  </button>
                 </div>
-              )}
+              ))}
+            </div>
+
+            {/* Color Options */}
+            <div className={styles.colorOptions}>
+              <div className={styles.optionHeader}>
+                <h4 className={styles.optionTitle}>
+                  <FaPalette className={styles.optionIcon} />
+                  Available Colors
+                </h4>
+                <button 
+                  type="button" 
+                  className={styles.addOptionBtn}
+                  onClick={addColorOption}
+                >
+                  <FaPlus /> Add Color
+                </button>
+              </div>
+              
+              <div className={styles.colorGrid}>
+                {formData.availableColors.map((color, index) => (
+                  <div key={index} className={styles.colorItem}>
+                    <input
+                      type="color"
+                      value={color}
+                      onChange={(e) => updateColorOption(index, e.target.value)}
+                      className={styles.colorInput}
+                    />
+                    <button
+                      type="button"
+                      className={styles.removeColorBtn}
+                      onClick={() => removeColorOption(index)}
+                    >
+                      <FaTrash />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Size Options */}
+            <div className={styles.sizeOptions}>
+              <div className={styles.optionHeader}>
+                <h4 className={styles.optionTitle}>Available Sizes</h4>
+                <button 
+                  type="button" 
+                  className={styles.addOptionBtn}
+                  onClick={addSizeOption}
+                >
+                  <FaPlus /> Add Size
+                </button>
+              </div>
+              
+              <div className={styles.sizeList}>
+                {formData.availableSizes.map((size, index) => (
+                  <div key={index} className={styles.sizeItem}>
+                    <input
+                      type="text"
+                      className={styles.sizeInput}
+                      placeholder="Size (e.g., Small, Medium, Large)"
+                      value={size}
+                      onChange={(e) => updateSizeOption(index, e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className={styles.removeSizeBtn}
+                      onClick={() => removeSizeOption(index)}
+                    >
+                      <FaTrash />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Media Section */}
+          <div className={styles.formSection}>
+            <h3 className={styles.sectionTitle}>Product Media</h3>
+            
+            <div className={styles.mediaColumns}>
+              <div className={styles.mediaColumn}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>
+                    <FiUpload className={styles.labelIcon} />
+                    Cover Image*
+                  </label>
+                  <label className={styles.uploadLabel}>
+                    <input 
+                      type="file" 
+                      className={styles.fileInput} 
+                      name="image" 
+                      accept="image/*" 
+                      onChange={handleImageChange} 
+                    />
+                    Choose File
+                  </label>
+                  {formData.imageName && !removedExistingImage && (
+                    <p className={styles.fileName}>Selected: {formData.imageName}</p>
+                  )}
+                  {!formData.imageName && imagePreviewUrl && item && item.image && !removedExistingImage && (
+                    <p className={styles.fileName}>Current: {item.image.split('/').pop()}</p>
+                  )}
+                  {(imagePreviewUrl || (item && item.image)) && !removedExistingImage && (
+                    <div className={styles.imagePreview}>
+                      <img src={imagePreviewUrl || getImageUrl(item.image)} alt="Cover Preview" />
+                      <button 
+                        type="button" 
+                        className={styles.removeImageBtn} 
+                        onClick={removeCoverImage} 
+                        title="Remove cover"
+                      >
+                        <FaTrash />
+                      </button>
+                    </div>
+                  )}
+                  {removedExistingImage && !formData.image && (
+                    <p className={styles.removedWarning}>
+                      Cover image removed. Please upload a new one before saving.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.mediaColumn}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>
+                    <FiUpload className={styles.labelIcon} />
+                    Gallery Images (max 10)
+                  </label>
+                  <label className={styles.uploadLabel}>
+                    <input 
+                      type="file" 
+                      className={styles.fileInput} 
+                      name="gallery" 
+                      multiple 
+                      accept="image/*" 
+                      onChange={handleGalleryChange} 
+                    />
+                    Choose Files
+                  </label>
+                  {formData.galleryCount > 0 && (
+                    <p className={styles.fileName}>{formData.galleryCount} image(s) selected</p>
+                  )}
+                  {formData.galleryCount === 0 && existingGallery.length > 0 && (
+                    <p className={styles.fileName}>{existingGallery.length} current image(s)</p>
+                  )}
+                  {(galleryPreviewUrls.length > 0 || existingGallery.length > 0) && (
+                    <div className={styles.galleryPreview}>
+                      {galleryPreviewUrls.length > 0 ? (
+                        galleryPreviewUrls.map((url, index) => (
+                          <div key={`new-${index}`} className={styles.galleryImage}>
+                            <img src={url} alt={`gallery-${index}`} />
+                            <button 
+                              type="button" 
+                              className={styles.galleryDeleteBtn} 
+                              onClick={() => removeNewGalleryImage(index)} 
+                              title="Remove image"
+                            >
+                              <FaTrash />
+                            </button>
+                          </div>
+                        ))
+                      ) : (
+                        existingGallery.map((img, index) => (
+                          <div key={`existing-${index}`} className={styles.galleryImage}>
+                            <img src={getImageUrl(img)} alt={`gallery-${index}`} />
+                            <button 
+                              type="button" 
+                              className={styles.galleryDeleteBtn} 
+                              onClick={() => removeExistingGalleryImage(index)} 
+                              title="Remove image"
+                            >
+                              <FaTrash />
+                            </button>
+                          </div>
+                        ))
+                      )}
+                      <div className={styles.galleryActionsRow}>
+                        {galleryPreviewUrls.length > 0 ? (
+                          <button 
+                            type="button" 
+                            className={styles.clearGalleryBtn} 
+                            onClick={clearNewGallery}
+                          >
+                            Remove All New Images
+                          </button>
+                        ) : existingGallery.length > 0 ? (
+                          <button 
+                            type="button" 
+                            className={styles.clearGalleryBtn} 
+                            onClick={clearExistingGallery}
+                          >
+                            Remove All Current Images
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
           <div className={styles.formFooter}>
-            <button type="submit" className={styles.submitButton} disabled={removedExistingImage && !formData.image}>
+            <button 
+              type="submit" 
+              className={styles.submitButton} 
+              disabled={removedExistingImage && !formData.image}
+            >
               {removedExistingImage && !formData.image ? 'Add New Cover Image First' : 'Update Customization'}
             </button>
-            <p className={styles.formHint}>* Required fields. Make sure to review all information before saving.</p>
+            <p className={styles.formHint}>
+              * Required fields. Make sure to review all information before saving.
+            </p>
           </div>
         </form>
       </div>

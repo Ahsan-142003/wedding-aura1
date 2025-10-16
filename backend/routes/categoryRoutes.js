@@ -226,7 +226,9 @@ router.get('/categories/random-mixed', async (req, res) => {
 // List categories by type (keep after specific routes so 'random-mixed' doesn't match :type)
 router.get('/categories/:type', async (req, res) => {
   try {
-    const type = req.params.type.toLowerCase();
+    let type = req.params.type.toLowerCase();
+    // Accept 'customize' as an alias for product categories used by frontend
+    if (type === 'customize') type = 'product';
     if (!['product', 'service', 'rental'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
     const list = await Category.find({ type }).sort({ createdAt: -1 });
     res.json(list);
