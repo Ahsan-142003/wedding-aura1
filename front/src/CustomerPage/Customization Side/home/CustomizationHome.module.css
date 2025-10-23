@@ -1,3 +1,71 @@
+/* Page background and theme parity with WeddingHome.module.css */
+.customizationHomeWrapper {
+  background-color: #f8f9fa;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+/* Dark mode body class compatibility */
+:global(.darkMode) .customizationHomeWrapper { background:#1a1a1a; color:#f8f9fa; }
+
+/* Hero / banner */
+.customHero {
+  height: 520px;
+  background: linear-gradient(rgba(180,120,140,0.25), rgba(230,80,120,0.25)), url('../../WeddingSide/assets/images/w7.png');
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.bannerOverlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.18);
+  display: flex; align-items: center;
+}
+
+.bannerContent { text-align:center; color: white; max-width: 800px; margin: 0 auto; }
+.bannerHeading { font-family: "Playfair Display", serif; font-size: 52px; margin-bottom: 12px; }
+.bannerText { font-size: 18px; margin-bottom: 18px; }
+.bannerButtons { display:flex; gap:16px; justify-content:center; }
+.mainActionButton { background: linear-gradient(135deg, #D51C5C, #EE2B4C); color:white; border:none; padding:12px 32px; border-radius:28px; }
+.secondaryActionButton { background:transparent; color:white; border:2px solid white; padding:12px 28px; border-radius:28px; }
+
+/* Collections */
+.customCollections { padding-top: 56px; background-color: transparent; }
+.fullWidthContainer { max-width:95%; margin:0 auto; padding:0 48px; }
+.collectionsHeader { text-align:center; margin-bottom:40px; }
+.collectionsTitle { font-size:32px; color:#D51C5C; text-transform:uppercase; letter-spacing:2px; font-weight:700; }
+.collectionsSubtitle { font-size:14px; color:#996888; letter-spacing:4px; margin-bottom:8px; }
+.headerDivider { width:80px; height:2px; background:linear-gradient(to right,#D51C5C,#EE2B4C); margin:12px auto; }
+
+.carouselContainer { position:relative; display:flex; align-items:center; }
+.categoriesScroll { display:flex; overflow-x:auto; scroll-behavior:smooth; gap:20px; padding:18px 0; }
+.categoriesScroll::-webkit-scrollbar { display:none; }
+.categoryItem { flex:0 0 260px; transition:all 0.3s ease; }
+.categoryLink { display:flex; flex-direction:column; background:white; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.08); text-decoration:none; color:#333; }
+.categoryImageBox { height:320px; position:relative; overflow:hidden; }
+.categoryImage { width:100%; height:100%; object-fit:cover; transition:transform .45s ease; }
+.categoryLink:hover .categoryImage { transform:scale(1.04); }
+.itemsBadge { position:absolute; bottom:12px; left:12px; background:rgba(0,0,0,0.65); color:#fff; padding:6px 12px; border-radius:16px; font-weight:600; }
+.categoryContent { padding:14px; text-align:center; }
+.categoryName { font-size:16px; font-weight:700; text-transform:uppercase; }
+.categorySubtitle { font-size:13px; color:#666; margin-top:6px; }
+.categoryDivider { width:36px; height:3px; background:linear-gradient(to right,#D51C5C,#EE2B4C); margin:10px auto; }
+
+.scrollButton { width:48px; height:48px; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#f7f7f7,#ff899d); color:#D51C5C; box-shadow:0 6px 16px rgba(0,0,0,0.12); cursor:pointer; }
+.scrollLeft { left:-20px; }
+.scrollRight { right:-20px; }
+
+.featuredSection { padding-top:40px; }
+.wide1400Container { width:100%; max-width:1400px; margin:0 auto; padding:0 20px; }
+
+/* Compact adjustments */
+@media (max-width:768px) {
+  .categoryItem { flex:0 0 180px; }
+  .categoryImageBox { height:200px; }
+  .bannerHeading { font-size:36px; }
+}
 /* CustomizationHome.module.css */
 
 .customizationHomeWrapper {
