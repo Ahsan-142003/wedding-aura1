@@ -308,10 +308,7 @@ export const AppNavbar = () => {
               >
                 Accessories
               </Nav.Link>
-              <Nav.Link 
-                disabled 
-                className={`${navStyles.navCategoryLink} ${isActive('/customization') ? navStyles.navActiveLink : ''}`}
-              >
+              <Nav.Link onClick={() => navigate('/customization/home')} className={`${navStyles.navCategoryLink} ${isActive('/customization') ? navStyles.navActiveLink : ''}`}>
                 Customization
               </Nav.Link>
               

@@ -20,6 +20,7 @@ import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/Appointme
 
 import { WeddingHome } from './CustomerPage/WeddingSide/home/WeddingHome';
 import RentalHome from './CustomerPage/RentalSide/home/RentalHome';
+import CustomizationHome from './CustomerPage/Customization Side/home/CustomizationHome';
 
 import RentalProductPage from './CustomerPage/RentalSide/rental product pages/RentalProductPage';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
@@ -137,6 +138,8 @@ function App() {
           <Route path="/wedding/home" element={<WeddingHome />} />      
           <Route path="/products/:category" element={<ProductDetailsPage />} />
           <Route path='/wedding/view-product/:id' element={<ViewProductDetails />} />
+          {/* Customization (customer-facing) */}
+          <Route path="/customization/home" element={<CustomizationHome />} />
 
 
           {/* Rental Routes */}
