@@ -6,7 +6,7 @@ import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './CustomizationHome.module.css';
 import parlorStyles from '../../ParlorSide/home/ParlorHome.module.css';
-// import Gigs from './Gigs';
+import CustomizeGigs from './CustomizeGigs';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 
@@ -155,13 +155,12 @@ const CustomizationHome = () => {
         <Container fluid className={styles.wide1400Container}>
           <div className={styles.sectionHeaderWithLink}>
             <div className={styles.collectionsHeader}>
-              <h2 className={styles.collectionsTitle}>Featured Custom Designs</h2>
-              <h3 className={styles.collectionsSubtitle}>Inspire your next creation</h3>
+              <h2 className={styles.collectionsTitle}>Featured Customizations</h2>
+              <h3 className={styles.collectionsSubtitle}>Popular and curated custom pieces</h3>
               <div className={styles.headerDivider}></div>
             </div>
           </div>
-
-         {/* <Gigs /> */}
+          <CustomizeGigs />
         </Container>
       </section>
 

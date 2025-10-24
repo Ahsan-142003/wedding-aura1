@@ -43,11 +43,13 @@ router.post('/categories', catUpload.single('image'), async (req, res) => {
     const subtitle = (req.body.subtitle || '').trim();
     const type = (req.body.type || '').trim().toLowerCase();
 
+    console.log(`[categoryRoutes] POST /categories called - name=${name} type=${type} file=${req.file ? req.file.originalname : 'none'}`);
+
     if (!name || !subtitle || !type) {
       return res.status(400).json({ message: 'name, subtitle and type are required' });
     }
-    if (!['product', 'service', 'rental'].includes(type)) {
-      return res.status(400).json({ message: 'Invalid type. Must be product, service or rental' });
+    if (!['product', 'service', 'rental', 'customize'].includes(type)) {
+      return res.status(400).json({ message: 'Invalid type. Must be product, service, rental or customize' });
     }
     if (!req.file) {
       return res.status(400).json({ message: 'Image is required' });
@@ -61,6 +63,7 @@ router.post('/categories', catUpload.single('image'), async (req, res) => {
     if (err.code === 11000) {
       return res.status(409).json({ message: 'Category already exists for this type' });
     }
+    console.error('[categoryRoutes] Error in POST /categories:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
@@ -195,6 +198,34 @@ router.get('/public/rental-categories-with-count', async (req, res) => {
   }
 });
 
+// Public: customization categories with customize counts
+// Returns: [{ _id, name, subtitle, imageUrl, count }]
+router.get('/public/customization-categories-with-count', async (req, res) => {
+  try {
+    const customizeCats = await Category.find({ type: 'customize' }).lean();
+    if (customizeCats.length === 0) return res.json([]);
+
+    const Customize = require('../models/Customize');
+    const counts = await Customize.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } }
+    ]);
+    const countMap = counts.reduce((acc, c) => { acc[c._id] = c.count; return acc; }, {});
+
+    const result = customizeCats.map(c => ({
+      _id: c._id,
+      name: c.name,
+      subtitle: c.subtitle,
+      imageUrl: c.imageUrl.startsWith('/') ? c.imageUrl : '/' + c.imageUrl,
+      count: countMap[c.name] || 0
+    })).sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+    res.json(result);
+  } catch (err) {
+    console.error('Error building customization categories with counts', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
 
 
 // Home.jsx mai categories display horahi
@@ -227,12 +258,13 @@ router.get('/categories/random-mixed', async (req, res) => {
 router.get('/categories/:type', async (req, res) => {
   try {
     let type = req.params.type.toLowerCase();
-    // Accept 'customize' as an alias for product categories used by frontend
-    if (type === 'customize') type = 'product';
-    if (!['product', 'service', 'rental'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
+    console.log(`[categoryRoutes] GET /categories/${type} called`);
+    if (!['product', 'service', 'rental', 'customize'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
     const list = await Category.find({ type }).sort({ createdAt: -1 });
+    console.log(`[categoryRoutes] Found ${list.length} categories for type=${type}`);
     res.json(list);
   } catch (err) {
+    console.error('[categoryRoutes] Error in GET /categories/:type', err);
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });

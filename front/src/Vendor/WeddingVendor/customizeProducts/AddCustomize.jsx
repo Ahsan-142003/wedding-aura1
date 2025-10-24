@@ -68,7 +68,8 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
       try {
         setCatLoading(true);
         setCatError('');
-        const res = await axios.get('http://localhost:5000/api/category/categories/product');
+  // Use customization categories (separate from product/wedding categories)
+  const res = await axios.get('http://localhost:5000/api/category/categories/customize');
         const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
         setCategories(sorted);
       } catch (err) {
