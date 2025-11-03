@@ -2,7 +2,7 @@
 .panelTrigger {
   position: fixed;
   /* return cart trigger to center vertically */
-  top: 62%;
+  top: 66%;
   right: 0;
   transform: translateY(-50%);
   background-color: #D51C5C; /* match Parlor */
