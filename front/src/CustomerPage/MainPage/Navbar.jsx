@@ -10,7 +10,7 @@ import Button from "react-bootstrap/Button";
 import Dropdown from "react-bootstrap/Dropdown";
 import Image from "react-bootstrap/Image";
 // Replaced react-bootstrap-icons (not installed) with react-icons equivalents
-import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaBars, FaTimes, FaHeart } from 'react-icons/fa';
+import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaHeart } from 'react-icons/fa';
 
 export const AppNavbar = () => {
   const navigate = useNavigate();

@@ -12,7 +12,6 @@ import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSideba
 
 const CustomizationHome = () => {
   const scrollRef = useRef(null);
-  const [wishlist, setWishlist] = useState([]);
 
   // Dynamic customization categories
   const [customCategories, setCustomCategories] = useState([]); // { name, subtitle, imageUrl, count }
@@ -54,21 +53,7 @@ const CustomizationHome = () => {
     }
   };
 
-  const handleAddToCart = (item) => {
-    console.log('Added to cart:', item);
-  };
-
-  const handleQuickView = (item) => {
-    console.log('Quick view:', item);
-  };
-
-  const toggleWishlist = (id) => {
-    setWishlist(prev => 
-      prev.includes(id) 
-        ? prev.filter(itemId => itemId !== id)
-        : [...prev, id]
-    );
-  };
+  // Placeholder handlers can be added when the UI needs them
 
   return (
     <div className={styles.customizationHomeWrapper}>

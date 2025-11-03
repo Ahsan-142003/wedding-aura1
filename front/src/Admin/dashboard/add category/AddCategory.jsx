@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import styles from './AddCategory.module.css';
 
@@ -44,11 +44,13 @@ const AddCategory = () => {
     customize: { name: 'Customization', icon: '🎨', color: '#10b981' }
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  // Message helpers
+  const showMessage = (text, type) => {
+    setMessage({ text, type });
+    setTimeout(() => setMessage({ text: '', type: '' }), 4000);
+  };
 
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       setLoading(true);
       const [prodRes, servRes, rentalRes, customizeRes] = await Promise.all([
@@ -70,30 +72,25 @@ const AddCategory = () => {
         customize: customizeCats
       });
 
-      updateStats(productCats, serviceCats, rentalCats, customizeCats);
+      const allCategories = [...productCats, ...serviceCats, ...rentalCats, ...customizeCats];
+      setStats({
+        total: allCategories.length,
+        product: productCats.length,
+        service: serviceCats.length,
+        rental: rentalCats.length,
+        customize: customizeCats.length
+      });
     } catch (error) {
-      showMessage('Failed to fetch categories', 'error');
+      setMessage({ text: 'Failed to fetch categories', type: 'error' });
+      setTimeout(() => setMessage({ text: '', type: '' }), 4000);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const updateStats = (productCats, serviceCats, rentalCats, customizeCats) => {
-    const allCategories = [...productCats, ...serviceCats, ...rentalCats, ...customizeCats];
-
-    setStats({
-      total: allCategories.length,
-      product: productCats.length,
-      service: serviceCats.length,
-      rental: rentalCats.length,
-      customize: customizeCats.length
-    });
-  };
-
-  const showMessage = (text, type) => {
-    setMessage({ text, type });
-    setTimeout(() => setMessage({ text: '', type: '' }), 4000);
-  };
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
