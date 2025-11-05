@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import { FaEye, FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
+import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight, FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { FaEye, FaMapMarkerAlt } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import styles from './ViewRentalProduct.module.css';
 import prodStyle from '../../WeddingSide/home/Gigs.module.css';
@@ -11,6 +11,7 @@ import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
+import gigStyle from '../../ParlorSide/home/Gigs.module.css';
 
 const ViewRentalProduct = () => {
   const { id } = useParams();
@@ -23,6 +24,16 @@ const ViewRentalProduct = () => {
   const [thumbOffset, setThumbOffset] = useState(0);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedRentals, setRelatedRentals] = useState([]);
+  const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+  const [email, setEmail] = useState(storedUser.email || '');
+  const [cnic, setCnic] = useState('');
+  const [cnicError, setCnicError] = useState('');
+  const [fullName, setFullName] = useState(storedUser.fullName || '');
+  const [phone, setPhone] = useState(storedUser.phone || '');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [dateError, setDateError] = useState('');
+  const todayStr = new Date().toISOString().split('T')[0];
   const isLoggedIn = Boolean(localStorage.getItem('token'));
   const navigate = useNavigate();
 
@@ -145,6 +156,18 @@ const ViewRentalProduct = () => {
     return [...cover, ...gallery];
   }, [rental]);
 
+  // small star renderer reused from Appointment
+  const renderSimpleStars = (ratingVal) => {
+    const starsArr = [];
+    const filled = Math.floor(ratingVal || 4);
+    for (let i = 1; i <= 5; i++) {
+      starsArr.push(
+        <span key={i} className={i <= filled ? gigStyle.filledStar : gigStyle.emptyStar}>★</span>
+      );
+    }
+    return starsArr;
+  };
+
   const handleAddToCart = async (productId = id, qty = quantity) => {
     try {
       const looksLikeEvent = (obj) => {
@@ -167,10 +190,83 @@ const ViewRentalProduct = () => {
       window.dispatchEvent(new Event('cart:updated'));
       setShowCartPopup(true);
       setTimeout(() => setShowCartPopup(false), 5000);
+      // If added successfully and this is a rental, also create a BookingRental record
+      try {
+        // prepare booking payload
+        const bookingPayload = {
+          rentalId: productId,
+          customerName: fullName || storedUser.fullName || '',
+          customerEmail: email || storedUser.email || '',
+          customerPhone: phone || storedUser.phone || '',
+          cnic: cnic || '',
+          startDate: startDate || '',
+          endDate: endDate || '',
+          quantity: qty || 1
+        };
+
+        // Only call booking endpoint when we have start/end dates (safeguard)
+        if (bookingPayload.startDate && bookingPayload.endDate) {
+          await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
+        }
+      } catch (errBooking) {
+        console.warn('Failed to create BookingRental record:', errBooking?.response?.data || errBooking.message || errBooking);
+        // don't block user flow — cart add was successful
+      }
     } catch (err) {
       const msg = err?.response?.data?.error || err.message;
       alert(`Add to cart failed: ${msg}`);
       console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
+  };
+
+  // New: Book now handler - save BookingRental to backend without adding to cart
+  const handleBookNow = async () => {
+    try {
+      // client-side validation
+      if (!startDate) { setDateError('Please select rental start date'); return; }
+      if (!endDate) { setDateError('Please select rental end date'); return; }
+      if (new Date(endDate) < new Date(startDate)) { setDateError('End date must be the same or after start date'); return; }
+      setDateError('');
+
+      if (!fullName || !email || !phone) {
+        alert('Please provide your name, email and phone');
+        return;
+      }
+
+      // CNIC validation before submit
+      const cnicRe = /^\d{5}-\d{7}-\d{1}$/;
+      if (cnic && !cnicRe.test(cnic)) {
+        setCnicError('Invalid CNIC format. Use 37406-5884262-7');
+        return;
+      }
+
+      const token = localStorage.getItem('token');
+      if (!token) { window.location.href = '/login'; return; }
+
+      const bookingPayload = {
+        rentalId: id,
+        customerName: fullName,
+        customerEmail: email,
+        customerPhone: phone,
+        cnic: cnic || '',
+        startDate,
+        endDate,
+        quantity
+      };
+
+      const resp = await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
+      if (resp && resp.status === 201) {
+        // Inform user that booking saved
+        alert('Booking saved successfully');
+        // optional: navigate to a confirmation page or bookings list
+        // navigate('/confirmation', { state: { booking: resp.data.booking, rental } });
+      } else {
+        alert('Booking was not created. Please try again.');
+      }
+    } catch (err) {
+      console.error('Booking failed:', err?.response?.data || err.message || err);
+      const msg = err?.response?.data?.error || err?.response?.data?.message || err.message;
+      alert(`Booking failed: ${msg || 'Server error'}`);
     }
   };
 
@@ -187,175 +283,214 @@ const ViewRentalProduct = () => {
   const handleViewCart = () => { window.dispatchEvent(new Event('cart:open')); setShowCartPopup(false); };
   const handleCheckout = () => { window.location.href = '/checkout'; };
   const handleContinueShopping = () => { setShowCartPopup(false); };
-
   if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-        <p>Loading rental details...</p>
-      </div>
-    );
+    return <div className={styles.loading}>Loading rental details...</div>;
   }
 
   if (!rental) {
-    return (
-      <div className={styles.errorContainer}>
-        <p>Rental not found</p>
-      </div>
-    );
+    return <div className={styles.loading}>Rental not found</div>;
   }
 
   return (
     <>
-      <Navbar />
-      <div className={`${styles.container} ${styles.appointmentTheme}`}>
-        <div className={styles.productLayout}>
-          {/* Image Gallery Column */}
-          <div className={styles.imageColumn}>
-            <div className={styles.mainImageContainer}>
-              {getImageUrl(images[selectedImage]) ? (
-                <img src={getImageUrl(images[selectedImage])} alt={rental.name} className={styles.mainImage} />
-              ) : (
-                <div className={styles.noImagePlaceholder}></div>
-              )}
+          <Navbar />
+          <div className={styles.container}>
+            <div className={styles.header}>
+              <h1>Book Your Dresses</h1>
+              <p>Fill in your details to secure your booking</p>
             </div>
 
-            <div className={styles.thumbnailSlider}>
-              {images.length > 4 && (
-                <button className={styles.sliderArrowLeft} onClick={() => scrollThumbs('left')}><FiChevronLeft /></button>
-              )}
+            <div className={styles.content}>
+              <div className={styles.serviceCard}>
+                <div className={styles.imageCarousel}>
+                  {images.length > 1 && (
+                    <button className={styles.carouselBtn} onClick={() => setSelectedImage((s) => (s === 0 ? images.length - 1 : s - 1))}>&lt;</button>
+                  )}
 
-              <div className={styles.thumbnailRow}>
-                {images.map((img, index) => (
-                  <div key={index} className={`${styles.thumbnail} ${selectedImage === index ? styles.activeThumbnail : ''}`} onClick={() => setSelectedImage(index)}>
-                    <img src={getImageUrl(img)} alt={`Thumbnail ${index + 1}`} />
+                  <div className={styles.serviceImage}>
+                    {images.length > 0 && (
+                      <img src={getImageUrl(images[selectedImage])} alt={rental.name} onError={(e)=>{e.target.onerror=null;e.target.src='https://via.placeholder.com/400x300?text=No+Image'}} />
+                    )}
                   </div>
-                ))}
-              </div>
 
-              {images.length > 4 && (
-                <button className={styles.sliderArrowRight} onClick={() => scrollThumbs('right')}><FiChevronRight /></button>
-              )}
-            </div>
-          </div>
-
-          {/* Details Column */}
-          <div className={styles.detailsColumn}>
-            <h1 className={styles.productTitle} style={{ textAlign: 'left', marginBottom: '1rem' }}>{rental.name}</h1>
-
-            <div className={styles.ratingSection}>
-              <div className={styles.stars}>{[...Array(5)].map((_, i) => (<FiStar key={i} className={styles.star} />))}</div>
-              <span className={styles.reviewCount}>12 reviews</span>
-            </div>
-
-            <div className={styles.brandSection}>
-              {rental.vendorId ? (
-                (() => {
-                  const raw = rental.vendorId;
-                  const vid = (typeof raw === 'object') ? (raw._id || raw) : raw;
-                  return (
-                    <Link to={`/wedding/store/${vid}`} className={styles.storeLink}>
-                      <span className={styles.storeLabel}>Visit Our Store:</span>
-                      {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Store'}
-                    </Link>
-                  );
-                })()
-              ) : (
-                <span>Store: Unknown</span>
-              )}
-            </div>
-
-            <div className={styles.priceSection}>
-              <div className={styles.currentPrice}>Rs. {rental.price?.toLocaleString()}</div>
-              {rental.deliveryFee && (<div className={styles.deliveryFee}>+ Rs. {rental.deliveryFee} delivery fee</div>)}
-            </div>
-
-            <div className={styles.description}><p>{rental.description}</p></div>
-
-            <div className={styles.quantitySection}>
-              <label>Quantity:</label>
-              <div className={styles.quantityControls}>
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1}>-</button>
-                <span>{quantity}</span>
-                <button onClick={() => setQuantity(quantity + 1)} disabled={quantity >= rental.stock}>+</button>
-              </div>
-            </div>
-
-            <div className={styles.actionButtons}>
-              <motion.button className={styles.addToCartButton} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleAddToCart}><FiShoppingCart /> Add to Cart</motion.button>
-              <motion.button className={styles.buyNowButton} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>Rent Now</motion.button>
-              <button className={`${styles.wishlistButton} ${isWishlisted ? styles.wishlistActive : ''}`} onClick={toggleWishlist} aria-pressed={isWishlisted}><FiHeart className={isWishlisted ? styles.wishlisted : ''} /></button>
-            </div>
-          </div>
-
-          {/* Delivery/Rental Info Column */}
-          <div className={styles.deliveryColumn}>
-            <div className={styles.deliveryCard}>
-              <h3>Rental Information</h3>
-
-              <div className={styles.deliveryAddress}>
-                <span>Available from {rental.availableFrom ? new Date(rental.availableFrom).toLocaleDateString() : '—'}</span>
-              </div>
-
-              <div className={styles.deliveryOption}>
-                <span>Contact vendor for pickup/delivery options</span>
-              </div>
-
-              <div className={styles.freeShipping}>Contact vendor for pickup/delivery options</div>
-            </div>
-
-            <div className={styles.returnCard}>
-              <h3>Return Policy</h3>
-              <p>Check vendor policy for rentals</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Related rentals (same category) */}
-      {relatedRentals && relatedRentals.length > 0 && (
-        <div className="container" style={{ paddingTop: 30, paddingBottom: 30 }}>
-          <div className={styles.apptHeader}><h2 className={styles.apptSectionTitle}>More in {rental?.category} Products</h2></div>
-          <div className={prodStyle.productsGrid}>
-            {relatedRentals.map((item) => (
-              <div key={item._id} className={`${prodStyle.productCard} ${prodStyle.hoverEffect}`}>
-                <button type="button" className={`${prodStyle.wishlistBtn}`} onClick={() => window.alert('Wishlist toggled')}><FiHeart /></button>
-
-                <div className={prodStyle.productImageWrapper}>
-                  <img src={item.image || 'https://via.placeholder.com/400x300?text=No+Image'} alt={item.name} className={prodStyle.productImage} loading="lazy" onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/400x300?text=Image+Not+Available'; }} />
-                  <div className={prodStyle.quickViewOverlay}><button className={prodStyle.quickViewBtn} onClick={() => handleQuickView(item)}><FaEye /> Quick View</button></div>
+                  {images.length > 1 && (
+                    <button className={styles.carouselBtn} onClick={() => setSelectedImage((s) => (s === images.length -1 ? 0 : s + 1))}>&gt;</button>
+                  )}
                 </div>
 
-                <div className={prodStyle.productInfo}>
-                  <h4 className={prodStyle.productTitle}>{item.name}</h4>
-                  <div className={prodStyle.priceWrapper}>
-                    <div className={prodStyle.priceRow}>
-                      <span className={prodStyle.currentPrice}>Rs.{Math.round((Number(item.price) || 0) * 0.8)}</span>
-                      <span className={prodStyle.originalPrice}>Rs.{Number(item.price) || 0}</span>
+                <div className={styles.serviceInfo}>
+                  <h2>{rental.name}</h2>
+                  {(vendorInfo || rental.vendorId) && (
+                    <p style={{ marginTop: 8 }}>
+                      <strong>Visit Our Store: </strong>
+                      <Link to={`/wedding/store/${vendorInfo?._id || rental.vendorId}`} style={{ color: '#c2185b', textDecoration: 'underline' }}>
+                        {vendorInfo?.shopName || vendorInfo?.name || 'Store'}
+                      </Link>
+                    </p>
+                  )}
+
+                  <div className={styles.meta}>
+                    <span><FiTag /> {rental.category}</span>
+                    <span><FiMapPin /> {rental.location || '—'}</span>
+                    <span><FiClock /> {rental.duration || 'Flexible'}</span>
+                  </div>
+
+                  <p className={styles.description}>{rental.description}</p>
+                  <div className={styles.price}>Rs {rental.price}</div>
+                </div>
+              </div>
+
+              <form className={styles.bookingForm} onSubmit={(e)=>{
+                  e.preventDefault();
+                  // delegate to book now handler (no cart operations)
+                  handleBookNow();
+                }}>
+                <div className={styles.formGroup}>
+                  <label><FiCalendar /> Rental Start Date</label>
+                  <input type="date" value={startDate} onChange={(e)=>{
+                    const val = e.target.value;
+                    // Prevent selecting a date before today
+                    const clamped = val < todayStr ? todayStr : val;
+                    setStartDate(clamped);
+                    // If endDate is before the new start, clamp it as well
+                    if (endDate && endDate < clamped) {
+                      setEndDate(clamped);
+                      setDateError('End date adjusted to match start date');
+                    } else if (endDate && new Date(endDate) < new Date(clamped)) {
+                      setDateError('End date must be the same or after start date');
+                    } else {
+                      setDateError('');
+                    }
+                  }} min={todayStr} />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiCalendar /> Rental End Date</label>
+                  <input type="date" value={endDate} onChange={(e)=>{
+                    const val = e.target.value;
+                    // Prevent selecting an end date before startDate (or today if startDate not set)
+                    const minForEnd = startDate || todayStr;
+                    const clamped = val < minForEnd ? minForEnd : val;
+                    setEndDate(clamped);
+                    if (startDate && clamped < startDate) setDateError('End date must be the same or after start date'); else setDateError('');
+                  }} min={startDate || todayStr} />
+                </div>
+                {dateError && <span className={styles.error}>{dateError}</span>}
+
+                {/* Duration / Slots removed per request */}
+
+                <div className={styles.formGroup}>
+                  <label><FiUser /> Full Name</label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Full name"
+                    required
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiMail /> Email Address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    required
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiPhone /> Phone</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    className={styles.cnicInput}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="03XXXXXXXXX or 923XXXXXXXXX"
+                    required
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiTag /> CNIC</label>
+                  <input
+                    type="text"
+                    name="cnic"
+                    className={styles.cnicInput}
+                    value={cnic}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setCnic(v);
+                      // validate CNIC format 5-7-1 digits
+                      const re = /^\d{5}-\d{7}-\d{1}$/;
+                      if (v && !re.test(v)) setCnicError('Invalid CNIC format. Use 37406-5884262-7'); else setCnicError('');
+                    }}
+                    placeholder="xxxxx-xxxxxxx-x"
+                  />
+                  {cnicError && <span className={styles.error}>{cnicError}</span>}
+                </div>
+
+                <button type="submit" className={styles.submitBtn}>Book Now</button>
+              </form>
+            </div>
+          </div>
+
+          {/* Related rentals */}
+          {relatedRentals && relatedRentals.length > 0 && (
+            <section className={gigStyle.gigsSection} style={{ paddingTop: 30, paddingBottom: 40 }}>
+              <div className={gigStyle.container}>
+                <h2 className={gigStyle.gigsMainTitle}>More in {rental?.category}</h2>
+                <div className={gigStyle.productsGrid}>
+                  {relatedRentals.map((gig) => (
+                    <div key={gig._id} className={gigStyle.productCard + ' ' + gigStyle.hoverEffect}>
+                      <div className={gigStyle.productImageWrapper}>
+                        <img src={gig.image || 'https://via.placeholder.com/400x300?text=No+Image'} alt={gig.name} className={gigStyle.productImage} />
+                        <div className={gigStyle.quickViewOverlay}>
+                          <button type="button" className={gigStyle.quickViewBtn} onClick={() => navigate(`/rental/view-product/${gig._id}`)}>
+                            <FaEye /> Quick View
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className={gigStyle.productInfo}>
+                        <h4 className={gigStyle.productTitle}>{gig.name}</h4>
+                        <div className={gigStyle.priceWrapper}>
+                          <span className={gigStyle.currentPrice}>Rs.{gig.price ?? 'N/A'}</span>
+                        </div>
+                        <div className={gigStyle.ratingWrapper}>
+                          {gig.location && (
+                            <>
+                              <span className={gigStyle.locationInline}><FaMapMarkerAlt className={gigStyle.locationIcon} /> {gig.location}</span>
+                              <span className={gigStyle.inlineDivider}></span>
+                            </>
+                          )}
+                          <div className={gigStyle.starRating}>{renderSimpleStars(gig.rating)}</div>
+                        </div>
+                        <div className={gigStyle.cartBtnContainer}>
+                          <button type="button" className={gigStyle.addToCartBtn} onClick={() => handleAddToCart(gig._id, 1)}>
+                            <FiShoppingCart style={{ marginRight: 6 }} /> Book Now
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                    <span className={prodStyle.discountBadge}>20% OFF</span>
-                  </div>
-                  <div className={prodStyle.ratingWrapper}>
-                    <span className={prodStyle.locationInline}><FaMapMarkerAlt className={prodStyle.locationIcon} /> {item.location || '—'}</span>
-                    <span className={prodStyle.inlineDivider}></span>
-                    <div className={prodStyle.starRating}>{Array.from({ length: 5 }).map((_, i) => (<span key={i} className={i < (item.rating ? Math.floor(item.rating) : 4) ? prodStyle.filledStar : prodStyle.emptyStar}>★</span>))}</div>
-                    <span className={prodStyle.reviewCount}>(120)</span>
-                  </div>
-                  <div className={prodStyle.cartBtnContainer}><button className={prodStyle.addToCartBtn} onClick={() => handleAddToCart(item._id, 1)}><FiShoppingCart style={{ marginRight: 6 }} /> Book Now</button></div>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+            </section>
+          )}
 
-  <PopUpAddToCart isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} product={rental} itemType={'Rental'} quantity={quantity} onViewCart={handleViewCart} onCheckout={handleCheckout} onContinueShopping={handleContinueShopping} getImageUrl={getImageUrl} />
+          <PopUpAddToCart isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} product={rental} itemType={'Rental'} quantity={quantity} onViewCart={handleViewCart} onCheckout={handleCheckout} onContinueShopping={handleContinueShopping} getImageUrl={getImageUrl} />
 
-      <AppointmentsSidebar />
-      <CartSidebar />
-      <Footer />
-    </>
-  );
-};
+          <AppointmentsSidebar />
+          <CartSidebar />
+          <Footer />
+        </>
+      );
+    };
 
-export default ViewRentalProduct;
+    export default ViewRentalProduct;

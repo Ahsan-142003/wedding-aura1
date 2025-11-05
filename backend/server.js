@@ -46,6 +46,10 @@ app.use('/api/services', serviceRoutes);
 const bookingRoutes = require('./routes/bookingRoutes');
 app.use('/api/bookings', bookingRoutes);
 
+// BookingRental routes (rental bookings saved when adding to cart)
+const bookingRentalRoutes = require('./routes/bookingRentalRoutes');
+app.use('/api/bookings/rental', bookingRentalRoutes);
+
 
 
 // Product routes
