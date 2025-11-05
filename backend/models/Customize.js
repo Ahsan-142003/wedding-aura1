@@ -17,8 +17,6 @@ const CustomizeSchema = new mongoose.Schema({
 
   description: { type: String, trim: true },
   measurements: { type: String, trim: true },
-  targetGender: { type: String, enum: ['Both', 'Female', 'Male'], default: 'Both' },
-  // New preferred field name: keep both for backward compatibility
   gender: { type: String, enum: ['Both', 'Female', 'Male'], default: 'Both' },
   location: { type: String, trim: true },
 
@@ -34,6 +32,7 @@ const CustomizeSchema = new mongoose.Schema({
   customizationOptions: { type: [CustomizationOptionSchema], default: [] },
   availableColors: { type: [String], default: [] },
   availableSizes: { type: [String], default: [] },
+  customSize: { type: String, trim: true },
   productionTime: { type: Number, default: 7, min: 0 },
   minOrderQuantity: { type: Number, default: 1, min: 1 },
   customizationInstructions: { type: String, trim: true },

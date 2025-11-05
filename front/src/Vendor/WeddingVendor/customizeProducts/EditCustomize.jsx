@@ -6,6 +6,8 @@ import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditCustomize.module.css';
 
+const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+
 const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
@@ -26,8 +28,8 @@ const EditCustomize = () => {
     price: '',
     description: '',
     location: '',
-    measurements: '',
-    targetGender: 'Both',
+  measurements: '',
+  gender: 'Both',
     stock: 0,
     deliveryFee: '',
     // New customization fields
@@ -36,7 +38,8 @@ const EditCustomize = () => {
     customizationInstructions: '',
     customizationOptions: [],
     availableColors: [],
-    availableSizes: []
+    availableSizes: [],
+    customSize: ''
   });
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
@@ -84,7 +87,7 @@ const EditCustomize = () => {
           description: data.description || '',
           location: data.location || '',
           measurements: data.measurements || '',
-          targetGender: data.targetGender || 'Both',
+          gender: data.gender || data.targetGender || 'Both',
           stock: data.stock ?? 0,
           deliveryFee: data.deliveryFee || '',
           // New fields with fallbacks
@@ -93,7 +96,12 @@ const EditCustomize = () => {
           customizationInstructions: data.customizationInstructions || '',
           customizationOptions: data.customizationOptions || [],
           availableColors: data.availableColors || ['#FFFFFF', '#000000'],
-          availableSizes: data.availableSizes || []
+          availableSizes: (data.availableSizes || []).filter(size => STANDARD_SIZES.includes(size)),
+          customSize: data.customSize
+            ? data.customSize
+            : (data.availableSizes || [])
+                .filter(size => !STANDARD_SIZES.includes(size))
+                .join(', ')
         }));
         
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
@@ -163,26 +171,18 @@ const EditCustomize = () => {
     }));
   };
 
-  const addSizeOption = () => {
-    setFormData(prev => ({
-      ...prev,
-      availableSizes: [...prev.availableSizes, '']
-    }));
-  };
-
-  const updateSizeOption = (index, size) => {
+  const toggleSizeSelection = (sizeLabel) => {
     setFormData(prev => {
-      const updatedSizes = [...prev.availableSizes];
-      updatedSizes[index] = size;
-      return { ...prev, availableSizes: updatedSizes };
+      const alreadySelected = prev.availableSizes.includes(sizeLabel);
+      const nextSizes = alreadySelected
+        ? prev.availableSizes.filter(size => size !== sizeLabel)
+        : [...prev.availableSizes, sizeLabel];
+      return { ...prev, availableSizes: nextSizes };
     });
   };
 
-  const removeSizeOption = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      availableSizes: prev.availableSizes.filter((_, i) => i !== index)
-    }));
+  const handleCustomSizeChange = (value) => {
+    setFormData(prev => ({ ...prev, customSize: value }));
   };
 
   // Existing handlers
@@ -260,8 +260,8 @@ const EditCustomize = () => {
       const toSend = new FormData();
       toSend.append('name', formData.name);
       toSend.append('category', formData.category);
-      toSend.append('price', formData.price);
-      toSend.append('targetGender', formData.targetGender);
+  toSend.append('price', formData.price);
+  toSend.append('gender', formData.gender);
       toSend.append('measurements', formData.measurements);
       toSend.append('description', formData.description);
       toSend.append('location', formData.location);
@@ -274,7 +274,13 @@ const EditCustomize = () => {
       toSend.append('customizationInstructions', formData.customizationInstructions);
       toSend.append('customizationOptions', JSON.stringify(formData.customizationOptions));
       toSend.append('availableColors', JSON.stringify(formData.availableColors));
-      toSend.append('availableSizes', JSON.stringify(formData.availableSizes));
+      const customSizes = formData.customSize
+        .split(',')
+        .map(entry => entry.trim())
+        .filter(Boolean);
+      const uniqueSizes = Array.from(new Set([...formData.availableSizes, ...customSizes]));
+      toSend.append('availableSizes', JSON.stringify(uniqueSizes));
+      toSend.append('customSize', customSizes.length > 0 ? customSizes.join(', ') : '');
 
       if (formData.image) toSend.append('image', formData.image);
       const galleryFiles = Array.isArray(formData.gallery) ? formData.gallery : [];
@@ -421,8 +427,8 @@ const EditCustomize = () => {
                   <label className={styles.label}>Gender</label>
                   <select 
                     className={styles.select} 
-                    name="targetGender" 
-                    value={formData.targetGender} 
+                    name="gender" 
+                    value={formData.gender} 
                     onChange={handleChange}
                   >
                     <option value="Both">Both</option>
@@ -615,34 +621,30 @@ const EditCustomize = () => {
             <div className={styles.sizeOptions}>
               <div className={styles.optionHeader}>
                 <h4 className={styles.optionTitle}>Available Sizes</h4>
-                <button 
-                  type="button" 
-                  className={styles.addOptionBtn}
-                  onClick={addSizeOption}
-                >
-                  <FaPlus /> Add Size
-                </button>
               </div>
-              
+
               <div className={styles.sizeList}>
-                {formData.availableSizes.map((size, index) => (
-                  <div key={index} className={styles.sizeItem}>
+                {STANDARD_SIZES.map(sizeLabel => (
+                  <label key={sizeLabel} className={styles.sizeCheckbox}>
                     <input
-                      type="text"
-                      className={styles.sizeInput}
-                      placeholder="Size (e.g., Small, Medium, Large)"
-                      value={size}
-                      onChange={(e) => updateSizeOption(index, e.target.value)}
+                      type="checkbox"
+                      checked={formData.availableSizes.includes(sizeLabel)}
+                      onChange={() => toggleSizeSelection(sizeLabel)}
                     />
-                    <button
-                      type="button"
-                      className={styles.removeSizeBtn}
-                      onClick={() => removeSizeOption(index)}
-                    >
-                      <FaTrash />
-                    </button>
-                  </div>
+                    <span>{sizeLabel}</span>
+                  </label>
                 ))}
+              </div>
+
+              <div className={styles.customSizeGroup}>
+                <label className={styles.label}>Add Custom Size</label>
+                <input
+                  type="text"
+                  className={styles.input}
+                  placeholder="Enter additional sizes (comma separated)"
+                  value={formData.customSize}
+                  onChange={(e) => handleCustomSizeChange(e.target.value)}
+                />
               </div>
             </div>
           </div>

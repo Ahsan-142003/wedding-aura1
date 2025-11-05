@@ -6,6 +6,8 @@ import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash, FaRuler, FaPalette, Fa
 import customizeStyles from './AddCustomize.module.css';
 import Sidebar from '../sidebar/Sidebar';
 
+const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+
 const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   const navigate = useNavigate();
   
@@ -32,8 +34,8 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
     category: '',
   price: '',
     description: '',
-    measurements: '',
-    targetGender: 'Both',
+  measurements: '',
+  gender: 'Both',
     location: '',
     image: null,
     imageName: '',
@@ -52,7 +54,8 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
       }
     ],
   availableColors: ['#FFFFFF', '#000000', '#FF0000', '#0000FF', '#FFFF00'],
-  availableSizes: [''],
+  availableSizes: [],
+  customSize: '',
     productionTime: 7, // days
     minOrderQuantity: 1,
     customizationInstructions: ''
@@ -136,26 +139,18 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
     }));
   };
 
-  const addSizeOption = () => {
-    setCustomization(prev => ({
-      ...prev,
-      availableSizes: [...prev.availableSizes, '']
-    }));
-  };
-
-  const updateSizeOption = (index, size) => {
+  const toggleSizeSelection = (sizeLabel) => {
     setCustomization(prev => {
-      const updatedSizes = [...prev.availableSizes];
-      updatedSizes[index] = size;
+      const alreadySelected = prev.availableSizes.includes(sizeLabel);
+      const updatedSizes = alreadySelected
+        ? prev.availableSizes.filter(s => s !== sizeLabel)
+        : [...prev.availableSizes, sizeLabel];
       return { ...prev, availableSizes: updatedSizes };
     });
   };
 
-  const removeSizeOption = (index) => {
-    setCustomization(prev => ({
-      ...prev,
-      availableSizes: prev.availableSizes.filter((_, i) => i !== index)
-    }));
+  const handleCustomSizeChange = (value) => {
+    setCustomization(prev => ({ ...prev, customSize: value }));
   };
 
 
@@ -229,14 +224,26 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
       formData.append('name', customization.name);
       formData.append('category', customization.category);
   formData.append('price', customization.price);
-      formData.append('measurements', customization.measurements);
+  formData.append('measurements', customization.measurements);
+  formData.append('gender', customization.gender);
       formData.append('description', customization.description);
       formData.append('location', customization.location);
       formData.append('stock', customization.stock);
       formData.append('vendorId', vendorId);
       formData.append('customizationOptions', JSON.stringify(customization.customizationOptions));
       formData.append('availableColors', JSON.stringify(customization.availableColors));
-      formData.append('availableSizes', JSON.stringify(customization.availableSizes));
+      const customSizeEntries = customization.customSize
+        .split(',')
+        .map(entry => entry.trim())
+        .filter(Boolean);
+      const submittedSizes = Array.from(new Set([
+        ...customization.availableSizes,
+        ...customSizeEntries
+      ]));
+      formData.append('availableSizes', JSON.stringify(submittedSizes));
+      if (customSizeEntries.length > 0) {
+        formData.append('customSize', customSizeEntries.join(', '));
+      }
       formData.append('productionTime', customization.productionTime);
       formData.append('minOrderQuantity', customization.minOrderQuantity);
       formData.append('customizationInstructions', customization.customizationInstructions);
@@ -382,8 +389,8 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
                   <label className={customizeStyles.inputLabel}>Gender</label>
                   <select 
                     className={customizeStyles.formSelect} 
-                    name="targetGender" 
-                    value={customization.targetGender} 
+                    name="gender" 
+                    value={customization.gender} 
                     onChange={handleChange}
                   >
                     <option value="Both">Both</option>
@@ -464,34 +471,30 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
             <div className={customizeStyles.sizeOptions}>
               <div className={customizeStyles.optionHeader}>
                 <h4 className={customizeStyles.optionTitle}>Available Sizes</h4>
-                <button 
-                  type="button" 
-                  className={customizeStyles.addOptionButton}
-                  onClick={addSizeOption}
-                >
-                  <FaPlus /> Add Size
-                </button>
               </div>
-              
+
               <div className={customizeStyles.sizeList}>
-                {customization.availableSizes.map((size, index) => (
-                  <div key={index} className={customizeStyles.sizeItem}>
+                {STANDARD_SIZES.map(sizeLabel => (
+                  <label key={sizeLabel} className={customizeStyles.sizeCheckbox}>
                     <input
-                      type="text"
-                      className={customizeStyles.sizeInput}
-                      placeholder="Size (e.g., Small, Medium, Large)"
-                      value={size}
-                      onChange={(e) => updateSizeOption(index, e.target.value)}
+                      type="checkbox"
+                      checked={customization.availableSizes.includes(sizeLabel)}
+                      onChange={() => toggleSizeSelection(sizeLabel)}
                     />
-                    <button
-                      type="button"
-                      className={customizeStyles.removeSizeButton}
-                      onClick={() => removeSizeOption(index)}
-                    >
-                      <FaTrash />
-                    </button>
-                  </div>
+                    <span>{sizeLabel}</span>
+                  </label>
                 ))}
+              </div>
+
+              <div className={customizeStyles.customSizeInputGroup}>
+                <label className={customizeStyles.inputLabel}>Add Custom Size</label>
+                <input
+                  type="text"
+                  className={customizeStyles.formInput}
+                  placeholder="Enter custom size (e.g., Custom Measurements)"
+                  value={customization.customSize}
+                  onChange={(e) => handleCustomSizeChange(e.target.value)}
+                />
               </div>
             </div>
           {/* Customization Options Section */}

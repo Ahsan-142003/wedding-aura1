@@ -210,10 +210,10 @@ const ViewCustomize = () => {
                 <div className={styles.infoItem}>
                   <div className={styles.infoLabel}>
                     <FaUserTag className={styles.infoIcon} />
-                    Target Gender
+                    Gender
                   </div>
                   <div className={styles.infoValue}>
-                    <span className={styles.genderBadge}>{item.targetGender || 'Both'}</span>
+                    <span className={styles.genderBadge}>{item.gender || item.targetGender || 'Both'}</span>
                   </div>
                 </div>
               </div>

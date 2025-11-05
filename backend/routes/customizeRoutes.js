@@ -6,6 +6,14 @@ const Customize = require('../models/Customize');
 
 const router = express.Router();
 
+const sanitizeCustomize = (doc) => {
+  if (!doc) return doc;
+  const plain = doc.toObject ? doc.toObject() : { ...doc };
+  const sanitized = { ...plain };
+  delete sanitized.targetGender;
+  return sanitized;
+};
+
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, 'uploads/customize/');
@@ -48,6 +56,7 @@ router.post('/add', upload.fields([
     let customizationOptions = [];
     let availableColors = [];
     let availableSizes = [];
+    let customSizeText = '';
     try {
       if (req.body.customizationOptions) customizationOptions = JSON.parse(req.body.customizationOptions);
     } catch (e) { /* ignore parse error */ }
@@ -69,6 +78,21 @@ router.post('/add', upload.fields([
     }
     availableSizes = availableSizes.map(s => (s || '').toString().trim()).filter(Boolean);
 
+    if (req.body.customSize !== undefined) {
+      const customEntries = req.body.customSize
+        .toString()
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      customSizeText = customEntries.join(', ');
+      if (customEntries.length > 0) {
+        const merged = new Set([...availableSizes, ...customEntries]);
+        availableSizes = Array.from(merged);
+      }
+    }
+
+    const genderValue = (req.body.gender || req.body.targetGender || 'Both').toString();
+
     const newCustomize = new Customize({
       vendorId: req.body.vendorId,
       name: req.body.name,
@@ -78,9 +102,7 @@ router.post('/add', upload.fields([
       basePrice: req.body.basePrice ? Number(req.body.basePrice) : undefined,
       description: req.body.description,
       measurements: req.body.measurements,
-  // accept either 'gender' (preferred) or legacy 'targetGender'
-  targetGender: (req.body.gender || req.body.targetGender || 'Both'),
-  gender: (req.body.gender || req.body.targetGender || 'Both'),
+      gender: genderValue,
       location: req.body.location,
       image: imageUrl,
       imageName: req.files['image'] ? req.files['image'][0].originalname : undefined,
@@ -90,13 +112,14 @@ router.post('/add', upload.fields([
       customizationOptions,
       availableColors,
       availableSizes,
+      customSize: customSizeText,
       productionTime: req.body.productionTime ? Number(req.body.productionTime) : undefined,
       minOrderQuantity: req.body.minOrderQuantity ? Number(req.body.minOrderQuantity) : undefined,
       customizationInstructions: req.body.customizationInstructions
     });
 
-    await newCustomize.save();
-    res.status(201).json(newCustomize);
+  await newCustomize.save();
+  res.status(201).json(sanitizeCustomize(newCustomize));
   } catch (error) {
     console.error('Error saving customization:', error);
     res.status(500).json({ error: 'Failed to save customization', details: error.message });
@@ -122,6 +145,7 @@ router.post('/', upload.fields([
     let customizationOptions = [];
     let availableColors = [];
     let availableSizes = [];
+    let customSizeText = '';
     try { if (req.body.customizationOptions) customizationOptions = JSON.parse(req.body.customizationOptions); } catch (e) {}
     try { if (req.body.availableColors) availableColors = JSON.parse(req.body.availableColors); } catch (e) {}
     try { if (req.body.availableSizes) availableSizes = JSON.parse(req.body.availableSizes); } catch (e) {}
@@ -132,6 +156,21 @@ router.post('/', upload.fields([
     }
     availableSizes = availableSizes.map(s => (s || '').toString().trim()).filter(Boolean);
 
+    if (req.body.customSize !== undefined) {
+      const customEntries = req.body.customSize
+        .toString()
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      customSizeText = customEntries.join(', ');
+      if (customEntries.length > 0) {
+        const merged = new Set([...availableSizes, ...customEntries]);
+        availableSizes = Array.from(merged);
+      }
+    }
+
+    const genderValue = (req.body.gender || req.body.targetGender || 'Both').toString();
+
     const newCustomize = new Customize({
       vendorId: req.body.vendorId,
       name: req.body.name,
@@ -140,9 +179,7 @@ router.post('/', upload.fields([
       basePrice: req.body.basePrice ? Number(req.body.basePrice) : undefined,
       description: req.body.description,
       measurements: req.body.measurements,
-  // accept either 'gender' (preferred) or legacy 'targetGender'
-  targetGender: (req.body.gender || req.body.targetGender || 'Both'),
-  gender: (req.body.gender || req.body.targetGender || 'Both'),
+      gender: genderValue,
       location: req.body.location,
       image: imageUrl,
       imageName: req.files['image'] ? req.files['image'][0].originalname : undefined,
@@ -152,13 +189,14 @@ router.post('/', upload.fields([
       customizationOptions,
       availableColors,
       availableSizes,
+  customSize: customSizeText,
       productionTime: req.body.productionTime ? Number(req.body.productionTime) : undefined,
       minOrderQuantity: req.body.minOrderQuantity ? Number(req.body.minOrderQuantity) : undefined,
       customizationInstructions: req.body.customizationInstructions
     });
 
-    await newCustomize.save();
-    res.status(201).json(newCustomize);
+  await newCustomize.save();
+  res.status(201).json(sanitizeCustomize(newCustomize));
   } catch (error) {
     console.error('Error saving customization:', error);
     res.status(500).json({ error: 'Failed to save customization', details: error.message });
@@ -169,8 +207,8 @@ router.post('/', upload.fields([
 router.get('/', async (req, res) => {
   try {
     const filter = req.query.vendorId ? { vendorId: req.query.vendorId } : {};
-    const list = await Customize.find(filter);
-    res.json(list);
+  const list = await Customize.find(filter);
+  res.json(list.map(sanitizeCustomize));
   } catch (err) {
     console.error('Error fetching customizations:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -180,9 +218,9 @@ router.get('/', async (req, res) => {
 // Get by id
 router.get('/:id', async (req, res) => {
   try {
-    const item = await Customize.findById(req.params.id);
+  const item = await Customize.findById(req.params.id);
     if (!item) return res.status(404).json({ message: 'Customization not found' });
-    res.json(item);
+  res.json(sanitizeCustomize(item));
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });
@@ -204,11 +242,10 @@ router.put('/:id', upload.fields([
     item.category = req.body.category || item.category;
     if (req.body.basePrice !== undefined) item.basePrice = req.body.basePrice;
     if (req.body.price !== undefined) item.price = req.body.price;
-    // If gender/targetGender provided, update both fields for compatibility
+    // Update gender if provided (support legacy field name)
     if (req.body.gender !== undefined || req.body.targetGender !== undefined) {
       const g = (req.body.gender || req.body.targetGender || '').toString();
       if (g) {
-        item.targetGender = g;
         item.gender = g;
       }
     }
@@ -232,6 +269,24 @@ router.put('/:id', upload.fields([
         }
       }
     } catch (e) {}
+
+    if (req.body.customSize !== undefined) {
+      const customEntries = req.body.customSize
+        .toString()
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      item.customSize = customEntries.join(', ');
+      if (customEntries.length > 0) {
+        const merged = new Set([...(item.availableSizes || []), ...customEntries]);
+        item.availableSizes = Array.from(merged);
+      } else if (req.body.customSize === '') {
+        item.customSize = '';
+        if (Array.isArray(item.availableSizes)) {
+          item.availableSizes = item.availableSizes.filter(Boolean);
+        }
+      }
+    }
 
     if (req.body.productionTime !== undefined) item.productionTime = req.body.productionTime;
     if (req.body.minOrderQuantity !== undefined) item.minOrderQuantity = req.body.minOrderQuantity;
@@ -257,8 +312,9 @@ router.put('/:id', upload.fields([
       }
     }
 
-    await item.save();
-    res.json({ message: 'Customization updated successfully', item });
+  await item.save();
+  await Customize.updateOne({ _id: item._id }, { $unset: { targetGender: '' } });
+  res.json({ message: 'Customization updated successfully', item: sanitizeCustomize(item) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error', error: err.message });

@@ -3,9 +3,15 @@ import axios from 'axios';
 import Sidebar from '../../sidebar/Sidebar';
 import { useNavigate } from 'react-router-dom';
 import {
-	FiRefreshCw, FiPlus,
-	FiEye, FiEdit, FiTrash2, FiMapPin,
-	FiGrid, FiList, FiInbox
+	FiRefreshCw,
+	FiPlus,
+	FiEye,
+	FiEdit,
+	FiTrash2,
+	FiMapPin,
+	FiGrid,
+	FiList,
+	FiInbox
 } from 'react-icons/fi';
 
 import styles from './CustomizePage.module.css';
@@ -27,7 +33,7 @@ const CustomizePage = () => {
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [viewMode, setViewMode] = useState('card');
 	const navigate = useNavigate();
-	// Dynamic customize categories from admin (type: customize)
+
 	const [customizeCategories, setCustomizeCategories] = useState([]);
 	const [catLoading, setCatLoading] = useState(false);
 	const [catError, setCatError] = useState('');
@@ -37,7 +43,7 @@ const CustomizePage = () => {
 			setCatLoading(true);
 			setCatError('');
 			const res = await axios.get('http://localhost:5000/api/category/categories/customize');
-			const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+			const sorted = (res.data || []).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 			setCustomizeCategories(sorted);
 		} catch (err) {
 			console.error('Failed to load customize categories', err);
@@ -59,10 +65,9 @@ const CustomizePage = () => {
 				setIsRefreshing(false);
 				return;
 			}
-			// Fetch customize items from customize collection
 			const response = await axios.get(`http://localhost:5000/api/customize?vendorId=${vendorId}`);
-			setItems(response.data);
-			setFilteredItems(response.data);
+			setItems(response.data || []);
+			setFilteredItems(response.data || []);
 			setError(null);
 		} catch (err) {
 			setError('Failed to fetch customizations. Please try again.');
@@ -74,15 +79,18 @@ const CustomizePage = () => {
 	};
 
 	useEffect(() => {
-		const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-		if (!vendorInfo) {
+		const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+		if (!vendorInfo || !vendorInfo._id) {
 			navigate('/vendor/login', { replace: true });
 			return;
 		}
-		if (vendorInfo.role !== 'Wedding Shop') {
+		// optional role guard similar to other pages
+		if (vendorInfo.role && vendorInfo.role !== 'Wedding Shop') {
+			// if not wedding shop, redirect to parlor dashboard (as other files did)
 			navigate('/parlor/dashboard', { replace: true });
 			return;
 		}
+
 		fetchItems();
 		fetchCustomizeCategories();
 		// eslint-disable-next-line
@@ -90,23 +98,15 @@ const CustomizePage = () => {
 
 	const applyFilters = () => {
 		let filtered = [...items];
-
 		if (categoryFilter) {
-			filtered = filtered.filter(it =>
-				it.category?.toLowerCase() === categoryFilter.toLowerCase()
-			);
+			filtered = filtered.filter(it => (it.category || '').toLowerCase() === categoryFilter.toLowerCase());
 		}
-
 		if (minPrice) {
-			filtered = filtered.filter(it =>
-				parseFloat(it.price) >= parseFloat(minPrice))
+			filtered = filtered.filter(it => parseFloat(it.price || 0) >= parseFloat(minPrice));
 		}
-
 		if (maxPrice) {
-			filtered = filtered.filter(it =>
-				parseFloat(it.price) <= parseFloat(maxPrice))
+			filtered = filtered.filter(it => parseFloat(it.price || 0) <= parseFloat(maxPrice));
 		}
-
 		setFilteredItems(filtered);
 	};
 
@@ -121,7 +121,7 @@ const CustomizePage = () => {
 		if (!window.confirm('Are you sure you want to delete this customization?')) return;
 		try {
 			await axios.delete(`http://localhost:5000/api/customize/${id}`);
-			fetchItems(); // Refresh the list after deletion
+			fetchItems();
 		} catch (err) {
 			alert('Failed to delete customization. Please try again.');
 		}
@@ -136,7 +136,7 @@ const CustomizePage = () => {
 			<main className={styles.mainContent}>
 				<div className={styles.header}>
 					<div className={styles.headerLeft}>
-						<h2>My Customizations</h2>
+						<h2>Customizations</h2>
 						<button
 							className={styles.refreshBtn}
 							onClick={fetchItems}
@@ -266,55 +266,48 @@ const CustomizePage = () => {
 					</div>
 				) : viewMode === 'card' ? (
 					<div className={styles.cardGrid}>
-						{filteredItems.map(item => (
-							<div key={item._id} className={styles.serviceCard}>
-								<div className={styles.cardImage}>
-									{item.image ? (
-										<img
-											src={getImageUrl(item.image)}
-											alt={item.name}
-											className={styles.serviceImage}
-										/>
-									) : (
-										<div className={styles.imagePlaceholder}>
-											<FiGrid className={styles.placeholderIcon} />
+						{filteredItems.map(item => {
+							const genderLabel = item.gender || item.targetGender || 'Both';
+							const availableSizes = Array.isArray(item.availableSizes) ? item.availableSizes.filter(Boolean) : [];
+							const visibleSizes = availableSizes.slice(0, 3);
+							const extraSizes = Math.max(availableSizes.length - visibleSizes.length, 0);
+							const availableColors = Array.isArray(item.availableColors) ? item.availableColors.filter(Boolean) : [];
+							const visibleColors = availableColors.slice(0, 5);
+							const extraColors = Math.max(availableColors.length - visibleColors.length, 0);
+
+							return (
+								<div key={item._id} className={styles.serviceCard}>
+									<div className={styles.cardImage}>
+										{item.image ? (
+											<img src={getImageUrl(item.image)} alt={item.name} className={styles.serviceImage} />
+										) : (
+											<div className={styles.imagePlaceholder}><FiGrid className={styles.placeholderIcon} /></div>
+										)}
+										<div className={styles.cardBadges}>
+											<span className={styles.genderChip}>{genderLabel}</span>
+											{item.customSize && (
+												<span className={styles.customSizeChip} title={item.customSize}>Custom: {item.customSize}</span>
+											)}
 										</div>
-									)}
-								</div>
-								<div className={styles.cardContent}>
-									<div className={styles.cardHeader}>
-										<h3 className={styles.serviceTitle}>{item.name}</h3>
-										<span className={styles.servicePrice}>Rs. {item.price}</span>
 									</div>
-									<div className={styles.serviceMeta}>
-										<span className={styles.serviceCategory}>{item.category}</span>
+									<div className={styles.cardContent}>
+										<div className={styles.cardHeader}>
+											<h3 className={styles.serviceTitle}>{item.name}</h3>
+											<span className={styles.servicePrice}>Rs. {item.price}</span>
+										</div>
+										<div className={styles.serviceMeta}>
+											<span className={styles.serviceCategory}>{item.category}</span>
+										</div>
+										<div className={styles.serviceLocation}><FiMapPin /> {item.location}</div>
 									</div>
-									<div className={styles.serviceLocation}>
-									<FiMapPin /> {item.location}
+									<div className={styles.cardActions}>
+										<button className={styles.viewBtn} onClick={() => navigate(`/view-customize/${item._id}`)}><FiEye /> View</button>
+										<button className={styles.editBtn} onClick={() => navigate(`/edit-customize/${item._id}`)}><FiEdit /> Edit</button>
+										<button className={styles.deleteBtn} onClick={() => handleDelete(item._id)}><FiTrash2 /> Delete</button>
 									</div>
 								</div>
-								<div className={styles.cardActions}>
-									<button
-										className={styles.viewBtn}
-										onClick={() => navigate(`/view-customize/${item._id}`)}
-									>
-										<FiEye /> View
-									</button>
-									<button
-										className={styles.editBtn}
-										onClick={() => navigate(`/edit-customize/${item._id}`)}
-									>
-										<FiEdit /> Edit
-									</button>
-									<button
-										className={styles.deleteBtn}
-										onClick={() => handleDelete(item._id)}
-									>
-										<FiTrash2 /> Delete
-									</button>
-								</div>
-							</div>
-						))}
+							);
+						})}
 					</div>
 				) : (
 					<div className={styles.tableContainer}>
@@ -324,58 +317,76 @@ const CustomizePage = () => {
 									<th>Image</th>
 									<th>Name</th>
 									<th>Category</th>
+									<th>Gender</th>
+									<th>Stock</th>
 									<th>Price</th>
+									<th>Sizes</th>
+									<th>Colors</th>
 									<th>Location</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
 							<tbody>
-								{filteredItems.map(item => (
-									<tr key={item._id}>
-										<td>
-											{item.image ? (
-												<img
-													src={getImageUrl(item.image)}
-													alt={item.name}
-													className={styles.tableImage}
-												/>
-											) : (
-												<div className={styles.tableImagePlaceholder}>
-													<FiGrid />
+								{filteredItems.map(item => {
+									const genderLabel = item.gender || item.targetGender || 'Both';
+									const availableSizes = Array.isArray(item.availableSizes) ? item.availableSizes.filter(Boolean) : [];
+									const visibleSizes = availableSizes.slice(0, 3);
+									const extraSizes = Math.max(availableSizes.length - visibleSizes.length, 0);
+									const availableColors = Array.isArray(item.availableColors) ? item.availableColors.filter(Boolean) : [];
+									const visibleColors = availableColors.slice(0, 5);
+									const extraColors = Math.max(availableColors.length - visibleColors.length, 0);
+
+									return (
+										<tr key={item._id}>
+											<td>
+												{item.image ? (
+													<img src={getImageUrl(item.image)} alt={item.name} className={styles.tableImage} />
+												) : (
+													<div className={styles.tableImagePlaceholder}><FiGrid /></div>
+												)}
+											</td>
+											<td>{item.name}</td>
+											<td>{item.category}</td>
+											<td><span className={styles.genderChipTable}>{genderLabel}</span></td>
+											<td>{item.stock ?? 0}</td>
+											<td>Rs {item.price}</td>
+											<td>
+												<div className={styles.sizeChipRow}>
+													{visibleSizes.length > 0 ? (
+														<>
+															{visibleSizes.map(s => <span key={s} className={styles.sizeChip}>{s}</span>)}
+															{extraSizes > 0 && <span className={styles.extraChip}>+{extraSizes}</span>}
+														</>
+													) : (
+														<span className={styles.mutedText}>-</span>
+													)}
 												</div>
-											)}
-										</td>
-										<td>{item.name}</td>
-										<td>{item.category}</td>
-										<td>Rs {item.price}</td>
-										<td>{item.location}</td>
-										<td>
-											<div className={styles.tableActions}>
-												<button
-													className={styles.viewBtn}
-													onClick={() => navigate(`/view-customize/${item._id}`)}
-													title="View"
-												>
-													<FiEye />
-												</button>
-												<button
-													className={styles.editBtn}
-													onClick={() => navigate(`/edit-customize/${item._id}`)}
-													title="Edit"
-												>
-													<FiEdit />
-												</button>
-												<button
-													className={styles.deleteBtn}
-													onClick={() => handleDelete(item._id)}
-													title="Delete"
-												>
-													<FiTrash2 />
-												</button>
-											</div>
-										</td>
-									</tr>
-								))}
+											</td>
+											<td>
+												<div className={styles.colorDotsRow}>
+													{visibleColors.length > 0 ? (
+														<>
+															{visibleColors.map(c => (
+																<span key={c} className={styles.colorDotSmall} style={{ backgroundColor: c }} title={c} />
+															))}
+															{extraColors > 0 && <span className={styles.extraChip}>+{extraColors}</span>}
+														</>
+													) : (
+														<span className={styles.mutedText}>-</span>
+													)}
+												</div>
+											</td>
+											<td>{item.location}</td>
+											<td>
+												<div className={styles.tableActions}>
+													<button className={styles.viewBtn} onClick={() => navigate(`/view-customize/${item._id}`)} title="View"><FiEye /></button>
+													<button className={styles.editBtn} onClick={() => navigate(`/edit-customize/${item._id}`)} title="Edit"><FiEdit /></button>
+													<button className={styles.deleteBtn} onClick={() => handleDelete(item._id)} title="Delete"><FiTrash2 /></button>
+												</div>
+											</td>
+										</tr>
+									);
+								})}
 							</tbody>
 						</table>
 					</div>
