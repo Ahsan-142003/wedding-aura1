@@ -85,4 +85,22 @@ router.post('/', verifyToken, async (req, res) => {
   }
 });
 
+// GET /api/bookings/rental/mine -> list current user's rental bookings
+router.get('/mine', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+    if (!userId) return res.status(400).json({ error: 'Missing user context' });
+
+    const bookings = await BookingRental
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json(bookings || []);
+  } catch (err) {
+    console.error('BookingRental GET /mine error:', err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
 module.exports = router;

@@ -1,0 +1,319 @@
+/* Rental Sidebar Styles */
+
+.rentalPanel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 360px;
+  max-width: 100vw;
+  height: 100vh;
+  background-color: #ffffff;
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.15);
+  z-index: 1300;
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:global(.darkMode) .rentalPanel { background: #1f2732; box-shadow: 6px 0 24px rgba(0, 0, 0, 0.65); }
+
+.rentalPanelOpen {
+  transform: translateX(0);
+}
+
+.panelTrigger {
+  position: fixed;
+  top: 40%;
+  left: 0;
+  transform: translateY(-50%);
+  background-color: #d51c5c;
+  color: #ffffff;
+  padding: 1rem 0.65rem;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+  z-index: 1301;
+  font-weight: 600;
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  text-align: center;
+  font-size: 0.92rem;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.18);
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.panelTrigger:hover {
+  background-color: #ee2b4c;
+  padding-left: 0.85rem;
+}
+
+:global(.darkMode) .panelTrigger { box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.6); }
+
+.panelIcon {
+  font-size: 1.1rem;
+  transform: rotate(-90deg);
+  display: inline-block;
+}
+
+.panelText {
+  display: inline-block;
+}
+
+.panelCloseBtn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: #6c757d;
+  transition: all 0.2s ease;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.panelCloseBtn:hover {
+  color: #d51c5c;
+  background-color: #f1f3f5;
+}
+
+:global(.darkMode) .panelCloseBtn { color: #b0b8c2; }
+:global(.darkMode) .panelCloseBtn:hover { background: #2b3542; color: #ffffff; }
+
+.panelHeader {
+  margin-top: 2.3rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e8eaed;
+}
+
+:global(.darkMode) .panelHeader { border-color: #31404f; }
+
+.panelTitle {
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #1f1f1f;
+  margin: 0;
+}
+
+.panelSubtitle {
+  font-size: 0.9rem;
+  color: #6f7682;
+  margin-top: 0.35rem;
+}
+
+:global(.darkMode) .panelTitle { color: #f4f7fa; }
+:global(.darkMode) .panelSubtitle { color: #adb6c2; }
+
+.loadingState,
+.emptyState {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+
+.spinner {
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #d51c5c;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1.1rem;
+}
+
+:global(.darkMode) .spinner { border-color: rgba(255, 255, 255, 0.15); }
+
+@keyframes spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+.emptyIcon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.emptyText {
+  color: #6f7682;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+}
+
+:global(.darkMode) .emptyText { color: #a3adb8; }
+
+.primaryBtn {
+  padding: 0.85rem 1.6rem;
+  background-color: #d51c5c;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(213, 28, 92, 0.35);
+}
+
+.primaryBtn:hover {
+  background-color: #ee2b4c;
+  transform: translateY(-2px);
+}
+
+:global(.darkMode) .primaryBtn { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
+
+.bookingsContainer {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bookingsList {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.bookingsList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bookingsList::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+
+:global(.darkMode) .bookingsList::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+
+.bookingCard {
+  background: #f9f9fb;
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.15rem;
+  border-left: 4px solid #d51c5c;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.bookingCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+:global(.darkMode) .bookingCard { background: #26313f; border-left-color: #ff5f84; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
+
+.bookingHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.rentalName {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1d1f24;
+  flex: 1;
+}
+
+:global(.darkMode) .rentalName { color: #f4f7fa; }
+
+.statusBadge {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.pending { background: #fff2d8; color: #936000; }
+.confirmed { background: #d9f5e3; color: #16653b; }
+.cancelled { background: #fde0e6; color: #a02030; }
+.completed { background: #dfe4ea; color: #384655; }
+
+.bookingDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 520px) {
+  .bookingDetails {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailLabel {
+  font-size: 0.78rem;
+  color: #6f7682;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.detailValue {
+  font-size: 0.95rem;
+  color: #1f1f1f;
+  margin-top: 0.2rem;
+}
+
+:global(.darkMode) .detailLabel { color: #8f9bb0; }
+:global(.darkMode) .detailValue { color: #f4f7fa; }
+
+.viewBookingBtn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #d51c5c;
+  background: #ffffff;
+  color: #d51c5c;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.viewBookingBtn:hover {
+  background: #d51c5c;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(213, 28, 92, 0.25);
+}
+
+:global(.darkMode) .viewBookingBtn { background: transparent; border-color: #ff5f84; color: #ff5f84; }
+:global(.darkMode) .viewBookingBtn:hover { background: #ff5f84; color: #0c1219; }
+
+@media (max-width: 480px) {
+  .rentalPanel {
+    width: 100vw;
+    max-width: 320px;
+  }
+
+  .panelTrigger {
+    padding: 0.9rem 0.55rem;
+    font-size: 0.85rem;
+  }
+}

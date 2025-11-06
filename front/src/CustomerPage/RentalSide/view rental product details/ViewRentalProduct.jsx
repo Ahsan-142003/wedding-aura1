@@ -207,6 +207,7 @@ const ViewRentalProduct = () => {
         // Only call booking endpoint when we have start/end dates (safeguard)
         if (bookingPayload.startDate && bookingPayload.endDate) {
           await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
+          window.dispatchEvent(new Event('rentalBookings:updated'));
         }
       } catch (errBooking) {
         console.warn('Failed to create BookingRental record:', errBooking?.response?.data || errBooking.message || errBooking);
@@ -258,6 +259,7 @@ const ViewRentalProduct = () => {
       if (resp && resp.status === 201) {
         // Inform user that booking saved
         alert('Booking saved successfully');
+        window.dispatchEvent(new Event('rentalBookings:updated'));
         // optional: navigate to a confirmation page or bookings list
         // navigate('/confirmation', { state: { booking: resp.data.booking, rental } });
       } else {
