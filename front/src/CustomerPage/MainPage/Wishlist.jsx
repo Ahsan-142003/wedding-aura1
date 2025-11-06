@@ -10,6 +10,7 @@ import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import { AppNavbar as Navbar } from './Navbar';
 import { Footer } from './Footer';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
+import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);
@@ -536,6 +537,7 @@ const Wishlist = () => {
       {/* Global sidebars */}
       <AppointmentsSidebar />
       <CartSidebar />
+  <RentalSidebar />
 
       <PopUpAddToCart
         isOpen={cartPopupOpen}

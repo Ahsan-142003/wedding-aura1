@@ -9,6 +9,7 @@ import styles from './RentalHome.module.css';
 import RentalGigs from './Gigs';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
+import RentalSidebar from '../rental sidebar/RentalSidebar';
 
 
 const RentalHome = () => {
@@ -121,6 +122,7 @@ const RentalHome = () => {
 			<Footer />
 			<AppointmentsSidebar />
 			<CartSidebar />
+			<RentalSidebar />
 		</div>
 	);
 };

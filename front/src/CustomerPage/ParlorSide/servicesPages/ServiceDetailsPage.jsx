@@ -9,6 +9,7 @@ import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './ServiceDetailsPage.module.css';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 // default image removed — leave banner empty when no image available
 
 const renderSimpleStars = (rating) => {
@@ -218,8 +219,9 @@ const ServiceDetailsPage = () => {
       </section>
 
   <Footer />
-      <AppointmentsSidebar />
-      <CartSidebar />
+  <AppointmentsSidebar />
+  <CartSidebar />
+  <RentalSidebar />
     </div>
   );
 };

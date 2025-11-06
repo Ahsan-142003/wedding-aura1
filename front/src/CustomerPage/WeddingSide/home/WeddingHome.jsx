@@ -9,6 +9,7 @@ import parlorStyles from '../../ParlorSide/home/ParlorHome.module.css';
 import Gigs from './Gigs';
 import CartSidebar from '../cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 
 
 export const WeddingHome = () => {
@@ -179,6 +180,7 @@ export const WeddingHome = () => {
   {/* Fixed cart sidebar trigger/panel on right center, like Parlor home */}
   <AppointmentsSidebar />
   <CartSidebar />
+  <RentalSidebar />
     </div>
   );
 };

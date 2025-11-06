@@ -14,7 +14,6 @@ import ServiceDetailsPage from './CustomerPage/ParlorSide/servicesPages/ServiceD
 import Appointment from './CustomerPage/ParlorSide/appointment/Appointment';
 import Confirmation from './CustomerPage/ParlorSide/appointment/Confirmation';
 import AppointmentsSidebar from './CustomerPage/ParlorSide/appointment/AppointmentsSidebar';
-import RentalSidebar from './CustomerPage/RentalSide/rental sidebar/RentalSidebar';
 
 
 
@@ -103,9 +102,6 @@ const ScrollToTop = () => {
 };
 
 const AppContent = () => {
-  const location = useLocation();
-  const hideRentalSidebar = ['/admin', '/vendor'].some(prefix => location.pathname.startsWith(prefix));
-
   return (
     <div className="App">
       <ScrollToTop />
@@ -223,7 +219,6 @@ const AppContent = () => {
 
 
       </Routes>
-      {!hideRentalSidebar && <RentalSidebar />}
     </div>
   );
 };

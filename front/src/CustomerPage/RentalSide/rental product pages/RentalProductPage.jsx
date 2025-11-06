@@ -7,6 +7,7 @@ import styles from './RentalProductPage.module.css';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
+import RentalSidebar from '../rental sidebar/RentalSidebar';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
@@ -204,6 +205,7 @@ const RentalProductPage = () => {
       <Footer />
       <AppointmentsSidebar />
       <CartSidebar />
+  <RentalSidebar />
       <PopUpAddToCart isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} product={selectedItem || {}} quantity={quantity} getImageUrl={(p)=>p} />
     </div>
   );

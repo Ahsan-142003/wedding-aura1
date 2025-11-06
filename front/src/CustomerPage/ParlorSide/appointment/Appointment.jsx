@@ -8,6 +8,7 @@ import gigStyle from '../home/Gigs.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 
 const Appointment = () => {
   const { id } = useParams();
@@ -547,6 +548,7 @@ const handleSubmit = async (e) => {
 
     <AppointmentsSidebar />
     <CartSidebar />
+    <RentalSidebar />
     </>
   );
 };

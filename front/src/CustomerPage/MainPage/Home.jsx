@@ -5,6 +5,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
+import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
 import axios from 'axios';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
 import { useNavigate } from 'react-router-dom';
@@ -635,8 +636,9 @@ const Home = () => {
       <br />
     <br />
       {/* Sidebars (cart & appointments) */}
-      <AppointmentsSidebar />
-      <CartSidebar />
+  <AppointmentsSidebar />
+  <CartSidebar />
+  <RentalSidebar />
 
       {/* Footer */}
       <Footer />
