@@ -19,19 +19,6 @@ function verifyToken(req, res, next) {
   }
 }
 
-// count words robustly (try Unicode letters first, fallback to whitespace tokens that contain letters/digits)
-function countWords(str) {
-  if (!str) return 0;
-  try {
-    const m = str.match(/\p{L}+/gu);
-    if (m && m.length) return m.length;
-  } catch (e) {
-    // ignore if environment doesn't support Unicode property escapes
-  }
-  const tokens = String(str).trim().split(/\s+/).filter(Boolean);
-  return tokens.filter(t => /[A-Za-z0-9\u0600-\u06FF\u0400-\u04FF]/.test(t)).length;
-}
-
 // POST /api/bookings/rental -> create a rental booking record
 router.post('/', verifyToken, async (req, res) => {
   try {
@@ -47,15 +34,15 @@ router.post('/', verifyToken, async (req, res) => {
       quantity = 1
     } = req.body;
 
+    // Validate required fields - NO word count restriction on customerName
     if (!rentalId || !customerName || !startDate || !endDate) {
       return res.status(400).json({ error: 'rentalId, customerName, startDate and endDate are required' });
     }
 
-    // enforce full name has at least 5 words (use robust counting)
-    const nameWordCount = countWords(customerName);
-    if (nameWordCount < 5) {
-      console.error('BookingRental rejected: customerName word count too low', { customerName, nameWordCount });
-      return res.status(400).json({ error: 'Full name must contain at least 5 words' });
+    // Trim and sanitize customerName - accept any non-empty name
+    const trimmedName = (customerName || '').toString().trim();
+    if (!trimmedName) {
+      return res.status(400).json({ error: 'Customer name cannot be empty' });
     }
 
     const rental = await Rental.findById(rentalId);
@@ -66,7 +53,7 @@ router.post('/', verifyToken, async (req, res) => {
       rentalId,
       rentalName: rental.name,
       rentalCategory: rental.category,
-      customerName,
+      customerName: trimmedName,
       customerEmail,
       customerPhone,
       cnic,
@@ -85,21 +72,18 @@ router.post('/', verifyToken, async (req, res) => {
   }
 });
 
-// GET /api/bookings/rental/mine -> list current user's rental bookings
+// GET /api/bookings/rental/mine -> list bookings for logged-in user
 router.get('/mine', verifyToken, async (req, res) => {
   try {
     const userId = req.userId;
-    if (!userId) return res.status(400).json({ error: 'Missing user context' });
-
-    const bookings = await BookingRental
-      .find({ userId })
+    const bookings = await BookingRental.find({ userId })
       .sort({ createdAt: -1 })
       .lean();
 
-    return res.status(200).json(bookings || []);
+    res.json(bookings || []);
   } catch (err) {
     console.error('BookingRental GET /mine error:', err);
-    return res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Server error' });
   }
 });
 
