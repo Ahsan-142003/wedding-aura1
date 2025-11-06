@@ -6,7 +6,14 @@ import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditCustomize.module.css';
 
-const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+const STANDARD_SIZES = [
+  'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL', '5XL',
+  '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48', '50',
+  'Small', 'Medium', 'Large', 'Extra Large',
+  '6', '8', '10', '12', '14', '16', '18', '20', '22', '24',
+  'Petite', 'Regular', 'Tall', 'Plus Size',
+  'One Size', 'Free Size', 'Universal'
+];
 
 const getImageUrl = (path) => {
   if (!path) return '';
