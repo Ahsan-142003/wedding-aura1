@@ -81,7 +81,7 @@ const CustomizeGigs = () => {
 
   const handleQuickView = (item) => {
     if (!item?._id) return;
-    navigate(`/view-customize/${item._id}`);
+    navigate(`/customize-details/${item._id}`);
   };
 
   const toggleWishlist = (id) => {
@@ -153,7 +153,7 @@ const CustomizeGigs = () => {
 
               <div className={styles.cartBtnContainer}>
                 <Button variant="primary" className={styles.addToCartBtn} onClick={() => handleAddToCart(item)}>
-                  <FontAwesomeIcon icon={faShoppingCart} /> Book Now
+                  <FontAwesomeIcon icon={faShoppingCart} /> Customize Now
                 </Button>
               </div>
             </div>
