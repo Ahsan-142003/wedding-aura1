@@ -37,6 +37,8 @@ const RentalOrders = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [confirmDialog, setConfirmDialog] = useState(null); // {id, action}
   const [actionLoading, setActionLoading] = useState(false);
+  const [detailsModal, setDetailsModal] = useState(null); // booking object to show in modal
+  const [imageModal, setImageModal] = useState(null); // full-size image URL
 
   // We need vendor rentals first to map vendorId
   const fetchVendorRentalBookings = useCallback(async () => {
@@ -80,6 +82,10 @@ const RentalOrders = () => {
 
   const openDialog = (id, action) => setConfirmDialog({ id, action });
   const closeDialog = () => setConfirmDialog(null);
+  const openDetailsModal = (booking) => setDetailsModal(booking);
+  const closeDetailsModal = () => setDetailsModal(null);
+  const openImageModal = (imageUrl) => setImageModal(imageUrl);
+  const closeImageModal = () => setImageModal(null);
 
   const performAction = async () => {
     if (!confirmDialog) return;
@@ -224,6 +230,7 @@ const RentalOrders = () => {
                     <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                     <td>
                       <div className={styles.actionButtons}>
+                        <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)}>View Details</button>
                         {b.status === 'Pending' && (
                           <>
                             <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Request Advance</button>
@@ -281,6 +288,113 @@ const RentalOrders = () => {
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {detailsModal && (
+          <div className={styles.confirmationDialog}>
+            <div className={styles.dialogContent} style={{maxWidth:'650px', position:'relative'}}>
+              <button className={styles.modalCloseBtn} onClick={closeDetailsModal}>×</button>
+              <h3 style={{color:'#ec4899', marginBottom:'1.5rem'}}>Booking Details</h3>
+              
+              <div className={styles.detailsSection}>
+                <h4>Customer Information</h4>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Name:</span>
+                  <span className={styles.detailValue}>{detailsModal.customerName || '—'}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Email:</span>
+                  <span className={styles.detailValue}>{detailsModal.customerEmail || '—'}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Phone:</span>
+                  <span className={styles.detailValue}>{detailsModal.customerPhone || '—'}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>CNIC:</span>
+                  <span className={styles.detailValue}>{detailsModal.cnic || '—'}</span>
+                </div>
+              </div>
+
+              <div className={styles.detailsSection}>
+                <h4>Rental Information</h4>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Rental:</span>
+                  <span className={styles.detailValue}>{detailsModal.rentalName || '—'}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Category:</span>
+                  <span className={styles.detailValue}>{detailsModal.rentalCategory || '—'}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Quantity:</span>
+                  <span className={styles.detailValue}>{detailsModal.quantity || 1}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Price:</span>
+                  <span className={styles.detailValue}>Rs. {detailsModal.price || 0}</span>
+                </div>
+              </div>
+
+              <div className={styles.detailsSection}>
+                <h4>Booking Period</h4>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Start Date:</span>
+                  <span className={styles.detailValue}>{formatDate(detailsModal.startDate)}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>End Date:</span>
+                  <span className={styles.detailValue}>{formatDate(detailsModal.endDate)}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Booked On:</span>
+                  <span className={styles.detailValue}>{formatDate(detailsModal.createdAt)}</span>
+                </div>
+              </div>
+
+              <div className={styles.detailsSection}>
+                <h4>Status & Payment</h4>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Status:</span>
+                  <span className={statusClass(detailsModal.status)}>{statusLabel(detailsModal.status)}</span>
+                </div>
+                {detailsModal.paymentProofImage && (
+                  <div style={{marginTop:'1rem'}}>
+                    <span className={styles.detailLabel} style={{display:'block', marginBottom:'0.5rem'}}>Payment Proof:</span>
+                    <img 
+                      src={`http://localhost:5000/uploads/${detailsModal.paymentProofImage}`} 
+                      alt="Payment proof" 
+                      style={{
+                        maxWidth:'100%', 
+                        maxHeight:'200px', 
+                        borderRadius:'8px', 
+                        border:'2px solid #ec4899',
+                        cursor:'pointer',
+                        objectFit:'contain'
+                      }}
+                      onClick={() => openImageModal(`http://localhost:5000/uploads/${detailsModal.paymentProofImage}`)}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <button className={styles.dialogCancel} onClick={closeDetailsModal} style={{width:'100%', marginTop:'1rem'}}>
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+
+        {imageModal && (
+          <div className={styles.imageModalOverlay} onClick={closeImageModal}>
+            <button className={styles.imageModalClose} onClick={closeImageModal}>×</button>
+            <img 
+              src={imageModal} 
+              alt="Payment proof full size" 
+              className={styles.imageModalContent}
+              onClick={(e) => e.stopPropagation()}
+            />
           </div>
         )}
       </main>
