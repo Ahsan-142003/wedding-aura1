@@ -6,6 +6,7 @@ import styles from './AppointmentsSidebar.module.css';
 
 const AppointmentsSidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isRentalOpen, setIsRentalOpen] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -49,6 +50,27 @@ const AppointmentsSidebar = () => {
     setIsOpen(!isOpen);
   };
 
+  // Broadcast open/close events
+  useEffect(() => {
+    if (isOpen) {
+      window.dispatchEvent(new Event('appointmentSidebar:open'));
+    } else {
+      window.dispatchEvent(new Event('appointmentSidebar:close'));
+    }
+  }, [isOpen]);
+
+  // Listen for rental sidebar open/close (both on left side)
+  useEffect(() => {
+    const onRentalOpen = () => { setIsOpen(false); setIsRentalOpen(true); };
+    const onRentalClose = () => { setIsRentalOpen(false); };
+    window.addEventListener('rentalSidebar:open', onRentalOpen);
+    window.addEventListener('rentalSidebar:close', onRentalClose);
+    return () => {
+      window.removeEventListener('rentalSidebar:open', onRentalOpen);
+      window.removeEventListener('rentalSidebar:close', onRentalClose);
+    };
+  }, []);
+
   const formatDate = (dateString) => {
     const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
     return new Date(dateString).toLocaleDateString('en-US', options);
@@ -61,7 +83,7 @@ const AppointmentsSidebar = () => {
   return (
     <>
       {/* Vertical tab when closed */}
-      {!isOpen && (
+      {!isOpen && !isRentalOpen && (
         <button
           type="button"
           className={styles.panelTrigger}

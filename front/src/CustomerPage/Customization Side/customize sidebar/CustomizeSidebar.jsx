@@ -9,9 +9,7 @@ const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 // Props: openDefault (bool) to start open when routed directly.
 const CustomizeSidebar = ({ openDefault = false }) => {
   const [isOpen, setIsOpen] = useState(openDefault);
-  const [isRentalOpen, setIsRentalOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isAppointmentOpen, setIsAppointmentOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -60,19 +58,7 @@ const CustomizeSidebar = ({ openDefault = false }) => {
     return () => window.removeEventListener('customizeSidebar:open', openHandler);
   }, []);
 
-  // Respond to rental sidebar open/close: close this panel and hide trigger when rental is open
-  useEffect(() => {
-    const onRentalOpen = () => { setIsOpen(false); setIsRentalOpen(true); };
-    const onRentalClose = () => { setIsRentalOpen(false); };
-    window.addEventListener('rentalSidebar:open', onRentalOpen);
-    window.addEventListener('rentalSidebar:close', onRentalClose);
-    return () => {
-      window.removeEventListener('rentalSidebar:open', onRentalOpen);
-      window.removeEventListener('rentalSidebar:close', onRentalClose);
-    };
-  }, []);
-
-  // Listen for cart sidebar open/close
+  // Listen for cart sidebar open/close (cart is on same side - right)
   useEffect(() => {
     const onCartOpen = () => { setIsOpen(false); setIsCartOpen(true); };
     const onCartClose = () => { setIsCartOpen(false); };
@@ -81,18 +67,6 @@ const CustomizeSidebar = ({ openDefault = false }) => {
     return () => {
       window.removeEventListener('cartSidebar:open', onCartOpen);
       window.removeEventListener('cartSidebar:close', onCartClose);
-    };
-  }, []);
-
-  // Listen for appointment sidebar open/close
-  useEffect(() => {
-    const onAppointmentOpen = () => { setIsOpen(false); setIsAppointmentOpen(true); };
-    const onAppointmentClose = () => { setIsAppointmentOpen(false); };
-    window.addEventListener('appointmentSidebar:open', onAppointmentOpen);
-    window.addEventListener('appointmentSidebar:close', onAppointmentClose);
-    return () => {
-      window.removeEventListener('appointmentSidebar:open', onAppointmentOpen);
-      window.removeEventListener('appointmentSidebar:close', onAppointmentClose);
     };
   }, []);
 
@@ -179,7 +153,7 @@ const CustomizeSidebar = ({ openDefault = false }) => {
 
   return (
     <>
-      {!isOpen && !isRentalOpen && !isCartOpen && !isAppointmentOpen && (
+      {!isOpen && !isCartOpen && (
         <button
           type="button"
           className={styles.customizeTrigger}
