@@ -1,71 +1,73 @@
-/* Customize Sidebar Styles (Right) */
-
-.customizePanelLeft {
+/* Customize Sidebar Styles */
+.panelTrigger {
   position: fixed;
-  top: 0;
-  right: 0;
-  width: 360px;
-  max-width: 100vw;
-  height: 100vh;
-  background-color: #ffffff;
-  box-shadow: -4px 0 18px rgba(0, 0, 0, 0.15);
-  z-index: 1300;
-  padding: 1.5rem 1.75rem;
-  display: flex;
-  flex-direction: column;
-  transform: translateX(100%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-:global(.darkMode) .customizePanelLeft { background: #1f2732; box-shadow: -6px 0 24px rgba(0, 0, 0, 0.65); }
-
-.customizePanelOpen {
-  transform: translateX(0);
-}
-
-.customizeTrigger {
-  position: fixed;
+  /* position customize trigger above cart trigger */
   top: 40%;
   right: 0;
   transform: translateY(-50%);
-  background-color: #d51c5c;
-  color: #ffffff;
-  padding: 1rem 0.65rem;
+  background-color: #D51C5C; /* match Cart */
+  color: white;
+  padding: 1rem 0.6rem;
   border-radius: 8px 0 0 8px;
   cursor: pointer;
-  z-index: 1301;
+  z-index: 1200; /* above navbar */
   font-weight: 600;
-  writing-mode: vertical-lr;
+  writing-mode: vertical-rl;
   text-orientation: mixed;
   text-align: center;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   letter-spacing: 0.5px;
   transition: all 0.2s ease;
-  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18);
+  box-shadow: -2px 2px 5px rgba(0, 0, 0, 0.1);
   border: none;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.customizeTrigger:hover {
-  background-color: #ee2b4c;
-  padding-right: 0.85rem;
+.panelTrigger:hover {
+  background-color: #EE2B4C;
+  padding-right: 0.8rem;
 }
 
-:global(.darkMode) .customizeTrigger { box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.6); }
+/* Dark mode trigger */
+:global(.darkMode) .panelTrigger { box-shadow:-2px 2px 10px rgba(0,0,0,0.55); }
 
-.customizeTriggerIcon {
+.panelIcon {
   font-size: 1.1rem;
-  transform: rotate(-90deg);
+  transform: rotate(90deg);
   display: inline-block;
 }
 
-.customizeTriggerText {
+.panelText {
   display: inline-block;
 }
 
-.customizeCloseBtn {
+.appointmentsPanel {
+  position: fixed;
+  /* open full-screen like the cart panel */
+  top: 0;
+  right: -400px;
+  width: 380px;
+  max-width: 100%;
+  height: 100vh;
+  background-color: white;
+  box-shadow: -2px 0 15px rgba(0, 0, 0, 0.1);
+  z-index: 1302; /* above navbar and ensure visibility when opened */
+  transition: right 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden; /* prevent horizontal scrollbar */
+}
+
+:global(.darkMode) .appointmentsPanel { background:#242c3a; box-shadow:-4px 0 24px rgba(0,0,0,0.6); }
+
+.appointmentsPanelOpen {
+  right: 0;
+}
+
+/* Close button (aligned like Cart sidebar) */
+.panelCloseBtn {
   position: absolute;
   top: 1rem;
   left: 1rem;
@@ -74,7 +76,7 @@
   font-size: 1.8rem;
   cursor: pointer;
   color: #6c757d;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
   width: 40px;
   height: 40px;
   display: flex;
@@ -83,324 +85,327 @@
   border-radius: 50%;
 }
 
-.customizeCloseBtn:hover {
-  color: #d51c5c;
-  background-color: #f1f3f5;
+.panelCloseBtn:hover {
+  color: #D51C5C;
+  background-color: #f8f9fa;
 }
 
-:global(.darkMode) .customizeCloseBtn { color: #b0b8c2; }
-:global(.darkMode) .customizeCloseBtn:hover { background: #2b3542; color: #ffffff; }
+:global(.darkMode) .panelCloseBtn { color:#b0b8c2; }
+:global(.darkMode) .panelCloseBtn:hover { background:#2f3a49; color:#fff; }
 
-.customizeHeader {
-  margin-top: 2.3rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #e8eaed;
+/* Header similar to cart styling */
+.panelHeader {
+  margin-top: 2rem; /* leave space for close button */
+  margin-bottom: 1rem;
+  padding: 0 20px 1rem 20px;
+  border-bottom: 1px solid #eee;
+  background: transparent;
 }
 
-:global(.darkMode) .customizeHeader { border-color: #31404f; }
+:global(.darkMode) .panelHeader { border-color:#344150; background:transparent; }
 
-.customizeTitle {
-  font-size: 1.45rem;
-  font-weight: 600;
-  color: #1f1f1f;
+.panelTitle {
   margin: 0;
+  color: #212529;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
 }
 
-.customizeSubtitle {
-  font-size: 0.9rem;
-  color: #6f7682;
-  margin-top: 0.35rem;
-}
+:global(.darkMode) .panelTitle { color:#f2f5f8; }
 
-:global(.darkMode) .customizeTitle { color: #f4f7fa; }
-:global(.darkMode) .customizeSubtitle { color: #adb6c2; }
-
-.customizeLoading,
-.customizeEmpty {
-  flex-grow: 1;
+.loadingState {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  padding: 2.5rem 1rem;
+  padding: 40px 20px;
 }
 
-.customizeSpinner {
-  border: 4px solid rgba(0, 0, 0, 0.1);
-  border-top: 4px solid #d51c5c;
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #d23b3b;
   border-radius: 50%;
-  width: 42px;
-  height: 42px;
   animation: spin 1s linear infinite;
-  margin-bottom: 1.1rem;
+  margin-bottom: 15px;
 }
-
-:global(.darkMode) .customizeSpinner { border-color: rgba(255, 255, 255, 0.15); }
 
 @keyframes spin {
-  from { transform: rotate(0); }
-  to { transform: rotate(360deg); }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
-.customizeEmptyIcon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
-.customizeEmptyText {
-  color: #6f7682;
-  margin-bottom: 1.5rem;
-  font-size: 1rem;
-}
-
-:global(.darkMode) .customizeEmptyText { color: #a3adb8; }
-
-.customizePrimaryBtn {
-  padding: 0.85rem 1.6rem;
-  background-color: #d51c5c;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(213, 28, 92, 0.35);
-}
-
-.customizePrimaryBtn:hover {
-  background-color: #ee2b4c;
-  transform: translateY(-2px);
-}
-
-:global(.darkMode) .customizePrimaryBtn { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
-
-.customizeListContainer {
-  flex-grow: 1;
+.emptyState {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
 }
 
-.customizeList {
-  flex-grow: 1;
+.calendarIcon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.emptyText {
+  color: #666;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+:global(.darkMode) .emptyText { color:#a3adb7; }
+
+.bookNowBtn {
+  background-color: #d23b3b;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.bookNowBtn:hover {
+  background-color: #b83232;
+}
+
+.bookingsContainer {
+  flex: 1;
   overflow-y: auto;
-  padding-right: 0.25rem;
-  /* fallback for browsers not supporting scrollbar-width */
+  overflow-x: hidden;
+  padding: 20px 16px 20px 20px; /* slight right reduction to avoid accidental overflow */
 }
 
-.customizeList::-webkit-scrollbar {
+.bookingsList {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Beautiful Scrollbar Styling */
+.bookingsContainer {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(213, 28, 92, 0.3) transparent;
+}
+
+.bookingsContainer::-webkit-scrollbar {
   width: 6px;
 }
 
-.customizeList::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
+.bookingsContainer::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-:global(.darkMode) .customizeList::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
-
-.customizeCard {
-  background: #f9f9fb;
+.bookingsContainer::-webkit-scrollbar-thumb {
+  background: rgba(213, 28, 92, 0.3);
   border-radius: 10px;
-  padding: 1.25rem;
-  margin-bottom: 1.15rem;
-  border-left: 4px solid #d51c5c;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: background 0.3s ease;
 }
 
-.customizeCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+.bookingsContainer::-webkit-scrollbar-thumb:hover {
+  background: rgba(213, 28, 92, 0.5);
 }
 
-:global(.darkMode) .customizeCard { background: #26313f; border-left-color: #ff5f84; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
-
-.customizeRemoveBtn {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  background: rgba(255, 0, 0, 0.1);
-  border: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 1.3rem;
-  color: #d51c5c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  line-height: 1;
-  padding: 0;
+:global(.darkMode) .bookingsContainer::-webkit-scrollbar-thumb {
+  background: rgba(255, 95, 132, 0.3);
 }
 
-.customizeRemoveBtn:hover {
-  background: #d51c5c;
-  color: #ffffff;
+:global(.darkMode) .bookingsContainer::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 95, 132, 0.5);
 }
 
-:global(.darkMode) .customizeRemoveBtn { background: rgba(255, 95, 132, 0.15); color: #ff5f84; }
-:global(.darkMode) .customizeRemoveBtn:hover { background: #ff5f84; color: #0c1219; }
-
-.customizeCard {
-  position: relative;
-  background: #f9f9fb;
-  border-radius: 10px;
-  padding: 1.25rem;
-  margin-bottom: 1.15rem;
-  border-left: 4px solid #d51c5c;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.bookingCard {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 15px;
+  background-color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
-.customizeCardHeader {
+:global(.darkMode) .bookingCard { background:#2d3642; border-color:#3a4754; box-shadow:0 4px 14px rgba(0,0,0,0.55); }
+
+.bookingHeader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.5rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 12px;
 }
 
-.customizeName {
+.serviceName {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #1d1f24;
+  font-size: 16px;
+  color: #333;
   flex: 1;
+  margin-right: 10px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
 }
 
-:global(.darkMode) .customizeName { color: #f4f7fa; }
+:global(.darkMode) .serviceName { color:#f4f7fa; }
 
-.customizeTag {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
+.statusBadge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: capitalize;
-  background: #eef3ff;
-  color: #3151a3;
 }
 
-.pending { background: #fff2d8; color: #936000; }
-.confirmed { background: #d9f5e3; color: #16653b; }
-.cancelled { background: #fde0e6; color: #a02030; }
-.completed { background: #dfe4ea; color: #384655; }
-
-.customizeDetails {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
-  margin-bottom: 1rem;
+.statusBadge.active {
+  background-color: #e6f7ee;
+  color: #28a745;
 }
 
-@media (max-width: 520px) {
-  .customizeDetails {
-    grid-template-columns: 1fr;
-  }
+.statusBadge.pending {
+  background-color: #fff8e6;
+  color: #f0ad4e;
 }
 
-.customizeDetailItem {
+.statusBadge.cancelled {
+  background-color: #ffe6e6;
+  color: #dc3545;
+}
+
+.bookingDetails {
+  margin-bottom: 15px;
+  overflow-x: hidden;
+}
+
+.detailItem {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.detailLabel {
+  font-weight: 600;
+  color: #666;
+}
+
+:global(.darkMode) .detailLabel { color:#93a1af; }
+
+.viewServiceBtn {
+  width: 100%;
+  background-color: #f8f9fa;
+  color: #333;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+:global(.darkMode) .viewServiceBtn { background:#2d3642; border-color:#44525f; color:#f2f5f8; }
+:global(.darkMode) .viewServiceBtn:hover { background:#374554; }
+
+.viewServiceBtn:hover {
+  background-color: #e9ecef;
+}
+
+.cartActions {
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  background-color: #f9f9f9;
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
-.customizeDetailLabel {
-  font-size: 0.78rem;
-  color: #6f7682;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+:global(.darkMode) .cartActions { background:#202a36; border-color:#344150; }
+
+.cartTotal {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 10px;
 }
 
-.customizeDetailValue {
-  font-size: 0.95rem;
-  color: #1f1f1f;
-  margin-top: 0.2rem;
+.checkoutBtn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
 }
 
-:global(.darkMode) .customizeDetailLabel { color: #8f9bb0; }
-:global(.darkMode) .customizeDetailValue { color: #f4f7fa; }
+:global(.darkMode) .checkoutBtn { background:linear-gradient(135deg,#28a745,#4fd369); box-shadow:0 4px 16px rgba(0,0,0,0.5); }
+:global(.darkMode) .checkoutBtn:hover { background:linear-gradient(135deg,#2fc451,#62e07a); }
+
+.checkoutBtn:hover {
+  background-color: #218838;
+}
+
+.continueShoppingBtn {
+  background-color: transparent;
+  color: #666;
+  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+:global(.darkMode) .continueShoppingBtn { color:#a3adb7; border-color:#44525f; }
+:global(.darkMode) .continueShoppingBtn:hover { background:#2d3642; }
+
+.continueShoppingBtn:hover {
+  background-color: #f1f1f1;
+}
 
 .quantityControls {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.2rem;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .quantityBtn {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  border: 1px solid #d51c5c;
-  background: #ffffff;
-  color: #d51c5c;
-  font-weight: 600;
-  cursor: pointer;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
-  font-size: 0.9rem;
-  padding: 0;
-}
-
-.quantityBtn:hover:not(:disabled) {
-  background: #d51c5c;
-  color: #ffffff;
-}
-
-.quantityBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.quantityValue {
-  min-width: 24px;
-  text-align: center;
-  font-weight: 600;
-  color: #1f1f1f;
-  font-size: 0.95rem;
-}
-
-:global(.darkMode) .quantityBtn { background: transparent; border-color: #ff5f84; color: #ff5f84; }
-:global(.darkMode) .quantityBtn:hover:not(:disabled) { background: #ff5f84; color: #0c1219; }
-:global(.darkMode) .quantityValue { color: #f4f7fa; }
-
-.customizeViewBtn {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid #d51c5c;
-  background: #ffffff;
-  color: #d51c5c;
-  font-weight: 600;
+  background-color: #f1f1f1;
+  border: 1px solid #ddd;
+  border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-weight: bold;
 }
 
-.customizeViewBtn:hover {
-  background: #d51c5c;
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(213, 28, 92, 0.25);
+:global(.darkMode) .quantityBtn { background:#2d3642; border-color:#44525f; color:#f2f5f8; }
+:global(.darkMode) .quantityBtn:hover { background:#374554; }
+
+.quantityDisplay {
+  min-width: 30px;
+  text-align: center;
 }
 
-:global(.darkMode) .customizeViewBtn { background: transparent; border-color: #ff5f84; color: #ff5f84; }
-:global(.darkMode) .customizeViewBtn:hover { background: #ff5f84; color: #0c1219; }
+.removeBtn {
+  background: none;
+  border: none;
+  color: #dc3545;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+  text-decoration: underline;
+}
 
-@media (max-width: 480px) {
-  .customizePanelLeft {
-    width: 100vw;
-    max-width: 320px;
-  }
+:global(.darkMode) .removeBtn { color:#ff6f7d; }
+:global(.darkMode) .removeBtn:hover { color:#ff8893; }
 
-  .customizeTrigger {
-    padding: 0.9rem 0.55rem;
-    font-size: 0.85rem;
-  }
+.removeBtn:hover {
+  color: #bd2130;
 }

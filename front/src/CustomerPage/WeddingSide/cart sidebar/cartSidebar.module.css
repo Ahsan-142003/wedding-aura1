@@ -187,6 +187,38 @@
   gap: 15px;
 }
 
+/* Beautiful Scrollbar Styling */
+.bookingsContainer {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(213, 28, 92, 0.3) transparent;
+}
+
+.bookingsContainer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bookingsContainer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bookingsContainer::-webkit-scrollbar-thumb {
+  background: rgba(213, 28, 92, 0.3);
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+
+.bookingsContainer::-webkit-scrollbar-thumb:hover {
+  background: rgba(213, 28, 92, 0.5);
+}
+
+:global(.darkMode) .bookingsContainer::-webkit-scrollbar-thumb {
+  background: rgba(255, 95, 132, 0.3);
+}
+
+:global(.darkMode) .bookingsContainer::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 95, 132, 0.5);
+}
+
 .bookingCard {
   border: 1px solid #eee;
   border-radius: 8px;

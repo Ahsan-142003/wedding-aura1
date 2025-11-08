@@ -190,18 +190,35 @@
   overflow-y: auto;
   padding-right: 0.25rem;
   scrollbar-width: thin;
+  scrollbar-color: rgba(213, 28, 92, 0.3) transparent;
 }
 
+/* Beautiful Scrollbar Styling */
 .bookingsList::-webkit-scrollbar {
   width: 6px;
 }
 
-.bookingsList::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
+.bookingsList::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-:global(.darkMode) .bookingsList::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+.bookingsList::-webkit-scrollbar-thumb {
+  background: rgba(213, 28, 92, 0.3);
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+
+.bookingsList::-webkit-scrollbar-thumb:hover {
+  background: rgba(213, 28, 92, 0.5);
+}
+
+:global(.darkMode) .bookingsList::-webkit-scrollbar-thumb {
+  background: rgba(255, 95, 132, 0.3);
+}
+
+:global(.darkMode) .bookingsList::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 95, 132, 0.5);
+}
 
 .bookingCard {
   background: #f9f9fb;

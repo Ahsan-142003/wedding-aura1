@@ -3,286 +3,291 @@ import { useNavigate } from 'react-router-dom';
 import { FiSettings } from 'react-icons/fi';
 import styles from './CustomizeSidebar.module.css';
 
-const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
-
-// Sidebar showing user's customization items (fetched from /api/customize)
-// Props: openDefault (bool) to start open when routed directly.
-const CustomizeSidebar = ({ openDefault = false }) => {
-  const [isOpen, setIsOpen] = useState(openDefault);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [items, setItems] = useState([]);
+const CustomizeSidebar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [customizeItems, setCustomizeItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const fetchItems = useCallback(async () => {
+  const fetchCustomizeItems = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setCustomizeItems([]);
+      return;
+    }
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setItems([]);
-        setLoading(false);
-        return;
-      }
-      
-      // Fetch customize cart items instead of all customize products
-      const response = await fetch(`${API_BASE}/api/customize/cart`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      const response = await fetch('http://localhost:5000/api/customize/cart', {
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-      
       if (response.ok) {
         const data = await response.json();
-        setItems(Array.isArray(data) ? data : []);
+        setCustomizeItems(Array.isArray(data) ? data : []);
       } else if (response.status === 401) {
-        console.warn('User not authenticated');
-        setItems([]);
+        try {
+          const body = await response.json();
+          console.warn('Customize fetch unauthorized:', body);
+        } catch (e) {
+          console.warn('Customize fetch unauthorized (no json body)');
+        }
+        localStorage.removeItem('token');
+        setCustomizeItems([]);
       } else {
-        console.warn('Customize cart fetch failed status:', response.status);
+        try {
+          const errBody = await response.json();
+          console.error('Failed to fetch customize items:', response.status, errBody);
+        } catch (e) {
+          console.error('Failed to fetch customize items, status:', response.status);
+        }
       }
-    } catch (err) {
-      console.error('Error fetching customize cart items:', err);
+    } catch (error) {
+      console.error('Error fetching customize items (network):', error);
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // Refresh when panel opens
   useEffect(() => {
-    if (isOpen) fetchItems();
-  }, [isOpen, fetchItems]);
+    if (isOpen) fetchCustomizeItems();
+  }, [isOpen, fetchCustomizeItems]);
 
-  // Allow external triggers: window.dispatchEvent(new Event('customizeSidebar:open'));
+  // Initial load and listen for global customize updates
+  useEffect(() => {
+    fetchCustomizeItems();
+    const handler = () => fetchCustomizeItems();
+    window.addEventListener('customize:updated', handler);
+    return () => window.removeEventListener('customize:updated', handler);
+  }, [fetchCustomizeItems]);
+
+  const toggleSidebar = () => {
+    setIsOpen(!isOpen);
+  };
+
+  // Open on global event
   useEffect(() => {
     const openHandler = () => setIsOpen(true);
-    window.addEventListener('customizeSidebar:open', openHandler);
-    return () => window.removeEventListener('customizeSidebar:open', openHandler);
+    window.addEventListener('customize:open', openHandler);
+    return () => window.removeEventListener('customize:open', openHandler);
   }, []);
 
-  // Listen for cart sidebar open/close (cart is on same side - right)
+  // Listen for cart sidebar events - hide customize when cart opens
   useEffect(() => {
-    const onCartOpen = () => { setIsOpen(false); setIsCartOpen(true); };
-    const onCartClose = () => { setIsCartOpen(false); };
-    window.addEventListener('cartSidebar:open', onCartOpen);
-    window.addEventListener('cartSidebar:close', onCartClose);
-    return () => {
-      window.removeEventListener('cartSidebar:open', onCartOpen);
-      window.removeEventListener('cartSidebar:close', onCartClose);
-    };
+    const onCartOpen = () => setIsOpen(false);
+    window.addEventListener('cart:open', onCartOpen);
+    return () => window.removeEventListener('cart:open', onCartOpen);
   }, []);
 
-  // Broadcast open/close events
+  // Broadcast customize open/close events
   useEffect(() => {
     if (isOpen) {
-      window.dispatchEvent(new Event('customizeSidebar:open'));
+      window.dispatchEvent(new Event('customize:open'));
     } else {
-      window.dispatchEvent(new Event('customizeSidebar:close'));
+      window.dispatchEvent(new Event('customize:close'));
     }
   }, [isOpen]);
 
-  // Refresh signal
-  useEffect(() => {
-    fetchItems();
-    const refreshHandler = () => fetchItems();
-    const cartUpdateHandler = () => fetchItems();
-    window.addEventListener('customizeSidebar:refresh', refreshHandler);
-    window.addEventListener('cart:updated', cartUpdateHandler);
-    return () => {
-      window.removeEventListener('customizeSidebar:refresh', refreshHandler);
-      window.removeEventListener('cart:updated', cartUpdateHandler);
-    };
-  }, [fetchItems]);
-
-  const toggleSidebar = () => setIsOpen(p => !p);
-
-  const handleViewDetails = (item) => {
-    if (!item?.customizeId) return;
-    navigate(`/customize-details/${item.customizeId}`);
-  };
-
-  const handleRemoveItem = async (itemId) => {
+  const updateQuantity = async (itemId, newQuantity) => {
+    if (newQuantity < 1) return;
+    
     try {
       const token = localStorage.getItem('token');
-      if (!token) return;
-      
-      const response = await fetch(`${API_BASE}/api/customize/cart/item/${itemId}`, {
+      const response = await fetch(`http://localhost:5000/api/customize/cart/item/${itemId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ quantity: newQuantity })
+      });
+      if (response.ok) {
+        setCustomizeItems(prevItems => 
+          prevItems.map(item => 
+            item._id === itemId ? { ...item, quantity: newQuantity } : item
+          )
+        );
+      } else if (response.status === 401) {
+        localStorage.removeItem('token');
+        navigate('/login');
+      } else {
+        try {
+          const err = await response.json();
+          console.error('Update quantity failed:', err);
+        } catch (e) {
+          console.error('Update quantity failed, status:', response.status);
+        }
+      }
+    } catch (error) {
+      console.error('Error updating quantity:', error);
+    }
+  };
+
+  const removeItem = async (itemId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:5000/api/customize/cart/item/${itemId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
-      
       if (response.ok) {
-        fetchItems();
-        window.dispatchEvent(new Event('cart:updated'));
+        setCustomizeItems(prevItems => prevItems.filter(item => item._id !== itemId));
+      } else if (response.status === 401) {
+        localStorage.removeItem('token');
+        navigate('/login');
       } else {
-        console.error('Failed to remove item');
+        try {
+          const err = await response.json();
+          console.error('Remove item failed:', err);
+        } catch (e) {
+          console.error('Remove item failed, status:', response.status);
+        }
       }
-    } catch (err) {
-      console.error('Error removing item:', err);
+    } catch (error) {
+      console.error('Error removing item:', error);
     }
   };
 
-  const handleQuantityChange = async (itemId, newQuantity) => {
-    if (newQuantity < 1) return;
-    
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      
-      const response = await fetch(`${API_BASE}/api/customize/cart/item/${itemId}`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ quantity: newQuantity })
-      });
-      
-      if (response.ok) {
-        fetchItems();
-        window.dispatchEvent(new Event('cart:updated'));
-      } else {
-        console.error('Failed to update quantity');
-      }
-    } catch (err) {
-      console.error('Error updating quantity:', err);
-    }
+  const calculateTotal = () => {
+    return customizeItems.reduce((total, item) => {
+      return total + (item.price * item.quantity) + (item.deliveryFee || 0);
+    }, 0);
   };
 
-  const count = items.length;
+  const handleCheckout = () => {
+    setIsOpen(false);
+    navigate('/checkout');
+  };
+
+  const handleContinueShopping = () => {
+    setIsOpen(false);
+    navigate('/customization/home');
+  };
 
   return (
     <>
-      {!isOpen && !isCartOpen && (
+      {/* Vertical tab when closed */}
+      {!isOpen && (
         <button
           type="button"
-          className={styles.customizeTrigger}
+          className={styles.panelTrigger}
           onClick={toggleSidebar}
-          aria-label={`Open customization panel, ${count} item${count === 1 ? '' : 's'}`}
+          aria-label={`Open customize, ${customizeItems.length} item${customizeItems.length === 1 ? '' : 's'}`}
         >
-          <FiSettings className={styles.customizeTriggerIcon} />
-          <span className={styles.customizeTriggerText}>Customize ({count})</span>
+          <FiSettings className={styles.panelIcon} />
+          <span className={styles.panelText}>Customize ({customizeItems.length})</span>
         </button>
       )}
 
+      {/* Sidebar when open */}
       {isOpen && (
-        <div className={`${styles.customizePanelLeft} ${isOpen ? styles.customizePanelOpen : ''}`}>
-          <button
-            className={styles.customizeCloseBtn}
+        <div className={`${styles.appointmentsPanel} ${isOpen ? styles.appointmentsPanelOpen : ''}`}>
+          <button 
+            className={styles.panelCloseBtn} 
             onClick={toggleSidebar}
-            aria-label="Close customization panel"
+            aria-label="Close customize panel"
           >
             ×
           </button>
 
-            <div className={styles.customizeHeader}>
-              <h3 className={styles.customizeTitle}>Customization Items</h3>
-              <p className={styles.customizeSubtitle}>Browse tailored products & quick view</p>
-            </div>
+          <div className={styles.panelHeader}>
+            <h3 className={styles.panelTitle}>Your Customize</h3>
+          </div>
 
-            {loading ? (
-              <div className={styles.customizeLoading}>
-                <div className={styles.customizeSpinner}></div>
-                <p>Loading items...</p>
-              </div>
-            ) : count === 0 ? (
-              <div className={styles.customizeEmpty}>
-                <div className={styles.customizeEmptyIcon}>🧵</div>
-                <p className={styles.customizeEmptyText}>No customization items yet</p>
-                <button
-                  type="button"
-                  className={styles.customizePrimaryBtn}
-                  onClick={() => {
-                    setIsOpen(false);
-                    navigate('/customization/home');
-                  }}
-                >
-                  Explore Customization
-                </button>
-              </div>
-            ) : (
-              <div className={styles.customizeListContainer}>
-                <div className={styles.customizeList}>
-                  {items.map(it => (
-                    <div key={it._id} className={styles.customizeCard}>
-                      <button
-                        type="button"
-                        className={styles.customizeRemoveBtn}
-                        onClick={() => handleRemoveItem(it._id)}
-                        aria-label="Remove item"
-                      >
-                        ×
-                      </button>
-                      
-                      <div className={styles.customizeCardHeader}>
-                        <h4 className={styles.customizeName}>{it.name || 'Untitled Item'}</h4>
-                        {it.category && (
-                          <span className={styles.customizeTag}>{it.category}</span>
-                        )}
+          {loading ? (
+            <div className={styles.loadingState}>
+              <div className={styles.spinner}></div>
+              <p>Loading your customize...</p>
+            </div>
+          ) : customizeItems.length === 0 ? (
+            <div className={styles.emptyState}>
+              <div className={styles.calendarIcon}>🎨</div>
+              <p className={styles.emptyText}>Your customize is empty</p>
+              <button
+                className={styles.bookNowBtn}
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate('/customization/home');
+                }}
+              >
+                Continue Shopping
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className={styles.bookingsContainer}>
+                <div className={styles.bookingsList}>
+                  {customizeItems.map((item) => (
+                    <div key={item._id} className={styles.bookingCard}>
+                      <div className={styles.bookingHeader}>
+                        <h4 className={styles.serviceName}>{item.name}</h4>
+                        <span className={`${styles.statusBadge} ${styles.active}`}>
+                          In Customize
+                        </span>
                       </div>
-                      
-                      <div className={styles.customizeDetails}>
-                        <div className={styles.customizeDetailItem}>
-                          <span className={styles.customizeDetailLabel}>Price</span>
-                          <span className={styles.customizeDetailValue}>Rs. {it.price ?? it.basePrice ?? '—'}</span>
+                      <div className={styles.bookingDetails}>
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Price:</span>
+                          <span>Rs. {item.price}</span>
                         </div>
-                        
-                        {it.selectedColor && (
-                          <div className={styles.customizeDetailItem}>
-                            <span className={styles.customizeDetailLabel}>Color</span>
-                            <span className={styles.customizeDetailValue}>{it.selectedColor}</span>
+                        {item.deliveryFee > 0 && (
+                          <div className={styles.detailItem}>
+                            <span className={styles.detailLabel}>Delivery:</span>
+                            <span>Rs. {item.deliveryFee}</span>
                           </div>
                         )}
-                        
-                        {it.selectedSize && (
-                          <div className={styles.customizeDetailItem}>
-                            <span className={styles.customizeDetailLabel}>Size</span>
-                            <span className={styles.customizeDetailValue}>{it.selectedSize}</span>
-                          </div>
-                        )}
-                        
-                        <div className={styles.customizeDetailItem}>
-                          <span className={styles.customizeDetailLabel}>Quantity</span>
-                          <div className={styles.quantityControls}>
-                            <button
-                              type="button"
-                              onClick={() => handleQuantityChange(it._id, it.quantity - 1)}
-                              disabled={it.quantity <= 1}
-                              className={styles.quantityBtn}
-                            >
-                              -
-                            </button>
-                            <span className={styles.quantityValue}>{it.quantity || 1}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleQuantityChange(it._id, it.quantity + 1)}
-                              className={styles.quantityBtn}
-                            >
-                              +
-                            </button>
-                          </div>
+                        <div className={styles.quantityControls}>
+                          <button 
+                            className={styles.quantityBtn}
+                            onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                          >
+                            -
+                          </button>
+                          <span className={styles.quantityDisplay}>{item.quantity}</span>
+                          <button 
+                            className={styles.quantityBtn}
+                            onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                          >
+                            +
+                          </button>
                         </div>
-                        
-                        {it.totalPrice && (
-                          <div className={styles.customizeDetailItem}>
-                            <span className={styles.customizeDetailLabel}>Total</span>
-                            <span className={styles.customizeDetailValue}>Rs. {it.totalPrice}</span>
-                          </div>
-                        )}
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Subtotal:</span>
+                          <span>Rs. {(item.price * item.quantity) + (item.deliveryFee || 0)}</span>
+                        </div>
                       </div>
-                      
                       <button
-                        type="button"
-                        className={styles.customizeViewBtn}
-                        onClick={() => handleViewDetails(it)}
+                        className={styles.removeBtn}
+                        onClick={() => removeItem(item._id)}
                       >
-                        View Details
+                        Remove
                       </button>
                     </div>
                   ))}
                 </div>
               </div>
-            )}
+              
+              <div className={styles.cartActions}>
+                <div className={styles.cartTotal}>
+                  <span>Total:</span>
+                  <span>Rs. {calculateTotal()}</span>
+                </div>
+                <button
+                  className={styles.checkoutBtn}
+                  onClick={handleCheckout}
+                >
+                  Proceed to Checkout
+                </button>
+                <button
+                  className={styles.continueShoppingBtn}
+                  onClick={handleContinueShopping}
+                >
+                  Continue Shopping
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </>

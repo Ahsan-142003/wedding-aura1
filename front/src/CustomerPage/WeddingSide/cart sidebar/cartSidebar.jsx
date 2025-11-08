@@ -73,6 +73,22 @@ const CartSidebar = () => {
     return () => window.removeEventListener('cart:open', openHandler);
   }, []);
 
+  // Listen for customize sidebar events - hide cart when customize opens
+  useEffect(() => {
+    const onCustomizeOpen = () => setIsOpen(false);
+    window.addEventListener('customize:open', onCustomizeOpen);
+    return () => window.removeEventListener('customize:open', onCustomizeOpen);
+  }, []);
+
+  // Broadcast cart open/close events
+  useEffect(() => {
+    if (isOpen) {
+      window.dispatchEvent(new Event('cartSidebar:open'));
+    } else {
+      window.dispatchEvent(new Event('cartSidebar:close'));
+    }
+  }, [isOpen]);
+
   const updateQuantity = async (itemId, newQuantity) => {
     if (newQuantity < 1) return;
     
