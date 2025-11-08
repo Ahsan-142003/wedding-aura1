@@ -8,7 +8,8 @@ import gigStyle from '../home/Gigs.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 const Appointment = () => {
   const { id } = useParams();
@@ -37,7 +38,7 @@ const Appointment = () => {
 
   const [formData, setFormData] = useState(getInitialFormData());
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [phoneError, setPhoneError] = useState('');
+  // removed unused phoneError state
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -247,7 +248,6 @@ const Appointment = () => {
 
     if (name === 'phone') {
       const error = validatePhone(value);
-      setPhoneError(error);
       setFormErrors(prev => ({ ...prev, phone: error }));
     }
 
@@ -546,9 +546,10 @@ const handleSubmit = async (e) => {
         </section>
       )}
 
-    <AppointmentsSidebar />
-    <CartSidebar />
-    <RentalSidebar />
+  <AppointmentsSidebar />
+  <CartSidebar />
+  <RentalSidebar />
+  <CustomizeSidebar />
     </>
   );
 };

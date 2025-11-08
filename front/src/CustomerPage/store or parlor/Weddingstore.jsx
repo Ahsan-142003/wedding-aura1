@@ -6,7 +6,8 @@ import { AppNavbar as Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
-import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
@@ -616,9 +617,10 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
       />
 
       {/* Global sidebars */}
-      <AppointmentsSidebar />
-      <CartSidebar />
+    <AppointmentsSidebar />
+    <CartSidebar />
   <RentalSidebar />
+  <CustomizeSidebar />
 
       <Footer />
     </div>

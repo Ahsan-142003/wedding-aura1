@@ -25,10 +25,10 @@
 
 .customizeTrigger {
   position: fixed;
-  top: 40%;
+  top: 63%;
   left: 0;
   transform: translateY(-50%);
-  background-color: #007bff;
+  background-color: #d51c5c;
   color: #ffffff;
   padding: 1rem 0.65rem;
   border-radius: 0 8px 8px 0;
@@ -49,7 +49,7 @@
 }
 
 .customizeTrigger:hover {
-  background-color: #0056b3;
+  background-color: #ee2b4c;
   padding-left: 0.85rem;
 }
 
@@ -208,7 +208,7 @@
   border-radius: 10px;
   padding: 1.25rem;
   margin-bottom: 1.15rem;
-  border-left: 4px solid #007bff;
+  border-left: 4px solid #d51c5c;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
@@ -291,22 +291,22 @@
   width: 100%;
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  border: 1px solid #007bff;
+  border: 1px solid #d51c5c;
   background: #ffffff;
-  color: #007bff;
+  color: #d51c5c;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .customizeViewBtn:hover {
-  background: #007bff;
+  background: #d51c5c;
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(0, 123, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(213, 28, 92, 0.25);
 }
 
-:global(.darkMode) .customizeViewBtn { background: transparent; border-color: #5aa0ff; color: #5aa0ff; }
-:global(.darkMode) .customizeViewBtn:hover { background: #5aa0ff; color: #0c1219; }
+:global(.darkMode) .customizeViewBtn { background: transparent; border-color: #ff5f84; color: #ff5f84; }
+:global(.darkMode) .customizeViewBtn:hover { background: #ff5f84; color: #0c1219; }
 
 @media (max-width: 480px) {
   .customizePanelLeft {
@@ -319,44 +319,3 @@
     font-size: 0.85rem;
   }
 }
-
-/* Local dark theme support, consistent with ViewProductDetails */
-.darkTheme .customizePanelLeft {
-  background: #2d2d2d;
-  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.65);
-}
-
-.darkTheme .customizeTrigger {
-  box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.6);
-}
-
-.darkTheme .customizeCloseBtn {
-  color: #b0b8c2;
-}
-.darkTheme .customizeCloseBtn:hover {
-  background: #2b3542;
-  color: #ffffff;
-}
-
-.darkTheme .customizeHeader {
-  border-color: #31404f;
-}
-.darkTheme .customizeTitle { color: #f4f7fa; }
-.darkTheme .customizeSubtitle { color: #adb6c2; }
-
-.darkTheme .customizeList::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
-
-.darkTheme .customizeCard {
-  background: #26313f;
-  border-left-color: #5aa0ff;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
-}
-
-.darkTheme .customizeName { color: #f4f7fa; }
-.darkTheme .customizeDetailLabel { color: #8f9bb0; }
-.darkTheme .customizeDetailValue { color: #f4f7fa; }
-
-.darkTheme .customizePrimaryBtn { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
-
-.darkTheme .customizeViewBtn { background: transparent; border-color: #5aa0ff; color: #5aa0ff; }
-.darkTheme .customizeViewBtn:hover { background: #5aa0ff; color: #0c1219; }

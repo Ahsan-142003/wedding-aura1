@@ -66,6 +66,15 @@ const RentalSidebar = () => {
     setIsOpen((prev) => !prev);
   };
 
+  // Broadcast open/close so other floating tags (e.g., Customize) can hide while rental is open
+  useEffect(() => {
+    if (isOpen) {
+      window.dispatchEvent(new Event('rentalSidebar:open'));
+    } else {
+      window.dispatchEvent(new Event('rentalSidebar:close'));
+    }
+  }, [isOpen]);
+
   const formatDate = (dateString) => {
     if (!dateString) return '—';
     try {

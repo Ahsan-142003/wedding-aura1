@@ -1,11 +1,12 @@
 // Home.jsx
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Button, Carousel } from 'react-bootstrap';
+import { Container, Button, Carousel } from 'react-bootstrap';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 import axios from 'axios';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
 import { useNavigate } from 'react-router-dom';
@@ -154,10 +155,7 @@ const Home = () => {
       });
   }, []);
 
-  const toggleWishlist = (id) => {
-    // default local fallback for non-logged-in users or non-service items
-    return; // replaced by new implementation below via toggleWithType when needed
-  };
+  // removed unused toggleWishlist (logic handled by toggleWithType)
 
   // Load wishlist from server and keep in sync; used for parlor/service cards
   useEffect(() => {
@@ -639,6 +637,7 @@ const Home = () => {
   <AppointmentsSidebar />
   <CartSidebar />
   <RentalSidebar />
+  <CustomizeSidebar />
 
       {/* Footer */}
       <Footer />

@@ -9,9 +9,9 @@ const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 // Props: openDefault (bool) to start open when routed directly.
 const CustomizeSidebar = ({ openDefault = false }) => {
   const [isOpen, setIsOpen] = useState(openDefault);
+  const [isRentalOpen, setIsRentalOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [isDarkTheme, setIsDarkTheme] = useState(false);
   const navigate = useNavigate();
 
   const fetchItems = useCallback(async () => {
@@ -35,24 +35,23 @@ const CustomizeSidebar = ({ openDefault = false }) => {
     if (isOpen) fetchItems();
   }, [isOpen, fetchItems]);
 
-  // Sync with system dark mode (same behavior as ViewProductDetails/ViewCustomizeDetails)
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    setIsDarkTheme(media.matches);
-    const handler = (e) => setIsDarkTheme(e.matches);
-    if (media.addEventListener) media.addEventListener('change', handler);
-    else if (media.addListener) media.addListener(handler); // Safari fallback
-    return () => {
-      if (media.removeEventListener) media.removeEventListener('change', handler);
-      else if (media.removeListener) media.removeListener(handler);
-    };
-  }, []);
-
   // Allow external triggers: window.dispatchEvent(new Event('customizeSidebar:open'));
   useEffect(() => {
     const openHandler = () => setIsOpen(true);
     window.addEventListener('customizeSidebar:open', openHandler);
     return () => window.removeEventListener('customizeSidebar:open', openHandler);
+  }, []);
+
+  // Respond to rental sidebar open/close: close this panel and hide trigger when rental is open
+  useEffect(() => {
+    const onRentalOpen = () => { setIsOpen(false); setIsRentalOpen(true); };
+    const onRentalClose = () => { setIsRentalOpen(false); };
+    window.addEventListener('rentalSidebar:open', onRentalOpen);
+    window.addEventListener('rentalSidebar:close', onRentalClose);
+    return () => {
+      window.removeEventListener('rentalSidebar:open', onRentalOpen);
+      window.removeEventListener('rentalSidebar:close', onRentalClose);
+    };
   }, []);
 
   // Refresh signal
@@ -73,8 +72,8 @@ const CustomizeSidebar = ({ openDefault = false }) => {
   const count = items.length;
 
   return (
-    <div className={isDarkTheme ? styles.darkTheme : undefined}>
-      {!isOpen && (
+    <>
+      {!isOpen && !isRentalOpen && (
         <button
           type="button"
           className={styles.customizeTrigger}
@@ -164,7 +163,7 @@ const CustomizeSidebar = ({ openDefault = false }) => {
             )}
         </div>
       )}
-    </div>
+    </>
   );
 };
 

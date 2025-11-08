@@ -12,7 +12,8 @@ import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
 import gigStyle from '../../ParlorSide/home/Gigs.module.css';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 const ViewRentalProduct = () => {
   const { id } = useParams();
@@ -492,6 +493,7 @@ const ViewRentalProduct = () => {
           <AppointmentsSidebar />
           <CartSidebar />
           <RentalSidebar />
+          <CustomizeSidebar />
           <Footer />
         </>
       );

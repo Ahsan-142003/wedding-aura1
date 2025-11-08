@@ -6,7 +6,9 @@ import Gigs from './Gigs';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+// Correct RentalSidebar import path (previously pointed to customization sidebar)
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 export const ParlorHome = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -49,6 +51,7 @@ export const ParlorHome = () => {
   <AppointmentsSidebar />
   <CartSidebar />
   <RentalSidebar />
+  <CustomizeSidebar />
     </>
   );
 };

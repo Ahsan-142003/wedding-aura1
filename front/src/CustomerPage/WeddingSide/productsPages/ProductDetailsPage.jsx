@@ -12,7 +12,8 @@ import styles from './ProductDetailsPage.module.css';
 import CartSidebar from '../cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 const renderSimpleStars = (rating) => {
   const stars = [];
@@ -284,7 +285,8 @@ const ProductDetailsPage = () => {
       <Footer />
   <AppointmentsSidebar />
   <CartSidebar />
-      <RentalSidebar />
+    <RentalSidebar />
+    <CustomizeSidebar />
       <PopUpAddToCart
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}

@@ -6,7 +6,8 @@ import { AppNavbar as Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
+import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
+// RentalSidebar removed on Parlor store (not relevant here)
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faCalendarAlt } from '@fortawesome/free-solid-svg-icons';
@@ -57,7 +58,6 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
       if (res.data && res.data.action) {
         followingInitialized.current = true;
         setIsFollowing(res.data.action === 'followed');
-        <RentalSidebar />
         if (fetchedVendor) {
           setFetchedVendor(prev => prev ? { ...prev, followersCount: res.data.followersCount } : prev);
         }
@@ -545,8 +545,9 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
       </main>
 
       
-      <AppointmentsSidebar />
-      <CartSidebar />
+  <AppointmentsSidebar />
+  <CartSidebar />
+  <CustomizeSidebar />
 
       <Footer />
     </div>

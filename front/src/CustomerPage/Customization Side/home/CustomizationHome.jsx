@@ -9,6 +9,8 @@ import parlorStyles from '../../ParlorSide/home/ParlorHome.module.css';
 import CustomizeGigs from './CustomizeGigs';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../customize sidebar/CustomizeSidebar';
 
 const CustomizationHome = () => {
   const scrollRef = useRef(null);
@@ -151,9 +153,11 @@ const CustomizationHome = () => {
 
       <br />
       <br />
-      <Footer />
-      <AppointmentsSidebar />
-      <CartSidebar />
+  <Footer />
+  <AppointmentsSidebar />
+  <CartSidebar />
+  <RentalSidebar />
+  <CustomizeSidebar />
     </div>
   );
 };

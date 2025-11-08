@@ -9,7 +9,8 @@ import parlorStyles from '../../ParlorSide/home/ParlorHome.module.css';
 import Gigs from './Gigs';
 import CartSidebar from '../cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 
 export const WeddingHome = () => {
@@ -181,6 +182,7 @@ export const WeddingHome = () => {
   <AppointmentsSidebar />
   <CartSidebar />
   <RentalSidebar />
+  <CustomizeSidebar />
     </div>
   );
 };

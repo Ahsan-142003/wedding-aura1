@@ -11,8 +11,6 @@ import {
   faRuler, 
   faPalette,
   faCheck,
-  faMapMarkerAlt,
-  faBox,
   faStar,
   faShieldAlt,
   faUndo
@@ -25,6 +23,7 @@ import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../customize sidebar/CustomizeSidebar';
 
 const ViewCustomizeDetails = () => {
   const { id } = useParams();
@@ -555,9 +554,10 @@ const ViewCustomizeDetails = () => {
       />
 
       {/* Sidebars */}
-      <CartSidebar />
-      <AppointmentsSidebar />
-      <RentalSidebar />
+  <CartSidebar />
+  <AppointmentsSidebar />
+  <RentalSidebar />
+  <CustomizeSidebar />
 
       <Footer />
     </>

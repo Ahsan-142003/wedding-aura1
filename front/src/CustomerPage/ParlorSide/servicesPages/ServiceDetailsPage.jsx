@@ -9,7 +9,9 @@ import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './ServiceDetailsPage.module.css';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+// Added RentalSidebar per request
 // default image removed — leave banner empty when no image available
 
 const renderSimpleStars = (rating) => {
@@ -222,6 +224,7 @@ const ServiceDetailsPage = () => {
   <AppointmentsSidebar />
   <CartSidebar />
   <RentalSidebar />
+  <CustomizeSidebar />
     </div>
   );
 };

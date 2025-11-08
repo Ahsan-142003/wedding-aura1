@@ -12,7 +12,8 @@ import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 const ViewProductDetails = () => {
   const { id } = useParams();
@@ -507,6 +508,7 @@ const ViewProductDetails = () => {
   <AppointmentsSidebar />
   <CartSidebar />
   <RentalSidebar />
+  <CustomizeSidebar />
       <Footer />
     </>
   );
