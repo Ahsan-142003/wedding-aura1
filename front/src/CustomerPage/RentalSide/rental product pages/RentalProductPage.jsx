@@ -163,21 +163,7 @@ const RentalProductPage = () => {
               <div className={styles.productInfo}>
                 <h4 className={styles.productTitle}>{item.name}</h4>
                 <div className={styles.priceWrapper || ''}>
-                  {(() => {
-                    const original = Number(item.price) || 0;
-                    const discounted = Math.round(original * 0.85);
-                    return (
-                      <>
-                        <div className={styles.priceRow || ''}>
-                          <span className={`${styles.currentPrice || ''} ${String(discounted).length > 7 ? styles.longPrice || '' : ''}`}>Rs.{discounted}</span>
-                          {original > 0 && (
-                            <span className={`${styles.originalPrice || ''} ${String(original).length > 7 ? styles.longPrice || '' : ''}`}>Rs.{original}</span>
-                          )}
-                        </div>
-                        <span className={styles.discountBadge || ''}>15% OFF</span>
-                      </>
-                    );
-                  })()}
+                  <span className={styles.currentPrice || ''}>Rs.{Number(item.price) || 0}</span>
                 </div>
 
                 <div className={styles.ratingWrapper || ''}>
