@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { FiRefreshCw, FiSearch, FiAlertCircle, FiCalendar, FiClock } from 'react-icons/fi';
-import Sidebar from '../../sidebar/Sidebar';
+import Sidebar from '../../../sidebar/Sidebar';
 import styles from './RentalOrders.module.css';
 
 // Helper for status badge class
