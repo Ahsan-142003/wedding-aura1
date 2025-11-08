@@ -87,4 +87,49 @@ router.get('/mine', verifyToken, async (req, res) => {
   }
 });
 
+// ADMIN/VENDOR: list all rental bookings (optional vendor filter via rental vendorId)
+router.get('/all', async (req, res) => {
+  try {
+    const { vendorId } = req.query;
+    let query = {};
+    if (vendorId) {
+      // Need rentals by vendor to filter bookingRental by rentalId
+      const rentals = await Rental.find({ vendorId }).select('_id');
+      const rentalIds = rentals.map(r => r._id);
+      query.rentalId = { $in: rentalIds };
+    }
+    const bookings = await BookingRental.find(query).sort({ createdAt: -1 }).lean();
+    res.json(bookings || []);
+  } catch (err) {
+    console.error('BookingRental GET /all error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Update status (Confirm / Cancel) for a rental booking
+router.put('/:id/status', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const allowed = ['Confirmed', 'Cancelled', 'Completed'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ error: 'Invalid status' });
+    }
+    const booking = await BookingRental.findById(id);
+    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+    if (booking.status !== 'Pending' && status !== 'Completed') {
+      // Only allow transitions from Pending to Confirmed/Cancelled, Completed allowed from Confirmed
+      if (!(booking.status === 'Confirmed' && status === 'Completed')) {
+        return res.status(400).json({ error: `Cannot change status from ${booking.status} to ${status}` });
+      }
+    }
+    booking.status = status;
+    await booking.save();
+    res.json({ message: 'Status updated', booking });
+  } catch (err) {
+    console.error('BookingRental PUT /:id/status error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 module.exports = router;

@@ -1,19 +1,259 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import axios from 'axios';
+import { FiRefreshCw, FiSearch, FiAlertCircle, FiCalendar, FiClock } from 'react-icons/fi';
 import Sidebar from '../../sidebar/Sidebar';
 import styles from './Orders.module.css';
 
-const Orders = () => (
-  <div className={styles.containerGrid}>
-    <div className={styles.sidebarWrapper}>
-      <Sidebar />
+// Helper for status badge class
+const statusClass = (status) => {
+  switch (status) {
+    case 'Confirmed': return `${styles.statusBadge} ${styles.statusConfirmed}`;
+    case 'Cancelled': return `${styles.statusBadge} ${styles.statusCancelled}`;
+    case 'Completed': return `${styles.statusBadge} ${styles.statusCompleted}`;
+    default: return `${styles.statusBadge} ${styles.statusPending}`;
+  }
+};
+
+// Date formatter
+const formatDate = (dateStr) => {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+};
+
+const Orders = () => {
+  const [bookings, setBookings] = useState([]); // rental bookings for vendor's rentals
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [confirmDialog, setConfirmDialog] = useState(null); // {id, action}
+  const [actionLoading, setActionLoading] = useState(false);
+
+  // We need vendor rentals first to map vendorId
+  const fetchVendorRentalBookings = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+      if (!vendorInfo?._id) {
+        setError('Vendor not logged in');
+        setLoading(false);
+        return;
+      }
+         // Directly fetch rental bookings for this vendor (backend filters by vendorId)
+         const allRes = await axios.get(`http://localhost:5000/api/bookings/rental/all?vendorId=${vendorInfo._id}`);
+         const rentalBookings = Array.isArray(allRes.data) ? allRes.data : [];
+         setBookings(rentalBookings.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)));
+    } catch (err) {
+      console.error('Failed loading bookings', err);
+      setError('Failed to load bookings');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchVendorRentalBookings();
+  }, [fetchVendorRentalBookings]);
+
+  const filtered = bookings.filter(b => {
+    const matchesSearch = !search || (
+      b.customerName?.toLowerCase().includes(search.toLowerCase()) ||
+      b.customerEmail?.toLowerCase().includes(search.toLowerCase()) ||
+      b.rentalName?.toLowerCase().includes(search.toLowerCase())
+    );
+    const matchesStatus = statusFilter === 'All' || b.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
+  const pageData = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  const openDialog = (id, action) => setConfirmDialog({ id, action });
+  const closeDialog = () => setConfirmDialog(null);
+
+  const performAction = async () => {
+    if (!confirmDialog) return;
+    const { id, action } = confirmDialog;
+    setActionLoading(true);
+    try {
+      // Expect backend endpoint to update status: PUT /api/bookings/rental/:id/status {status}
+      await axios.put(`http://localhost:5000/api/bookings/rental/${id}/status`, { status: action === 'confirm' ? 'Confirmed' : 'Cancelled' });
+      setBookings(prev => prev.map(b => b._id === id ? { ...b, status: action === 'confirm' ? 'Confirmed' : 'Cancelled' } : b));
+      closeDialog();
+    } catch (err) {
+      alert('Action failed. Please ensure status endpoint exists.');
+      console.error('Status update error', err);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  return (
+    <div className={styles.containerGrid}>
+      <div className={styles.sidebarWrapper}><Sidebar /></div>
+      <main className={styles.mainContent}>
+        <div className={styles.header}>
+          <div className={styles.headerLeft}>
+            <h2>Rental Bookings</h2>
+            <div style={{display:'flex', gap:'0.75rem'}}>
+              <button className={styles.refreshButton} onClick={fetchVendorRentalBookings} disabled={loading}>
+                <FiRefreshCw /> {loading ? 'Loading...' : 'Refresh'}
+              </button>
+            </div>
+          </div>
+          <div className={styles.headerRight}>
+            <div className={styles.userInfo}>
+              {(() => {
+                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+                const profileUrl = vendorInfo.profilePicture
+                  ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
+                  : 'https://i.pravatar.cc/40';
+                const name = vendorInfo.firstName || vendorInfo.lastName
+                  ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
+                  : 'Vendor';
+                return (<>
+                  <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
+                  <span className={styles.userName}>{name}</span>
+                </>);
+              })()}
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.filtersContainer}>
+          <div className={styles.searchBox}>
+            <FiSearch className={styles.searchIcon} />
+            <input
+              type="text"
+              placeholder="Search customer, email, rental..."
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            />
+          </div>
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Status</span>
+            <select value={statusFilter} onChange={(e)=>{ setStatusFilter(e.target.value); setPage(1); }}>
+              {['All','Pending','Confirmed','Cancelled','Completed'].map(s => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Rows</span>
+            <select value={rowsPerPage} onChange={(e)=>{ setRowsPerPage(Number(e.target.value)); setPage(1); }}>
+              {[5,10,20,50].map(n => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+        </div>
+
+        {loading && (
+          <div className={styles.loadingContainer}>
+            <div className={styles.spinnerIcon}><FiRefreshCw /></div>
+            <p>Loading bookings...</p>
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className={styles.noBookings}>
+            <FiAlertCircle style={{fontSize:'2rem', marginBottom:'0.5rem', color:'#dc3545'}} />
+            <p>{error}</p>
+          </div>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
+          <div className={styles.noBookings}>
+            <p>No bookings found.</p>
+          </div>
+        )}
+
+        {!loading && !error && filtered.length > 0 && (
+          <div className={styles.tableContainer}>
+            <table className={styles.bookingTable}>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Rental</th>
+                  <th>Dates</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageData.map(b => (
+                  <tr key={b._id}>
+                    <td className={styles.customerCell}>
+                      <span className={styles.customerName}>{b.customerName || '—'}</span>
+                      <span className={styles.customerContact}>{b.customerEmail || '—'} • {b.customerPhone || '—'}</span>
+                    </td>
+                    <td>
+                      <button className={styles.serviceLink} title={b.rentalCategory}>{b.rentalName || '—'}</button>
+                      <div style={{fontSize:'0.75rem', color:'#6c757d'}}>{b.rentalCategory}</div>
+                    </td>
+                    <td className={styles.datetimeCell}>
+                      <FiCalendar className={styles.calendarIcon} />
+                      <div style={{display:'flex', flexDirection:'column'}}>
+                        <span>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
+                        <span style={{fontSize:'0.75rem', color:'#6c757d'}}>Created {formatDate(b.createdAt)}</span>
+                      </div>
+                    </td>
+                    <td>{b.quantity || 1}</td>
+                    <td>Rs {b.price || 0}</td>
+                    <td><span className={statusClass(b.status)}>{b.status}</span></td>
+                    <td>
+                      <div className={styles.actionButtons}>
+                        {b.status === 'Pending' && (
+                          <>
+                            <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Confirm</button>
+                            <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')}>Cancel</button>
+                          </>
+                        )}
+                        {b.status === 'Confirmed' && (
+                          <button className={styles.pendingBtn} disabled>Confirmed</button>
+                        )}
+                        {b.status === 'Cancelled' && (
+                          <button className={styles.pendingBtn} disabled>Cancelled</button>
+                        )}
+                        {b.status === 'Completed' && (
+                          <button className={styles.pendingBtn} disabled>Completed</button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className={styles.pagination}>
+              <div className={styles.pageInfo}>Page {page} of {totalPages}</div>
+              <div className={styles.pageControls}>
+                <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}>Prev</button>
+                <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages}>Next</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {confirmDialog && (
+          <div className={styles.confirmationDialog}>
+            <div className={styles.dialogContent}>
+              <h3>{confirmDialog.action === 'confirm' ? 'Confirm Booking' : 'Cancel Booking'}</h3>
+              <p>Are you sure you want to {confirmDialog.action === 'confirm' ? 'confirm' : 'cancel'} this booking?</p>
+              <div className={styles.dialogButtons}>
+                <button className={styles.dialogCancel} onClick={closeDialog} disabled={actionLoading}>Close</button>
+                <button className={styles.dialogConfirm} onClick={performAction} disabled={actionLoading}>
+                  {actionLoading ? 'Processing...' : 'Yes'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
     </div>
-    <main className={styles.mainContent}>
-      <div style={{padding:'40px 20px'}}>
-        <h2 style={{marginBottom:'12px'}}>Orders (Coming Soon)</h2>
-        <p style={{color:'#666'}}>Currently empty. Design placeholder only.</p>
-      </div>
-    </main>
-  </div>
-);
+  );
+};
 
 export default Orders;
