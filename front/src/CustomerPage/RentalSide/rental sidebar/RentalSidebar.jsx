@@ -102,11 +102,22 @@ const RentalSidebar = () => {
   };
 
   const handleViewRental = (booking) => {
-    const rawId = booking?.rentalId;
-    if (!rawId) return;
-    const targetId = typeof rawId === 'object' ? (rawId._id || rawId.$oid || rawId) : rawId;
-    if (!targetId) return;
-    navigate(`/rental/view-product/${targetId}`);
+    const bookingId = booking?._id;
+    if (!bookingId) return;
+    navigate(`/rental/booking/${bookingId}`);
+  };
+
+  // Map backend status to display label and css modifier (backend now stores friendly labels)
+  const displayStatus = (status) => {
+    return status || 'Pending';
+  };
+
+  const badgeClass = (status) => {
+    // Backend stores friendly labels; map to CSS classes
+    if (status === 'Confirmed') return `${styles.statusBadge} ${styles.confirmed}`; // final confirmed (green)
+    if (status === 'Cancelled') return `${styles.statusBadge} ${styles.cancelled}`;
+    if (status === 'Advance Requested') return `${styles.statusBadge} ${styles.pending}`; // advance requested -> pending style
+    return `${styles.statusBadge} ${styles.pending}`;
   };
 
   const activeCount = bookings.length || 0;
@@ -183,8 +194,8 @@ const RentalSidebar = () => {
                   <div key={booking._id || `${booking.rentalId}-${booking.startDate}`} className={styles.bookingCard}>
                     <div className={styles.bookingHeader}>
                       <h4 className={styles.rentalName}>{booking.rentalName || 'Rental Item'}</h4>
-                      <span className={`${styles.statusBadge} ${styles[(booking.status || 'pending').toLowerCase()] || ''}`}>
-                        {booking.status || 'Pending'}
+                      <span className={badgeClass(booking.status)}>
+                        {displayStatus(booking.status)}
                       </span>
                     </div>
                     <div className={styles.bookingDetails}>
@@ -205,13 +216,15 @@ const RentalSidebar = () => {
                         <span className={styles.detailValue}>{formatDate(booking.createdAt)}</span>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className={styles.viewBookingBtn}
-                      onClick={() => handleViewRental(booking)}
-                    >
-                      View Rental Details
-                    </button>
+                    {booking.status !== 'Cancelled' && (
+                      <button
+                        type="button"
+                        className={styles.viewBookingBtn}
+                        onClick={() => handleViewRental(booking)}
+                      >
+                        Proceed to Payment
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

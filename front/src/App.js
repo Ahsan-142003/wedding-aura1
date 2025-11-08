@@ -30,6 +30,7 @@ import ViewCustomizeDetails from './CustomerPage/Customization Side/view customi
 import CustomizeSidebar from './CustomerPage/Customization Side/customize sidebar/CustomizeSidebar';
 import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
 import Parlorstore from './CustomerPage/store or parlor/Parlorstore';
+import RentalBookingDetails from './CustomerPage/RentalSide/Confirmation/RentalBookingDetails';
 
 
 
@@ -153,6 +154,7 @@ const AppContent = () => {
           <Route path="/rental/home" element={<RentalHome />} />
           <Route path="/rental/products/:category" element={<RentalProductPage />} /> 
           <Route path='/rental/view-product/:id' element={<ViewRentalProduct />} />
+          <Route path='/rental/booking/:bookingId' element={<RentalBookingDetails />} />
 
           
           

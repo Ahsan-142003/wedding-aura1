@@ -4,14 +4,19 @@ import { FiRefreshCw, FiSearch, FiAlertCircle, FiCalendar, FiClock } from 'react
 import Sidebar from '../../../sidebar/Sidebar';
 import styles from './RentalOrders.module.css';
 
-// Helper for status badge class
+// Map status semantics: backend now stores friendly labels directly
 const statusClass = (status) => {
   switch (status) {
-    case 'Confirmed': return `${styles.statusBadge} ${styles.statusConfirmed}`;
+    case 'Confirmed': return `${styles.statusBadge} ${styles.statusConfirmed}`; // final confirmed
     case 'Cancelled': return `${styles.statusBadge} ${styles.statusCancelled}`;
-    case 'Completed': return `${styles.statusBadge} ${styles.statusCompleted}`;
-    default: return `${styles.statusBadge} ${styles.statusPending}`;
+    case 'Advance Requested': return `${styles.statusBadge} ${styles.statusPending}`; // advance requested
+    default: return `${styles.statusBadge} ${styles.statusPending}`; // initial pending
   }
+};
+
+const statusLabel = (status) => {
+  // Backend now stores friendly labels, return as-is
+  return status || 'Pending';
 };
 
 // Date formatter
@@ -81,9 +86,15 @@ const RentalOrders = () => {
     const { id, action } = confirmDialog;
     setActionLoading(true);
     try {
-      // Expect backend endpoint to update status: PUT /api/bookings/rental/:id/status {status}
-      await axios.put(`http://localhost:5000/api/bookings/rental/${id}/status`, { status: action === 'confirm' ? 'Confirmed' : 'Cancelled' });
-      setBookings(prev => prev.map(b => b._id === id ? { ...b, status: action === 'confirm' ? 'Confirmed' : 'Cancelled' } : b));
+      // Map actions to friendly status labels stored in DB
+      let newStatus;
+      if (action === 'confirm') newStatus = 'Advance Requested';
+      else if (action === 'complete') newStatus = 'Confirmed';
+      else if (action === 'cancel') newStatus = 'Cancelled';
+      else newStatus = 'Pending';
+
+      await axios.put(`http://localhost:5000/api/bookings/rental/${id}/status`, { status: newStatus });
+      setBookings(prev => prev.map(b => b._id === id ? { ...b, status: newStatus } : b));
       closeDialog();
     } catch (err) {
       alert('Action failed. Please ensure status endpoint exists.');
@@ -138,7 +149,7 @@ const RentalOrders = () => {
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Status</span>
             <select value={statusFilter} onChange={(e)=>{ setStatusFilter(e.target.value); setPage(1); }}>
-              {['All','Pending','Confirmed','Cancelled','Completed'].map(s => <option key={s} value={s}>{s}</option>)}
+              {['All','Pending','Advance Requested','Cancelled','Confirmed'].map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
           <div className={styles.filterGroup}>
@@ -210,23 +221,29 @@ const RentalOrders = () => {
                     </td>
                     <td>{b.quantity || 1}</td>
                     <td>Rs {b.price || 0}</td>
-                    <td><span className={statusClass(b.status)}>{b.status}</span></td>
+                    <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                     <td>
                       <div className={styles.actionButtons}>
                         {b.status === 'Pending' && (
                           <>
-                            <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Confirm</button>
+                            <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Request Advance</button>
                             <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')}>Cancel</button>
                           </>
                         )}
-                        {b.status === 'Confirmed' && (
-                          <button className={styles.pendingBtn} disabled>Confirmed</button>
+                        {b.status === 'Advance Requested' && (
+                          <>
+                            {b.paymentProofImage ? (
+                              <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')}>Mark Confirmed</button>
+                            ) : (
+                              <button className={styles.pendingBtn} disabled>Waiting Proof</button>
+                            )}
+                          </>
                         )}
                         {b.status === 'Cancelled' && (
                           <button className={styles.pendingBtn} disabled>Cancelled</button>
                         )}
-                        {b.status === 'Completed' && (
-                          <button className={styles.pendingBtn} disabled>Completed</button>
+                        {b.status === 'Confirmed' && (
+                          <button className={styles.pendingBtn} disabled>Confirmed</button>
                         )}
                       </div>
                     </td>
@@ -247,8 +264,16 @@ const RentalOrders = () => {
         {confirmDialog && (
           <div className={styles.confirmationDialog}>
             <div className={styles.dialogContent}>
-              <h3>{confirmDialog.action === 'confirm' ? 'Confirm Booking' : 'Cancel Booking'}</h3>
-              <p>Are you sure you want to {confirmDialog.action === 'confirm' ? 'confirm' : 'cancel'} this booking?</p>
+              <h3>
+                {confirmDialog.action === 'confirm' && 'Request Advance Payment'}
+                {confirmDialog.action === 'complete' && 'Mark Booking Confirmed'}
+                {confirmDialog.action === 'cancel' && 'Cancel Booking'}
+              </h3>
+              <p>
+                {confirmDialog.action === 'confirm' && 'Request advance payment from this customer?'}
+                {confirmDialog.action === 'complete' && 'Mark booking fully confirmed (advance verified)?'}
+                {confirmDialog.action === 'cancel' && 'Are you sure you want to cancel this booking?'}
+              </p>
               <div className={styles.dialogButtons}>
                 <button className={styles.dialogCancel} onClick={closeDialog} disabled={actionLoading}>Close</button>
                 <button className={styles.dialogConfirm} onClick={performAction} disabled={actionLoading}>
