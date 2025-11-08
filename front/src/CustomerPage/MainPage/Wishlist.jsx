@@ -10,7 +10,7 @@ import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import { AppNavbar as Navbar } from './Navbar';
 import { Footer } from './Footer';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
-import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
+import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);

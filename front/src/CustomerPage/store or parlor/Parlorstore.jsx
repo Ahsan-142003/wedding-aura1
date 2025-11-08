@@ -6,7 +6,7 @@ import { AppNavbar as Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
+import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart, faEye, faCalendarAlt } from '@fortawesome/free-solid-svg-icons';

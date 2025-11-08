@@ -8,7 +8,7 @@ import gigStyle from '../home/Gigs.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 const Appointment = () => {
   const { id } = useParams();

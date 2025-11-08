@@ -14,9 +14,10 @@ import {
   faMapMarkerAlt,
   faBox,
   faStar,
-  faStarHalfAlt
+  faShieldAlt,
+  faUndo
 } from '@fortawesome/free-solid-svg-icons';
-import { Button } from 'react-bootstrap';
+import { Button, Container, Row, Col } from 'react-bootstrap';
 import styles from './ViewCustomizeDetails.module.css';
 import { Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
@@ -38,12 +39,30 @@ const ViewCustomizeDetails = () => {
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [customizationData, setCustomizationData] = useState({});
+  const [activeTab, setActiveTab] = useState('description');
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
 
   const getImageUrl = (path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
     return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
   };
+
+  useEffect(() => {
+    // Check system theme preference
+    const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    setIsDarkTheme(darkModeMediaQuery.matches);
+    
+    const handleThemeChange = (e) => {
+      setIsDarkTheme(e.matches);
+    };
+
+    darkModeMediaQuery.addEventListener('change', handleThemeChange);
+    
+    return () => {
+      darkModeMediaQuery.removeEventListener('change', handleThemeChange);
+    };
+  }, []);
 
   useEffect(() => {
     const fetchItem = async () => {
@@ -145,9 +164,9 @@ const ViewCustomizeDetails = () => {
     return (
       <>
         <Navbar />
-        <div className={styles.professionalLoading}>
+        <div className={`${styles.loadingContainer} ${isDarkTheme ? styles.darkTheme : ''}`}>
           <div className={styles.loadingSpinner}></div>
-          Loading customization details...
+          <p>Loading product details...</p>
         </div>
         <Footer />
       </>
@@ -158,11 +177,12 @@ const ViewCustomizeDetails = () => {
     return (
       <>
         <Navbar />
-        <div className={styles.professionalError}>
+        <div className={`${styles.errorContainer} ${isDarkTheme ? styles.darkTheme : ''}`}>
           <div className={styles.errorIcon}>⚠️</div>
-          {error || 'Item not found'}
+          <h3>{error || 'Product not found'}</h3>
+          <p>We couldn't find the product you're looking for.</p>
           <Button 
-            className={styles.retryButton} 
+            className={styles.retryBtn} 
             onClick={() => window.location.reload()}
           >
             Try Again
@@ -184,263 +204,336 @@ const ViewCustomizeDetails = () => {
   return (
     <>
       <Navbar />
-      <div className={styles.professionalContainer}>
-        <div className={styles.professionalBackWrapper}>
-          <Button variant="light" className={styles.professionalBackBtn} onClick={() => navigate(-1)}>
-            <FontAwesomeIcon icon={faArrowLeft} /> Back to Customizations
-          </Button>
-        </div>
+      <div className={`${styles.pageContainer} ${isDarkTheme ? styles.darkTheme : ''}`}>
+        <Container>
+          {/* Breadcrumb and Back Button */}
+          <div className={styles.navigationSection}>
+            <button className={styles.backBtn} onClick={() => navigate(-1)}>
+              <FontAwesomeIcon icon={faArrowLeft} />
+              Back to Products
+            </button>
+            <div className={styles.breadcrumb}>
+              Home / Customizations / {item.category} / <span>{item.name}</span>
+            </div>
+          </div>
 
-        <div className={styles.professionalDetailGrid}>
-          {/* Left Side - Images */}
-          <div className={styles.professionalImageSection}>
-            <div className={styles.professionalMainImageWrapper}>
-              <img src={selectedImage} alt={item.name} className={styles.professionalMainImage} />
+          {/* Main Product Section */}
+          <div className={styles.productMain}>
+            <Row>
+              {/* Product Images */}
+              <Col lg={6} className={styles.imageColumn}>
+                <div className={styles.imageGallery}>
+                  <div className={styles.mainImageContainer}>
+                    <img 
+                      src={selectedImage} 
+                      alt={item.name} 
+                      className={styles.mainImage}
+                    />
+                    <button 
+                      className={`${styles.wishlistButton} ${isInWishlist ? styles.inWishlist : ''}`}
+                      onClick={toggleWishlist}
+                    >
+                      <FontAwesomeIcon icon={faHeart} />
+                    </button>
+                    {originalPrice > discountedPrice && (
+                      <div className={styles.discountBadge}>
+                        Save {Math.round((1 - discountedPrice/originalPrice) * 100)}%
+                      </div>
+                    )}
+                  </div>
+                  
+                  {allImages.length > 1 && (
+                    <div className={styles.thumbnailStrip}>
+                      {allImages.map((img, index) => (
+                        <div 
+                          key={index}
+                          className={`${styles.thumbnailContainer} ${selectedImage === img ? styles.activeThumbnail : ''}`}
+                          onClick={() => setSelectedImage(img)}
+                        >
+                          <img src={img} alt={`${item.name} view ${index + 1}`} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Col>
+
+              {/* Product Details */}
+              <Col lg={6} className={styles.detailsColumn}>
+                <div className={styles.productDetails}>
+                  {/* Category and Title */}
+                  <div className={styles.categoryTag}>{item.category}</div>
+                  <h1 className={styles.productTitle}>{item.name}</h1>
+                  
+                  {/* Rating */}
+                  <div className={styles.ratingSection}>
+                    <div className={styles.stars}>
+                      {[1,2,3,4,5].map((star) => (
+                        <FontAwesomeIcon 
+                          key={star}
+                          icon={faStar} 
+                          className={star <= 4 ? styles.filledStar : styles.emptyStar}
+                        />
+                      ))}
+                    </div>
+                    <span className={styles.ratingText}>4.2/5 (128 reviews)</span>
+                  </div>
+
+                  {/* Price */}
+                  <div className={styles.priceSection}>
+                    <div className={styles.currentPrice}>Rs. {discountedPrice.toLocaleString()}</div>
+                    {originalPrice > discountedPrice && (
+                      <div className={styles.originalPrice}>Rs. {originalPrice.toLocaleString()}</div>
+                    )}
+                  </div>
+
+                  {/* Product Features */}
+                  <div className={styles.featuresGrid}>
+                    <div className={styles.featureItem}>
+                      <FontAwesomeIcon icon={faTruck} />
+                      <span>{item.deliveryFee ? `Rs. ${item.deliveryFee} Delivery` : 'Free Delivery'}</span>
+                    </div>
+                    <div className={styles.featureItem}>
+                      <FontAwesomeIcon icon={faClock} />
+                      <span>{item.productionTime || 7} Days Production</span>
+                    </div>
+                    <div className={styles.featureItem}>
+                      <FontAwesomeIcon icon={faShieldAlt} />
+                      <span>Quality Guarantee</span>
+                    </div>
+                    <div className={styles.featureItem}>
+                      <FontAwesomeIcon icon={faUndo} />
+                      <span>Easy Returns</span>
+                    </div>
+                  </div>
+
+                  {/* Customization Options */}
+                  <div className={styles.customizationSection}>
+                    <h3 className={styles.sectionTitle}>Customize Your Product</h3>
+                    
+                    {/* Colors */}
+                    {item.availableColors && item.availableColors.length > 0 && (
+                      <div className={styles.optionGroup}>
+                        <label className={styles.optionLabel}>
+                          <FontAwesomeIcon icon={faPalette} />
+                          Color Selection
+                        </label>
+                        <div className={styles.colorOptions}>
+                          {item.availableColors.map((color, index) => (
+                            <div
+                              key={index}
+                              className={`${styles.colorOption} ${selectedColor === color ? styles.selectedColor : ''}`}
+                              onClick={() => setSelectedColor(color)}
+                            >
+                              <div 
+                                className={styles.colorSwatch}
+                                style={{ backgroundColor: color }}
+                              >
+                                {selectedColor === color && <FontAwesomeIcon icon={faCheck} />}
+                              </div>
+                              <span className={styles.colorName}>{color}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Sizes */}
+                    {item.availableSizes && item.availableSizes.length > 0 && (
+                      <div className={styles.optionGroup}>
+                        <label className={styles.optionLabel}>
+                          <FontAwesomeIcon icon={faRuler} />
+                          Size Selection
+                        </label>
+                        <div className={styles.sizeOptions}>
+                          {item.availableSizes.map((size, index) => (
+                            <button
+                              key={index}
+                              className={`${styles.sizeOption} ${selectedSize === size ? styles.selectedSize : ''}`}
+                              onClick={() => setSelectedSize(size)}
+                            >
+                              {size}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Additional Customizations */}
+                    {item.customizationOptions && item.customizationOptions.length > 0 && (
+                      <div className={styles.additionalCustomizations}>
+                        {item.customizationOptions.map((option, index) => (
+                          <div key={index} className={styles.customField}>
+                            <label className={styles.fieldLabel}>
+                              {option.label}
+                              {option.required && <span className={styles.required}>*</span>}
+                            </label>
+                            {option.type === 'text' && (
+                              <input
+                                type="text"
+                                className={styles.customInput}
+                                placeholder={option.placeholder}
+                                onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
+                              />
+                            )}
+                            {option.type === 'number' && (
+                              <input
+                                type="number"
+                                className={styles.customInput}
+                                placeholder={option.placeholder}
+                                onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
+                              />
+                            )}
+                            {option.type === 'date' && (
+                              <input
+                                type="date"
+                                className={styles.customInput}
+                                onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Quantity and Actions */}
+                  <div className={styles.actionSection}>
+                    <div className={styles.quantitySelector}>
+                      <label>Quantity:</label>
+                      <div className={styles.quantityControls}>
+                        <button
+                          onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                          disabled={quantity <= 1}
+                        >
+                          -
+                        </button>
+                        <span>{quantity}</span>
+                        <button
+                          onClick={() => setQuantity(Math.min(item.stock || 999, quantity + 1))}
+                          disabled={quantity >= (item.stock || 999)}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <div className={styles.stockStatus}>
+                        {item.stock > 10 ? 'In Stock' : item.stock > 0 ? `Only ${item.stock} left` : 'Out of Stock'}
+                      </div>
+                    </div>
+
+                    <div className={styles.actionButtons}>
+                      <button 
+                        className={styles.addToCartBtn}
+                        onClick={handleAddToCart}
+                        disabled={!item.stock || item.stock <= 0}
+                      >
+                        <FontAwesomeIcon icon={faShoppingCart} />
+                        Add to Cart
+                      </button>
+                      <button 
+                        className={styles.wishlistBtn}
+                        onClick={toggleWishlist}
+                      >
+                        <FontAwesomeIcon icon={faHeart} />
+                        {isInWishlist ? 'In Wishlist' : 'Add to Wishlist'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Trust Badges */}
+                  <div className={styles.trustSection}>
+                    <div className={styles.trustItem}>
+                      <FontAwesomeIcon icon={faShieldAlt} />
+                      <span>Secure Payment</span>
+                    </div>
+                    <div className={styles.trustItem}>
+                      <FontAwesomeIcon icon={faTruck} />
+                      <span>Free Shipping</span>
+                    </div>
+                    <div className={styles.trustItem}>
+                      <FontAwesomeIcon icon={faUndo} />
+                      <span>30-Day Returns</span>
+                    </div>
+                  </div>
+                </div>
+              </Col>
+            </Row>
+          </div>
+
+          {/* Product Description and Details Tabs */}
+          <div className={styles.detailsTabs}>
+            <div className={styles.tabHeaders}>
               <button 
-                className={`${styles.professionalWishlistBtn} ${isInWishlist ? styles.professionalActiveWishlist : ''}`}
-                onClick={toggleWishlist}
+                className={`${styles.tabHeader} ${activeTab === 'description' ? styles.activeTab : ''}`}
+                onClick={() => setActiveTab('description')}
               >
-                <FontAwesomeIcon icon={faHeart} />
+                Description
+              </button>
+              <button 
+                className={`${styles.tabHeader} ${activeTab === 'specifications' ? styles.activeTab : ''}`}
+                onClick={() => setActiveTab('specifications')}
+              >
+                Specifications
               </button>
             </div>
-            {allImages.length > 1 && (
-              <div className={styles.professionalThumbnailWrapper}>
-                {allImages.map((img, index) => (
-                  <img
-                    key={index}
-                    src={img}
-                    alt={`${item.name} ${index + 1}`}
-                    className={`${styles.professionalThumbnail} ${selectedImage === img ? styles.professionalActiveThumbnail : ''}`}
-                    onClick={() => setSelectedImage(img)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
 
-          {/* Right Side - Details */}
-          <div className={styles.professionalDetailsSection}>
-            <div className={styles.professionalProductHeader}>
-              <h1 className={styles.professionalProductTitle}>{item.name}</h1>
-              <div className={styles.professionalCategoryBadge}>{item.category}</div>
-            </div>
-
-            <div className={styles.professionalRatingRow}>
-              <div className={styles.professionalStars}>
-                <FontAwesomeIcon icon={faStar} className={styles.professionalFilledStar} />
-                <FontAwesomeIcon icon={faStar} className={styles.professionalFilledStar} />
-                <FontAwesomeIcon icon={faStar} className={styles.professionalFilledStar} />
-                <FontAwesomeIcon icon={faStar} className={styles.professionalFilledStar} />
-                <FontAwesomeIcon icon={faStarHalfAlt} className={styles.professionalHalfStar} />
-              </div>
-              <span className={styles.professionalReviewCount}>(120 reviews)</span>
-            </div>
-
-            <div className={styles.professionalPriceSection}>
-              <span className={styles.professionalCurrentPrice}>Rs. {discountedPrice}</span>
-              {originalPrice > discountedPrice && (
-                <span className={styles.professionalOriginalPrice}>Rs. {originalPrice}</span>
-              )}
-              <span className={styles.professionalDiscount}>5% OFF</span>
-            </div>
-
-            <div className={styles.professionalInfoGrid}>
-              <div className={styles.professionalInfoItem}>
-                <FontAwesomeIcon icon={faMapMarkerAlt} className={styles.professionalInfoIcon} />
-                <div>
-                  <span className={styles.professionalInfoLabel}>Location</span>
-                  <span className={styles.professionalInfoValue}>{item.location || 'Not specified'}</span>
-                </div>
-              </div>
-              <div className={styles.professionalInfoItem}>
-                <FontAwesomeIcon icon={faClock} className={styles.professionalInfoIcon} />
-                <div>
-                  <span className={styles.professionalInfoLabel}>Production Time</span>
-                  <span className={styles.professionalInfoValue}>{item.productionTime || 7} days</span>
-                </div>
-              </div>
-              <div className={styles.professionalInfoItem}>
-                <FontAwesomeIcon icon={faBox} className={styles.professionalInfoIcon} />
-                <div>
-                  <span className={styles.professionalInfoLabel}>Min Order</span>
-                  <span className={styles.professionalInfoValue}>{item.minOrderQuantity || 1} piece(s)</span>
-                </div>
-              </div>
-              <div className={styles.professionalInfoItem}>
-                <FontAwesomeIcon icon={faTruck} className={styles.professionalInfoIcon} />
-                <div>
-                  <span className={styles.professionalInfoLabel}>Delivery Fee</span>
-                  <span className={styles.professionalInfoValue}>
-                    {item.deliveryFee ? `Rs. ${item.deliveryFee}` : 'Free'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {item.gender && (
-              <div className={styles.professionalGenderBadge}>
-                <span>For: {item.gender}</span>
-              </div>
-            )}
-
-            {/* Available Colors */}
-            {item.availableColors && item.availableColors.length > 0 && (
-              <div className={styles.professionalOptionGroup}>
-                <label className={styles.professionalOptionLabel}>
-                  <FontAwesomeIcon icon={faPalette} /> Available Colors
-                </label>
-                <div className={styles.professionalColorOptions}>
-                  {item.availableColors.map((color, index) => (
-                    <button
-                      key={index}
-                      className={`${styles.professionalColorSwatch} ${selectedColor === color ? styles.professionalSelectedColor : ''}`}
-                      style={{ backgroundColor: color }}
-                      onClick={() => setSelectedColor(color)}
-                      title={color}
-                    >
-                      {selectedColor === color && <FontAwesomeIcon icon={faCheck} className={styles.professionalCheckIcon} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Available Sizes */}
-            {item.availableSizes && item.availableSizes.length > 0 && (
-              <div className={styles.professionalOptionGroup}>
-                <label className={styles.professionalOptionLabel}>
-                  <FontAwesomeIcon icon={faRuler} /> Available Sizes
-                </label>
-                <div className={styles.professionalSizeOptions}>
-                  {item.availableSizes.map((size, index) => (
-                    <button
-                      key={index}
-                      className={`${styles.professionalSizeButton} ${selectedSize === size ? styles.professionalSelectedSize : ''}`}
-                      onClick={() => setSelectedSize(size)}
-                    >
-                      {size}
-                    </button>
-                  ))}
-                </div>
-                {item.customSize && (
-                  <p className={styles.professionalCustomSizeNote}>
-                    <em>Custom sizes available: {item.customSize}</em>
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Customization Options */}
-            {item.customizationOptions && item.customizationOptions.length > 0 && (
-              <div className={styles.professionalCustomizationSection}>
-                <h3 className={styles.professionalSectionTitle}>Customize Your Product</h3>
-                <div className={styles.professionalCustomizationFields}>
-                  {item.customizationOptions.map((option, index) => (
-                    <div key={index} className={styles.professionalCustomizationField}>
-                      <label className={styles.professionalFieldLabel}>
-                        {option.label}
-                        {option.required && <span className={styles.professionalRequired}>*</span>}
-                      </label>
-                      {option.type === 'text' && (
-                        <input
-                          type="text"
-                          className={styles.professionalCustomInput}
-                          placeholder={option.placeholder}
-                          maxLength={option.maxLength}
-                          onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
-                          required={option.required}
-                        />
-                      )}
-                      {option.type === 'number' && (
-                        <input
-                          type="number"
-                          className={styles.professionalCustomInput}
-                          placeholder={option.placeholder}
-                          onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
-                          required={option.required}
-                        />
-                      )}
-                      {option.type === 'date' && (
-                        <input
-                          type="date"
-                          className={styles.professionalCustomInput}
-                          onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
-                          required={option.required}
-                        />
-                      )}
-                      {option.type === 'file' && (
-                        <input
-                          type="file"
-                          className={styles.professionalCustomFileInput}
-                          onChange={(e) => handleCustomizationChange(option.label, e.target.files[0])}
-                          required={option.required}
-                        />
-                      )}
+            <div className={styles.tabContent}>
+              {activeTab === 'description' && (
+                <div className={styles.tabPanel}>
+                  <h3>Product Description</h3>
+                  <p className={styles.descriptionText}>{item.description}</p>
+                  
+                  {item.customizationInstructions && (
+                    <div className={styles.customInstructions}>
+                      <h4>Customization Instructions</h4>
+                      <p>{item.customizationInstructions}</p>
                     </div>
-                  ))}
+                  )}
+
+                  <div className={styles.keyFeatures}>
+                    <h4>Key Features</h4>
+                    <ul>
+                      <li>Premium quality materials</li>
+                      <li>Fully customizable design</li>
+                      <li>Professional craftsmanship</li>
+                      <li>Quick production time</li>
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Quantity Selector */}
-            <div className={styles.professionalQuantitySection}>
-              <label className={styles.professionalQuantityLabel}>Quantity</label>
-              <div className={styles.professionalQuantitySelector}>
-                <button
-                  className={styles.professionalQuantityBtn}
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  disabled={quantity <= 1}
-                >
-                  −
-                </button>
-                <span className={styles.professionalQuantityDisplay}>{quantity}</span>
-                <button
-                  className={styles.professionalQuantityBtn}
-                  onClick={() => setQuantity(Math.min(item.stock || 999, quantity + 1))}
-                  disabled={quantity >= (item.stock || 999)}
-                >
-                  +
-                </button>
-              </div>
-              <span className={styles.professionalStockInfo}>
-                {item.stock > 0 ? `${item.stock} available` : 'Limited stock'}
-              </span>
+              {activeTab === 'specifications' && (
+                <div className={styles.tabPanel}>
+                  <h3>Product Specifications</h3>
+                  <div className={styles.specsGrid}>
+                    <div className={styles.specItem}>
+                      <span className={styles.specLabel}>Category</span>
+                      <span className={styles.specValue}>{item.category}</span>
+                    </div>
+                    <div className={styles.specItem}>
+                      <span className={styles.specLabel}>Production Time</span>
+                      <span className={styles.specValue}>{item.productionTime || 7} days</span>
+                    </div>
+                    <div className={styles.specItem}>
+                      <span className={styles.specLabel}>Minimum Order</span>
+                      <span className={styles.specValue}>{item.minOrderQuantity || 1} piece(s)</span>
+                    </div>
+                    <div className={styles.specItem}>
+                      <span className={styles.specLabel}>Location</span>
+                      <span className={styles.specValue}>{item.location || 'Not specified'}</span>
+                    </div>
+                    {item.measurements && (
+                      <div className={styles.specItem}>
+                        <span className={styles.specLabel}>Measurements</span>
+                        <span className={styles.specValue}>{item.measurements}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-
-            {/* Action Buttons */}
-            <div className={styles.professionalActionButtons}>
-              <Button className={styles.professionalAddToCartBtn} onClick={handleAddToCart}>
-                <FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
-              </Button>
-              <Button className={styles.professionalWishlistActionBtn} variant="outline" onClick={toggleWishlist}>
-                <FontAwesomeIcon icon={faHeart} /> {isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
-              </Button>
-            </div>
-
-            {/* Customization Instructions */}
-            {item.customizationInstructions && (
-              <div className={styles.professionalInstructionsBox}>
-                <h4 className={styles.professionalInstructionsTitle}>Customization Instructions</h4>
-                <p className={styles.professionalInstructionsText}>{item.customizationInstructions}</p>
-              </div>
-            )}
           </div>
-        </div>
-
-        {/* Description Section */}
-        <div className={styles.professionalDescriptionSection}>
-          <h2 className={styles.professionalDescriptionTitle}>Product Description</h2>
-          <p className={styles.professionalDescriptionText}>{item.description}</p>
-          
-          {item.measurements && (
-            <div className={styles.professionalMeasurementsBox}>
-              <h3 className={styles.professionalMeasurementsTitle}>
-                <FontAwesomeIcon icon={faRuler} /> Measurements & Specifications
-              </h3>
-              <p className={styles.professionalMeasurementsText}>{item.measurements}</p>
-            </div>
-          )}
-        </div>
+        </Container>
       </div>
 
       <PopUpAddToCart

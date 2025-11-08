@@ -6,7 +6,7 @@ import Gigs from './Gigs';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 export const ParlorHome = () => {
   const [darkMode, setDarkMode] = useState(false);

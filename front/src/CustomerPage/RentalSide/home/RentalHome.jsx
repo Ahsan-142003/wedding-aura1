@@ -9,7 +9,7 @@ import styles from './RentalHome.module.css';
 import RentalGigs from './Gigs';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
-import RentalSidebar from '../rental sidebar/RentalSidebar';
+import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 
 const RentalHome = () => {

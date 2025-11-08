@@ -7,7 +7,7 @@ import styles from './RentalProductPage.module.css';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
-import RentalSidebar from '../rental sidebar/RentalSidebar';
+import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';

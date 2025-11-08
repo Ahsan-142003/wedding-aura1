@@ -26,6 +26,7 @@ import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/Product
 import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
 import ViewRentalProduct from './CustomerPage/RentalSide/view rental product details/ViewRentalProduct';
 import ViewCustomizeDetails from './CustomerPage/Customization Side/view customize product details/ViewCustomizeDetails';
+import CustomizeSidebar from './CustomerPage/Customization Side/customize sidebar/CustomizeSidebar';
 import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
 import Parlorstore from './CustomerPage/store or parlor/Parlorstore';
 
@@ -140,6 +141,8 @@ const AppContent = () => {
           <Route path='/customization/home' element={<CustomizationHome />} />
           {/* Customization product details page */}
           <Route path='/customize-details/:id' element={<ViewCustomizeDetails />} />
+          {/* Customization sidebar direct route */}
+          <Route path='/customize/sidebar' element={<CustomizeSidebar openDefault={true} />} />
 
 
           {/* Rental Routes */}

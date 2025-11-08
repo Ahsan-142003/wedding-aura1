@@ -4,7 +4,7 @@ import styles from './Profile.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 import profileImage from '../assets/images/profile.avif';
 
 import {
