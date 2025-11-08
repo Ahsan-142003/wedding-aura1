@@ -103,7 +103,7 @@ const CustomizationHome = () => {
                 customCategories.map((category, index) => (
                   <div key={index} className={styles.categoryItem}>
                     <Link
-                      to={`/customize/${encodeURIComponent(category.name)}`}
+                      to={`/customize-products/${encodeURIComponent(category.name)}`}
                       state={{ categoryImage: category.img }}
                       className={styles.categoryLink}
                     >

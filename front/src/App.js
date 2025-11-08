@@ -22,6 +22,7 @@ import RentalHome from './CustomerPage/RentalSide/home/RentalHome';
 import CustomizationHome from './CustomerPage/Customization Side/home/CustomizationHome';
 
 import RentalProductPage from './CustomerPage/RentalSide/rental product pages/RentalProductPage';
+import CustomizeProductPage from './CustomerPage/Customization Side/customize product pages/CustomizeProductPage';
 import ProductDetailsPage from './CustomerPage/WeddingSide/productsPages/ProductDetailsPage';
 import ViewProductDetails from './CustomerPage/WeddingSide/view product details/ViewProductDetails';
 import ViewRentalProduct from './CustomerPage/RentalSide/view rental product details/ViewRentalProduct';
@@ -143,6 +144,7 @@ const AppContent = () => {
           <Route path='/customize-details/:id' element={<ViewCustomizeDetails />} />
           {/* Customization sidebar direct route */}
           <Route path='/customize/sidebar' element={<CustomizeSidebar openDefault={true} />} />
+          <Route path="/customize-products/:category" element={<CustomizeProductPage />} />
 
 
           {/* Rental Routes */}
