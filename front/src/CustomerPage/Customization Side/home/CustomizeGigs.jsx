@@ -67,7 +67,17 @@ const CustomizeGigs = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
-      await axios.post('http://localhost:5000/api/cart/add', { productId: item._id, quantity }, { headers: { Authorization: `Bearer ${token}` } });
+      
+      // Use customize cart API endpoint
+      await axios.post(
+        'http://localhost:5000/api/customize/cart/add', 
+        { 
+          customizeId: item._id, 
+          quantity 
+        }, 
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
       window.dispatchEvent(new Event('cart:updated'));
       setSelectedItem(item);
       setShowCartPopup(true);

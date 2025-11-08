@@ -7,6 +7,9 @@ const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
 const RentalSidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAppointmentOpen, setIsAppointmentOpen] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -75,6 +78,42 @@ const RentalSidebar = () => {
     }
   }, [isOpen]);
 
+  // Listen for customize sidebar open/close
+  useEffect(() => {
+    const onCustomizeOpen = () => { setIsOpen(false); setIsCustomizeOpen(true); };
+    const onCustomizeClose = () => { setIsCustomizeOpen(false); };
+    window.addEventListener('customizeSidebar:open', onCustomizeOpen);
+    window.addEventListener('customizeSidebar:close', onCustomizeClose);
+    return () => {
+      window.removeEventListener('customizeSidebar:open', onCustomizeOpen);
+      window.removeEventListener('customizeSidebar:close', onCustomizeClose);
+    };
+  }, []);
+
+  // Listen for cart sidebar open/close
+  useEffect(() => {
+    const onCartOpen = () => { setIsOpen(false); setIsCartOpen(true); };
+    const onCartClose = () => { setIsCartOpen(false); };
+    window.addEventListener('cartSidebar:open', onCartOpen);
+    window.addEventListener('cartSidebar:close', onCartClose);
+    return () => {
+      window.removeEventListener('cartSidebar:open', onCartOpen);
+      window.removeEventListener('cartSidebar:close', onCartClose);
+    };
+  }, []);
+
+  // Listen for appointment sidebar open/close
+  useEffect(() => {
+    const onAppointmentOpen = () => { setIsOpen(false); setIsAppointmentOpen(true); };
+    const onAppointmentClose = () => { setIsAppointmentOpen(false); };
+    window.addEventListener('appointmentSidebar:open', onAppointmentOpen);
+    window.addEventListener('appointmentSidebar:close', onAppointmentClose);
+    return () => {
+      window.removeEventListener('appointmentSidebar:open', onAppointmentOpen);
+      window.removeEventListener('appointmentSidebar:close', onAppointmentClose);
+    };
+  }, []);
+
   const formatDate = (dateString) => {
     if (!dateString) return '—';
     try {
@@ -101,7 +140,7 @@ const RentalSidebar = () => {
 
   return (
     <>
-      {!isOpen && (
+      {!isOpen && !isCustomizeOpen && !isCartOpen && !isAppointmentOpen && (
         <button
           type="button"
           className={styles.panelTrigger}

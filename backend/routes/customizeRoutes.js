@@ -2,9 +2,28 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const jwt = require('jsonwebtoken');
 const Customize = require('../models/Customize');
+const CustomizeCart = require('../models/CustomizeCart');
 
 const router = express.Router();
+
+// Auth middleware
+const SECRET_KEY = process.env.JWT_SECRET || 'weddingAura';
+function verifyToken(req, res, next) {
+  try {
+    const authHeader = req.headers['authorization'] || req.headers['Authorization'];
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Authorization token missing' });
+    }
+    const token = authHeader.split(' ')[1];
+    const payload = jwt.verify(token, SECRET_KEY);
+    req.userId = payload.id;
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
 
 const sanitizeCustomize = (doc) => {
   if (!doc) return doc;
@@ -214,6 +233,148 @@ router.get('/', async (req, res) => {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
+
+// ==================== CUSTOMIZE CART ROUTES (MUST BE BEFORE /:id) ====================
+
+// GET /api/customize/cart -> Get all active customize cart items for user
+router.get('/cart', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+    if (!userId) return res.status(401).json({ error: 'Login required' });
+    const items = await CustomizeCart.find({ userId, status: 'Active' }).sort({ createdAt: -1 });
+    res.json(items);
+  } catch (err) {
+    console.error('CustomizeCart GET error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// POST /api/customize/cart/add -> Add customization item to cart
+router.post('/cart/add', verifyToken, async (req, res) => {
+  try {
+    const { 
+      customizeId, 
+      quantity = 1,
+      selectedColor,
+      selectedSize,
+      customMeasurements,
+      customizationDetails
+    } = req.body;
+    
+    const userId = req.userId;
+    if (!userId) return res.status(401).json({ error: 'Login required' });
+    if (!customizeId) return res.status(400).json({ error: 'customizeId required' });
+
+    const customize = await Customize.findById(customizeId);
+    if (!customize) return res.status(404).json({ error: 'Customization product not found' });
+
+    // Check if already in cart
+    let cartItem = await CustomizeCart.findOne({ userId, customizeId, status: 'Active' });
+    if (cartItem) {
+      // Update existing cart item
+      cartItem.quantity += Number(quantity) || 1;
+      if (selectedColor) cartItem.selectedColor = selectedColor;
+      if (selectedSize) cartItem.selectedSize = selectedSize;
+      if (customMeasurements) cartItem.customMeasurements = customMeasurements;
+      if (customizationDetails) cartItem.customizationDetails = customizationDetails;
+      await cartItem.save();
+      return res.json({ message: 'Customize cart updated', item: cartItem });
+    }
+
+    // Create new cart item
+    const price = Number(customize.price || customize.basePrice || 0);
+    cartItem = new CustomizeCart({
+      userId,
+      customizeId,
+      name: customize.name,
+      image: customize.image,
+      category: customize.category,
+      price: price,
+      basePrice: customize.basePrice,
+      deliveryFee: customize.deliveryFee || 0,
+      description: customize.description,
+      location: customize.location,
+      selectedColor: selectedColor || '',
+      selectedSize: selectedSize || '',
+      customMeasurements: customMeasurements || '',
+      customizationDetails: customizationDetails || '',
+      productionTime: customize.productionTime || 7,
+      quantity: Number(quantity) || 1
+    });
+
+    await cartItem.save();
+    res.status(201).json({ message: 'Added to customize cart', item: cartItem });
+  } catch (err) {
+    console.error('CustomizeCart ADD error:', err);
+    res.status(500).json({ error: 'Server error', details: err.message });
+  }
+});
+
+// PATCH /api/customize/cart/item/:id -> Update cart item quantity or details
+router.patch('/cart/item/:id', verifyToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { 
+      quantity, 
+      status,
+      selectedColor,
+      selectedSize,
+      customMeasurements,
+      customizationDetails
+    } = req.body;
+    
+    const cartItem = await CustomizeCart.findById(id);
+    if (!cartItem) return res.status(404).json({ error: 'Cart item not found' });
+
+    if (quantity !== undefined) cartItem.quantity = Math.max(1, Number(quantity) || 1);
+    if (status) cartItem.status = status;
+    if (selectedColor !== undefined) cartItem.selectedColor = selectedColor;
+    if (selectedSize !== undefined) cartItem.selectedSize = selectedSize;
+    if (customMeasurements !== undefined) cartItem.customMeasurements = customMeasurements;
+    if (customizationDetails !== undefined) cartItem.customizationDetails = customizationDetails;
+
+    await cartItem.save();
+    res.json({ message: 'Customize cart item updated', item: cartItem });
+  } catch (err) {
+    console.error('CustomizeCart UPDATE error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// DELETE /api/customize/cart/item/:id -> Remove item from cart
+router.delete('/cart/item/:id', verifyToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const cartItem = await CustomizeCart.findById(id);
+    if (!cartItem) return res.status(404).json({ error: 'Cart item not found' });
+    
+    cartItem.status = 'Removed';
+    await cartItem.save();
+    res.json({ message: 'Customize cart item removed' });
+  } catch (err) {
+    console.error('CustomizeCart DELETE error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// DELETE /api/customize/cart/clear -> Clear all active customize cart items
+router.delete('/cart/clear', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+    if (!userId) return res.status(401).json({ error: 'Login required' });
+    
+    await CustomizeCart.updateMany(
+      { userId, status: 'Active' }, 
+      { $set: { status: 'Removed' } }
+    );
+    res.json({ message: 'Customize cart cleared' });
+  } catch (err) {
+    console.error('CustomizeCart CLEAR error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ==================== END CART ROUTES ====================
 
 // Get by id
 router.get('/:id', async (req, res) => {

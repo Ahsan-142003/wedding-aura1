@@ -109,19 +109,20 @@ const ViewCustomizeDetails = () => {
         navigate('/login');
         return;
       }
+      
+      // Use customize cart API endpoint
       await axios.post(
-        'http://localhost:5000/api/cart/add',
+        'http://localhost:5000/api/customize/cart/add',
         { 
-          productId: item._id, 
+          customizeId: item._id, 
           quantity,
-          customization: {
-            ...customizationData,
-            selectedColor,
-            selectedSize
-          }
+          selectedColor,
+          selectedSize,
+          customizationDetails: JSON.stringify(customizationData)
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      
       window.dispatchEvent(new Event('cart:updated'));
       setShowCartPopup(true);
       setTimeout(() => setShowCartPopup(false), 5000);

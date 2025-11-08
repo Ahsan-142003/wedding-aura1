@@ -1,23 +1,23 @@
-/* Customize Sidebar Styles (Left) */
+/* Customize Sidebar Styles (Right) */
 
 .customizePanelLeft {
   position: fixed;
   top: 0;
-  left: 0;
+  right: 0;
   width: 360px;
   max-width: 100vw;
   height: 100vh;
   background-color: #ffffff;
-  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.15);
+  box-shadow: -4px 0 18px rgba(0, 0, 0, 0.15);
   z-index: 1300;
   padding: 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
-  transform: translateX(-100%);
+  transform: translateX(100%);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-:global(.darkMode) .customizePanelLeft { background: #1f2732; box-shadow: 6px 0 24px rgba(0, 0, 0, 0.65); }
+:global(.darkMode) .customizePanelLeft { background: #1f2732; box-shadow: -6px 0 24px rgba(0, 0, 0, 0.65); }
 
 .customizePanelOpen {
   transform: translateX(0);
@@ -25,13 +25,13 @@
 
 .customizeTrigger {
   position: fixed;
-  top: 63%;
-  left: 0;
+  top: 40%;
+  right: 0;
   transform: translateY(-50%);
   background-color: #d51c5c;
   color: #ffffff;
   padding: 1rem 0.65rem;
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px 0 0 8px;
   cursor: pointer;
   z-index: 1301;
   font-weight: 600;
@@ -41,7 +41,7 @@
   font-size: 0.92rem;
   letter-spacing: 0.5px;
   transition: all 0.2s ease;
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.18);
+  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.18);
   border: none;
   display: flex;
   align-items: center;
@@ -50,7 +50,7 @@
 
 .customizeTrigger:hover {
   background-color: #ee2b4c;
-  padding-left: 0.85rem;
+  padding-right: 0.85rem;
 }
 
 :global(.darkMode) .customizeTrigger { box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.6); }
@@ -68,7 +68,7 @@
 .customizeCloseBtn {
   position: absolute;
   top: 1rem;
-  right: 1rem;
+  left: 1rem;
   background: none;
   border: none;
   font-size: 1.8rem;
@@ -220,6 +220,45 @@
 
 :global(.darkMode) .customizeCard { background: #26313f; border-left-color: #ff5f84; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
 
+.customizeRemoveBtn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: rgba(255, 0, 0, 0.1);
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.3rem;
+  color: #d51c5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  line-height: 1;
+  padding: 0;
+}
+
+.customizeRemoveBtn:hover {
+  background: #d51c5c;
+  color: #ffffff;
+}
+
+:global(.darkMode) .customizeRemoveBtn { background: rgba(255, 95, 132, 0.15); color: #ff5f84; }
+:global(.darkMode) .customizeRemoveBtn:hover { background: #ff5f84; color: #0c1219; }
+
+.customizeCard {
+  position: relative;
+  background: #f9f9fb;
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.15rem;
+  border-left: 4px solid #d51c5c;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
 .customizeCardHeader {
   display: flex;
   justify-content: space-between;
@@ -286,6 +325,52 @@
 
 :global(.darkMode) .customizeDetailLabel { color: #8f9bb0; }
 :global(.darkMode) .customizeDetailValue { color: #f4f7fa; }
+
+.quantityControls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.quantityBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid #d51c5c;
+  background: #ffffff;
+  color: #d51c5c;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  padding: 0;
+}
+
+.quantityBtn:hover:not(:disabled) {
+  background: #d51c5c;
+  color: #ffffff;
+}
+
+.quantityBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantityValue {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+  color: #1f1f1f;
+  font-size: 0.95rem;
+}
+
+:global(.darkMode) .quantityBtn { background: transparent; border-color: #ff5f84; color: #ff5f84; }
+:global(.darkMode) .quantityBtn:hover:not(:disabled) { background: #ff5f84; color: #0c1219; }
+:global(.darkMode) .quantityValue { color: #f4f7fa; }
 
 .customizeViewBtn {
   width: 100%;
