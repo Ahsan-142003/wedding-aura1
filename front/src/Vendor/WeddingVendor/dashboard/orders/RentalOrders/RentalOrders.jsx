@@ -147,6 +147,13 @@ const RentalOrders = () => {
               {[5,10,20,50].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
           </div>
+          <button
+            type="button"
+            onClick={() => { setSearch(''); setStatusFilter('All'); setRowsPerPage(10); setPage(1); }}
+            className={styles.resetBtn}
+          >
+            Reset Filters
+          </button>
         </div>
 
         {loading && (
