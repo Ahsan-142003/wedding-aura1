@@ -18,6 +18,7 @@ const bookingRentalSchema = new mongoose.Schema({
   // Customer-uploaded payment proof image (relative URL under /uploads)
   paymentProofImage: { type: String, default: null },
   paymentProofUploadedAt: { type: Date, default: null },
+  advanceRequestedAt: { type: Date, default: null }, // When vendor requested advance
   createdAt: { type: Date, default: Date.now }
 });
 

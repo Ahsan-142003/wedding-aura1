@@ -19,6 +19,13 @@ const RentalBookingDetails = () => {
 
   useEffect(() => {
     fetchBookingDetails();
+    
+    // Refresh booking every 5 minutes (timeout is 5 hours)
+    const checkInterval = setInterval(() => {
+      fetchBookingDetails();
+    }, 300000); // 5 minutes
+
+    return () => clearInterval(checkInterval);
   }, [bookingId]);
 
   const fetchBookingDetails = async () => {
@@ -270,55 +277,73 @@ const RentalBookingDetails = () => {
           {(booking.status === 'Advance Requested' || booking.status === 'Advance Payment Requested') && (
             <div className={styles.section}>
               <h2><FiDollarSign /> Advance Payment</h2>
+              
+              {!booking.paymentProofImage && (
+                <div className={styles.warningBox} style={{
+                  backgroundColor: '#fff3cd',
+                  border: '1px solid #ffc107',
+                  padding: '1rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem',
+                  color: '#856404'
+                }}>
+                  <strong>⚠️ Important:</strong> Please upload payment proof within 5 hours, otherwise your booking may be automatically cancelled and released to other customers.
+                </div>
+              )}
+              
               <div className={styles.paymentInfo}>
                 <div className={styles.advanceAmount}>
                   <span className={styles.advanceLabel}>Required Advance Payment:</span>
                   <span className={styles.advanceValue}>Rs. 1,000</span>
                 </div>
-                <p className={styles.paymentInstructions}>
-                  Upload any image as payment proof (JPG, PNG, WEBP, HEIC, etc.). Max size 5MB.
-                </p>
+                {!(booking.paymentProofImage || uploadSuccess) && (
+                  <p className={styles.paymentInstructions}>
+                    Upload any image as payment proof (JPG, PNG, WEBP, HEIC, etc.). Max size 5MB.
+                  </p>
+                )}
 
                 <div className={styles.uploadSection}>
-                  <div className={styles.fileInputWrapper}>
-                    <input
-                      type="file"
-                      id="paymentProof"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className={styles.fileInput}
-                    />
-                    <label htmlFor="paymentProof" className={styles.fileLabel}>
-                      <FiUpload /> Choose Payment Proof Image
-                    </label>
-                  </div>
-
-                  {previewUrl && (
-                    <div className={styles.imagePreview}>
-                      <img src={previewUrl} alt="Payment proof preview" />
-                      <button 
-                        onClick={() => { setPaymentProof(null); setPreviewUrl(null); }}
-                        className={styles.removeImageBtn}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-
-                  {paymentProof && (
-                    <button
-                      onClick={handleUploadProof}
-                      disabled={uploading}
-                      className={styles.uploadBtn}
-                    >
-                      {uploading ? 'Uploading...' : 'Submit Payment Proof'}
-                    </button>
-                  )}
-
-                  {uploadSuccess && (
+                  {(booking.paymentProofImage || uploadSuccess) ? (
                     <div className={styles.successMessage}>
                       ✓ Payment proof uploaded successfully! Waiting for vendor confirmation.
                     </div>
+                  ) : (
+                    <>
+                      <div className={styles.fileInputWrapper}>
+                        <input
+                          type="file"
+                          id="paymentProof"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className={styles.fileInput}
+                        />
+                        <label htmlFor="paymentProof" className={styles.fileLabel}>
+                          <FiUpload /> Choose Payment Proof Image
+                        </label>
+                      </div>
+
+                      {previewUrl && (
+                        <div className={styles.imagePreview}>
+                          <img src={previewUrl} alt="Payment proof preview" />
+                          <button 
+                            onClick={() => { setPaymentProof(null); setPreviewUrl(null); }}
+                            className={styles.removeImageBtn}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      )}
+
+                      {paymentProof && (
+                        <button
+                          onClick={handleUploadProof}
+                          disabled={uploading}
+                          className={styles.uploadBtn}
+                        >
+                          {uploading ? 'Uploading...' : 'Submit Payment Proof'}
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

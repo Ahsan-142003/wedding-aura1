@@ -105,6 +105,44 @@ async function startServer() {
         console.warn('Could not initialize default admin:', err.message || err);
       }
 
+    // START: Auto-cancel scheduler – cancels advance-requested bookings with no proof after timeout
+    try {
+  const BookingRental = require('./models/BookingRental');
+  const AUTO_CANCEL_MS = 5 * 60 * 60 * 1000; // 5 hours
+  const JOB_INTERVAL_MS = 5 * 60 * 1000; // run every 5 minutes
+
+      const runAutoCancelJob = async () => {
+        const cutoff = new Date(Date.now() - AUTO_CANCEL_MS);
+        try {
+          // Find bookings in advance state without proof where either advanceRequestedAt or createdAt is older than cutoff
+          const candidates = await BookingRental.find({
+            status: { $in: ['Advance Payment Requested', 'Advance Requested'] },
+            paymentProofImage: null,
+            $or: [
+              { advanceRequestedAt: { $lt: cutoff } },
+              { advanceRequestedAt: null, createdAt: { $lt: cutoff } }
+            ]
+          }).lean();
+
+          if (Array.isArray(candidates) && candidates.length) {
+            const ids = candidates.map(c => c._id);
+            await BookingRental.updateMany({ _id: { $in: ids } }, { $set: { status: 'Cancelled' } });
+            console.log(`[AutoCancel] Cancelled ${ids.length} expired booking(s):`, ids.join(', '));
+          }
+        } catch (jobErr) {
+          console.error('[AutoCancel] Job error:', jobErr?.message || jobErr);
+        }
+      };
+
+      // Kick off immediately, then on interval
+      runAutoCancelJob();
+      setInterval(runAutoCancelJob, JOB_INTERVAL_MS);
+  console.log(`[AutoCancel] Scheduler started. Timeout=${(AUTO_CANCEL_MS/1000/60/60).toFixed(2)}h, Interval=${JOB_INTERVAL_MS/1000/60}m`);
+    } catch (schedErr) {
+      console.warn('Auto-cancel scheduler could not start:', schedErr?.message || schedErr);
+    }
+    // END: Auto-cancel scheduler
+
     const PORT = process.env.PORT || 5000;
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   } catch (err) {

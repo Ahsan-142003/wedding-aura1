@@ -51,6 +51,30 @@ router.post('/', verifyToken, async (req, res) => {
     const rental = await Rental.findById(rentalId);
     if (!rental) return res.status(404).json({ error: 'Rental not found' });
 
+    // Check availability: block if any CONFIRMED booking overlaps with requested dates
+    // Two date ranges overlap if: (start1 <= end2) AND (end1 >= start2)
+    const conflictingBookings = await BookingRental.find({
+      rentalId,
+      status: 'Confirmed',
+      // Date overlap check: confirmed booking overlaps if its start <= our end AND its end >= our start
+      startDate: { $lte: endDate },
+      endDate: { $gte: startDate }
+    });
+
+    console.log(`Availability check for rental ${rentalId} from ${startDate} to ${endDate}: found ${conflictingBookings.length} conflicts`);
+    
+    if (conflictingBookings.length > 0) {
+      console.log('Conflicts:', conflictingBookings.map(b => ({ id: b._id, start: b.startDate, end: b.endDate, status: b.status })));
+      return res.status(409).json({ 
+        error: 'This rental is already booked for the selected dates. Please choose different dates.',
+        conflicts: conflictingBookings.map(b => ({
+          startDate: b.startDate,
+          endDate: b.endDate,
+          customerName: b.customerName
+        }))
+      });
+    }
+
     const booking = new BookingRental({
       userId,
       rentalId,
@@ -109,6 +133,33 @@ router.get('/all', async (req, res) => {
   }
 });
 
+// NEW: Check availability for a rental within date range
+// GET /api/bookings/rental/check-availability?rentalId=xxx&startDate=YYYY-MM-DD&endDate=YYYY-MM-DD
+router.get('/check-availability', async (req, res) => {
+  try {
+    const { rentalId, startDate, endDate } = req.query;
+    if (!rentalId || !startDate || !endDate) {
+      return res.status(400).json({ error: 'rentalId, startDate, and endDate are required' });
+    }
+
+    const conflicts = await BookingRental.find({
+      rentalId,
+      status: 'Confirmed',
+      startDate: { $lte: endDate },
+      endDate: { $gte: startDate }
+    }).lean();
+
+    const available = conflicts.length === 0;
+    res.json({ 
+      available, 
+      conflicts: conflicts.map(b => ({ startDate: b.startDate, endDate: b.endDate }))
+    });
+  } catch (err) {
+    console.error('Availability check error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // Update status (Confirm / Cancel) for a rental booking
 router.put('/:id/status', async (req, res) => {
   try {
@@ -137,11 +188,121 @@ router.put('/:id/status', async (req, res) => {
       return res.status(400).json({ error: `Booking already in final state: ${booking.status}` });
     }
     
+    // NEW: When requesting advance payment, check if another booking for same dates already has advance requested
+    if (isAdvance(status) && booking.status === 'Pending') {
+      console.log(`\n=== CHECKING ADVANCE CONFLICTS ===`);
+      console.log(`Booking ID: ${id}`);
+      console.log(`Rental ID: ${booking.rentalId}`);
+      console.log(`Date Range: ${booking.startDate} to ${booking.endDate}`);
+      console.log(`Current Status: ${booking.status} -> Requested Status: ${status}`);
+      
+      // Find all other bookings with advance-related status for same rental
+      const allAdvanceBookings = await BookingRental.find({
+        _id: { $ne: id }, // exclude current booking
+        rentalId: booking.rentalId,
+        status: { $in: ['Advance Payment Requested', 'Advance Requested', 'Confirmed'] }
+      });
+
+      console.log(`Total advance bookings found: ${allAdvanceBookings.length}`);
+      
+      // Check date overlap manually for string dates (format: YYYY-MM-DD)
+      const advanceConflicts = allAdvanceBookings.filter(b => {
+        // Two date ranges overlap if: start1 <= end2 AND end1 >= start2
+        const overlap = b.startDate <= booking.endDate && b.endDate >= booking.startDate;
+        console.log(`  Checking ${b._id} (${b.customerName}): ${b.startDate} to ${b.endDate} - Overlap: ${overlap}`);
+        return overlap;
+      });
+
+      console.log(`Found ${advanceConflicts.length} conflicting bookings:`);
+      advanceConflicts.forEach(b => {
+        console.log(`  ❌ ${b._id}: ${b.customerName}, Status: ${b.status}, Dates: ${b.startDate} to ${b.endDate}`);
+      });
+
+      if (advanceConflicts.length > 0) {
+        console.log(`🚫 BLOCKING: Cannot request advance for booking ${id}`);
+        return res.status(409).json({ 
+          error: 'Cannot request advance: Another customer already has an advance payment request or confirmed booking for these dates.',
+          message: 'You can only process one booking at a time for the same rental and dates. Please complete or cancel the existing booking first.',
+          conflicts: advanceConflicts.map(b => ({
+            bookingId: b._id,
+            customerName: b.customerName,
+            status: b.status,
+            startDate: b.startDate,
+            endDate: b.endDate
+          }))
+        });
+      } else {
+        console.log(`✅ ALLOWED: No conflicts found, proceeding with advance request`);
+      }
+    }
+    
+    // IMPORTANT: When confirming a booking, check if dates are still available
+    if (status === 'Confirmed') {
+      const conflicts = await BookingRental.find({
+        _id: { $ne: id }, // exclude current booking
+        rentalId: booking.rentalId,
+        status: 'Confirmed',
+        startDate: { $lte: booking.endDate },
+        endDate: { $gte: booking.startDate }
+      });
+
+      if (conflicts.length > 0) {
+        console.log(`Cannot confirm booking ${id} - conflicts found:`, conflicts.map(b => ({ id: b._id, start: b.startDate, end: b.endDate })));
+        return res.status(409).json({ 
+          error: 'Cannot confirm: This rental is already confirmed for another customer during these dates.',
+          conflicts: conflicts.map(b => ({
+            startDate: b.startDate,
+            endDate: b.endDate,
+            customerName: b.customerName
+          }))
+        });
+      }
+    }
+
     booking.status = status;
+    
+    // If changing to Advance Payment Requested, set timestamp for auto-cancellation check
+    if (isAdvance(status)) {
+      booking.advanceRequestedAt = new Date();
+    }
+    
     await booking.save();
     res.json({ message: 'Status updated', booking });
   } catch (err) {
     console.error('BookingRental PUT /:id/status error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Auto-cancel bookings where advance was requested but no payment proof uploaded within 5 hours
+router.post('/auto-cancel-expired', async (req, res) => {
+  try {
+    const fiveHoursAgo = new Date(Date.now() - 5 * 60 * 60 * 1000); // 5 hours ago
+    
+    // Find bookings with Advance Payment Requested but no payment proof and older than 5 hours
+    const expiredBookings = await BookingRental.find({
+      status: { $in: ['Advance Payment Requested', 'Advance Requested'] },
+      paymentProofImage: null,
+      advanceRequestedAt: { $lt: fiveHoursAgo }
+    });
+
+    console.log(`Found ${expiredBookings.length} expired bookings to cancel`);
+
+    // Cancel each expired booking
+    const cancelledIds = [];
+    for (const booking of expiredBookings) {
+      booking.status = 'Cancelled';
+      await booking.save();
+      cancelledIds.push(booking._id);
+      console.log(`Auto-cancelled booking ${booking._id} for ${booking.customerName} - No payment proof uploaded within 5 hours`);
+    }
+
+    res.json({ 
+      message: `Cancelled ${cancelledIds.length} expired bookings`,
+      cancelledIds 
+    });
+  } catch (err) {
+    console.error('Auto-cancel error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });

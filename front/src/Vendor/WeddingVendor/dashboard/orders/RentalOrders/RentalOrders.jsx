@@ -66,6 +66,19 @@ const RentalOrders = () => {
 
   useEffect(() => {
     fetchVendorRentalBookings();
+    
+  // Auto-cancel check (server also runs scheduler); refresh list every 5 minutes (5h timeout)
+    const autoCancelInterval = setInterval(async () => {
+      try {
+        await axios.post('http://localhost:5000/api/bookings/rental/auto-cancel-expired');
+        // Refresh the list after auto-cancellation
+        fetchVendorRentalBookings();
+      } catch (err) {
+        console.error('Auto-cancel check failed:', err);
+      }
+  }, 300000); // Check every 5 minutes
+
+    return () => clearInterval(autoCancelInterval);
   }, [fetchVendorRentalBookings]);
 
   const filtered = bookings.filter(b => {
@@ -83,6 +96,29 @@ const RentalOrders = () => {
 
   const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
   const pageData = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  // Check if a booking can request advance payment (no overlapping dates with advance/confirmed bookings)
+  const canRequestAdvance = (booking) => {
+    if (booking.status !== 'Pending') return false;
+    
+    // Check if there's any other booking with same rental and overlapping dates that has advance requested or confirmed
+    const hasConflict = bookings.some(b => {
+      if (b._id === booking._id) return false; // skip same booking
+      if (b.rentalId !== booking.rentalId) return false; // different rental
+      
+      // Check if status is advance-related or confirmed
+      const isAdvanceOrConfirmed = b.status === 'Advance Payment Requested' || 
+                                    b.status === 'Advance Requested' || 
+                                    b.status === 'Confirmed';
+      if (!isAdvanceOrConfirmed) return false;
+      
+      // Check date overlap: start1 <= end2 AND end1 >= start2
+      const overlap = b.startDate <= booking.endDate && b.endDate >= booking.startDate;
+      return overlap;
+    });
+    
+    return !hasConflict;
+  };
 
   const openDialog = (id, action) => setConfirmDialog({ id, action });
   const closeDialog = () => setConfirmDialog(null);
@@ -103,12 +139,29 @@ const RentalOrders = () => {
       else if (action === 'cancel') newStatus = 'Cancelled';
       else newStatus = 'Pending';
 
-      await axios.put(`http://localhost:5000/api/bookings/rental/${id}/status`, { status: newStatus });
-      setBookings(prev => prev.map(b => b._id === id ? { ...b, status: newStatus } : b));
+      const res = await axios.put(`http://localhost:5000/api/bookings/rental/${id}/status`, { status: newStatus });
+      const updated = res.data?.booking;
+      setBookings(prev => prev.map(b => b._id === id ? { ...b, ...updated } : b));
       closeDialog();
+      
+      // Refresh the list to ensure we have the latest data
+      await fetchVendorRentalBookings();
+      
+      if (action === 'complete') {
+        alert('Booking confirmed successfully!');
+      } else if (action === 'confirm') {
+        alert('✅ Advance payment request sent successfully!');
+      }
     } catch (err) {
-      alert('Action failed. Please ensure status endpoint exists.');
       console.error('Status update error', err);
+      const errorMsg = err?.response?.data?.error || 'Action failed';
+      
+      if (err?.response?.status === 409 && action === 'complete') {
+        // Confirm booking conflict
+        alert(`❌ Cannot Confirm Booking\n\n${errorMsg}\n\nThis rental is already confirmed for another customer during these dates. Please cancel one of the conflicting bookings first.`);
+      } else {
+        alert(`Action failed: ${errorMsg}`);
+      }
     } finally {
       setActionLoading(false);
     }
@@ -234,17 +287,25 @@ const RentalOrders = () => {
                     <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                     <td>
                       <div className={styles.actionButtons}>
-                        <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)}>View Details</button>
+                        <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)} disabled={actionLoading}>View Details</button>
                         {b.status === 'Pending' && (
                           <>
-                            <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Advance Payment Request</button>
-                            <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')}>Cancel</button>
+                            {canRequestAdvance(b) ? (
+                              <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')} disabled={actionLoading}>
+                                Advance Payment Request
+                              </button>
+                            ) : (
+                              <button className={styles.pendingBtn} disabled title="Another customer's advance request is pending for these dates">
+                                Wait - Other Customer First
+                              </button>
+                            )}
+                            <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')} disabled={actionLoading}>Cancel</button>
                           </>
                         )}
                         {(b.status === 'Advance Requested' || b.status === 'Advance Payment Requested') && (
                           <>
                             {b.paymentProofImage ? (
-                              <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')}>Mark Confirmed</button>
+                              <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')} disabled={actionLoading}>Mark Confirmed</button>
                             ) : (
                               <button className={styles.pendingBtn} disabled>Waiting Proof</button>
                             )}

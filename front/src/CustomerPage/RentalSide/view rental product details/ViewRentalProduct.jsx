@@ -37,6 +37,8 @@ const ViewRentalProduct = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [dateError, setDateError] = useState('');
+  const [availability, setAvailability] = useState({ available: true, conflicts: [] });
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
   const todayStr = new Date().toISOString().split('T')[0];
   const isLoggedIn = Boolean(localStorage.getItem('token'));
   const navigate = useNavigate();
@@ -276,6 +278,44 @@ const ViewRentalProduct = () => {
 
   const toggleWishlist = () => setIsWishlisted(v => !v);
 
+  // Check availability whenever dates change
+  useEffect(() => {
+    if (!id || !startDate || !endDate) {
+      setAvailability({ available: true, conflicts: [] });
+      return;
+    }
+    
+    let mounted = true;
+    const checkAvailability = async () => {
+      try {
+        setCheckingAvailability(true);
+        console.log('Checking availability for rental:', id, 'from', startDate, 'to', endDate);
+        const res = await axios.get(`http://localhost:5000/api/bookings/rental/check-availability`, {
+          params: { rentalId: id, startDate, endDate }
+        });
+        console.log('Availability response:', res.data);
+        if (mounted) {
+          setAvailability(res.data || { available: true, conflicts: [] });
+          if (!res.data.available) {
+            setDateError('These dates are unavailable - rental already booked');
+          } else {
+            setDateError('');
+          }
+        }
+      } catch (err) {
+        console.error('Availability check failed:', err);
+        if (mounted) {
+          setAvailability({ available: true, conflicts: [] }); // fail open
+        }
+      } finally {
+        if (mounted) setCheckingAvailability(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(checkAvailability, 500); // debounce to avoid too many calls
+    return () => { mounted = false; clearTimeout(debounceTimer); };
+  }, [id, startDate, endDate]);
+
   const scrollThumbs = (direction) => {
     const container = document.querySelector(`.${styles.thumbnailRow}`);
     if (!container) return;
@@ -381,6 +421,32 @@ const ViewRentalProduct = () => {
                 </div>
                 {dateError && <span className={styles.error}>{dateError}</span>}
 
+                {/* Availability indicator */}
+                {checkingAvailability && (
+                  <div className={styles.availabilityMessage} style={{color:'#6b7280', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#f3f4f6', borderRadius:'0.5rem'}}>
+                    🔍 Checking availability...
+                  </div>
+                )}
+                {!checkingAvailability && startDate && endDate && !availability.available && (
+                  <div className={styles.error} style={{marginTop:'0.5rem', padding:'0.75rem', background:'#fee2e2', border:'1px solid #fca5a5', borderRadius:'0.5rem'}}>
+                    <strong>❌ Not Available</strong>
+                    <p style={{margin:'0.5rem 0 0 0', fontSize:'0.9rem'}}>
+                      This rental is already booked for the selected dates ({startDate} to {endDate}).
+                      {availability.conflicts && availability.conflicts.length > 0 && (
+                        <span> Conflicts with {availability.conflicts.length} confirmed booking(s).</span>
+                      )}
+                    </p>
+                    <p style={{margin:'0.25rem 0 0 0', fontSize:'0.85rem', fontStyle:'italic'}}>
+                      Please select different dates to proceed.
+                    </p>
+                  </div>
+                )}
+                {!checkingAvailability && startDate && endDate && availability.available && (
+                  <div style={{color:'#10b981', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#d1fae5', borderRadius:'0.5rem', border:'1px solid #6ee7b7'}}>
+                    ✅ Available for selected dates
+                  </div>
+                )}
+
                 {/* Duration / Slots removed per request */}
 
                 <div className={styles.formGroup}>
@@ -439,7 +505,13 @@ const ViewRentalProduct = () => {
                   {cnicError && <span className={styles.error}>{cnicError}</span>}
                 </div>
 
-                <button type="submit" className={styles.submitBtn}>Book Now</button>
+                <button 
+                  type="submit" 
+                  className={styles.submitBtn}
+                  disabled={!availability.available || checkingAvailability}
+                >
+                  {checkingAvailability ? 'Checking...' : (!availability.available ? 'Dates Unavailable' : 'Book Now')}
+                </button>
               </form>
             </div>
           </div>
