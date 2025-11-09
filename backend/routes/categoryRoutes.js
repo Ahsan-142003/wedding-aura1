@@ -43,8 +43,6 @@ router.post('/categories', catUpload.single('image'), async (req, res) => {
     const subtitle = (req.body.subtitle || '').trim();
     const type = (req.body.type || '').trim().toLowerCase();
 
-    console.log(`[categoryRoutes] POST /categories called - name=${name} type=${type} file=${req.file ? req.file.originalname : 'none'}`);
-
     if (!name || !subtitle || !type) {
       return res.status(400).json({ message: 'name, subtitle and type are required' });
     }
@@ -232,12 +230,10 @@ router.get('/public/customization-categories-with-count', async (req, res) => {
 // Home.jsx mai categories display horahi
 router.get('/categories/random-mixed', async (req, res) => {
   try {
-    console.log('[categoryRoutes] GET /categories/random-mixed called');
     const [products, services] = await Promise.all([
       Category.find({ type: 'product' }).lean(),
       Category.find({ type: 'service' }).lean()
     ]);
-    console.log(`[categoryRoutes] found ${products.length} product-cats and ${services.length} service-cats`);
     let all = [...products, ...services].map(c => ({
       _id: c._id,
       name: c.name,
@@ -247,7 +243,6 @@ router.get('/categories/random-mixed', async (req, res) => {
     all = all.sort(() => Math.random() - 0.5);
   // Pick random count between 2 and 10 (max available)
   const count = Math.max(2, Math.min(10, all.length));
-  console.log(`[categoryRoutes] returning ${Math.min(count, all.length)} categories`);
   res.json(all.slice(0, count));
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -258,10 +253,8 @@ router.get('/categories/random-mixed', async (req, res) => {
 router.get('/categories/:type', async (req, res) => {
   try {
     let type = req.params.type.toLowerCase();
-    console.log(`[categoryRoutes] GET /categories/${type} called`);
     if (!['product', 'service', 'rental', 'customize'].includes(type)) return res.status(400).json({ message: 'Invalid type' });
     const list = await Category.find({ type }).sort({ createdAt: -1 });
-    console.log(`[categoryRoutes] Found ${list.length} categories for type=${type}`);
     res.json(list);
   } catch (err) {
     console.error('[categoryRoutes] Error in GET /categories/:type', err);
