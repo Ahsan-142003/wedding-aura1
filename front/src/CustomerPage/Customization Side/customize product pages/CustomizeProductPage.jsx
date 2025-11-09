@@ -84,22 +84,7 @@ const CustomizeProductPage = () => {
     return () => window.removeEventListener('wishlistUpdated', onUpdated);
   }, [API_BASE]);
 
-
-  const handleAddToCart = async (item) => {
-    try {
-      const token = sessionStorage.getItem('token');
-      if (!token) { window.location.href = '/login'; return; }
-      await axios.post(`${API_BASE}/api/cart/add`, { productId: item._id, quantity }, { headers: { Authorization: `Bearer ${token}` } });
-      window.dispatchEvent(new Event('cart:updated'));
-      setSelectedItem(item);
-      setShowCartPopup(true);
-      setTimeout(() => setShowCartPopup(false), 5000);
-    } catch (err) {
-      alert('Add to cart failed');
-      console.error(err);
-    }
-  };
-
+  // No add-to-cart from category grid; navigate to details instead
 
   if (loading) return <div style={{padding:40}}>Loading...</div>;
   if (error) return <div style={{padding:40}}>{error}</div>;

@@ -59,33 +59,7 @@ const CustomizeGigs = () => {
     fetchItems();
     return () => { mounted = false; controller.abort(); };
   }, []);
-
-
-  const handleAddToCart = async (item) => {
-    try {
-      const token = sessionStorage.getItem('token');
-      if (!token) { window.location.href = '/login'; return; }
-      
-      // Use customize cart API endpoint
-      await axios.post(
-        'http://localhost:5000/api/customize/cart/add', 
-        { 
-          customizeId: item._id, 
-          quantity 
-        }, 
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
-      window.dispatchEvent(new Event('cart:updated'));
-      setSelectedItem(item);
-      setShowCartPopup(true);
-      setTimeout(() => setShowCartPopup(false), 5000);
-    } catch (err) {
-      const msg = err?.response?.data?.error || err.message;
-      alert(`Add to cart failed: ${msg}`);
-      console.error('Add to cart failed:', err?.response?.data || err.message);
-    }
-  };
+  // Removed legacy add-to-cart logic; direct navigation only
 
   const handleQuickView = (item) => {
     if (!item?._id) return;
