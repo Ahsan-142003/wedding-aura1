@@ -1,7 +1,9 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import { 
   faHeart, 
   faShoppingCart, 
@@ -40,7 +42,11 @@ const ViewCustomizeDetails = () => {
   const [customizationData, setCustomizationData] = useState({});
   const [activeTab, setActiveTab] = useState('description');
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  // Image preview state for uploaded images
+  const [imagePreviews, setImagePreviews] = useState({});
 
+  // Ensure customizationOptions is always defined, after item is available
+  const customizationOptions = item?.customizationOptions || [];
   const getImageUrl = (path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
@@ -110,17 +116,37 @@ const ViewCustomizeDetails = () => {
         return;
       }
       
+      // Create FormData to send file and other data
+      const formData = new FormData();
+      formData.append('customizeId', item._id);
+      formData.append('quantity', quantity);
+      formData.append('selectedColor', selectedColor);
+      formData.append('selectedSize', selectedSize);
+      
+      // Prepare customization details (excluding userImage file)
+      const customizationDetailsObj = {};
+      Object.keys(customizationData).forEach(key => {
+        if (key !== 'userImage') {
+          customizationDetailsObj[key] = customizationData[key];
+        }
+      });
+      formData.append('customizationDetails', JSON.stringify(customizationDetailsObj));
+      
+      // Append userImage file if exists
+      if (customizationData.userImage instanceof File) {
+        formData.append('userImage', customizationData.userImage);
+      }
+      
       // Use customize cart API endpoint
       await axios.post(
         'http://localhost:5000/api/customize/cart/add',
+        formData,
         { 
-          customizeId: item._id, 
-          quantity,
-          selectedColor,
-          selectedSize,
-          customizationDetails: JSON.stringify(customizationData)
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
+          headers: { 
+            Authorization: `Bearer ${token}`
+            // Don't set Content-Type, let axios set it with boundary
+          } 
+        }
       );
       
       window.dispatchEvent(new Event('cart:updated'));
@@ -201,6 +227,9 @@ const ViewCustomizeDetails = () => {
   const originalPrice = Number(item.price || item.basePrice) || 0;
   const discountedPrice = Math.round(originalPrice * 0.95);
 
+  // Check if vendor allows image uploads in customization options
+  const hasImageOption = customizationOptions.some(opt => opt.type === 'image' || opt.type === 'file');
+
   return (
     <>
       <Navbar />
@@ -212,9 +241,6 @@ const ViewCustomizeDetails = () => {
               <FontAwesomeIcon icon={faArrowLeft} />
               Back to Products
             </button>
-            <div className={styles.breadcrumb}>
-              Home / Customizations / {item.category} / <span>{item.name}</span>
-            </div>
           </div>
 
           {/* Main Product Section */}
@@ -297,14 +323,7 @@ const ViewCustomizeDetails = () => {
                       <FontAwesomeIcon icon={faClock} />
                       <span>{item.productionTime || 7} Days Production</span>
                     </div>
-                    <div className={styles.featureItem}>
-                      <FontAwesomeIcon icon={faShieldAlt} />
-                      <span>Quality Guarantee</span>
-                    </div>
-                    <div className={styles.featureItem}>
-                      <FontAwesomeIcon icon={faUndo} />
-                      <span>Easy Returns</span>
-                    </div>
+                    
                   </div>
 
                   {/* Customization Options */}
@@ -391,6 +410,71 @@ const ViewCustomizeDetails = () => {
                                 onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
                               />
                             )}
+                            {option.type === 'image' && (
+                              <div>
+                                <input
+                                  type="file"
+                                  className={styles.customInput}
+                                  accept="image/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files[0];
+                                    if (file) {
+                                      handleCustomizationChange(option.label, file);
+                                      // Show preview
+                                      const reader = new FileReader();
+                                      reader.onload = (ev) => {
+                                        setImagePreviews((prev) => ({
+                                          ...prev,
+                                          [option.label]: ev.target.result
+                                        }));
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }
+                                  }}
+                                />
+                                {imagePreviews && imagePreviews[option.label] && (
+                                  <img
+                                    src={imagePreviews[option.label]}
+                                    alt="Preview"
+                                    style={{ maxWidth: '120px', marginTop: '8px', borderRadius: '8px', border: '1px solid #ccc' }}
+                                  />
+                                )}
+                              </div>
+                            )}
+
+                            {/* Show user image upload option only if vendor allows image uploads AND this is the last option */}
+                            {hasImageOption && index === customizationOptions.length - 1 && (
+                              <div style={{ marginTop: '18px' }}>
+                                <label style={{ fontWeight: 500 }}>Upload your image (if allowed by vendor):</label>
+                                <input
+                                  type="file"
+                                  className={styles.customInput}
+                                  accept="image/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files[0];
+                                    if (file) {
+                                      handleCustomizationChange('userImage', file);
+                                      const reader = new FileReader();
+                                      reader.onload = (ev) => {
+                                        setImagePreviews((prev) => ({
+                                          ...prev,
+                                          userImage: ev.target.result
+                                        }));
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }
+                                  }}
+                                />
+                                {imagePreviews && imagePreviews.userImage && (
+                                  <img
+                                    src={imagePreviews.userImage}
+                                    alt="Your Upload Preview"
+                                    style={{ maxWidth: '120px', marginTop: '8px', borderRadius: '8px', border: '1px solid #ccc' }}
+                                  />
+                                )}
+                              </div>
+                            )}
+
                           </div>
                         ))}
                       </div>
@@ -437,23 +521,7 @@ const ViewCustomizeDetails = () => {
                         <FontAwesomeIcon icon={faHeart} />
                         {isInWishlist ? 'In Wishlist' : 'Add to Wishlist'}
                       </button>
-                    </div>
-                  </div>
-
-                  {/* Trust Badges */}
-                  <div className={styles.trustSection}>
-                    <div className={styles.trustItem}>
-                      <FontAwesomeIcon icon={faShieldAlt} />
-                      <span>Secure Payment</span>
-                    </div>
-                    <div className={styles.trustItem}>
-                      <FontAwesomeIcon icon={faTruck} />
-                      <span>Free Shipping</span>
-                    </div>
-                    <div className={styles.trustItem}>
-                      <FontAwesomeIcon icon={faUndo} />
-                      <span>30-Day Returns</span>
-                    </div>
+                    </div>  
                   </div>
                 </div>
               </Col>

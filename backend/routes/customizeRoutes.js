@@ -53,7 +53,22 @@ if (!fs.existsSync('uploads/customize')) {
   fs.mkdirSync('uploads/customize', { recursive: true });
 }
 
+// Storage for user uploaded customization images
+const userCustomizeStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/userCustomize/');
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
+
+if (!fs.existsSync('uploads/userCustomize')) {
+  fs.mkdirSync('uploads/userCustomize', { recursive: true });
+}
+
 const upload = multer({ storage, fileFilter });
+const userCustomizeUpload = multer({ storage: userCustomizeStorage, fileFilter });
 
 // Create customization
 router.post('/add', upload.fields([
@@ -250,7 +265,7 @@ router.get('/cart', verifyToken, async (req, res) => {
 });
 
 // POST /api/customize/cart/add -> Add customization item to cart
-router.post('/cart/add', verifyToken, async (req, res) => {
+router.post('/cart/add', verifyToken, userCustomizeUpload.single('userImage'), async (req, res) => {
   try {
     const { 
       customizeId, 
@@ -268,20 +283,41 @@ router.post('/cart/add', verifyToken, async (req, res) => {
     const customize = await Customize.findById(customizeId);
     if (!customize) return res.status(404).json({ error: 'Customization product not found' });
 
-    // Check if already in cart
-    let cartItem = await CustomizeCart.findOne({ userId, customizeId, status: 'Active' });
+    // Handle user uploaded image
+    let customizationDetailsObj = {};
+    try {
+      if (customizationDetails) {
+        customizationDetailsObj = JSON.parse(customizationDetails);
+      }
+    } catch (e) {
+      customizationDetailsObj = {};
+    }
+
+    // If user uploaded an image, save its path
+    if (req.file) {
+      customizationDetailsObj.userImage = `/uploads/userCustomize/${req.file.filename}`;
+    }
+
+    const finalCustomizationDetails = JSON.stringify(customizationDetailsObj);
+
+    // Check if EXACT same item exists in cart (same color, size, and customization details)
+    let cartItem = await CustomizeCart.findOne({ 
+      userId, 
+      customizeId, 
+      status: 'Active',
+      selectedColor: selectedColor || '',
+      selectedSize: selectedSize || '',
+      customizationDetails: finalCustomizationDetails
+    });
+    
     if (cartItem) {
-      // Update existing cart item
+      // Only update quantity if EXACT same customization exists
       cartItem.quantity += Number(quantity) || 1;
-      if (selectedColor) cartItem.selectedColor = selectedColor;
-      if (selectedSize) cartItem.selectedSize = selectedSize;
-      if (customMeasurements) cartItem.customMeasurements = customMeasurements;
-      if (customizationDetails) cartItem.customizationDetails = customizationDetails;
       await cartItem.save();
       return res.json({ message: 'Customize cart updated', item: cartItem });
     }
 
-    // Create new cart item
+    // Create new cart item (even if same product but different customization)
     const price = Number(customize.price || customize.basePrice || 0);
     cartItem = new CustomizeCart({
       userId,
@@ -297,7 +333,7 @@ router.post('/cart/add', verifyToken, async (req, res) => {
       selectedColor: selectedColor || '',
       selectedSize: selectedSize || '',
       customMeasurements: customMeasurements || '',
-      customizationDetails: customizationDetails || '',
+      customizationDetails: finalCustomizationDetails,
       productionTime: customize.productionTime || 7,
       quantity: Number(quantity) || 1
     });
@@ -341,15 +377,13 @@ router.patch('/cart/item/:id', verifyToken, async (req, res) => {
   }
 });
 
-// DELETE /api/customize/cart/item/:id -> Remove item from cart
+// DELETE /api/customize/cart/item/:id -> Remove item from cart (permanently delete from database)
 router.delete('/cart/item/:id', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const cartItem = await CustomizeCart.findById(id);
+    const cartItem = await CustomizeCart.findByIdAndDelete(id);
     if (!cartItem) return res.status(404).json({ error: 'Cart item not found' });
     
-    cartItem.status = 'Removed';
-    await cartItem.save();
     res.json({ message: 'Customize cart item removed' });
   } catch (err) {
     console.error('CustomizeCart DELETE error:', err);
@@ -357,16 +391,13 @@ router.delete('/cart/item/:id', verifyToken, async (req, res) => {
   }
 });
 
-// DELETE /api/customize/cart/clear -> Clear all active customize cart items
+// DELETE /api/customize/cart/clear -> Clear all active customize cart items (permanently delete from database)
 router.delete('/cart/clear', verifyToken, async (req, res) => {
   try {
     const userId = req.userId;
     if (!userId) return res.status(401).json({ error: 'Login required' });
     
-    await CustomizeCart.updateMany(
-      { userId, status: 'Active' }, 
-      { $set: { status: 'Removed' } }
-    );
+    await CustomizeCart.deleteMany({ userId, status: 'Active' });
     res.json({ message: 'Customize cart cleared' });
   } catch (err) {
     console.error('CustomizeCart CLEAR error:', err);

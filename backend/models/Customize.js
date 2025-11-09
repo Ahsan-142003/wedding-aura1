@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const CustomizationOptionSchema = new mongoose.Schema({
-  type: { type: String, enum: ['text', 'number', 'date', 'file'], default: 'text' },
+  type: { type: String, enum: ['text', 'number', 'date', 'file', 'image'], default: 'text' },
   label: { type: String, trim: true },
   placeholder: { type: String, trim: true },
   required: { type: Boolean, default: false },
