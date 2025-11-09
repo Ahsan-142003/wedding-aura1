@@ -32,22 +32,26 @@ const Home = () => {
   }, []);
   const [wishlist, setWishlist] = useState([]);
   
-  // All products and services (randomized)
+  // All products, services, rentals, and customize (randomized)
   const [items, setItems] = useState([]);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
         const base = 'http://localhost:5000';
-        const [prodRes, servRes] = await Promise.all([
+        const [prodRes, servRes, rentalRes, customizeRes] = await Promise.all([
           fetch(`${base}/api/products`).then(r => r.json()),
-          fetch(`${base}/api/services`).then(r => r.json())
+          fetch(`${base}/api/services`).then(r => r.json()),
+          fetch(`${base}/api/rentals`).then(r => r.json()),
+          fetch(`${base}/api/customize`).then(r => r.json())
         ]);
         // Add type to each
         const products = (prodRes || []).map(p => ({ ...p, _type: 'product' }));
         const services = (servRes || []).map(s => ({ ...s, _type: 'service' }));
+        const rentals = (rentalRes || []).map(r => ({ ...r, _type: 'rental' }));
+        const customizes = (customizeRes || []).map(c => ({ ...c, _type: 'customize' }));
         // Merge and shuffle
-        const merged = [...products, ...services];
+        const merged = [...products, ...services, ...rentals, ...customizes];
         for (let i = merged.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [merged[i], merged[j]] = [merged[j], merged[i]];
@@ -482,7 +486,7 @@ const Home = () => {
           <div className={styles.productsGrid}>
             {items.map((item) => (
               <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
-                {/* Wishlist Button for products and services */}
+                {/* Wishlist Button for products, services, rentals, customize */}
                 {(item._type === 'product' || item._type === 'service') && (
                   <button
                     type="button"
@@ -507,18 +511,19 @@ const Home = () => {
                       variant="light"
                       className={styles.quickViewBtn}
                       onClick={() => {
-                        // Quick view: products -> product details, services -> service details
                         if (item._type === 'product') {
                           navigate(`/wedding/view-product/${item._id}`);
-                        } else {
-                          // send to service details (category-based) or appointment if ID exists
+                        } else if (item._type === 'service') {
                           if (item._id) {
-                            // some service cards link directly to appointment page
                             navigate(`/appointment/${item._id}`, { state: { gig: item } });
                           } else {
                             const cat = encodeURIComponent(item.category || item.name || 'service');
                             navigate(`/services/${cat}`);
                           }
+                        } else if (item._type === 'rental') {
+                          navigate(`/rental/view/${item._id}`);
+                        } else if (item._type === 'customize') {
+                          navigate(`/customize-details/${item._id}`);
                         }
                       }}
                     >
@@ -531,7 +536,7 @@ const Home = () => {
                 <div className={styles.productInfo}>
                   <h4 className={styles.productTitle}>{item.name}</h4>
 
-                  {/* Price Section with 20% OFF for products, normal for services */}
+                  {/* Price Section with 20% OFF for products, normal for services, rentals, customize */}
                   <div className={styles.priceWrapper}>
                     {item._type === 'product' ? (
                       (() => {
@@ -548,7 +553,7 @@ const Home = () => {
                         );
                       })()
                     ) : (
-                      <span className={styles.currentPrice}>Rs.{item.price}</span>
+                      <span className={styles.currentPrice}>Rs.{item.price || item.basePrice}</span>
                     )}
                   </div>
 
@@ -573,7 +578,6 @@ const Home = () => {
                         variant="primary"
                         className={styles.addToCartBtn}
                         onClick={async () => {
-                          // Add product to cart and show popup
                           try {
                             const token = sessionStorage.getItem('token');
                             if (!token) {
@@ -586,7 +590,6 @@ const Home = () => {
                               { productId: item._id, quantity: cartQuantity },
                               { headers: { Authorization: `Bearer ${token}` } }
                             );
-                            // Refresh cart and open it
                             window.dispatchEvent(new Event('cart:updated'));
                             window.dispatchEvent(new Event('cart:open'));
                             setSelectedProduct(item);
@@ -601,7 +604,7 @@ const Home = () => {
                       >
                         <i className="fas fa-shopping-cart"></i> Add to Cart
                       </Button>
-                    ) : (
+                    ) : item._type === 'service' ? (
                       <Button
                         variant="success"
                         className={styles.addToCartBtn}
@@ -609,7 +612,23 @@ const Home = () => {
                       >
                         <i className="fas fa-calendar-check"></i> Book Appointment
                       </Button>
-                    )}
+                    ) : item._type === 'rental' ? (
+                      <Button
+                        variant="warning"
+                        className={styles.addToCartBtn}
+                        onClick={() => navigate(`/rental/view/${item._id}`)}
+                      >
+                        <i className="fas fa-briefcase"></i> Rent Now
+                      </Button>
+                    ) : item._type === 'customize' ? (
+                      <Button
+                        variant="info"
+                        className={styles.addToCartBtn}
+                        onClick={() => navigate(`/customize-details/${item._id}`)}
+                      >
+                        <i className="fas fa-paint-brush"></i> Customize Now
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               </div>
