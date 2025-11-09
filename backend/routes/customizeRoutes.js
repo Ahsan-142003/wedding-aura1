@@ -63,12 +63,27 @@ const userCustomizeStorage = multer.diskStorage({
   }
 });
 
+// File filter for user customization uploads
+const userCustomizeFileFilter = (req, file, cb) => {
+  const allowedTypes = /jpeg|jpg|png|webp|gif/;
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (allowedTypes.test(ext)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only image files are allowed!'), false);
+  }
+};
+
 if (!fs.existsSync('uploads/userCustomize')) {
   fs.mkdirSync('uploads/userCustomize', { recursive: true });
 }
 
 const upload = multer({ storage, fileFilter });
-const userCustomizeUpload = multer({ storage: userCustomizeStorage, fileFilter });
+const userCustomizeUpload = multer({ 
+  storage: userCustomizeStorage, 
+  fileFilter: userCustomizeFileFilter,
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
 
 // Create customization
 router.post('/add', upload.fields([
@@ -265,15 +280,15 @@ router.get('/cart', verifyToken, async (req, res) => {
 });
 
 // POST /api/customize/cart/add -> Add customization item to cart
-router.post('/cart/add', verifyToken, userCustomizeUpload.single('userImage'), async (req, res) => {
+router.post('/cart/add', verifyToken, userCustomizeUpload.any(), async (req, res) => {
   try {
     const { 
       customizeId, 
       quantity = 1,
       selectedColor,
       selectedSize,
-      customMeasurements,
-      customizationDetails
+      customizationDetails,
+      fileFields
     } = req.body;
     
     const userId = req.userId;
@@ -283,8 +298,10 @@ router.post('/cart/add', verifyToken, userCustomizeUpload.single('userImage'), a
     const customize = await Customize.findById(customizeId);
     if (!customize) return res.status(404).json({ error: 'Customization product not found' });
 
-    // Handle user uploaded image
+    // Parse customization details and file fields list
     let customizationDetailsObj = {};
+    let fileFieldsList = [];
+    
     try {
       if (customizationDetails) {
         customizationDetailsObj = JSON.parse(customizationDetails);
@@ -293,9 +310,21 @@ router.post('/cart/add', verifyToken, userCustomizeUpload.single('userImage'), a
       customizationDetailsObj = {};
     }
 
-    // If user uploaded an image, save its path
-    if (req.file) {
-      customizationDetailsObj.userImage = `/uploads/userCustomize/${req.file.filename}`;
+    try {
+      if (fileFields) {
+        fileFieldsList = JSON.parse(fileFields);
+      }
+    } catch (e) {
+      fileFieldsList = [];
+    }
+
+    // Process uploaded files and add their paths to customizationDetailsObj
+    if (req.files && req.files.length > 0) {
+      req.files.forEach(file => {
+        const fieldName = file.fieldname;
+        const filePath = `/uploads/userCustomize/${file.filename}`;
+        customizationDetailsObj[fieldName] = filePath;
+      });
     }
 
     const finalCustomizationDetails = JSON.stringify(customizationDetailsObj);
@@ -332,7 +361,6 @@ router.post('/cart/add', verifyToken, userCustomizeUpload.single('userImage'), a
       location: customize.location,
       selectedColor: selectedColor || '',
       selectedSize: selectedSize || '',
-      customMeasurements: customMeasurements || '',
       customizationDetails: finalCustomizationDetails,
       productionTime: customize.productionTime || 7,
       quantity: Number(quantity) || 1

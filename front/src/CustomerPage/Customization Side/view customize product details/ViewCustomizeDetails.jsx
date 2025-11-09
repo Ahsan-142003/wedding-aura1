@@ -123,19 +123,26 @@ const ViewCustomizeDetails = () => {
       formData.append('selectedColor', selectedColor);
       formData.append('selectedSize', selectedSize);
       
-      // Prepare customization details (excluding userImage file)
+      // Separate files from text customization data
       const customizationDetailsObj = {};
+      const fileFields = [];
+      
       Object.keys(customizationData).forEach(key => {
-        if (key !== 'userImage') {
-          customizationDetailsObj[key] = customizationData[key];
+        const value = customizationData[key];
+        if (value instanceof File) {
+          // This is a file, append to FormData separately
+          formData.append(key, value);
+          fileFields.push(key);
+        } else {
+          // This is text/number/date data
+          customizationDetailsObj[key] = value;
         }
       });
-      formData.append('customizationDetails', JSON.stringify(customizationDetailsObj));
       
-      // Append userImage file if exists
-      if (customizationData.userImage instanceof File) {
-        formData.append('userImage', customizationData.userImage);
-      }
+      // Send text customization details as JSON string
+      formData.append('customizationDetails', JSON.stringify(customizationDetailsObj));
+      // Send list of file field names so backend knows which fields are files
+      formData.append('fileFields', JSON.stringify(fileFields));
       
       // Use customize cart API endpoint
       await axios.post(
@@ -226,9 +233,6 @@ const ViewCustomizeDetails = () => {
 
   const originalPrice = Number(item.price || item.basePrice) || 0;
   const discountedPrice = Math.round(originalPrice * 0.95);
-
-  // Check if vendor allows image uploads in customization options
-  const hasImageOption = customizationOptions.some(opt => opt.type === 'image' || opt.type === 'file');
 
   return (
     <>
@@ -410,7 +414,7 @@ const ViewCustomizeDetails = () => {
                                 onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
                               />
                             )}
-                            {option.type === 'image' && (
+                            {(option.type === 'image' || option.type === 'file') && (
                               <div>
                                 <input
                                   type="file"
@@ -441,40 +445,6 @@ const ViewCustomizeDetails = () => {
                                 )}
                               </div>
                             )}
-
-                            {/* Show user image upload option only if vendor allows image uploads AND this is the last option */}
-                            {hasImageOption && index === customizationOptions.length - 1 && (
-                              <div style={{ marginTop: '18px' }}>
-                                <label style={{ fontWeight: 500 }}>Upload your image (if allowed by vendor):</label>
-                                <input
-                                  type="file"
-                                  className={styles.customInput}
-                                  accept="image/*"
-                                  onChange={(e) => {
-                                    const file = e.target.files[0];
-                                    if (file) {
-                                      handleCustomizationChange('userImage', file);
-                                      const reader = new FileReader();
-                                      reader.onload = (ev) => {
-                                        setImagePreviews((prev) => ({
-                                          ...prev,
-                                          userImage: ev.target.result
-                                        }));
-                                      };
-                                      reader.readAsDataURL(file);
-                                    }
-                                  }}
-                                />
-                                {imagePreviews && imagePreviews.userImage && (
-                                  <img
-                                    src={imagePreviews.userImage}
-                                    alt="Your Upload Preview"
-                                    style={{ maxWidth: '120px', marginTop: '8px', borderRadius: '8px', border: '1px solid #ccc' }}
-                                  />
-                                )}
-                              </div>
-                            )}
-
                           </div>
                         ))}
                       </div>
