@@ -113,19 +113,24 @@ router.get('/all', async (req, res) => {
 router.put('/:id/status', async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
-    const allowed = ['Advance Requested', 'Cancelled', 'Confirmed'];
+    let { status } = req.body;
+    const allowed = ['Advance Requested', 'Advance Payment Requested', 'Cancelled', 'Confirmed'];
     if (!allowed.includes(status)) {
       return res.status(400).json({ error: 'Invalid status' });
     }
+    // Normalize legacy to new label
+    if (status === 'Advance Requested') status = 'Advance Payment Requested';
     const booking = await BookingRental.findById(id);
     if (!booking) return res.status(404).json({ error: 'Booking not found' });
     
-    // Validate transitions: Pending -> Advance Requested/Cancelled; Advance Requested -> Confirmed/Cancelled
-    if (booking.status === 'Pending' && !['Advance Requested', 'Cancelled'].includes(status)) {
+    // Helper check for advance state
+    const isAdvance = (s) => s === 'Advance Requested' || s === 'Advance Payment Requested';
+
+    // Validate transitions: Pending -> Advance Payment Requested/Cancelled; Advance Payment Requested -> Confirmed/Cancelled
+    if (booking.status === 'Pending' && !(isAdvance(status) || status === 'Cancelled')) {
       return res.status(400).json({ error: `Cannot change status from ${booking.status} to ${status}` });
     }
-    if (booking.status === 'Advance Requested' && !['Confirmed', 'Cancelled'].includes(status)) {
+    if (isAdvance(booking.status) && !['Confirmed', 'Cancelled'].includes(status)) {
       return res.status(400).json({ error: `Cannot change status from ${booking.status} to ${status}` });
     }
     if (booking.status === 'Confirmed' || booking.status === 'Cancelled') {
@@ -174,7 +179,7 @@ router.post('/:id/advance-proof', verifyToken, upload.single('paymentProof'), as
     if (String(booking.userId) !== String(req.userId)) {
       return res.status(403).json({ error: 'Not authorized to upload proof for this booking' });
     }
-    if (booking.status !== 'Advance Requested') {
+    if (!(booking.status === 'Advance Payment Requested' || booking.status === 'Advance Requested')) {
       return res.status(400).json({ error: 'Advance proof can only be uploaded when advance is requested' });
     }
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
@@ -204,7 +209,7 @@ router.post('/upload-payment-proof', verifyToken, upload.single('paymentProof'),
     if (String(booking.userId) !== String(req.userId)) {
       return res.status(403).json({ error: 'Not authorized to upload proof for this booking' });
     }
-    if (booking.status !== 'Advance Requested') {
+    if (!(booking.status === 'Advance Payment Requested' || booking.status === 'Advance Requested')) {
       return res.status(400).json({ error: 'Advance proof can only be uploaded when advance is requested' });
     }
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });

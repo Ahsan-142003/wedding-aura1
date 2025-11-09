@@ -26,6 +26,8 @@ const ViewRentalProduct = () => {
   const [thumbOffset, setThumbOffset] = useState(0);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedRentals, setRelatedRentals] = useState([]);
+  const [showBookingPopup, setShowBookingPopup] = useState(false);
+  const [createdBooking, setCreatedBooking] = useState(null);
   const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
   const [email, setEmail] = useState(storedUser.email || '');
   const [cnic, setCnic] = useState('');
@@ -258,12 +260,10 @@ const ViewRentalProduct = () => {
       };
 
       const resp = await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
-      if (resp && resp.status === 201) {
-        // Inform user that booking saved
-        alert('Booking saved successfully');
+      if (resp && (resp.status === 201 || resp.status === 200)) {
+        setCreatedBooking(resp.data?.booking || resp.data);
+        setShowBookingPopup(true);
         window.dispatchEvent(new Event('rentalBookings:updated'));
-        // optional: navigate to a confirmation page or bookings list
-        // navigate('/confirmation', { state: { booking: resp.data.booking, rental } });
       } else {
         alert('Booking was not created. Please try again.');
       }
@@ -443,6 +443,31 @@ const ViewRentalProduct = () => {
               </form>
             </div>
           </div>
+
+          {showBookingPopup && (
+            <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+              <div className={styles.modalContent} style={{ position: 'relative' }}>
+                <button className={styles.closeX} aria-label="Close" onClick={() => setShowBookingPopup(false)}>×</button>
+                <h3 id="booking-modal-title" className={styles.modalTitle}>Booking Submitted</h3>
+                <p className={styles.modalMessage}>
+                  Your booking has been submitted. Please wait for vendor approval.
+                </p>
+                {createdBooking?.startDate && createdBooking?.endDate && (
+                  <p className={styles.modalMessage}>
+                    Dates: {new Date(createdBooking.startDate).toLocaleDateString()} — {new Date(createdBooking.endDate).toLocaleDateString()}
+                  </p>
+                )}
+                <div className={styles.modalActions}>
+                  <button className={styles.primaryBtn} onClick={() => { setShowBookingPopup(false); }}>
+                    Close
+                  </button>
+                  <button className={styles.secondaryBtn} onClick={() => { setShowBookingPopup(false); navigate('/wishlist'); }}>
+                    Continue Browsing
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Related rentals */}
           {relatedRentals && relatedRentals.length > 0 && (

@@ -61,17 +61,19 @@ const RentalBookingDetails = () => {
 
   // Map backend statuses to display labels and badge colors (backend now stores friendly labels)
   const displayStatus = (status) => {
+    if (status === 'Advance Requested') return 'Advance Payment Requested';
     return status || 'Pending';
   };
 
   const badgeClassFor = (status) => {
     switch (status) {
       case 'Confirmed':
-        return `${styles.statusBadge} ${styles.statusConfirmed}`; // final confirmed -> green
+        return `${styles.statusBadge} ${styles.statusConfirmed}`;
       case 'Cancelled':
         return `${styles.statusBadge} ${styles.statusCancelled}`;
       case 'Advance Requested':
-        return `${styles.statusBadge} ${styles.statusPending}`; // advance requested -> yellow
+      case 'Advance Payment Requested':
+        return `${styles.statusBadge} ${styles.statusPending}`;
       default:
         return `${styles.statusBadge} ${styles.statusPending}`;
     }
@@ -271,7 +273,7 @@ const RentalBookingDetails = () => {
             </div>
           </div>
 
-          {booking.status === 'Advance Requested' && (
+          {(booking.status === 'Advance Requested' || booking.status === 'Advance Payment Requested') && (
             <div className={styles.section}>
               <h2><FiDollarSign /> Advance Payment</h2>
               <div className={styles.paymentInfo}>

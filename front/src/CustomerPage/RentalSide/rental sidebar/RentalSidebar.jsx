@@ -109,6 +109,7 @@ const RentalSidebar = () => {
 
   // Map backend status to display label and css modifier (backend now stores friendly labels)
   const displayStatus = (status) => {
+    if (status === 'Advance Requested') return 'Advance Payment Requested';
     return status || 'Pending';
   };
 
@@ -116,7 +117,7 @@ const RentalSidebar = () => {
     // Backend stores friendly labels; map to CSS classes
     if (status === 'Confirmed') return `${styles.statusBadge} ${styles.confirmed}`; // final confirmed (green)
     if (status === 'Cancelled') return `${styles.statusBadge} ${styles.cancelled}`;
-    if (status === 'Advance Requested') return `${styles.statusBadge} ${styles.pending}`; // advance requested -> pending style
+  if (status === 'Advance Requested' || status === 'Advance Payment Requested') return `${styles.statusBadge} ${styles.pending}`; // advance requested -> pending style
     return `${styles.statusBadge} ${styles.pending}`;
   };
 
@@ -216,7 +217,7 @@ const RentalSidebar = () => {
                         <span className={styles.detailValue}>{formatDate(booking.createdAt)}</span>
                       </div>
                     </div>
-                    {booking.status !== 'Cancelled' && (
+                    {(booking.status === 'Advance Requested' || booking.status === 'Advance Payment Requested') && (
                       <button
                         type="button"
                         className={styles.viewBookingBtn}

@@ -9,13 +9,14 @@ const statusClass = (status) => {
   switch (status) {
     case 'Confirmed': return `${styles.statusBadge} ${styles.statusConfirmed}`; // final confirmed
     case 'Cancelled': return `${styles.statusBadge} ${styles.statusCancelled}`;
-    case 'Advance Requested': return `${styles.statusBadge} ${styles.statusPending}`; // advance requested
+  case 'Advance Requested':
+  case 'Advance Payment Requested': return `${styles.statusBadge} ${styles.statusPending}`; // advance requested
     default: return `${styles.statusBadge} ${styles.statusPending}`; // initial pending
   }
 };
 
 const statusLabel = (status) => {
-  // Backend now stores friendly labels, return as-is
+  if (status === 'Advance Requested') return 'Advance Payment Requested';
   return status || 'Pending';
 };
 
@@ -73,7 +74,10 @@ const RentalOrders = () => {
       b.customerEmail?.toLowerCase().includes(search.toLowerCase()) ||
       b.rentalName?.toLowerCase().includes(search.toLowerCase())
     );
-    const matchesStatus = statusFilter === 'All' || b.status === statusFilter;
+    const matchesStatus =
+      statusFilter === 'All' ||
+      b.status === statusFilter ||
+      (statusFilter === 'Advance Payment Requested' && b.status === 'Advance Requested');
     return matchesSearch && matchesStatus;
   });
 
@@ -94,7 +98,7 @@ const RentalOrders = () => {
     try {
       // Map actions to friendly status labels stored in DB
       let newStatus;
-      if (action === 'confirm') newStatus = 'Advance Requested';
+  if (action === 'confirm') newStatus = 'Advance Payment Requested';
       else if (action === 'complete') newStatus = 'Confirmed';
       else if (action === 'cancel') newStatus = 'Cancelled';
       else newStatus = 'Pending';
@@ -155,7 +159,7 @@ const RentalOrders = () => {
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Status</span>
             <select value={statusFilter} onChange={(e)=>{ setStatusFilter(e.target.value); setPage(1); }}>
-              {['All','Pending','Advance Requested','Cancelled','Confirmed'].map(s => <option key={s} value={s}>{s}</option>)}
+              {['All','Pending','Advance Payment Requested','Cancelled','Confirmed'].map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
           <div className={styles.filterGroup}>
@@ -233,11 +237,11 @@ const RentalOrders = () => {
                         <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)}>View Details</button>
                         {b.status === 'Pending' && (
                           <>
-                            <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Request Advance</button>
+                            <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')}>Advance Payment Request</button>
                             <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')}>Cancel</button>
                           </>
                         )}
-                        {b.status === 'Advance Requested' && (
+                        {(b.status === 'Advance Requested' || b.status === 'Advance Payment Requested') && (
                           <>
                             {b.paymentProofImage ? (
                               <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')}>Mark Confirmed</button>
@@ -272,12 +276,12 @@ const RentalOrders = () => {
           <div className={styles.confirmationDialog}>
             <div className={styles.dialogContent}>
               <h3>
-                {confirmDialog.action === 'confirm' && 'Request Advance Payment'}
+                {confirmDialog.action === 'confirm' && 'Advance Payment Request'}
                 {confirmDialog.action === 'complete' && 'Mark Booking Confirmed'}
                 {confirmDialog.action === 'cancel' && 'Cancel Booking'}
               </h3>
               <p>
-                {confirmDialog.action === 'confirm' && 'Request advance payment from this customer?'}
+                {confirmDialog.action === 'confirm' && 'Send an advance payment request to this customer?'}
                 {confirmDialog.action === 'complete' && 'Mark booking fully confirmed (advance verified)?'}
                 {confirmDialog.action === 'cancel' && 'Are you sure you want to cancel this booking?'}
               </p>

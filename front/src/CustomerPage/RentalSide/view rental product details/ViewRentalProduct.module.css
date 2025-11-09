@@ -325,6 +325,96 @@
   color: #6b7280;
 }
 
+/* Booking success modal */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.modalContent {
+  background: #ffffff;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+:global(.darkMode) .modalContent {
+  background: #2d2d2d;
+  color: #e5e5e5;
+  border: 1px solid #3a3a3a;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+}
+
+.modalTitle {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.25rem;
+}
+
+:global(.darkMode) .modalTitle { color:#f3f4f6; }
+
+.modalMessage {
+  color: #4b5563;
+  margin: 0.25rem 0 0.75rem 0;
+  line-height: 1.6;
+}
+
+:global(.darkMode) .modalMessage { color:#c0c6d0; }
+
+.modalActions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.primaryBtn {
+  background: linear-gradient(135deg,#d51c5c,#ee2b4c);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(213,28,92,0.25);
+}
+
+.primaryBtn:hover { filter: brightness(1.05); }
+
+.secondaryBtn {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+:global(.darkMode) .secondaryBtn { background:#3a3a3a; color:#f5f5f5; }
+
+.closeX {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+:global(.darkMode) .closeX { color:#c0c6d0; }
+
 @media (max-width: 768px) {
   .content {
     grid-template-columns: 1fr;
