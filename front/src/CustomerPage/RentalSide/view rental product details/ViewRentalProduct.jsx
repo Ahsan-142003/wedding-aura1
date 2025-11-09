@@ -461,9 +461,6 @@ const ViewRentalProduct = () => {
                   <button className={styles.primaryBtn} onClick={() => { setShowBookingPopup(false); }}>
                     Close
                   </button>
-                  <button className={styles.secondaryBtn} onClick={() => { setShowBookingPopup(false); navigate('/wishlist'); }}>
-                    Continue Browsing
-                  </button>
                 </div>
               </div>
             </div>
