@@ -6,7 +6,7 @@ import { Footer } from '../../MainPage/Footer';
 import styles from './CustomizeProductPage.module.css';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
-import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
+// Removed PopUpAddToCart; customize flows navigate directly to details page
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../customize sidebar/CustomizeSidebar';
 import { FaMapMarkerAlt } from 'react-icons/fa';
@@ -21,10 +21,7 @@ const CustomizeProductPage = () => {
   const [image, setImage] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
-  const [showCartPopup, setShowCartPopup] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
   const [wishlist, setWishlist] = useState([]);
-  const quantity = 1;
 
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
@@ -87,27 +84,14 @@ const CustomizeProductPage = () => {
     return () => window.removeEventListener('wishlistUpdated', onUpdated);
   }, [API_BASE]);
 
-  const handleAddToCart = async (item) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) { window.location.href = '/login'; return; }
-      await axios.post(`${API_BASE}/api/cart/add`, { productId: item._id, quantity }, { headers: { Authorization: `Bearer ${token}` } });
-      window.dispatchEvent(new Event('cart:updated'));
-      setSelectedItem(item);
-      setShowCartPopup(true);
-      setTimeout(() => setShowCartPopup(false), 5000);
-    } catch (err) {
-      alert('Add to cart failed');
-      console.error(err);
-    }
-  };
+  // Removed add-to-cart handler; customization cards will navigate to details
 
   if (loading) return <div style={{padding:40}}>Loading...</div>;
   if (error) return <div style={{padding:40}}>{error}</div>;
 
   const handleQuickView = (item) => {
     if (!item?._id) return;
-    navigate(`/customize/view/${item._id}`);
+    navigate(`/customize-details/${item._id}`);
   };
 
   const toggleWishlist = (id) => {
@@ -196,8 +180,8 @@ const CustomizeProductPage = () => {
                 </div>
 
                 <div className={styles.cartBtnContainer || ''}>
-                  <button type="button" className={styles.addToCartBtn} onClick={() => handleAddToCart(item)}>
-                    <FontAwesomeIcon icon={faShoppingCart} style={{ marginRight: 6 }} /> Add to Cart
+                  <button type="button" className={styles.addToCartBtn} onClick={() => handleQuickView(item)}>
+                    <FontAwesomeIcon icon={faShoppingCart} style={{ marginRight: 6 }} /> Customize Now
                   </button>
                 </div>
               </div>
@@ -212,7 +196,7 @@ const CustomizeProductPage = () => {
       <CartSidebar />
       <RentalSidebar />
       <CustomizeSidebar />
-      <PopUpAddToCart isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} product={selectedItem || {}} quantity={quantity} getImageUrl={(p)=>p} />
+  {/* Removed cart popup; customization actions now route to details directly */}
     </div>
   );
 };

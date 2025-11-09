@@ -21,7 +21,7 @@ import { Button, Container, Row, Col } from 'react-bootstrap';
 import styles from './ViewCustomizeDetails.module.css';
 import { Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
-import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
+import PopUpAddToCustomizeCart from '../pop up add to customization cart/PopUpAddToCustomizeCart';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
@@ -116,6 +116,32 @@ const ViewCustomizeDetails = () => {
         return;
       }
       
+      // Validate required customization fields
+      if (customizationOptions && customizationOptions.length > 0) {
+        const requiredFields = customizationOptions.filter(opt => opt.required);
+        
+        for (let i = 0; i < requiredFields.length; i++) {
+          const field = requiredFields[i];
+          if (!customizationData[field.label] || customizationData[field.label] === '') {
+            // Find the input element and scroll to it
+            const inputElement = document.querySelector(`[data-field-label="${field.label}"]`);
+            if (inputElement) {
+              // Scroll to the element
+              inputElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              
+              // Add error class for red border and blink effect
+              inputElement.classList.add(styles.fieldError);
+              
+              // Remove error class after 3 seconds
+              setTimeout(() => {
+                inputElement.classList.remove(styles.fieldError);
+              }, 3000);
+            }
+            return;
+          }
+        }
+      }
+      
       // Create FormData to send file and other data
       const formData = new FormData();
       formData.append('customizeId', item._id);
@@ -157,6 +183,7 @@ const ViewCustomizeDetails = () => {
       );
       
       window.dispatchEvent(new Event('cart:updated'));
+      window.dispatchEvent(new Event('customize:updated'));
       setShowCartPopup(true);
       setTimeout(() => setShowCartPopup(false), 5000);
     } catch (err) {
@@ -396,6 +423,7 @@ const ViewCustomizeDetails = () => {
                                 type="text"
                                 className={styles.customInput}
                                 placeholder={option.placeholder}
+                                data-field-label={option.label}
                                 onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
                               />
                             )}
@@ -404,6 +432,7 @@ const ViewCustomizeDetails = () => {
                                 type="number"
                                 className={styles.customInput}
                                 placeholder={option.placeholder}
+                                data-field-label={option.label}
                                 onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
                               />
                             )}
@@ -411,38 +440,87 @@ const ViewCustomizeDetails = () => {
                               <input
                                 type="date"
                                 className={styles.customInput}
+                                data-field-label={option.label}
                                 onChange={(e) => handleCustomizationChange(option.label, e.target.value)}
                               />
                             )}
                             {(option.type === 'image' || option.type === 'file') && (
-                              <div>
-                                <input
-                                  type="file"
-                                  className={styles.customInput}
-                                  accept="image/*"
-                                  onChange={(e) => {
-                                    const file = e.target.files[0];
-                                    if (file) {
-                                      handleCustomizationChange(option.label, file);
-                                      // Show preview
-                                      const reader = new FileReader();
-                                      reader.onload = (ev) => {
-                                        setImagePreviews((prev) => ({
-                                          ...prev,
-                                          [option.label]: ev.target.result
-                                        }));
-                                      };
-                                      reader.readAsDataURL(file);
-                                    }
-                                  }}
-                                />
-                                {imagePreviews && imagePreviews[option.label] && (
-                                  <img
-                                    src={imagePreviews[option.label]}
-                                    alt="Preview"
-                                    style={{ maxWidth: '120px', marginTop: '8px', borderRadius: '8px', border: '1px solid #ccc' }}
+                              <div className={styles.imageUploadContainer} data-field-label={option.label}>
+                                <div className={styles.uploadArea}>
+                                  <input
+                                    type="file"
+                                    id={`file-${index}`}
+                                    className={styles.fileInput}
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files[0];
+                                      if (file) {
+                                        handleCustomizationChange(option.label, file);
+                                        // Show preview
+                                        const reader = new FileReader();
+                                        reader.onload = (ev) => {
+                                          setImagePreviews((prev) => ({
+                                            ...prev,
+                                            [option.label]: ev.target.result
+                                          }));
+                                        };
+                                        reader.readAsDataURL(file);
+                                      }
+                                    }}
                                   />
-                                )}
+                                  <label htmlFor={`file-${index}`} className={styles.uploadLabel}>
+                                    {imagePreviews && imagePreviews[option.label] ? (
+                                      <div className={styles.previewContainer}>
+                                        <img
+                                          src={imagePreviews[option.label]}
+                                          alt="Preview"
+                                          className={styles.previewImage}
+                                        />
+                                        <button
+                                          type="button"
+                                          className={styles.deleteImageBtn}
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            // Remove image from state
+                                            setCustomizationData(prev => {
+                                              const updated = { ...prev };
+                                              delete updated[option.label];
+                                              return updated;
+                                            });
+                                            // Remove preview
+                                            setImagePreviews(prev => {
+                                              const updated = { ...prev };
+                                              delete updated[option.label];
+                                              return updated;
+                                            });
+                                            // Reset file input
+                                            const fileInput = document.getElementById(`file-${index}`);
+                                            if (fileInput) fileInput.value = '';
+                                          }}
+                                        >
+                                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                                          </svg>
+                                        </button>
+                                        <div className={styles.changeImageText}>Click to change image</div>
+                                      </div>
+                                    ) : (
+                                      <div className={styles.uploadPlaceholder}>
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                          <polyline points="17 8 12 3 7 8"></polyline>
+                                          <line x1="12" y1="3" x2="12" y2="15"></line>
+                                        </svg>
+                                        <p className={styles.uploadText}>Click to upload image</p>
+                                        <p className={styles.uploadHint}>PNG, JPG, WEBP up to 10MB</p>
+                                      </div>
+                                    )}
+                                  </label>
+                                </div>
                               </div>
                             )}
                           </div>
@@ -574,14 +652,13 @@ const ViewCustomizeDetails = () => {
         </Container>
       </div>
 
-      <PopUpAddToCart
+        <PopUpAddToCustomizeCart
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}
         product={item}
-        itemType="Customization"
         quantity={quantity}
-        onViewCart={() => {
-          window.dispatchEvent(new Event('cart:open'));
+          onViewCustomizeCart={() => {
+            window.dispatchEvent(new Event('customize:open'));
           setShowCartPopup(false);
         }}
         onCheckout={() => {

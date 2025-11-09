@@ -6,16 +6,13 @@ import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icon
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import axios from 'axios';
 import styles from './Gigs.module.css';
-import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
 
 const CustomizeGigs = () => {
   const [items, setItems] = React.useState([]);
   const [wishlist, setWishlist] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
-  const [showCartPopup, setShowCartPopup] = React.useState(false);
-  const [selectedItem, setSelectedItem] = React.useState(null);
-  const quantity = 1;
+  // Removed cart popup and quantity state; Customize Now will navigate to details
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -63,31 +60,7 @@ const CustomizeGigs = () => {
     return () => { mounted = false; controller.abort(); };
   }, []);
 
-  const handleAddToCart = async (item) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) { window.location.href = '/login'; return; }
-      
-      // Use customize cart API endpoint
-      await axios.post(
-        'http://localhost:5000/api/customize/cart/add', 
-        { 
-          customizeId: item._id, 
-          quantity 
-        }, 
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
-      window.dispatchEvent(new Event('cart:updated'));
-      setSelectedItem(item);
-      setShowCartPopup(true);
-      setTimeout(() => setShowCartPopup(false), 5000);
-    } catch (err) {
-      const msg = err?.response?.data?.error || err.message;
-      alert(`Add to cart failed: ${msg}`);
-      console.error('Add to cart failed:', err?.response?.data || err.message);
-    }
-  };
+  // Customize Now will directly navigate to details; no add-to-cart from grid
 
   const handleQuickView = (item) => {
     if (!item?._id) return;
@@ -162,7 +135,7 @@ const CustomizeGigs = () => {
               </div>
 
               <div className={styles.cartBtnContainer}>
-                <Button variant="primary" className={styles.addToCartBtn} onClick={() => handleAddToCart(item)}>
+                <Button variant="primary" className={styles.addToCartBtn} onClick={() => handleQuickView(item)}>
                   <FontAwesomeIcon icon={faShoppingCart} /> Customize Now
                 </Button>
               </div>
@@ -170,17 +143,6 @@ const CustomizeGigs = () => {
           </div>
         ))}
 
-        <PopUpAddToCart
-          isOpen={showCartPopup}
-          onClose={() => setShowCartPopup(false)}
-          product={selectedItem || {}}
-          itemType={'Customization'}
-          quantity={quantity}
-          onViewCart={() => { window.dispatchEvent(new Event('cart:open')); setShowCartPopup(false); }}
-          onCheckout={() => { setShowCartPopup(false); navigate('/checkout'); }}
-          onContinueShopping={() => setShowCartPopup(false)}
-          getImageUrl={getImageUrl}
-        />
       </div>
     </div>
   );
