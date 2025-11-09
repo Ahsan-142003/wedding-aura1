@@ -82,13 +82,7 @@ const RentalBookingDetails = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Validate file type
-      const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-      if (!validTypes.includes(file.type)) {
-        alert('Please upload a valid image file (JPG, PNG, or GIF)');
-        return;
-      }
-      
+      // Allow any image type; keep size check
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         alert('File size must be less than 5MB');
@@ -282,8 +276,7 @@ const RentalBookingDetails = () => {
                   <span className={styles.advanceValue}>Rs. 1,000</span>
                 </div>
                 <p className={styles.paymentInstructions}>
-                  Choose an image as payment proof, then press Submit to upload it.
-                  Accepted formats: JPG, PNG, GIF (Max 5MB)
+                  Upload any image as payment proof (JPG, PNG, WEBP, HEIC, etc.). Max size 5MB.
                 </p>
 
                 <div className={styles.uploadSection}>

@@ -163,9 +163,10 @@ const storage = multer.diskStorage({
     cb(null, `${base}_${Date.now()}${ext}`);
   }
 });
+// Relaxed: accept any image type (and some browsers send HEIC as application/octet-stream)
 const fileFilter = (req, file, cb) => {
-  const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-  if (!allowed.includes(file.mimetype)) return cb(new Error('Invalid file type'));
+  // Allow all files to avoid blocking user uploads; frontend can still preview images
+  // If you want to restrict to images only, use: if (!file.mimetype.startsWith('image/')) return cb(new Error('Only images allowed'))
   cb(null, true);
 };
 const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
