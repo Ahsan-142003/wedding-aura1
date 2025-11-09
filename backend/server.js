@@ -137,7 +137,7 @@ async function startServer() {
       // Kick off immediately, then on interval
       runAutoCancelJob();
       setInterval(runAutoCancelJob, JOB_INTERVAL_MS);
-  console.log(`[AutoCancel] Scheduler started. Timeout=${(AUTO_CANCEL_MS/1000/60/60).toFixed(2)}h, Interval=${JOB_INTERVAL_MS/1000/60}m`);
+      // console.log(`[AutoCancel] Scheduler started. Timeout=${(AUTO_CANCEL_MS/1000/60/60).toFixed(2)}h, Interval=${JOB_INTERVAL_MS/1000/60}m`);
     } catch (schedErr) {
       console.warn('Auto-cancel scheduler could not start:', schedErr?.message || schedErr);
     }
