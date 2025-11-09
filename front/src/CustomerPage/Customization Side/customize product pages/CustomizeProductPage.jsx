@@ -95,19 +95,35 @@ const CustomizeProductPage = () => {
   };
 
   const toggleWishlist = (id) => {
+    // Convert id to string for consistent comparison
+    const itemIdStr = String(id);
+    
     const token = sessionStorage.getItem('token');
     if (!token) {
-      setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+      setWishlist((prev) => (prev.includes(itemIdStr) ? prev.filter((x) => x !== itemIdStr) : [...prev, itemIdStr]));
       window.dispatchEvent(new Event('wishlistUpdated'));
       return;
     }
-    axios.post(`${API_BASE}/api/whishlist/toggle`, { itemId: id, itemType: 'Customize' }, { headers: { Authorization: `Bearer ${token}` } })
+    
+    // Optimistically update UI first
+    const wasInWishlist = wishlist.includes(itemIdStr);
+    setWishlist(prev => wasInWishlist ? prev.filter(x => x !== itemIdStr) : [...prev, itemIdStr]);
+    
+    axios.post(`${API_BASE}/api/whishlist/toggle`, { itemId: id, itemType: 'Customization' }, { headers: { Authorization: `Bearer ${token}` } })
       .then(res => {
-        if (res.data && res.data.action === 'added') setWishlist(prev => prev.includes(id) ? prev : [...prev, id]);
-        else if (res.data && res.data.action === 'removed') setWishlist(prev => prev.filter(x => x !== id));
+        // Server confirmed the action
+        if (res.data && res.data.action === 'added') {
+          setWishlist(prev => prev.includes(itemIdStr) ? prev : [...prev, itemIdStr]);
+        } else if (res.data && res.data.action === 'removed') {
+          setWishlist(prev => prev.filter(x => x !== itemIdStr));
+        }
         window.dispatchEvent(new Event('wishlistUpdated'));
       })
-      .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
+      .catch(err => {
+        console.warn('Wishlist toggle failed:', err.response?.data || err.message || err);
+        // Revert optimistic update on error
+        setWishlist(prev => wasInWishlist ? [...prev, itemIdStr] : prev.filter(x => x !== itemIdStr));
+      });
   };
 
   return (

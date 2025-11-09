@@ -298,7 +298,9 @@
 }
 
 .productBadge,
-.serviceBadge {
+.serviceBadge,
+.rentalBadge,
+.customizeBadge {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -312,6 +314,14 @@
 
 .serviceBadge {
   background: rgba(138, 43, 226, 0.9);
+}
+
+.rentalBadge {
+  background: rgba(26, 188, 156, 0.9); /* Teal */
+}
+
+.customizeBadge {
+  background: rgba(255, 107, 53, 0.9); /* Orange */
 }
 
 /* === CARD CONTENT === */
@@ -387,6 +397,8 @@
 
 .addToCartBtn,
 .bookAppointmentBtn,
+.rentNowBtn,
+.customizeNowBtn,
 .viewDetailsBtn {
   flex: 1;
   padding: 10px;
@@ -420,6 +432,26 @@
 .bookAppointmentBtn:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(138, 43, 226, 0.3);
+}
+
+.rentNowBtn {
+  background: linear-gradient(135deg, #1abc9c, #16a085); /* Teal gradient */
+  color: white;
+}
+
+.rentNowBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(26, 188, 156, 0.3);
+}
+
+.customizeNowBtn {
+  background: linear-gradient(135deg, #ff6b35, #f7931e); /* Orange gradient */
+  color: white;
+}
+
+.customizeNowBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(255, 107, 53, 0.3);
 }
 
 .viewDetailsBtn {
@@ -567,6 +599,17 @@
 :global(.darkMode) .emptyDescription,
 :global(.darkMode) .authCard p {
   color: #cfcfcf;
+}
+
+:global(.darkMode) .rating,
+:global(.darkMode) .reviewCount,
+:global(.darkMode) .statNumber,
+:global(.darkMode) .duration {
+  color: #f8f9fa;
+}
+
+:global(.darkMode) .price {
+  color: #ff6b9d;
 }
 
 :global(.darkMode) .viewDetailsBtn {

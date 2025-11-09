@@ -4,9 +4,9 @@ const mongoose = require('mongoose');
 const wishlistSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 
-  // Generic reference to either Product or Service
+  // Generic reference to Product, Service, Rental, or Customize
   itemId: { type: mongoose.Schema.Types.ObjectId, refPath: 'itemType', required: true },
-  itemType: { type: String, required: true, enum: ['Product', 'Service'] },
+  itemType: { type: String, required: true, enum: ['Product', 'Service', 'Rental', 'Customization'] },
 
   // Snapshot fields copied from the referenced item at the time of adding to wishlist
   name: { type: String, required: true },

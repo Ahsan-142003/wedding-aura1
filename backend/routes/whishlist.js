@@ -3,6 +3,8 @@ const express = require('express');
 const Whishlist = require('../models/Whishlist');
 const Product = require('../models/Product');
 const Service = require('../models/Service');
+const Rental = require('../models/Rental');
+const Customize = require('../models/Customize');
 const jwt = require('jsonwebtoken');
 
 const router = express.Router();
@@ -49,7 +51,7 @@ router.post('/add', verifyToken, async (req, res) => {
 		const userId = req.userId;
 		if (!userId) return res.status(401).json({ error: 'Login required' });
 		if (!itemId || !itemType) return res.status(400).json({ error: 'itemId and itemType are required' });
-		if (!['Product', 'Service'].includes(itemType)) return res.status(400).json({ error: 'itemType must be Product or Service' });
+		if (!['Product', 'Service', 'Rental', 'Customization'].includes(itemType)) return res.status(400).json({ error: 'itemType must be Product, Service, Rental, or Customization' });
 
 			// Check if an entry already exists for this user+item (either Saved or previously Removed)
 			const existing = await Whishlist.findOne({ userId, itemId, itemType });
@@ -73,7 +75,12 @@ router.post('/add', verifyToken, async (req, res) => {
 			}
 
 		// Fetch source item and snapshot fields
-		const SourceModel = itemType === 'Product' ? Product : Service;
+		let SourceModel;
+		if (itemType === 'Product') SourceModel = Product;
+		else if (itemType === 'Service') SourceModel = Service;
+		else if (itemType === 'Rental') SourceModel = Rental;
+		else if (itemType === 'Customization') SourceModel = Customize;
+		
 		const src = await SourceModel.findById(itemId);
 		if (!src) return res.status(404).json({ error: `${itemType} not found` });
 
@@ -113,7 +120,7 @@ router.post('/toggle', verifyToken, async (req, res) => {
 		const userId = req.userId;
 		if (!userId) return res.status(401).json({ error: 'Login required' });
 		if (!itemId || !itemType) return res.status(400).json({ error: 'itemId and itemType are required' });
-		if (!['Product', 'Service'].includes(itemType)) return res.status(400).json({ error: 'itemType must be Product or Service' });
+		if (!['Product', 'Service', 'Rental', 'Customization'].includes(itemType)) return res.status(400).json({ error: 'itemType must be Product, Service, Rental, or Customization' });
 
 		// If entry exists, delete it (unlike)
 		const existing = await Whishlist.findOne({ userId, itemId, itemType });
@@ -123,7 +130,12 @@ router.post('/toggle', verifyToken, async (req, res) => {
 		}
 
 		// Otherwise create snapshot and add
-		const SourceModel = itemType === 'Product' ? Product : Service;
+		let SourceModel;
+		if (itemType === 'Product') SourceModel = Product;
+		else if (itemType === 'Service') SourceModel = Service;
+		else if (itemType === 'Rental') SourceModel = Rental;
+		else if (itemType === 'Customization') SourceModel = Customize;
+		
 		const src = await SourceModel.findById(itemId);
 		if (!src) return res.status(404).json({ error: `${itemType} not found` });
 
@@ -175,7 +187,7 @@ router.delete('/item-by-itemid/:itemId', verifyToken, async (req, res) => {
 	try {
 		const { itemId } = req.params;
 		const itemType = req.query.type;
-		if (!itemType || !['Product', 'Service'].includes(itemType)) return res.status(400).json({ error: 'type query param required (Product or Service)' });
+		if (!itemType || !['Product', 'Service', 'Rental', 'Customization'].includes(itemType)) return res.status(400).json({ error: 'type query param required (Product, Service, Rental, or Customization)' });
 		const userId = req.userId;
 		const entry = await Whishlist.findOne({ userId, itemId, itemType, status: 'Saved' });
 		if (!entry) return res.status(404).json({ error: 'Wishlist entry not found' });

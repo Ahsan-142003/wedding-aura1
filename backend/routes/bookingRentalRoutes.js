@@ -61,10 +61,10 @@ router.post('/', verifyToken, async (req, res) => {
       endDate: { $gte: startDate }
     });
 
-    console.log(`Availability check for rental ${rentalId} from ${startDate} to ${endDate}: found ${conflictingBookings.length} conflicts`);
+    // Silent availability check
     
     if (conflictingBookings.length > 0) {
-      console.log('Conflicts:', conflictingBookings.map(b => ({ id: b._id, start: b.startDate, end: b.endDate, status: b.status })));
+      // Conflicts found - silent logging removed
       return res.status(409).json({ 
         error: 'This rental is already booked for the selected dates. Please choose different dates.',
         conflicts: conflictingBookings.map(b => ({
@@ -190,11 +190,7 @@ router.put('/:id/status', async (req, res) => {
     
     // NEW: When requesting advance payment, check if another booking for same dates already has advance requested
     if (isAdvance(status) && booking.status === 'Pending') {
-      console.log(`\n=== CHECKING ADVANCE CONFLICTS ===`);
-      console.log(`Booking ID: ${id}`);
-      console.log(`Rental ID: ${booking.rentalId}`);
-      console.log(`Date Range: ${booking.startDate} to ${booking.endDate}`);
-      console.log(`Current Status: ${booking.status} -> Requested Status: ${status}`);
+      // Checking advance conflicts - silent
       
       // Find all other bookings with advance-related status for same rental
       const allAdvanceBookings = await BookingRental.find({
@@ -203,23 +199,19 @@ router.put('/:id/status', async (req, res) => {
         status: { $in: ['Advance Payment Requested', 'Advance Requested', 'Confirmed'] }
       });
 
-      console.log(`Total advance bookings found: ${allAdvanceBookings.length}`);
+      // Silent conflict check
       
       // Check date overlap manually for string dates (format: YYYY-MM-DD)
       const advanceConflicts = allAdvanceBookings.filter(b => {
         // Two date ranges overlap if: start1 <= end2 AND end1 >= start2
         const overlap = b.startDate <= booking.endDate && b.endDate >= booking.startDate;
-        console.log(`  Checking ${b._id} (${b.customerName}): ${b.startDate} to ${b.endDate} - Overlap: ${overlap}`);
         return overlap;
       });
 
-      console.log(`Found ${advanceConflicts.length} conflicting bookings:`);
-      advanceConflicts.forEach(b => {
-        console.log(`  ❌ ${b._id}: ${b.customerName}, Status: ${b.status}, Dates: ${b.startDate} to ${b.endDate}`);
-      });
+      // Silent conflict logging removed
 
       if (advanceConflicts.length > 0) {
-        console.log(`🚫 BLOCKING: Cannot request advance for booking ${id}`);
+        // Blocking advance request - silent
         return res.status(409).json({ 
           error: 'Cannot request advance: Another customer already has an advance payment request or confirmed booking for these dates.',
           message: 'You can only process one booking at a time for the same rental and dates. Please complete or cancel the existing booking first.',
@@ -232,7 +224,7 @@ router.put('/:id/status', async (req, res) => {
           }))
         });
       } else {
-        console.log(`✅ ALLOWED: No conflicts found, proceeding with advance request`);
+        // No conflicts - allowed to proceed
       }
     }
     

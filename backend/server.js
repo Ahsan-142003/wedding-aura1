@@ -127,10 +127,10 @@ async function startServer() {
           if (Array.isArray(candidates) && candidates.length) {
             const ids = candidates.map(c => c._id);
             await BookingRental.updateMany({ _id: { $in: ids } }, { $set: { status: 'Cancelled' } });
-            console.log(`[AutoCancel] Cancelled ${ids.length} expired booking(s):`, ids.join(', '));
+            // Auto-cancelled expired bookings silently
           }
         } catch (jobErr) {
-          console.error('[AutoCancel] Job error:', jobErr?.message || jobErr);
+          // Auto-cancel job error - silent
         }
       };
 

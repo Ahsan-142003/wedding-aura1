@@ -10,13 +10,16 @@ import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import { AppNavbar as Navbar } from './Navbar';
 import { Footer } from './Footer';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
-import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);
   const [isAuth, setIsAuth] = useState(Boolean(sessionStorage.getItem('token')));
   const [productDetails, setProductDetails] = useState([]);
   const [serviceDetails, setServiceDetails] = useState([]);
+  const [rentalDetails, setRentalDetails] = useState([]);
+  const [customizeDetails, setCustomizeDetails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cartPopupOpen, setCartPopupOpen] = useState(false);
   const [cartPopupProduct, setCartPopupProduct] = useState(null);
@@ -96,6 +99,8 @@ const Wishlist = () => {
       try {
         const prods = [];
         const servs = [];
+        const rentals = [];
+        const customizes = [];
 
         const normalized = items.map(it => 
           (typeof it === 'string' ? { id: it, type: null } : { id: it.id, type: it.type })
@@ -115,14 +120,34 @@ const Wishlist = () => {
               servs.push({ ...r.data, itemType: 'service' });
               continue;
             }
+            if (type === 'Rental') {
+              const r = await axios.get(`http://localhost:5000/api/rentals/${id}`);
+              rentals.push({ ...r.data, itemType: 'rental' });
+              continue;
+            }
+            if (type === 'Customization') {
+              const r = await axios.get(`http://localhost:5000/api/customize/${id}`);
+              customizes.push({ ...r.data, itemType: 'customize' });
+              continue;
+            }
 
-            // Unknown type: try product then service
+            // Unknown type: try product then service then rental then customize
             try {
               const r = await axios.get(`http://localhost:5000/api/products/${id}`);
               prods.push({ ...r.data, itemType: 'product' });
             } catch (err) {
-              const r2 = await axios.get(`http://localhost:5000/api/services/${id}`);
-              servs.push({ ...r2.data, itemType: 'service' });
+              try {
+                const r2 = await axios.get(`http://localhost:5000/api/services/${id}`);
+                servs.push({ ...r2.data, itemType: 'service' });
+              } catch (err2) {
+                try {
+                  const r3 = await axios.get(`http://localhost:5000/api/rentals/${id}`);
+                  rentals.push({ ...r3.data, itemType: 'rental' });
+                } catch (err3) {
+                  const r4 = await axios.get(`http://localhost:5000/api/customize/${id}`);
+                  customizes.push({ ...r4.data, itemType: 'customize' });
+                }
+              }
             }
           } catch (err) {
             console.debug('Wishlist item not found', id);
@@ -132,6 +157,8 @@ const Wishlist = () => {
         if (!mounted) return;
         setProductDetails(prods);
         setServiceDetails(servs);
+        setRentalDetails(rentals);
+        setCustomizeDetails(customizes);
       } catch (err) {
         console.error('Failed to fetch wishlist item details', err);
       }
@@ -141,6 +168,8 @@ const Wishlist = () => {
     else { 
       setProductDetails([]); 
       setServiceDetails([]); 
+      setRentalDetails([]);
+      setCustomizeDetails([]);
     }
     
     return () => { mounted = false; };
@@ -295,6 +324,8 @@ const Wishlist = () => {
               const resolvedIds = new Set([
                 ...productDetails.map(p => String(p._id)),
                 ...serviceDetails.map(s => String(s._id)),
+                ...rentalDetails.map(r => String(r._id)),
+                ...customizeDetails.map(c => String(c._id)),
               ]);
               const unresolved = (items || []).filter(it => {
                 const id = typeof it === 'string' ? it : String(it.id || it.itemId || '');
@@ -309,8 +340,16 @@ const Wishlist = () => {
                     <span className={styles.statLabel}>Wedding Products</span>
                   </div>
                   <div className={styles.statItem}>
+                    <span className={styles.statNumber}>{rentalDetails.length}</span>
+                    <span className={styles.statLabel}>Rental Items</span>
+                  </div>
+                  <div className={styles.statItem}>
+                    <span className={styles.statNumber}>{customizeDetails.length}</span>
+                    <span className={styles.statLabel}>Customizations</span>
+                  </div>
+                  <div className={styles.statItem}>
                     <span className={styles.statNumber}>{serviceDetails.length}</span>
-                    <span className={styles.statLabel}>Beauty Services</span>
+                    <span className={styles.statLabel}>Parlor Services</span>
                   </div>
                 </div>
               );
@@ -442,12 +481,158 @@ const Wishlist = () => {
                 </section>
               )}
 
+              {/* Rental Products Section */}
+              {rentalDetails.length > 0 && (
+                <section className={styles.section}>
+                  <div className={styles.sectionHeader}>
+                    <div className={styles.sectionIcon}>🎩</div>
+                    <h2 className={styles.sectionTitle}>Rental Products</h2>
+                    <span className={styles.sectionCount}>({rentalDetails.length})</span>
+                  </div>
+                  
+                  <div className={styles.productsGrid}>
+                    {rentalDetails.map(rental => (
+                      <div key={rental._id} className={styles.productCard}>
+                        <div className={styles.cardImageContainer}>
+                          <img 
+                            src={getImageUrl(rental)} 
+                            alt={rental.name}
+                            className={styles.cardImage}
+                            onError={(e) => { e.target.src = IMAGE_FALLBACK; }}
+                          />
+                          <div className={styles.cardOverlay}>
+                            <button 
+                              className={styles.quickViewBtn}
+                              onClick={() => navigate(`/rental/view-product/${rental._id}`)}
+                            >
+                              <FiEye /> Quick View
+                            </button>
+                          </div>
+                          <button 
+                            className={styles.removeItemBtn}
+                            onClick={() => removeItem(rental._id, 'Rental')}
+                            title="Remove from wishlist"
+                          >
+                            <FiTrash2 />
+                          </button>
+                          <div className={styles.rentalBadge}>Rental</div>
+                        </div>
+                        
+                        <div className={styles.cardContent}>
+                          <h3 className={styles.productName}>{rental.name}</h3>
+                          <p className={styles.productDescription}>
+                            {rental.description?.substring(0, 80)}...
+                          </p>
+                          
+                          <div className={styles.productMeta}>
+                            <div className={styles.rating}>
+                              <FaStar className={styles.starIcon} />
+                              <span>4.8</span>
+                              <span className={styles.reviewCount}>(24)</span>
+                            </div>
+                            <div className={styles.price}>Rs. {rental.price}/day</div>
+                          </div>
+                          
+                          <div className={styles.cardActions}>
+                            <button 
+                              className={styles.rentNowBtn}
+                              onClick={() => navigate(`/rental/view-product/${rental._id}`)}
+                            >
+                              🎩 Rent Now
+                            </button>
+                            <button 
+                              className={styles.viewDetailsBtn}
+                              onClick={() => navigate(`/rental/view-product/${rental._id}`)}
+                            >
+                              View Details
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Customization Products Section */}
+              {customizeDetails.length > 0 && (
+                <section className={styles.section}>
+                  <div className={styles.sectionHeader}>
+                    <div className={styles.sectionIcon}>✨</div>
+                    <h2 className={styles.sectionTitle}>Customization Products</h2>
+                    <span className={styles.sectionCount}>({customizeDetails.length})</span>
+                  </div>
+                  
+                  <div className={styles.productsGrid}>
+                    {customizeDetails.map(customize => (
+                      <div key={customize._id} className={styles.productCard}>
+                        <div className={styles.cardImageContainer}>
+                          <img 
+                            src={getImageUrl(customize)} 
+                            alt={customize.name}
+                            className={styles.cardImage}
+                            onError={(e) => { e.target.src = IMAGE_FALLBACK; }}
+                          />
+                          <div className={styles.cardOverlay}>
+                            <button 
+                              className={styles.quickViewBtn}
+                              onClick={() => navigate(`/customize-details/${customize._id}`)}
+                            >
+                              <FiEye /> Quick View
+                            </button>
+                          </div>
+                          <button 
+                            className={styles.removeItemBtn}
+                            onClick={() => removeItem(customize._id, 'Customization')}
+                            title="Remove from wishlist"
+                          >
+                            <FiTrash2 />
+                          </button>
+                          <div className={styles.customizeBadge}>Customize</div>
+                        </div>
+                        
+                        <div className={styles.cardContent}>
+                          <h3 className={styles.productName}>{customize.name}</h3>
+                          <p className={styles.productDescription}>
+                            {customize.description?.substring(0, 80)}...
+                          </p>
+                          
+                          <div className={styles.productMeta}>
+                            <div className={styles.rating}>
+                              <FaStar className={styles.starIcon} />
+                              <span>4.9</span>
+                              <span className={styles.reviewCount}>(32)</span>
+                            </div>
+                            <div className={styles.price}>Rs. {customize.price}</div>
+                          </div>
+                          
+                          <div className={styles.cardActions}>
+                            <button 
+                              className={styles.customizeNowBtn}
+                              onClick={() => navigate(`/customize-details/${customize._id}`)}
+                            >
+                              ✨ Customize Now
+                            </button>
+                            <button 
+                              className={styles.viewDetailsBtn}
+                              onClick={() => navigate(`/customize-details/${customize._id}`)}
+                            >
+                              View Details
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {/* Parlor Services Section */}
               {serviceDetails.length > 0 && (
                 <section className={styles.section}>
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionIcon}>💅</div>
-                    <h2 className={styles.sectionTitle}>Beauty Services</h2>
+                    <h2 className={styles.sectionTitle}>Parlor Services</h2>
                     <span className={styles.sectionCount}>({serviceDetails.length})</span>
                   </div>
                   
@@ -519,7 +704,7 @@ const Wishlist = () => {
               )}
 
               {/* Clear All Button */}
-              {(productDetails.length > 0 || serviceDetails.length > 0) && (
+              {(productDetails.length > 0 || serviceDetails.length > 0 || rentalDetails.length > 0 || customizeDetails.length > 0) && (
                 <div className={styles.clearSection}>
                   <button 
                     onClick={clearAll}
@@ -537,7 +722,8 @@ const Wishlist = () => {
       {/* Global sidebars */}
       <AppointmentsSidebar />
       <CartSidebar />
-  <RentalSidebar />
+      <RentalSidebar />
+      <CustomizeSidebar />
 
       <PopUpAddToCart
         isOpen={cartPopupOpen}

@@ -182,28 +182,46 @@ const Home = () => {
 
   // Toggle that accepts item type; for parlor/service items it uses server toggle
   const toggleWithType = (id, type) => {
-    if (type === 'service' || type === 'product' || type === 'product') {
-      const itemType = type === 'service' ? 'Service' : 'Product';
+    // Convert id to string for consistent comparison
+    const itemIdStr = String(id);
+    
+    if (type === 'service' || type === 'product' || type === 'rental' || type === 'customize') {
+      let itemType;
+      if (type === 'service') itemType = 'Service';
+      else if (type === 'product') itemType = 'Product';
+      else if (type === 'rental') itemType = 'Rental';
+      else if (type === 'customize') itemType = 'Customization';
+      
       const token = sessionStorage.getItem('token');
       if (!token) {
         // local fallback for guests
-        setWishlist(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+        setWishlist(prev => prev.includes(itemIdStr) ? prev.filter(x => x !== itemIdStr) : [...prev, itemIdStr]);
         window.dispatchEvent(new Event('wishlistUpdated'));
         return;
       }
+      
+      // Optimistically update UI first
+      const wasInWishlist = wishlist.includes(itemIdStr);
+      setWishlist(prev => wasInWishlist ? prev.filter(x => x !== itemIdStr) : [...prev, itemIdStr]);
+      
       axios.post('http://localhost:5000/api/whishlist/toggle', { itemId: id, itemType }, { headers: { Authorization: `Bearer ${token}` } })
         .then(res => {
+          // Server confirmed the action
           if (res.data && res.data.action === 'added') {
-            setWishlist(prev => prev.includes(id) ? prev : [...prev, id]);
+            setWishlist(prev => prev.includes(itemIdStr) ? prev : [...prev, itemIdStr]);
           } else if (res.data && res.data.action === 'removed') {
-            setWishlist(prev => prev.filter(x => x !== id));
+            setWishlist(prev => prev.filter(x => x !== itemIdStr));
           }
           window.dispatchEvent(new Event('wishlistUpdated'));
         })
-        .catch(err => console.warn('Wishlist toggle failed:', err.response?.data || err.message || err));
+        .catch(err => {
+          console.warn('Wishlist toggle failed:', err.response?.data || err.message || err);
+          // Revert optimistic update on error
+          setWishlist(prev => wasInWishlist ? [...prev, itemIdStr] : prev.filter(x => x !== itemIdStr));
+        });
     } else {
-      // keep previous local behavior for product items for now
-      setWishlist(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+      // keep previous local behavior for other items
+      setWishlist(prev => prev.includes(itemIdStr) ? prev.filter(x => x !== itemIdStr) : [...prev, itemIdStr]);
     }
   };
 
@@ -487,15 +505,13 @@ const Home = () => {
             {items.map((item) => (
               <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
                 {/* Wishlist Button for products, services, rentals, customize */}
-                {(item._type === 'product' || item._type === 'service') && (
-                  <button
-                    type="button"
-                    className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
-                    onClick={() => toggleWithType(item._id, item._type)}
-                  >
-                    <i className="fas fa-heart"></i>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
+                  onClick={() => toggleWithType(item._id, item._type)}
+                >
+                  <i className="fas fa-heart"></i>
+                </button>
 
                 {/* Image */}
                 <div className={styles.productImageWrapper}>
@@ -521,7 +537,7 @@ const Home = () => {
                             navigate(`/services/${cat}`);
                           }
                         } else if (item._type === 'rental') {
-                          navigate(`/rental/view/${item._id}`);
+                          navigate(`/rental/view-product/${item._id}`);
                         } else if (item._type === 'customize') {
                           navigate(`/customize-details/${item._id}`);
                         }
@@ -616,7 +632,7 @@ const Home = () => {
                       <Button
                         variant="warning"
                         className={styles.addToCartBtn}
-                        onClick={() => navigate(`/rental/view/${item._id}`)}
+                        onClick={() => navigate(`/rental/view-product/${item._id}`)}
                       >
                         <i className="fas fa-briefcase"></i> Rent Now
                       </Button>
