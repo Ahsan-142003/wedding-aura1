@@ -1209,6 +1209,7 @@
   margin-top: auto;
 }
 
+
 .addToCartBtn {
   width: 100%;
   background: linear-gradient(135deg, #D51C5C, #EE2B4C);
@@ -1216,7 +1217,7 @@
   padding: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: white;
+  color: #fff !important;
   transition: all 0.4s;
   position: relative;
   overflow: hidden;
@@ -1224,6 +1225,7 @@
 
 .addToCartBtn:hover {
   background: linear-gradient(135deg, #EE2B4C, #D51C5C);
+  color: #fff !important;
 }
 
 .addToCartBtn::after {
