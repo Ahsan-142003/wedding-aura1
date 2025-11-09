@@ -20,7 +20,7 @@ router.post('/signup', async (req, res) => {
     const newUser = new User({ fullName, email, dob, gender, password });
     await newUser.save();
 
-    const token = jwt.sign({ id: newUser._id }, SECRET_KEY, { expiresIn: '2h' });
+    const token = jwt.sign({ id: newUser._id }, SECRET_KEY);
 
     res.status(201).json({ message: 'User created successfully', user: newUser, token });
   } catch (error) {
@@ -40,7 +40,7 @@ router.post('/signup', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const token = jwt.sign({ id: user._id }, SECRET_KEY, { expiresIn: '2h' });
+    const token = jwt.sign({ id: user._id }, SECRET_KEY);
 
    res.status(201).json({ message: 'Login successful', user: user, token });
 

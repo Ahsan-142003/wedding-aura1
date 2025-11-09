@@ -15,7 +15,7 @@ const AppointmentsSidebar = () => {
 
   // Fetch bookings (used to show count even when panel is closed)
   const fetchBookings = async () => {
-    const userData = localStorage.getItem('user');
+    const userData = sessionStorage.getItem('user');
     if (!userData) {
       setBookings([]);
       return;

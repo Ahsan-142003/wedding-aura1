@@ -67,7 +67,7 @@ const RentalProductPage = () => {
   useEffect(() => {
     const loadWishlist = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
         const res = await axios.get(`${API_BASE}/api/whishlist`, { headers: { Authorization: `Bearer ${token}` } });
         const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -84,7 +84,7 @@ const RentalProductPage = () => {
 
   const handleAddToCart = async (item) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
       await axios.post(`${API_BASE}/api/cart/add`, { productId: item._id, quantity }, { headers: { Authorization: `Bearer ${token}` } });
       window.dispatchEvent(new Event('cart:updated'));
@@ -106,7 +106,7 @@ const RentalProductPage = () => {
   };
 
   const toggleWishlist = (id) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
       window.dispatchEvent(new Event('wishlistUpdated'));

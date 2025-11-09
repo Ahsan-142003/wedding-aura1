@@ -20,7 +20,7 @@ const Appointment = () => {
   const [availableSlots, setAvailableSlots] = useState([]);
   // Pre-fill formData if user is logged in
   const getInitialFormData = () => {
-    const userData = localStorage.getItem('user');
+    const userData = sessionStorage.getItem('user');
     if (userData) {
       const user = JSON.parse(userData);
       return {
@@ -274,7 +274,7 @@ const handleSubmit = async (e) => {
   setIsSubmitting(true);
 
   // Check if user is logged in
-  const userData = localStorage.getItem('user');
+  const userData = sessionStorage.getItem('user');
   if (!userData) {
     setIsSubmitting(false);
     navigate('/login');

@@ -28,7 +28,7 @@ const ViewRentalProduct = () => {
   const [relatedRentals, setRelatedRentals] = useState([]);
   const [showBookingPopup, setShowBookingPopup] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
-  const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+  const storedUser = JSON.parse(sessionStorage.getItem('user') || '{}');
   const [email, setEmail] = useState(storedUser.email || '');
   const [cnic, setCnic] = useState('');
   const [cnicError, setCnicError] = useState('');
@@ -40,7 +40,7 @@ const ViewRentalProduct = () => {
   const [availability, setAvailability] = useState({ available: true, conflicts: [] });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const todayStr = new Date().toISOString().split('T')[0];
-  const isLoggedIn = Boolean(localStorage.getItem('token'));
+  const isLoggedIn = Boolean(sessionStorage.getItem('token'));
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -189,7 +189,7 @@ const ViewRentalProduct = () => {
         qty = quantity;
       }
 
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
 
       const res = await axios.post('http://localhost:5000/api/cart/add', { productId: productId, quantity: qty }, { headers: { Authorization: `Bearer ${token}` } });
@@ -247,7 +247,7 @@ const ViewRentalProduct = () => {
         return;
       }
 
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
 
       const bookingPayload = {

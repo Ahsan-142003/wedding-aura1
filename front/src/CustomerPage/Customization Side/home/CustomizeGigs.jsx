@@ -21,7 +21,7 @@ const CustomizeGigs = () => {
   React.useEffect(() => {
     const loadWishlist = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
         const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
         const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -65,7 +65,7 @@ const CustomizeGigs = () => {
 
   const handleAddToCart = async (item) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
       
       // Use customize cart API endpoint
@@ -95,7 +95,7 @@ const CustomizeGigs = () => {
   };
 
   const toggleWishlist = (id) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
       window.dispatchEvent(new Event('wishlistUpdated'));

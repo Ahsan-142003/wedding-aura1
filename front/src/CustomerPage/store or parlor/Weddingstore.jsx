@@ -32,7 +32,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 
   // Toggle follow status (optimistic UI) with loading guard
   const toggleFollow = async () => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       window.location.href = '/login';
       return;
@@ -89,7 +89,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Load wishlist from server
   const loadWishlist = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) return;
       const res = await axios.get('http://localhost:5000/api/whishlist', { 
         headers: { Authorization: `Bearer ${token}` } 
@@ -103,7 +103,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 
   // Toggle wishlist item (supports Product or Rental)
   const toggleWishlist = async (productId, itemType = 'Product') => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       setWishlistItems(prev => {
         const newSet = new Set(prev);
@@ -133,7 +133,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Add to cart function
   const handleAddToCart = async (item) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) {
         window.location.href = '/login';
         return;
@@ -307,7 +307,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   useEffect(() => {
     const initFollowing = async () => {
       if (!effectiveVendor) return;
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       // If vendor object already contains followers array or followersCount, derive
       if (!token) return; // not logged in
       try {

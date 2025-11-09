@@ -26,7 +26,7 @@ const ViewProductDetails = () => {
   const [thumbOffset, setThumbOffset] = useState(0);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
-  const isLoggedIn = Boolean(localStorage.getItem('token'));
+  const isLoggedIn = Boolean(sessionStorage.getItem('token'));
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -175,7 +175,7 @@ const ViewProductDetails = () => {
         qty = quantity;
       }
 
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) {
         window.location.href = '/login';
         return;
