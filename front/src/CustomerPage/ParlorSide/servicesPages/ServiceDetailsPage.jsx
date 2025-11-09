@@ -99,7 +99,7 @@ const ServiceDetailsPage = () => {
   useEffect(() => {
     const loadWishlist = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
         const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
         const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -112,7 +112,7 @@ const ServiceDetailsPage = () => {
   }, []);
 
   const toggleWishlist = (id) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       // fallback to local-only behavior for non-logged-in users
       setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);

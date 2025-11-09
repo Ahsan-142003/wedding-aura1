@@ -14,7 +14,7 @@ import RentalSidebar from '../Customization Side/customize sidebar/CustomizeSide
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);
-  const [isAuth, setIsAuth] = useState(Boolean(localStorage.getItem('token')));
+  const [isAuth, setIsAuth] = useState(Boolean(sessionStorage.getItem('token')));
   const [productDetails, setProductDetails] = useState([]);
   const [serviceDetails, setServiceDetails] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,7 @@ const Wishlist = () => {
 
         const loadServer = async () => {
           try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             if (!token) { loadLocal(); return; }
             const res = await axios.get('http://localhost:5000/api/whishlist', { 
               headers: { Authorization: `Bearer ${token}` } 
@@ -78,7 +78,7 @@ const Wishlist = () => {
       }
     };
     
-    const onAuthChange = () => setIsAuth(Boolean(localStorage.getItem('token')));
+    const onAuthChange = () => setIsAuth(Boolean(sessionStorage.getItem('token')));
     
     window.addEventListener('storage', onStorage);
     window.addEventListener('authChanged', onAuthChange);
@@ -149,7 +149,7 @@ const Wishlist = () => {
   const removeItem = async (id, type = null) => {
     if (isAuth) {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         await axios.post('http://localhost:5000/api/whishlist/toggle', 
           { itemId: id, itemType: type || 'Product' }, 
           { headers: { Authorization: `Bearer ${token}` } }
@@ -180,7 +180,7 @@ const Wishlist = () => {
 
     if (isAuth) {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         const current = await axios.get('http://localhost:5000/api/whishlist', 
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -214,7 +214,7 @@ const Wishlist = () => {
 
   const handleAddToCart = async (product) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) {
         window.location.href = '/login';
         return;

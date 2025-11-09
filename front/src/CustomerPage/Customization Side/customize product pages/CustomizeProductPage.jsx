@@ -69,7 +69,7 @@ const CustomizeProductPage = () => {
   useEffect(() => {
     const loadWishlist = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
         const res = await axios.get(`${API_BASE}/api/whishlist`, { headers: { Authorization: `Bearer ${token}` } });
         const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -84,7 +84,22 @@ const CustomizeProductPage = () => {
     return () => window.removeEventListener('wishlistUpdated', onUpdated);
   }, [API_BASE]);
 
-  // Removed add-to-cart handler; customization cards will navigate to details
+
+  const handleAddToCart = async (item) => {
+    try {
+      const token = sessionStorage.getItem('token');
+      if (!token) { window.location.href = '/login'; return; }
+      await axios.post(`${API_BASE}/api/cart/add`, { productId: item._id, quantity }, { headers: { Authorization: `Bearer ${token}` } });
+      window.dispatchEvent(new Event('cart:updated'));
+      setSelectedItem(item);
+      setShowCartPopup(true);
+      setTimeout(() => setShowCartPopup(false), 5000);
+    } catch (err) {
+      alert('Add to cart failed');
+      console.error(err);
+    }
+  };
+
 
   if (loading) return <div style={{padding:40}}>Loading...</div>;
   if (error) return <div style={{padding:40}}>{error}</div>;
@@ -95,7 +110,7 @@ const CustomizeProductPage = () => {
   };
 
   const toggleWishlist = (id) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
       window.dispatchEvent(new Event('wishlistUpdated'));

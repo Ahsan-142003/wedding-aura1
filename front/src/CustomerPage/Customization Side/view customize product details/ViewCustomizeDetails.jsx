@@ -94,7 +94,7 @@ const ViewCustomizeDetails = () => {
   useEffect(() => {
     const checkWishlist = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
         const res = await axios.get('http://localhost:5000/api/whishlist', {
           headers: { Authorization: `Bearer ${token}` }
@@ -110,7 +110,7 @@ const ViewCustomizeDetails = () => {
 
   const handleAddToCart = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) {
         navigate('/login');
         return;
@@ -195,7 +195,7 @@ const ViewCustomizeDetails = () => {
 
   const toggleWishlist = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (!token) {
         navigate('/login');
         return;

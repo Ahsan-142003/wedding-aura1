@@ -18,7 +18,7 @@ const CustomizeGigs = () => {
   React.useEffect(() => {
     const loadWishlist = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
         const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
         const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -60,7 +60,32 @@ const CustomizeGigs = () => {
     return () => { mounted = false; controller.abort(); };
   }, []);
 
-  // Customize Now will directly navigate to details; no add-to-cart from grid
+
+  const handleAddToCart = async (item) => {
+    try {
+      const token = sessionStorage.getItem('token');
+      if (!token) { window.location.href = '/login'; return; }
+      
+      // Use customize cart API endpoint
+      await axios.post(
+        'http://localhost:5000/api/customize/cart/add', 
+        { 
+          customizeId: item._id, 
+          quantity 
+        }, 
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      window.dispatchEvent(new Event('cart:updated'));
+      setSelectedItem(item);
+      setShowCartPopup(true);
+      setTimeout(() => setShowCartPopup(false), 5000);
+    } catch (err) {
+      const msg = err?.response?.data?.error || err.message;
+      alert(`Add to cart failed: ${msg}`);
+      console.error('Add to cart failed:', err?.response?.data || err.message);
+    }
+  };
 
   const handleQuickView = (item) => {
     if (!item?._id) return;
@@ -68,7 +93,7 @@ const CustomizeGigs = () => {
   };
 
   const toggleWishlist = (id) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
       window.dispatchEvent(new Event('wishlistUpdated'));

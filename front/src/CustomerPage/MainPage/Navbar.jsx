@@ -51,7 +51,7 @@ export const AppNavbar = () => {
   }, []);
 
   useEffect(() => {
-    const user = localStorage.getItem("user");
+    const user = sessionStorage.getItem("user");
     setIsLoggedIn(!!user);
     
     // Check for saved theme preference
@@ -118,8 +118,8 @@ export const AppNavbar = () => {
     return currentPath.startsWith(pathStarts);
   };
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
     setIsLoggedIn(false);
     window.location.href = homePath;
   };

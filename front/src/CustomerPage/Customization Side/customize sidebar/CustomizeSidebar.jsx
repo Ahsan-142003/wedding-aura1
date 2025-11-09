@@ -10,7 +10,7 @@ const CustomizeSidebar = () => {
   const navigate = useNavigate();
 
   const fetchCustomizeItems = useCallback(async () => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) {
       setCustomizeItems([]);
       return;
@@ -30,7 +30,7 @@ const CustomizeSidebar = () => {
         } catch (e) {
           console.warn('Customize fetch unauthorized (no json body)');
         }
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
         setCustomizeItems([]);
       } else {
         try {
@@ -91,7 +91,7 @@ const CustomizeSidebar = () => {
     if (newQuantity < 1) return;
     
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/customize/cart/item/${itemId}`, {
         method: 'PATCH',
         headers: {
@@ -107,7 +107,7 @@ const CustomizeSidebar = () => {
           )
         );
       } else if (response.status === 401) {
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
         navigate('/login');
       } else {
         try {
@@ -124,7 +124,7 @@ const CustomizeSidebar = () => {
 
   const removeItem = async (itemId) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/customize/cart/item/${itemId}`, {
         method: 'DELETE',
         headers: {
@@ -134,7 +134,7 @@ const CustomizeSidebar = () => {
       if (response.ok) {
         setCustomizeItems(prevItems => prevItems.filter(item => item._id !== itemId));
       } else if (response.status === 401) {
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
         navigate('/login');
       } else {
         try {
