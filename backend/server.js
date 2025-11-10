@@ -122,22 +122,64 @@ async function startServer() {
               { advanceRequestedAt: { $lt: cutoff } },
               { advanceRequestedAt: null, createdAt: { $lt: cutoff } }
             ]
-          }).lean();
+          });
 
           if (Array.isArray(candidates) && candidates.length) {
-            const ids = candidates.map(c => c._id);
-            await BookingRental.updateMany({ _id: { $in: ids } }, { $set: { status: 'Cancelled' } });
-            // Auto-cancelled expired bookings silently
+            for (const expiredBooking of candidates) {
+              // Cancel the expired booking
+              expiredBooking.status = 'Cancelled';
+              await expiredBooking.save();
+              console.log(`[AutoCancel] Cancelled booking ${expiredBooking._id} for ${expiredBooking.customerName} (rentalId: ${expiredBooking.rentalId})`);
+
+              // AUTO-PROMOTE: Find next pending booking for same rental with overlapping dates
+              try {
+                // Find all pending bookings for same rental that overlap with cancelled booking's dates
+                const nextPendingBookings = await BookingRental.find({
+                  rentalId: expiredBooking.rentalId,
+                  status: 'Pending',
+                  // Check date overlap: startDate <= expiredBooking.endDate AND endDate >= expiredBooking.startDate
+                  startDate: { $lte: expiredBooking.endDate },
+                  endDate: { $gte: expiredBooking.startDate }
+                }).sort({ createdAt: 1 }); // Oldest first (FIFO queue)
+
+                if (nextPendingBookings.length > 0) {
+                  const nextBooking = nextPendingBookings[0];
+                  
+                  // Double-check: Make sure no other confirmed/advance booking conflicts with this customer's dates
+                  const conflicts = await BookingRental.find({
+                    _id: { $ne: nextBooking._id },
+                    rentalId: nextBooking.rentalId,
+                    status: { $in: ['Confirmed', 'Advance Payment Requested', 'Advance Requested'] },
+                    startDate: { $lte: nextBooking.endDate },
+                    endDate: { $gte: nextBooking.startDate }
+                  });
+
+                  if (conflicts.length === 0) {
+                    // No conflicts - promote this booking to advance payment requested
+                    nextBooking.status = 'Advance Payment Requested';
+                    nextBooking.advanceRequestedAt = new Date();
+                    await nextBooking.save();
+                    console.log(`[AutoPromote] ✅ Promoted booking ${nextBooking._id} for customer ${nextBooking.customerName} to Advance Payment Requested (rentalId: ${nextBooking.rentalId}, dates: ${nextBooking.startDate} to ${nextBooking.endDate})`);
+                  } else {
+                    console.log(`[AutoPromote] ⚠️ Cannot promote booking ${nextBooking._id} - conflicts found with other bookings`);
+                  }
+                } else {
+                  console.log(`[AutoPromote] No pending bookings found for rentalId: ${expiredBooking.rentalId} with overlapping dates`);
+                }
+              } catch (promoteErr) {
+                console.error(`[AutoPromote] Error promoting next booking:`, promoteErr?.message || promoteErr);
+              }
+            }
           }
         } catch (jobErr) {
-          // Auto-cancel job error - silent
+          console.error('[AutoCancel] Job error:', jobErr?.message || jobErr);
         }
       };
 
       // Kick off immediately, then on interval
       runAutoCancelJob();
       setInterval(runAutoCancelJob, JOB_INTERVAL_MS);
-      // console.log(`[AutoCancel] Scheduler started. Timeout=${(AUTO_CANCEL_MS/1000/60/60).toFixed(2)}h, Interval=${JOB_INTERVAL_MS/1000/60}m`);
+  // console.log(`[AutoCancel] Scheduler started. Timeout=${(AUTO_CANCEL_MS/1000/60/60).toFixed(2)}h, Interval=${(JOB_INTERVAL_MS/1000/60)}m`);
     } catch (schedErr) {
       console.warn('Auto-cancel scheduler could not start:', schedErr?.message || schedErr);
     }

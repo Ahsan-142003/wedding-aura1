@@ -278,7 +278,7 @@ router.post('/auto-cancel-expired', async (req, res) => {
       advanceRequestedAt: { $lt: fiveHoursAgo }
     });
 
-    console.log(`Found ${expiredBookings.length} expired bookings to cancel`);
+  // console.log(`Found ${expiredBookings.length} expired bookings to cancel`);
 
     // Cancel each expired booking
     const cancelledIds = [];
@@ -286,7 +286,7 @@ router.post('/auto-cancel-expired', async (req, res) => {
       booking.status = 'Cancelled';
       await booking.save();
       cancelledIds.push(booking._id);
-      console.log(`Auto-cancelled booking ${booking._id} for ${booking.customerName} - No payment proof uploaded within 5 hours`);
+  // console.log(`Auto-cancelled booking ${booking._id} for ${booking.customerName} - No payment proof uploaded within 5 hours`);
     }
 
     res.json({ 
