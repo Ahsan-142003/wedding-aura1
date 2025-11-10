@@ -259,6 +259,41 @@ router.put('/:id/status', async (req, res) => {
     }
     
     await booking.save();
+    
+    // NEW: Auto-cancel conflicting bookings when this booking is confirmed
+    if (status === 'Confirmed') {
+      try {
+        // console.log(`[AutoCancel] Booking ${id} confirmed. Checking for conflicts...`);
+        // console.log(`[AutoCancel] Rental ID: ${booking.rentalId}, Dates: ${booking.startDate} to ${booking.endDate}`);
+        
+        // Find all other bookings (Pending or Advance Payment Requested) that overlap with this confirmed booking
+        const conflictingBookings = await BookingRental.find({
+          _id: { $ne: id }, // exclude current booking
+          rentalId: booking.rentalId,
+          status: { $in: ['Pending', 'Advance Payment Requested', 'Advance Requested'] },
+          startDate: { $lte: booking.endDate },
+          endDate: { $gte: booking.startDate }
+        });
+
+        // console.log(`[AutoCancel] Found ${conflictingBookings.length} conflicting bookings to cancel`);
+
+        if (conflictingBookings.length > 0) {
+          // Cancel all conflicting bookings
+          for (const conflictBooking of conflictingBookings) {
+            conflictBooking.status = 'Cancelled';
+            await conflictBooking.save();
+            // console.log(`[AutoCancel] ✅ Cancelled booking ${conflictBooking._id} for ${conflictBooking.customerName} - Conflicting with confirmed booking ${id}`);
+          }
+          // console.log(`[AutoCancel] Total ${conflictingBookings.length} conflicting bookings cancelled after confirming booking ${id}`);
+        } else {
+          // console.log(`[AutoCancel] No conflicting bookings found to cancel`);
+        }
+      } catch (autoCancelErr) {
+        console.error('[AutoCancel] Error cancelling conflicting bookings:', autoCancelErr?.message || autoCancelErr);
+        // Don't block the confirmation - just log the error
+      }
+    }
+    
     res.json({ message: 'Status updated', booking });
   } catch (err) {
     console.error('BookingRental PUT /:id/status error:', err);
