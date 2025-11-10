@@ -195,6 +195,71 @@
   color: #555;
 }
 
+/* === DARK MODE OVERRIDES === */
+:global(.darkMode) .updateProfileContainer {
+  background: linear-gradient(135deg, #121416 0%, #1b1f24 50%, #222831 100%);
+}
+
+:global(.darkMode) .backButton { color: #cfd6de; }
+:global(.darkMode) .backButton:hover { color: #ff6b8f; }
+
+:global(.darkMode) .updateProfileCard {
+  background: #232b35;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.45);
+}
+
+:global(.darkMode) .updateProfileCard h2 { color: #f8f9fa; }
+
+:global(.darkMode) .avatarPreview img {
+  border-color: #2d2d2d;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+}
+
+:global(.darkMode) .uploadLabel {
+  background: #D51C5C;
+  box-shadow: 0 2px 12px rgba(213, 28, 92, 0.35);
+}
+:global(.darkMode) .uploadLabel:hover { background: #EE2B4C; }
+
+:global(.darkMode) .formGroup label { color: #cfd6de; }
+
+:global(.darkMode) .formGroup input,
+:global(.darkMode) .formGroup select,
+:global(.darkMode) .formGroup textarea {
+  background: #1d242b;
+  border-color: #2f3a45;
+  color: #f8f9fa;
+}
+
+:global(.darkMode) .formGroup input::placeholder,
+:global(.darkMode) .formGroup textarea::placeholder {
+  color: #9aa6b2;
+}
+
+:global(.darkMode) .formGroup input:focus,
+:global(.darkMode) .formGroup select:focus,
+:global(.darkMode) .formGroup textarea:focus {
+  border-color: #EE2B4C;
+  background: #222b33;
+  box-shadow: 0 0 0 2px rgba(213, 28, 92, 0.22);
+}
+
+:global(.darkMode) .btnPrimary {
+  box-shadow: 0 6px 20px rgba(213, 28, 92, 0.45);
+}
+
+/* Smooth theme transitions */
+.updateProfileCard,
+.formGroup input,
+.formGroup select,
+.formGroup textarea,
+.backButton,
+.btnPrimary,
+.avatarPreview img,
+.uploadLabel {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
 @media (max-width: 768px) {
   .updateProfileContainer {
     padding: 1.5rem;

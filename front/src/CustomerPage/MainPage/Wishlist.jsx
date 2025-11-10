@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import styles from './Wishlist.module.css';
 
-import { FiHeart, FiTrash2, FiEye, FiCalendar, FiShoppingCart } from 'react-icons/fi';
-import { FaRegHeart, FaStar } from 'react-icons/fa';
+import { FiHeart, FiTrash2, FiEye, FiCalendar, FiShoppingCart, FiPackage, FiScissors, FiGift } from 'react-icons/fi';
+import { FaRegHeart, FaStar, FaShoppingBag } from 'react-icons/fa';
+import { RiRulerLine } from 'react-icons/ri';
 import AppointmentsSidebar from '../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import { AppNavbar as Navbar } from './Navbar';
@@ -24,6 +25,7 @@ const Wishlist = () => {
   const [cartPopupOpen, setCartPopupOpen] = useState(false);
   const [cartPopupProduct, setCartPopupProduct] = useState(null);
   const [cartPopupQty, setCartPopupQty] = useState(1);
+  const [activeFilter, setActiveFilter] = useState('all');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -227,7 +229,6 @@ const Wishlist = () => {
         const serverMsg = err?.response?.data?.message || err?.response?.data || err.message || String(err);
         const tryLocal = window.confirm(`Could not clear wishlist on server:\n${serverMsg}\n\nDo you want to clear your local wishlist instead?`);
         if (tryLocal) {
-          // local fallback
           setItems([]);
           localStorage.removeItem('wishlist');
           window.dispatchEvent(new Event('wishlistUpdated'));
@@ -254,7 +255,6 @@ const Wishlist = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       window.dispatchEvent(new Event('cart:updated'));
-      // open popup with added product
       setCartPopupProduct(product);
       setCartPopupQty(1);
       setCartPopupOpen(true);
@@ -263,7 +263,6 @@ const Wishlist = () => {
     }
   };
 
-  // helper to build image url from single path (used by popup)
   const getImageUrlFromPath = (path) => {
     if (!path) return IMAGE_FALLBACK;
     if (/^https?:\/\//i.test(path) || /^data:/i.test(path)) return path;
@@ -271,7 +270,6 @@ const Wishlist = () => {
     return `http://localhost:5000/${clean}`;
   };
 
-  // Helper function to get image URL (handles uploads paths and absolute URLs)
   const IMAGE_FALLBACK = '/logo192.png';
   const getImageUrl = (item) => {
     try {
@@ -280,16 +278,22 @@ const Wishlist = () => {
       const first = Array.isArray(imgs) ? imgs[0] : imgs;
       if (!first) return IMAGE_FALLBACK;
 
-      // If it's an absolute URL or data URI, return as-is
       if (/^https?:\/\//i.test(first) || /^data:/i.test(first)) return first;
 
-      // Some DBs store paths like 'uploads/products/...' or '/uploads/...'
       const clean = first.startsWith('/') ? first.slice(1) : first;
       return `http://localhost:5000/${clean}`;
     } catch (err) {
       return IMAGE_FALLBACK;
     }
   };
+
+  // Filter items based on active filter
+  const filteredProductDetails = activeFilter === 'all' || activeFilter === 'products' ? productDetails : [];
+  const filteredServiceDetails = activeFilter === 'all' || activeFilter === 'services' ? serviceDetails : [];
+  const filteredRentalDetails = activeFilter === 'all' || activeFilter === 'rentals' ? rentalDetails : [];
+  const filteredCustomizeDetails = activeFilter === 'all' || activeFilter === 'customizations' ? customizeDetails : [];
+
+  const totalItems = productDetails.length + serviceDetails.length + rentalDetails.length + customizeDetails.length;
 
   if (loading) {
     return (
@@ -311,49 +315,38 @@ const Wishlist = () => {
       <main className={styles.wishlistPage}>
         {/* Hero Section */}
         <section className={styles.heroSection}>
+          <div className={styles.heroBackground}></div>
           <div className={styles.heroContent}>
             <div className={styles.heroIcon}>
               <FiHeart />
             </div>
             <h1 className={styles.heroTitle}>My Wishlist</h1>
             <p className={styles.heroSubtitle}>
-              Your saved wedding products and beauty services in one beautiful collection
+              Curated collection of your favorite wedding essentials and beauty services
             </p>
-            {(() => {
-              // compute accurate total: resolved unique items + unresolved ids
-              const resolvedIds = new Set([
-                ...productDetails.map(p => String(p._id)),
-                ...serviceDetails.map(s => String(s._id)),
-                ...rentalDetails.map(r => String(r._id)),
-                ...customizeDetails.map(c => String(c._id)),
-              ]);
-              const unresolved = (items || []).filter(it => {
-                const id = typeof it === 'string' ? it : String(it.id || it.itemId || '');
-                return id && !resolvedIds.has(id);
-              });
-              const totalCount = resolvedIds.size + unresolved.length;
-
-              return (
-                <div className={styles.wishlistStats}>
-                  <div className={styles.statItem}>
-                    <span className={styles.statNumber}>{productDetails.length}</span>
-                    <span className={styles.statLabel}>Wedding Products</span>
-                  </div>
-                  <div className={styles.statItem}>
-                    <span className={styles.statNumber}>{rentalDetails.length}</span>
-                    <span className={styles.statLabel}>Rental Items</span>
-                  </div>
-                  <div className={styles.statItem}>
-                    <span className={styles.statNumber}>{customizeDetails.length}</span>
-                    <span className={styles.statLabel}>Customizations</span>
-                  </div>
-                  <div className={styles.statItem}>
-                    <span className={styles.statNumber}>{serviceDetails.length}</span>
-                    <span className={styles.statLabel}>Parlor Services</span>
-                  </div>
-                </div>
-              );
-            })()}
+            
+            <div className={styles.wishlistStats}>
+              <div className={styles.statItem}>
+                <span className={styles.statNumber}>{totalItems}</span>
+                <span className={styles.statLabel}>Total Items</span>
+              </div>
+              <div className={styles.statItem}>
+                <span className={styles.statNumber}>{productDetails.length}</span>
+                <span className={styles.statLabel}>Products</span>
+              </div>
+              <div className={styles.statItem}>
+                <span className={styles.statNumber}>{serviceDetails.length}</span>
+                <span className={styles.statLabel}>Services</span>
+              </div>
+              <div className={styles.statItem}>
+                <span className={styles.statNumber}>{rentalDetails.length}</span>
+                <span className={styles.statLabel}>Rentals</span>
+              </div>
+              <div className={styles.statItem}>
+                <span className={styles.statNumber}>{customizeDetails.length}</span>
+                <span className={styles.statLabel}>Custom</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -389,36 +382,75 @@ const Wishlist = () => {
               </div>
               <h2 className={styles.emptyTitle}>Your Wishlist is Empty</h2>
               <p className={styles.emptyDescription}>
-                Start exploring our beautiful wedding products and parlor services to add items you love
+                Discover beautiful wedding products and premium beauty services to create your perfect day
               </p>
               <div className={styles.emptyActions}>
                 <button 
                   className={styles.exploreBtn}
                   onClick={() => navigate('/wedding/home')}
                 >
-                  👰 Explore Wedding Store
+                  <FaShoppingBag /> Explore Wedding Store
                 </button>
                 <button 
                   className={styles.exploreBtn}
                   onClick={() => navigate('/parlor/home')}
                 >
-                  💅 Discover Beauty Services
+                  <FiScissors /> Discover Beauty Services
                 </button>
               </div>
             </div>
           ) : (
             <>
+              {/* Filter Tabs */}
+              <div className={styles.filterTabs}>
+                <button 
+                  className={`${styles.filterTab} ${activeFilter === 'all' ? styles.active : ''}`}
+                  onClick={() => setActiveFilter('all')}
+                >
+                  All Items ({totalItems})
+                </button>
+                <button 
+                  className={`${styles.filterTab} ${activeFilter === 'products' ? styles.active : ''}`}
+                  onClick={() => setActiveFilter('products')}
+                >
+                  <FiPackage /> Products ({productDetails.length})
+                </button>
+                <button 
+                  className={`${styles.filterTab} ${activeFilter === 'services' ? styles.active : ''}`}
+                  onClick={() => setActiveFilter('services')}
+                >
+                  <FiScissors /> Services ({serviceDetails.length})
+                </button>
+                <button 
+                  className={`${styles.filterTab} ${activeFilter === 'rentals' ? styles.active : ''}`}
+                  onClick={() => setActiveFilter('rentals')}
+                >
+                  <FiGift /> Rentals ({rentalDetails.length})
+                </button>
+                <button 
+                  className={`${styles.filterTab} ${activeFilter === 'customizations' ? styles.active : ''}`}
+                  onClick={() => setActiveFilter('customizations')}
+                >
+                  <RiRulerLine /> Custom ({customizeDetails.length})
+                </button>
+              </div>
+
               {/* Wedding Products Section */}
-              {productDetails.length > 0 && (
+              {filteredProductDetails.length > 0 && (
                 <section className={styles.section}>
                   <div className={styles.sectionHeader}>
-                    <div className={styles.sectionIcon}>👰</div>
-                    <h2 className={styles.sectionTitle}>Wedding Products</h2>
-                    <span className={styles.sectionCount}>({productDetails.length})</span>
+                    <div className={styles.sectionIcon}>
+                      <FiPackage />
+                    </div>
+                    <div className={styles.sectionTitleContainer}>
+                      <h2 className={styles.sectionTitle}>Wedding Products</h2>
+                      <p className={styles.sectionSubtitle}>Beautiful products for your special day</p>
+                    </div>
+                    <span className={styles.sectionCount}>{productDetails.length} items</span>
                   </div>
                   
                   <div className={styles.productsGrid}>
-                    {productDetails.map(product => (
+                    {filteredProductDetails.map(product => (
                       <div key={product._id} className={styles.productCard}>
                         <div className={styles.cardImageContainer}>
                           <img 
@@ -434,6 +466,12 @@ const Wishlist = () => {
                             >
                               <FiEye /> Quick View
                             </button>
+                            <button 
+                              className={styles.addToCartOverlayBtn}
+                              onClick={() => handleAddToCart(product)}
+                            >
+                              <FiShoppingCart /> Add to Cart
+                            </button>
                           </div>
                           <button 
                             className={styles.removeItemBtn}
@@ -442,13 +480,15 @@ const Wishlist = () => {
                           >
                             <FiTrash2 />
                           </button>
-                          <div className={styles.productBadge}>Product</div>
+                          <div className={`${styles.itemBadge} ${styles.productBadge}`}>
+                            Product
+                          </div>
                         </div>
                         
                         <div className={styles.cardContent}>
                           <h3 className={styles.productName}>{product.name}</h3>
                           <p className={styles.productDescription}>
-                            {product.description?.substring(0, 80)}...
+                            {product.description?.substring(0, 100)}...
                           </p>
                           
                           <div className={styles.productMeta}>
@@ -457,7 +497,12 @@ const Wishlist = () => {
                               <span>4.8</span>
                               <span className={styles.reviewCount}>(24)</span>
                             </div>
-                            <div className={styles.price}>Rs. {product.price}</div>
+                            <div className={styles.priceContainer}>
+                              <span className={styles.price}>Rs. {product.price}</span>
+                              {product.originalPrice && (
+                                <span className={styles.originalPrice}>Rs. {product.originalPrice}</span>
+                              )}
+                            </div>
                           </div>
                           
                           <div className={styles.cardActions}>
@@ -466,12 +511,6 @@ const Wishlist = () => {
                               onClick={() => handleAddToCart(product)}
                             >
                               <FiShoppingCart /> Add to Cart
-                            </button>
-                            <button 
-                              className={styles.viewDetailsBtn}
-                              onClick={() => navigate(`/wedding/view-product/${product._id}`)}
-                            >
-                              View Details
                             </button>
                           </div>
                         </div>
@@ -482,16 +521,21 @@ const Wishlist = () => {
               )}
 
               {/* Rental Products Section */}
-              {rentalDetails.length > 0 && (
+              {filteredRentalDetails.length > 0 && (
                 <section className={styles.section}>
                   <div className={styles.sectionHeader}>
-                    <div className={styles.sectionIcon}>🎩</div>
-                    <h2 className={styles.sectionTitle}>Rental Products</h2>
-                    <span className={styles.sectionCount}>({rentalDetails.length})</span>
+                    <div className={styles.sectionIcon}>
+                      <FiGift />
+                    </div>
+                    <div className={styles.sectionTitleContainer}>
+                      <h2 className={styles.sectionTitle}>Rental Items</h2>
+                      <p className={styles.sectionSubtitle}>Premium items available for rent</p>
+                    </div>
+                    <span className={styles.sectionCount}>{rentalDetails.length} items</span>
                   </div>
                   
                   <div className={styles.productsGrid}>
-                    {rentalDetails.map(rental => (
+                    {filteredRentalDetails.map(rental => (
                       <div key={rental._id} className={styles.productCard}>
                         <div className={styles.cardImageContainer}>
                           <img 
@@ -515,22 +559,26 @@ const Wishlist = () => {
                           >
                             <FiTrash2 />
                           </button>
-                          <div className={styles.rentalBadge}>Rental</div>
+                          <div className={`${styles.itemBadge} ${styles.rentalBadge}`}>
+                            Rental
+                          </div>
                         </div>
                         
                         <div className={styles.cardContent}>
                           <h3 className={styles.productName}>{rental.name}</h3>
                           <p className={styles.productDescription}>
-                            {rental.description?.substring(0, 80)}...
+                            {rental.description?.substring(0, 100)}...
                           </p>
                           
                           <div className={styles.productMeta}>
                             <div className={styles.rating}>
                               <FaStar className={styles.starIcon} />
-                              <span>4.8</span>
-                              <span className={styles.reviewCount}>(24)</span>
+                              <span>4.7</span>
+                              <span className={styles.reviewCount}>(18)</span>
                             </div>
-                            <div className={styles.price}>Rs. {rental.price}/day</div>
+                            <div className={styles.priceContainer}>
+                              <span className={styles.price}>Rs. {rental.price}/day</span>
+                            </div>
                           </div>
                           
                           <div className={styles.cardActions}>
@@ -538,13 +586,7 @@ const Wishlist = () => {
                               className={styles.rentNowBtn}
                               onClick={() => navigate(`/rental/view-product/${rental._id}`)}
                             >
-                              🎩 Rent Now
-                            </button>
-                            <button 
-                              className={styles.viewDetailsBtn}
-                              onClick={() => navigate(`/rental/view-product/${rental._id}`)}
-                            >
-                              View Details
+                              <FiGift /> Rent Now
                             </button>
                           </div>
                         </div>
@@ -555,16 +597,21 @@ const Wishlist = () => {
               )}
 
               {/* Customization Products Section */}
-              {customizeDetails.length > 0 && (
+              {filteredCustomizeDetails.length > 0 && (
                 <section className={styles.section}>
                   <div className={styles.sectionHeader}>
-                    <div className={styles.sectionIcon}>✨</div>
-                    <h2 className={styles.sectionTitle}>Customization Products</h2>
-                    <span className={styles.sectionCount}>({customizeDetails.length})</span>
+                    <div className={styles.sectionIcon}>
+                      <RiRulerLine />
+                    </div>
+                    <div className={styles.sectionTitleContainer}>
+                      <h2 className={styles.sectionTitle}>Custom Items</h2>
+                      <p className={styles.sectionSubtitle}>Personalized creations just for you</p>
+                    </div>
+                    <span className={styles.sectionCount}>{customizeDetails.length} items</span>
                   </div>
                   
                   <div className={styles.productsGrid}>
-                    {customizeDetails.map(customize => (
+                    {filteredCustomizeDetails.map(customize => (
                       <div key={customize._id} className={styles.productCard}>
                         <div className={styles.cardImageContainer}>
                           <img 
@@ -588,13 +635,15 @@ const Wishlist = () => {
                           >
                             <FiTrash2 />
                           </button>
-                          <div className={styles.customizeBadge}>Customize</div>
+                          <div className={`${styles.itemBadge} ${styles.customizeBadge}`}>
+                            Custom
+                          </div>
                         </div>
                         
                         <div className={styles.cardContent}>
                           <h3 className={styles.productName}>{customize.name}</h3>
                           <p className={styles.productDescription}>
-                            {customize.description?.substring(0, 80)}...
+                            {customize.description?.substring(0, 100)}...
                           </p>
                           
                           <div className={styles.productMeta}>
@@ -603,7 +652,9 @@ const Wishlist = () => {
                               <span>4.9</span>
                               <span className={styles.reviewCount}>(32)</span>
                             </div>
-                            <div className={styles.price}>Rs. {customize.price}</div>
+                            <div className={styles.priceContainer}>
+                              <span className={styles.price}>Rs. {customize.price}</span>
+                            </div>
                           </div>
                           
                           <div className={styles.cardActions}>
@@ -611,13 +662,7 @@ const Wishlist = () => {
                               className={styles.customizeNowBtn}
                               onClick={() => navigate(`/customize-details/${customize._id}`)}
                             >
-                              ✨ Customize Now
-                            </button>
-                            <button 
-                              className={styles.viewDetailsBtn}
-                              onClick={() => navigate(`/customize-details/${customize._id}`)}
-                            >
-                              View Details
+                              <RiRulerLine /> Customize
                             </button>
                           </div>
                         </div>
@@ -628,16 +673,21 @@ const Wishlist = () => {
               )}
 
               {/* Parlor Services Section */}
-              {serviceDetails.length > 0 && (
+              {filteredServiceDetails.length > 0 && (
                 <section className={styles.section}>
                   <div className={styles.sectionHeader}>
-                    <div className={styles.sectionIcon}>💅</div>
-                    <h2 className={styles.sectionTitle}>Parlor Services</h2>
-                    <span className={styles.sectionCount}>({serviceDetails.length})</span>
+                    <div className={styles.sectionIcon}>
+                      <FiScissors />
+                    </div>
+                    <div className={styles.sectionTitleContainer}>
+                      <h2 className={styles.sectionTitle}>Beauty Services</h2>
+                      <p className={styles.sectionSubtitle}>Professional services for your special look</p>
+                    </div>
+                    <span className={styles.sectionCount}>{serviceDetails.length} items</span>
                   </div>
                   
                   <div className={styles.servicesGrid}>
-                    {serviceDetails.map(service => (
+                    {filteredServiceDetails.map(service => (
                       <div key={service._id} className={styles.serviceCard}>
                         <div className={styles.cardImageContainer}>
                           <img 
@@ -661,13 +711,15 @@ const Wishlist = () => {
                           >
                             <FiTrash2 />
                           </button>
-                          <div className={styles.serviceBadge}>Service</div>
+                          <div className={`${styles.itemBadge} ${styles.serviceBadge}`}>
+                            Service
+                          </div>
                         </div>
                         
                         <div className={styles.cardContent}>
                           <h3 className={styles.serviceName}>{service.name}</h3>
                           <p className={styles.serviceDescription}>
-                            {service.description?.substring(0, 80)}...
+                            {service.description?.substring(0, 100)}...
                           </p>
                           
                           <div className={styles.serviceMeta}>
@@ -679,7 +731,9 @@ const Wishlist = () => {
                               <span>4.9</span>
                               <span className={styles.reviewCount}>(18)</span>
                             </div>
-                            <div className={styles.price}>Rs. {service.price}</div>
+                            <div className={styles.priceContainer}>
+                              <span className={styles.price}>Rs. {service.price}</span>
+                            </div>
                           </div>
                           
                           <div className={styles.cardActions}>
@@ -688,12 +742,6 @@ const Wishlist = () => {
                               onClick={() => navigate(`/appointment/${service._id}`)}
                             >
                               <FiCalendar /> Book Now
-                            </button>
-                            <button 
-                              className={styles.viewDetailsBtn}
-                              onClick={() => navigate(`/appointment/${service._id}`)}
-                            >
-                              View Details
                             </button>
                           </div>
                         </div>
@@ -704,7 +752,7 @@ const Wishlist = () => {
               )}
 
               {/* Clear All Button */}
-              {(productDetails.length > 0 || serviceDetails.length > 0 || rentalDetails.length > 0 || customizeDetails.length > 0) && (
+              {(filteredProductDetails.length > 0 || filteredServiceDetails.length > 0 || filteredRentalDetails.length > 0 || filteredCustomizeDetails.length > 0) && (
                 <div className={styles.clearSection}>
                   <button 
                     onClick={clearAll}

@@ -28,9 +28,10 @@
 
 .beautyIcon {
   position: absolute;
-  opacity: 0.15;
+  opacity: 0.26; /* brighter in light theme for better visibility */
   font-size: 5rem;
-  color: white;
+  color: rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.18)); /* subtle contrast on light gradient */
 }
 
 .iconLipstick {
@@ -368,6 +369,68 @@
   .profileGrid {
     grid-template-columns: 1fr;
   }
+}
+
+/* === DARK MODE EXTENDED OVERRIDES === */
+:global(.darkMode) .profilePageContainer {
+  background: linear-gradient(135deg, #121416 0%, #1d1f22 55%, #222831 100%);
+  color: #f2f4f7;
+}
+
+:global(.darkMode) .profileCover {
+  background: linear-gradient(135deg, #551227 0%, #8e1e3a 45%, #D51C5C 100%);
+}
+
+:global(.darkMode) .coverGradient {
+  background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, #121416 100%);
+}
+
+:global(.darkMode) .profileAvatar img {
+  border-color: #2d2d2d;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+:global(.darkMode) .profileAvatar h2 { color: #f8f9fa; }
+
+:global(.darkMode) .statCard {
+  background: #202a33;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+}
+:global(.darkMode) .statIcon { background: rgba(213,28,92,0.18); }
+:global(.darkMode) .statContent h3 { color: #d0d6dc; }
+:global(.darkMode) .count { color: #ff6b8f; }
+
+:global(.darkMode) .infoItem { border-bottom: 1px solid #394753; }
+:global(.darkMode) .addressContent { color: #d0d6dc; }
+
+:global(.darkMode) .emptyState { color: #b0b8c0; }
+
+:global(.darkMode) .btnGhost {
+  color: #ff6b8f;
+  border-color: #ff6b8f;
+}
+:global(.darkMode) .btnGhost:hover {
+  background: rgba(255,107,143,0.12);
+}
+:global(.darkMode) .btnPrimary {
+  background: #D51C5C;
+  box-shadow: 0 4px 15px rgba(213,28,92,0.4);
+}
+:global(.darkMode) .btnPrimary:hover { background: #EE2B4C; }
+:global(.darkMode) .btnDanger {
+  background: #ff4d4d;
+  box-shadow: 0 4px 12px rgba(255,77,77,0.35);
+}
+
+:global(.darkMode) .beautyIcon {
+  color: #ffffff; /* brighter for visibility */
+  opacity: 0.28;  /* slightly stronger than light theme */
+}
+:global(.darkMode) .cardIcon { background: rgba(213,28,92,0.15); }
+
+/* Smooth transitions for theme switch */
+.profilePageContainer, .profileCard, .statCard, .btnPrimary, .btnGhost, .btnDanger, .profileAvatar img {
+  transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 

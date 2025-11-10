@@ -421,6 +421,36 @@
   font-size: 16px;
 }
 
+.storeLabel {
+  color: #666666;
+  font-weight: 500;
+}
+
+.darkTheme .storeLabel {
+  color: #aaaaaa;
+}
+
+.storeLink {
+  color: #007bff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  margin-left: 4px;
+}
+
+.storeLink:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+.darkTheme .storeLink {
+  color: #4dabf7;
+}
+
+.darkTheme .storeLink:hover {
+  color: #74c0fc;
+}
+
 /* Customization Section */
 .customizationSection {
   padding: 20px 0px;
@@ -1236,4 +1266,23 @@
   .tabContent {
     padding: 20px;
   }
+}
+
+/* Related Products Section */
+.apptHeader {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.apptSectionTitle {
+  font-size: 1.8rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #D51C5C; /* appointment pink - same as ViewProductDetails */
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.darkTheme .apptSectionTitle {
+  color: #D51C5C;
 }

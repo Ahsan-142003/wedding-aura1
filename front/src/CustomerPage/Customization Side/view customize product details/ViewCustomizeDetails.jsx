@@ -1,8 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { FiHeart, FiShoppingCart } from 'react-icons/fi';
+import { FaMapMarkerAlt, FaHeart } from 'react-icons/fa';
 
 import { 
   faHeart, 
@@ -15,10 +17,12 @@ import {
   faCheck,
   faStar,
   faShieldAlt,
-  faUndo
+  faUndo,
+  faEye
 } from '@fortawesome/free-solid-svg-icons';
 import { Button, Container, Row, Col } from 'react-bootstrap';
 import styles from './ViewCustomizeDetails.module.css';
+import prodStyle from '../../WeddingSide/home/Gigs.module.css';
 import { Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import PopUpAddToCustomizeCart from '../pop up add to customization cart/PopUpAddToCustomizeCart';
@@ -42,6 +46,9 @@ const ViewCustomizeDetails = () => {
   const [customizationData, setCustomizationData] = useState({});
   const [activeTab, setActiveTab] = useState('description');
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const [vendorInfo, setVendorInfo] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [relatedWishlistStatus, setRelatedWishlistStatus] = useState({});
   // Image preview state for uploaded images
   const [imagePreviews, setImagePreviews] = useState({});
 
@@ -107,6 +114,91 @@ const ViewCustomizeDetails = () => {
     };
     checkWishlist();
   }, [id]);
+
+  // Fetch vendor summary when item loads
+  useEffect(() => {
+    if (!item?.vendorId) return;
+    let mounted = true;
+    const fetchVendor = async () => {
+      try {
+        const vid = (typeof item.vendorId === 'object') ? (item.vendorId._id || item.vendorId) : item.vendorId;
+        
+        // Try VendorDetails endpoint first
+        try {
+          const res = await axios.get(`http://localhost:5000/api/vendor-details/${vid}`);
+          if (mounted && res.data) {
+            setVendorInfo(res.data);
+            return;
+          }
+        } catch (err) {
+          console.warn('VendorDetails not found, trying Vendor model:', err.message);
+        }
+
+        // Fallback: try Vendor model
+        try {
+          const res2 = await axios.get(`http://localhost:5000/api/vendors/${vid}`);
+          if (mounted && res2.data) {
+            setVendorInfo(res2.data);
+          }
+        } catch (err2) {
+          console.warn('Vendor also not found:', err2.message);
+        }
+      } catch (err) {
+        console.error('Error fetching vendor info:', err);
+      }
+    };
+    fetchVendor();
+    return () => { mounted = false; };
+  }, [item]);
+
+  // Fetch related products from same category
+  useEffect(() => {
+    if (!item?.category) return;
+    let mounted = true;
+    const fetchRelated = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/customize');
+        if (mounted && res.data) {
+          // Filter products from same category, exclude current item
+          const related = res.data
+            .filter(p => p.category === item.category && p._id !== item._id)
+            .slice(0, 4); // Limit to 4 products
+          setRelatedProducts(related);
+          
+          // Check wishlist status for related products
+          const token = sessionStorage.getItem('token');
+          if (token && related.length > 0) {
+            checkRelatedWishlistStatus(related);
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to fetch related products:', err);
+      }
+    };
+    fetchRelated();
+    return () => { mounted = false; };
+  }, [item]);
+
+  // Check wishlist status for related products
+  const checkRelatedWishlistStatus = async (products) => {
+    try {
+      const token = sessionStorage.getItem('token');
+      if (!token) return;
+      
+      const res = await axios.get('http://localhost:5000/api/whishlist', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      const wishlistIds = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
+      const statusMap = {};
+      products.forEach(product => {
+        statusMap[product._id] = wishlistIds.includes(String(product._id));
+      });
+      setRelatedWishlistStatus(statusMap);
+    } catch (err) {
+      console.warn('Could not check related wishlist:', err);
+    }
+  };
 
   const handleAddToCart = async () => {
     try {
@@ -210,6 +302,32 @@ const ViewCustomizeDetails = () => {
       } else if (res.data && res.data.action === 'removed') {
         setIsInWishlist(false);
       }
+      window.dispatchEvent(new Event('wishlistUpdated'));
+    } catch (err) {
+      console.warn('Wishlist toggle failed:', err);
+    }
+  };
+
+  const toggleRelatedProductWishlist = async (productId) => {
+    try {
+      const token = sessionStorage.getItem('token');
+      if (!token) {
+        navigate('/login');
+        return;
+      }
+      const res = await axios.post(
+        'http://localhost:5000/api/whishlist/toggle',
+        { itemId: productId, itemType: 'Customization' },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      // Update local wishlist status
+      if (res.data && res.data.action === 'added') {
+        setRelatedWishlistStatus(prev => ({ ...prev, [productId]: true }));
+      } else if (res.data && res.data.action === 'removed') {
+        setRelatedWishlistStatus(prev => ({ ...prev, [productId]: false }));
+      }
+      
       window.dispatchEvent(new Event('wishlistUpdated'));
     } catch (err) {
       console.warn('Wishlist toggle failed:', err);
@@ -354,7 +472,18 @@ const ViewCustomizeDetails = () => {
                       <FontAwesomeIcon icon={faClock} />
                       <span>{item.productionTime || 7} Days Production</span>
                     </div>
-                    
+                    {item.vendorId && (
+                      <div className={styles.featureItem}>
+                        <FontAwesomeIcon icon={faShieldAlt} />
+                        <span className={styles.storeLabel}>Visit Our Store: </span>
+                        <Link 
+                          to={`/wedding/store/${(typeof item.vendorId === 'object') ? (item.vendorId._id || item.vendorId) : item.vendorId}`} 
+                          className={styles.storeLink}
+                        >
+                          {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Store'}
+                        </Link>
+                      </div>
+                    )}
                   </div>
 
                   {/* Customization Options */}
@@ -651,6 +780,78 @@ const ViewCustomizeDetails = () => {
           </div>
         </Container>
       </div>
+
+      {/* Related Products Section */}
+      {relatedProducts && relatedProducts.length > 0 && (
+        <div className="container" style={{ paddingTop: 30, paddingBottom: 30 }}>
+          <div className={styles.apptHeader}>
+            <h2 className={styles.apptSectionTitle}>More In {item?.category}</h2>
+          </div>
+          <div className={prodStyle.productsGrid}>
+            {relatedProducts.map((product) => (
+              <div key={product._id} className={`${prodStyle.productCard} ${prodStyle.hoverEffect}`}>
+                <button
+                  type="button"
+                  className={`${prodStyle.wishlistBtn} ${relatedWishlistStatus[product._id] ? prodStyle.activeWishlist : ''}`}
+                  onClick={() => toggleRelatedProductWishlist(product._id)}
+                  title={relatedWishlistStatus[product._id] ? 'Remove from wishlist' : 'Add to wishlist'}
+                >
+                  {relatedWishlistStatus[product._id] ? <FaHeart /> : <FiHeart />}
+                </button>
+
+                <div className={prodStyle.productImageWrapper}>
+                  <img
+                    src={getImageUrl(product.image) || '/logo192.png'}
+                    alt={product.name}
+                    className={prodStyle.productImage}
+                    loading="lazy"
+                    onError={(e) => { e.target.src = '/logo192.png'; }}
+                  />
+                  <div className={prodStyle.quickViewOverlay}>
+                    <button 
+                      className={prodStyle.quickViewBtn} 
+                      onClick={() => navigate(`/customize-details/${product._id}`)}
+                    >
+                      <FontAwesomeIcon icon={faEye} /> Quick View
+                    </button>
+                  </div>
+                </div>
+
+                <div className={prodStyle.productInfo}>
+                  <h4 className={prodStyle.productTitle}>{product.name}</h4>
+                  <div className={prodStyle.priceWrapper}>
+                    <div className={prodStyle.priceRow}>
+                      <span className={prodStyle.currentPrice}>Rs.{Math.round((Number(product.price) || 0) * 0.95)}</span>
+                      <span className={prodStyle.originalPrice}>Rs.{Number(product.price) || 0}</span>
+                    </div>
+                    <span className={prodStyle.discountBadge}>5% OFF</span>
+                  </div>
+                  <div className={prodStyle.ratingWrapper}>
+                    <span className={prodStyle.locationInline}>
+                      <FaMapMarkerAlt className={prodStyle.locationIcon} /> {product.location || '—'}
+                    </span>
+                    <span className={prodStyle.inlineDivider}></span>
+                    <div className={prodStyle.starRating}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span key={i} className={i < 4 ? prodStyle.filledStar : prodStyle.emptyStar}>★</span>
+                      ))}
+                    </div>
+                    <span className={prodStyle.reviewCount}>(45)</span>
+                  </div>
+                  <div className={prodStyle.cartBtnContainer}>
+                    <button 
+                      className={prodStyle.addToCartBtn} 
+                      onClick={() => navigate(`/customize-details/${product._id}`)}
+                    >
+                      <FiShoppingCart style={{ marginRight: 6 }} /> Customize Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
         <PopUpAddToCustomizeCart
         isOpen={showCartPopup}
