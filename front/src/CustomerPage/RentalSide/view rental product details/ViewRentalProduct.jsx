@@ -243,7 +243,7 @@ const ViewRentalProduct = () => {
       // CNIC validation before submit
       const cnicRe = /^\d{5}-\d{7}-\d{1}$/;
       if (cnic && !cnicRe.test(cnic)) {
-        setCnicError('Invalid CNIC format. Use 37406-5884262-7');
+        setCnicError('Invalid CNIC format. Use xxxxx-xxxxxxx-x');
         return;
       }
 
@@ -494,13 +494,40 @@ const ViewRentalProduct = () => {
                     className={styles.cnicInput}
                     value={cnic}
                     onChange={(e) => {
-                      const v = e.target.value;
-                      setCnic(v);
+                      let v = e.target.value;
+                      // Remove all non-digit characters
+                      v = v.replace(/\D/g, '');
+                      
+                      // Auto-format: add dashes at positions 5 and 12
+                      // Format: xxxxx-xxxxxxx-x (5 digits, 7 digits, 1 digit)
+                      if (v.length > 12) {
+                        v = v.slice(0, 13); // max 13 digits
+                      }
+                      
+                      let formatted = v;
+                      if (v.length > 5) {
+                        formatted = v.slice(0, 5) + '-' + v.slice(5);
+                      }
+                      if (v.length > 12) {
+                        formatted = v.slice(0, 5) + '-' + v.slice(5, 12) + '-' + v.slice(12);
+                      }
+                      
+                      setCnic(formatted);
+                      
                       // validate CNIC format 5-7-1 digits
                       const re = /^\d{5}-\d{7}-\d{1}$/;
-                      if (v && !re.test(v)) setCnicError('Invalid CNIC format. Use 37406-5884262-7'); else setCnicError('');
+                      if (formatted && !re.test(formatted)) {
+                        if (formatted.replace(/\D/g, '').length === 13) {
+                          setCnicError(''); // complete but checking format
+                        } else {
+                          setCnicError('Invalid CNIC format. Use xxxxx-xxxxxxx-x');
+                        }
+                      } else {
+                        setCnicError('');
+                      }
                     }}
                     placeholder="xxxxx-xxxxxxx-x"
+                    maxLength="15"
                   />
                   {cnicError && <span className={styles.error}>{cnicError}</span>}
                 </div>
