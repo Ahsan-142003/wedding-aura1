@@ -1,11 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight, FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { FiShoppingCart, FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
 import { FaEye, FaMapMarkerAlt } from 'react-icons/fa';
-import { motion } from 'framer-motion';
 import styles from './ViewRentalProduct.module.css';
-import prodStyle from '../../WeddingSide/home/Gigs.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
@@ -20,10 +18,8 @@ const ViewRentalProduct = () => {
   const [rental, setRental] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [quantity] = useState(1);
   const [vendorInfo, setVendorInfo] = useState(null);
-  const [thumbOffset, setThumbOffset] = useState(0);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedRentals, setRelatedRentals] = useState([]);
   const [showBookingPopup, setShowBookingPopup] = useState(false);
@@ -40,7 +36,6 @@ const ViewRentalProduct = () => {
   const [availability, setAvailability] = useState({ available: true, conflicts: [] });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const todayStr = new Date().toISOString().split('T')[0];
-  const isLoggedIn = Boolean(sessionStorage.getItem('token'));
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -142,11 +137,6 @@ const ViewRentalProduct = () => {
     return () => { mounted = false; controller.abort(); };
   }, [rental]);
 
-  const handleQuickView = (item) => {
-    if (!item?._id) return;
-    navigate(`/rental/view-product/${item._id}`);
-  };
-
   const getImageUrl = (path) => {
     if (!path) return '';
     const raw = String(path);
@@ -192,7 +182,7 @@ const ViewRentalProduct = () => {
       const token = sessionStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
 
-      const res = await axios.post('http://localhost:5000/api/cart/add', { productId: productId, quantity: qty }, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.post('http://localhost:5000/api/cart/add', { productId: productId, quantity: qty }, { headers: { Authorization: `Bearer ${token}` } });
       window.dispatchEvent(new Event('cart:updated'));
       setShowCartPopup(true);
       setTimeout(() => setShowCartPopup(false), 5000);
@@ -276,8 +266,6 @@ const ViewRentalProduct = () => {
     }
   };
 
-  const toggleWishlist = () => setIsWishlisted(v => !v);
-
   // Check availability whenever dates change
   useEffect(() => {
     if (!id || !startDate || !endDate) {
@@ -315,14 +303,6 @@ const ViewRentalProduct = () => {
     const debounceTimer = setTimeout(checkAvailability, 500); // debounce to avoid too many calls
     return () => { mounted = false; clearTimeout(debounceTimer); };
   }, [id, startDate, endDate]);
-
-  const scrollThumbs = (direction) => {
-    const container = document.querySelector(`.${styles.thumbnailRow}`);
-    if (!container) return;
-    const scrollAmount = 100;
-    if (direction === 'left') container.scrollLeft -= scrollAmount;
-    else container.scrollLeft += scrollAmount;
-  };
 
   const handleViewCart = () => { window.dispatchEvent(new Event('cart:open')); setShowCartPopup(false); };
   const handleCheckout = () => { window.location.href = '/checkout'; };
