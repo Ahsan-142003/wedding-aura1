@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
@@ -25,11 +25,11 @@ const CustomizeProductPage = () => {
 
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
-  const getImageUrl = (path) => {
+  const getImageUrl = useCallback((path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
     return `${API_BASE}${path.startsWith('/') ? path : '/' + path}`;
-  };
+  }, [API_BASE]);
 
   useEffect(() => {
     let mounted = true;
@@ -63,7 +63,7 @@ const CustomizeProductPage = () => {
     };
     fetchCustomizations();
     return () => { mounted = false; controller.abort(); };
-  }, [category, location, API_BASE]);
+  }, [category, location, API_BASE, getImageUrl]);
 
   // load wishlist from server if logged in
   useEffect(() => {

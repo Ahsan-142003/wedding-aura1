@@ -17,7 +17,6 @@ import {
   faCheck,
   faStar,
   faShieldAlt,
-  faUndo,
   faEye
 } from '@fortawesome/free-solid-svg-icons';
 import { Button, Container, Row, Col } from 'react-bootstrap';
@@ -30,6 +29,12 @@ import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../customize sidebar/CustomizeSidebar';
+
+const getImageUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http')) return path;
+  return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+};
 
 const ViewCustomizeDetails = () => {
   const { id } = useParams();
@@ -54,12 +59,6 @@ const ViewCustomizeDetails = () => {
 
   // Ensure customizationOptions is always defined, after item is available
   const customizationOptions = item?.customizationOptions || [];
-  const getImageUrl = (path) => {
-    if (!path) return '';
-    if (path.startsWith('http')) return path;
-    return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
-  };
-
   useEffect(() => {
     // Check system theme preference
     const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -168,7 +167,19 @@ const ViewCustomizeDetails = () => {
           // Check wishlist status for related products
           const token = sessionStorage.getItem('token');
           if (token && related.length > 0) {
-            checkRelatedWishlistStatus(related);
+            try {
+              const wishRes = await axios.get('http://localhost:5000/api/whishlist', {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              const wishlistIds = Array.isArray(wishRes.data) ? wishRes.data.map(i => String(i.itemId)) : [];
+              const statusMap = {};
+              related.forEach(product => {
+                statusMap[product._id] = wishlistIds.includes(String(product._id));
+              });
+              setRelatedWishlistStatus(statusMap);
+            } catch (err) {
+              console.warn('Could not check related wishlist:', err);
+            }
           }
         }
       } catch (err) {
@@ -178,27 +189,6 @@ const ViewCustomizeDetails = () => {
     fetchRelated();
     return () => { mounted = false; };
   }, [item]);
-
-  // Check wishlist status for related products
-  const checkRelatedWishlistStatus = async (products) => {
-    try {
-      const token = sessionStorage.getItem('token');
-      if (!token) return;
-      
-      const res = await axios.get('http://localhost:5000/api/whishlist', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
-      const wishlistIds = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
-      const statusMap = {};
-      products.forEach(product => {
-        statusMap[product._id] = wishlistIds.includes(String(product._id));
-      });
-      setRelatedWishlistStatus(statusMap);
-    } catch (err) {
-      console.warn('Could not check related wishlist:', err);
-    }
-  };
 
   const handleAddToCart = async () => {
     try {

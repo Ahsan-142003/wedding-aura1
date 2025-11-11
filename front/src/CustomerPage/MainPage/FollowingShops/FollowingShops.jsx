@@ -113,14 +113,6 @@ const FollowingShops = () => {
     return `/wedding/store/${shop._id}`;
   };
 
-  const getRoleBadge = (shop) => {
-    const r = (shop.role || shop.roleName || '').toString().toLowerCase();
-    if (r.includes('parlor') || r.includes('salon') || r.includes('beauty')) {
-      return { type: 'parlor', label: 'Beauty Parlor' };
-    }
-    return { type: 'wedding', label: 'Wedding Store' };
-  };
-
   const formatShopName = (shop) => {
     const name = shop.shopName || `${shop.firstName || ''} ${shop.lastName || ''}`.trim();
     if (!name) return 'Unknown Shop';
@@ -275,7 +267,6 @@ const FollowingShops = () => {
               ) : (
                 <div className={styles.grid}>
                   {weddingShops.map(shop => {
-                    const badge = getRoleBadge(shop);
                     return (
                       <div 
                         key={shop._id} 
@@ -336,7 +327,6 @@ const FollowingShops = () => {
               ) : (
                 <div className={styles.grid}>
                   {parlorShops.map(shop => {
-                    const badge = getRoleBadge(shop);
                     return (
                       <div 
                         key={shop._id} 

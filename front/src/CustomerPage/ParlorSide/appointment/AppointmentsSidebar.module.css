@@ -28,7 +28,7 @@
 .panelTrigger {
   position: fixed;
   /* align similar to cart trigger */
-  top: 66%;
+  top: 68%;
   left: 0;
   transform: translateY(-50%);
   background-color: #D51C5C;

@@ -4,7 +4,7 @@ import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faHeart } from '@fortawesome/free-solid-svg-icons';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import styles from './ServiceDetailsPage.module.css';
@@ -81,7 +81,7 @@ const ServiceDetailsPage = () => {
 
     pickBanner();
     fetchServices();
-  }, [category]);
+  }, [category, location]);
 
   const getImageUrl = (path) => {
     if (!path) return '';

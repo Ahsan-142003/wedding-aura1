@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import styles from './WeddingStore.module.css';
@@ -10,7 +10,7 @@ import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faHeart, faEye, faShoppingCart, faPalette } from '@fortawesome/free-solid-svg-icons';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
 
@@ -29,6 +29,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const quantity = 1;
+  const [activeFilter, setActiveFilter] = useState('All');
 
   // Toggle follow status (optimistic UI) with loading guard
   const toggleFollow = async () => {
@@ -103,14 +104,15 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
 
   // Toggle wishlist item (supports Product or Rental)
   const toggleWishlist = async (productId, itemType = 'Product') => {
+    const idStr = String(productId);
     const token = sessionStorage.getItem('token');
     if (!token) {
       setWishlistItems(prev => {
         const newSet = new Set(prev);
-        if (newSet.has(productId)) {
-          newSet.delete(productId);
+        if (newSet.has(idStr)) {
+          newSet.delete(idStr);
         } else {
-          newSet.add(productId);
+          newSet.add(idStr);
         }
         return newSet;
       });
@@ -161,6 +163,14 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Quick view function
   const handleQuickView = (item) => {
     if (!item?._id) return;
+    if (item.__itemType === 'Rental') {
+      navigate(`/rental/view-product/${item._id}`);
+      return;
+    }
+    if (item.__itemType === 'Customization') {
+      navigate(`/customize-details/${item._id}`);
+      return;
+    }
     navigate(`/wedding/view-product/${item._id}`);
   };
 
@@ -225,6 +235,15 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
           console.debug('No rentals found or error fetching rentals:', err?.response?.status || err.message);
         }
 
+        // Fetch customization items created by this vendor
+        let customizeData = [];
+        try {
+          const customizeRes = await axios.get(`http://localhost:5000/api/customize?vendorId=${vendorId}`);
+          customizeData = Array.isArray(customizeRes.data) ? customizeRes.data : [];
+        } catch (err) {
+          console.debug('No customization products found or error fetching customize items:', err?.response?.status || err.message);
+        }
+
         // If no products found and we have vendor email, try alternative approach
         if (productsData.length === 0 && vendorData?.email) {
           try {
@@ -233,6 +252,14 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
             if (vendorRecord?._id) {
               const productsRes2 = await axios.get(`http://localhost:5000/api/products?vendorId=${vendorRecord._id}`);
               productsData = Array.isArray(productsRes2.data) ? productsRes2.data : [];
+              if (customizeData.length === 0) {
+                try {
+                  const customizeRes2 = await axios.get(`http://localhost:5000/api/customize?vendorId=${vendorRecord._id}`);
+                  customizeData = Array.isArray(customizeRes2.data) ? customizeRes2.data : [];
+                } catch (err) {
+                  console.debug('Fallback fetch for customization items failed:', err?.response?.status || err.message);
+                }
+              }
             }
           } catch (err) {
             console.warn('Fallback fetch by vendor email failed:', err?.response?.status || err.message);
@@ -252,8 +279,14 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
           image: toImageUrl(r.image)
         }));
 
-        // Combine products + rentals (products first)
-        const combined = [...normalizedProducts, ...normalizedRentals];
+        const normalizedCustomize = customizeData.map(c => ({
+          ...c,
+          __itemType: 'Customization',
+          image: toImageUrl(c.image)
+        }));
+
+        // Combine products + customization + rentals (show product items first)
+        const combined = [...normalizedProducts, ...normalizedCustomize, ...normalizedRentals];
 
         if (mounted) {
           setFetchedVendor(vendorData);
@@ -356,6 +389,36 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
   // Use only fetched or passed data
   const displayVendor = effectiveVendor || null;
   const displayProducts = (effectiveProducts && effectiveProducts.length > 0) ? effectiveProducts : [];
+
+  const categorizedProducts = useMemo(() => {
+    const buckets = { Product: [], Rental: [], Customization: [] };
+    displayProducts.forEach(item => {
+      if (item.__itemType === 'Rental') buckets.Rental.push(item);
+      else if (item.__itemType === 'Customization') buckets.Customization.push(item);
+      else buckets.Product.push(item);
+    });
+    return buckets;
+  }, [displayProducts]);
+
+  const filteredProducts = useMemo(() => {
+    switch (activeFilter) {
+      case 'Products':
+        return categorizedProducts.Product;
+      case 'Rental':
+        return categorizedProducts.Rental;
+      case 'Customization':
+        return categorizedProducts.Customization;
+      default:
+        return displayProducts;
+    }
+  }, [activeFilter, categorizedProducts, displayProducts]);
+
+  const filterConfig = useMemo(() => ([
+    { key: 'All', label: 'All', count: displayProducts.length },
+    { key: 'Products', label: 'Products', count: categorizedProducts.Product.length },
+    { key: 'Customization', label: 'Customize', count: categorizedProducts.Customization.length },
+    { key: 'Rental', label: 'Rental', count: categorizedProducts.Rental.length }
+  ]), [categorizedProducts, displayProducts]);
 
   // Get cover and profile images
   const profileImage = displayVendor ? (displayVendor.imageUrls?.profilePicture || displayVendor.profilePicture || toImageUrl(displayVendor.profilePicture)) : '/images/store-avatar-placeholder.png';
@@ -483,15 +546,38 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
             </p>
           </div>
           
-          {displayProducts.length > 0 ? (
+          {displayProducts.length > 0 && (
+            <div className={styles.storeFilterBar}>
+              {filterConfig.map(filter => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  className={`${styles.storeFilterButton} ${activeFilter === filter.key ? styles.storeFilterButtonActive : ''}`}
+                  onClick={() => setActiveFilter(filter.key)}
+                >
+                  {filter.label}
+                  <span className={styles.storeFilterCount}>({filter.count})</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filteredProducts.length > 0 ? (
             <div className={styles.storeProductsGrid}>
-              {displayProducts.map((product) => (
+              {filteredProducts.map((product) => (
                 <div key={product._id} className={styles.storeProductCard}>
                   {/* Wishlist Button */}
                   <button
                     type="button"
-                    className={`${styles.storeWishlistBtn} ${wishlistItems.has(product._id) ? styles.storeWishlistActive : ''}`}
-                    onClick={() => toggleWishlist(product._id, product.__itemType === 'Rental' ? 'Rental' : 'Product')}
+                    className={`${styles.storeWishlistBtn} ${wishlistItems.has(String(product._id)) ? styles.storeWishlistActive : ''}`}
+                    onClick={() => toggleWishlist(
+                      product._id,
+                      product.__itemType === 'Rental'
+                        ? 'Rental'
+                        : product.__itemType === 'Customization'
+                          ? 'Customization'
+                          : 'Product'
+                    )}
                   >
                     <FontAwesomeIcon icon={faHeart} />
                   </button>
@@ -508,10 +594,7 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                     <div className={styles.storeQuickViewOverlay}>
                       <button
                         className={styles.storeQuickViewBtn}
-                        onClick={() => {
-                          if (product.__itemType === 'Rental') navigate(`/rental/view-product/${product._id}`);
-                          else handleQuickView(product);
-                        }}
+                        onClick={() => handleQuickView(product)}
                       >
                         <FontAwesomeIcon icon={faEye} /> Quick View
                       </button>
@@ -528,6 +611,28 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                         <div className={styles.storePriceRow}>
                           <span className={`${styles.storeCurrentPrice} ${String(product.price).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{product.price}</span>
                         </div>
+                      ) : product.__itemType === 'Customization' ? (
+                        (() => {
+                          const base = Number(product.price || product.basePrice) || 0;
+                          const discounted = Math.round(base * 0.85);
+                          return (
+                            <>
+                              <div className={styles.storePriceRow}>
+                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
+                                  Rs.{discounted || base}
+                                </span>
+                                {base > 0 && discounted > 0 && discounted !== base && (
+                                  <span className={`${styles.storeOriginalPrice} ${String(base).length > 7 ? styles.storeLongPrice : ''}`}>
+                                    Rs.{base}
+                                  </span>
+                                )}
+                              </div>
+                              {base > 0 && discounted > 0 && discounted !== base && (
+                                <span className={styles.storeDiscountBadge}>15% OFF</span>
+                              )}
+                            </>
+                          );
+                        })()
                       ) : (
                         (() => {
                           const original = Number(product.price) || 0;
@@ -569,7 +674,11 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                     <div className={styles.storeCartBtnContainer}>
                       {product.__itemType === 'Rental' ? (
                         <button className={styles.storeAddToCartBtn} onClick={() => handleAddToCart(product)}>
-                          <FontAwesomeIcon icon={faShoppingCart} /> Book Now
+                          <FontAwesomeIcon icon={faShoppingCart} /> Rent Now
+                        </button>
+                      ) : product.__itemType === 'Customization' ? (
+                        <button className={styles.storeAddToCartBtn} onClick={() => navigate(`/customize-details/${product._id}`)}>
+                          <FontAwesomeIcon icon={faPalette} /> Customize Now
                         </button>
                       ) : (
                         <button className={styles.storeAddToCartBtn} onClick={() => handleAddToCart(product)}>
@@ -584,9 +693,12 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
           ) : (
             <div className={styles.storeEmptyState}>
               <div className={styles.storeEmptyIcon}>📦</div>
-              <h3 className={styles.storeEmptyTitle}>No Products Available</h3>
+              <h3 className={styles.storeEmptyTitle}>No Items Available</h3>
               <p className={styles.storeEmptyDescription}>
-                This store hasn't added any products yet. Check back later for updates.
+                {activeFilter === 'Products' && 'This store has not listed any standard products yet.'}
+                {activeFilter === 'Customization' && 'No customization services are available from this store at the moment.'}
+                {activeFilter === 'Rental' && 'Rental items are not available right now.'}
+                {activeFilter === 'All' && 'This store has not added any items yet. Check back later for updates.'}
               </p>
             </div>
           )}

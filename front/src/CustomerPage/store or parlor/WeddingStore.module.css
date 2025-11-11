@@ -265,6 +265,67 @@
   color: #cfcfcf;
 }
 
+/* Filter Buttons */
+.storeFilterBar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+
+.storeFilterButton {
+  background: #ffffff;
+  border: 1px solid rgba(213, 28, 92, 0.2);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #d51c5c;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(213, 28, 92, 0.08);
+}
+
+.storeFilterButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(213, 28, 92, 0.15);
+}
+
+.storeFilterButtonActive {
+  background: linear-gradient(90deg, #D51C5C, #EE2B4C);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(213, 28, 92, 0.35);
+}
+
+.storeFilterCount {
+  font-weight: 500;
+  color: inherit;
+  opacity: 0.85;
+}
+
+:global(.darkTheme) .storeFilterButton {
+  background: #2d2d2d;
+  color: #ff8bad;
+  border: 1px solid rgba(255, 139, 173, 0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+:global(.darkTheme) .storeFilterButtonActive {
+  background: linear-gradient(135deg, #ff4d7a, #d51c5c);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+:global(.darkTheme) .storeFilterCount {
+  opacity: 0.95;
+}
+
 /* === GIGS-STYLE PRODUCT GRID === */
 .storeProductsGrid {
   display: grid;

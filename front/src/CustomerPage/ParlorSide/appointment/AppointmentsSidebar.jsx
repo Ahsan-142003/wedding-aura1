@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiCalendar } from 'react-icons/fi';
 // import AppointmentServiceModal from './AppointmentServiceModal';
@@ -14,7 +14,7 @@ const AppointmentsSidebar = () => {
   // const [modalError, setModalError] = useState('');
 
   // Fetch bookings (used to show count even when panel is closed)
-  const fetchBookings = async () => {
+  const fetchBookings = useCallback(async () => {
     const userData = sessionStorage.getItem('user');
     if (!userData) {
       setBookings([]);
@@ -31,12 +31,12 @@ const AppointmentsSidebar = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   // Fetch when panel opens
   useEffect(() => {
     if (isOpen) fetchBookings();
-  }, [isOpen]);
+  }, [isOpen, fetchBookings]);
 
   // Initial fetch to populate the count and listen for updates
   useEffect(() => {
@@ -44,7 +44,7 @@ const AppointmentsSidebar = () => {
     const handler = () => fetchBookings();
     window.addEventListener('bookings:updated', handler);
     return () => window.removeEventListener('bookings:updated', handler);
-  }, []);
+  }, [fetchBookings]);
 
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
@@ -74,10 +74,6 @@ const AppointmentsSidebar = () => {
   const formatDate = (dateString) => {
     const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
     return new Date(dateString).toLocaleDateString('en-US', options);
-  };
-
-  const handleViewService = (serviceId) => {
-    navigate(`/appointment/${serviceId}`);
   };
 
   return (

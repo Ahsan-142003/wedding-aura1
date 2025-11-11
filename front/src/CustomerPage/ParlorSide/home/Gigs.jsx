@@ -1,31 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import style from './Gigs.module.css';
 import { Container } from 'react-bootstrap';
-import { FaStar, FaStarHalfAlt, FaRegStar, FaCalendarAlt, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaCalendarAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faEye, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faHeart, faEye } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-
-const renderStars = (rating) => {
-  const stars = [];
-  const fullStars = Math.floor(rating);
-  const halfStar = rating % 1 >= 0.5;
-
-  for (let i = 0; i < fullStars; i++) {
-    stars.push(<FaStar key={`full-${i}`} className={style.starFull} />);
-  }
-
-  if (halfStar) {
-    stars.push(<FaStarHalfAlt key="half" className={style.starHalf} />);
-  }
-
-  while (stars.length < 5) {
-    stars.push(<FaRegStar key={`empty-${stars.length}`} className={style.starEmpty} />);
-  }
-
-  return stars;
-};
 
 const Gigs = () => {
   const navigate = useNavigate();
