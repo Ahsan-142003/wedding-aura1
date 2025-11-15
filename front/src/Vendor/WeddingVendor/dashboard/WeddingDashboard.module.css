@@ -3,12 +3,23 @@
   min-height: 100vh;
   font-family: 'Segoe UI', sans-serif;
   background-color: #ffffff;
+  transition: background-color 0.3s ease;
+}
+
+.dashboardContainer.darkMode {
+  /* Vendor dark palette: #1a1a1a */
+  background-color: #1a1a1a;
 }
 
 .mainContent {
   margin-left: 280px; /* Assuming sidebar width */
   flex: 1;
   padding: 30px;
+  transition: background-color 0.3s ease;
+}
+
+.darkMode .mainContent {
+  background-color: #1a1a1a;
 }
 
 .header {
@@ -20,6 +31,12 @@
 
 .header h2 {
   font-size: 28px;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.darkMode .header h2 {
+  color: #f1f1f1;
 }
 
 .userInfo {
@@ -28,11 +45,49 @@
   gap: 12px;
 }
 
+.userInfo span {
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.darkMode .userInfo span {
+  color: #cfcfcf;
+}
+
 .userInfo img {
   width: 40px;
   height: 40px;
   border-radius: 100%;
 }
+
+/* Theme Toggle Button (vendor palette) */
+.themeToggle {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #111827;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+
+.themeToggle:hover { background: #e5e7eb; transform: scale(1.05); }
+.themeToggle:focus { outline: none; box-shadow: 0 0 0 3px rgba(17,24,39,0.12); }
+.themeToggle:active { transform: scale(0.97); }
+
+.darkMode .themeToggle {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  color: #f1f1f1;
+}
+
+.darkMode .themeToggle:hover { background: #4a4a4a; }
+.darkMode .themeToggle:focus { box-shadow: 0 0 0 3px rgba(213,28,92,0.3); }
 
 .cards {
   display: grid;
@@ -49,6 +104,12 @@
   transition: transform 0.2s ease;
 }
 
+.darkMode .card {
+  background-color: #3d3d3d;
+  box-shadow: none;
+  border: 1px solid #4a4a4a;
+}
+
 .card:hover {
   transform: translateY(-4px);
 }
@@ -58,6 +119,8 @@
   color: #666;
   margin-bottom: 8px;
 }
+
+.darkMode .card h3 { color: #cfcfcf; }
 
 .card p {
   font-size: 24px;
@@ -72,10 +135,18 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
+.darkMode .bookings {
+  background-color: #3d3d3d;
+  box-shadow: none;
+  border: 1px solid #4a4a4a;
+}
+
 .bookings h3 {
   font-size: 20px;
   margin-bottom: 20px;
 }
+
+.darkMode .bookings h3 { color: #f1f1f1; }
 
 .bookingTable {
   width: 100%;
@@ -88,10 +159,20 @@
   text-align: left;
 }
 
+.darkMode .bookingTable thead { background-color: #2a2a2a; }
+
 .bookingTable th,
 .bookingTable td {
   padding: 12px;
   border-bottom: 1px solid #eee;
+}
+
+.darkMode .bookingTable th,
+.darkMode .bookingTable td {
+  color: #f1f1f1;
+  border-bottom-color: #4a4a4a;
+color: #e6edf3;
+  border-bottom-color: rgba(255,255,255,0.08);
 }
 
 .editBtn {

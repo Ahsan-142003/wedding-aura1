@@ -8,6 +8,41 @@
   overflow: hidden;
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background-color:#1a1a1a; }
+:global(body.vendorDarkMode) { background-color:#1a1a1a; }
+:global(.vendorDarkMode) .heading { color:#e6edf3; }
+:global(.vendorDarkMode) .headingIcon { color:#d51c5c; }
+
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .addSlotBtn,
+:global(.vendorDarkMode) .addCustomSlotBtn { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:none; color:#ffffff; }
+:global(.vendorDarkMode) .backButton:hover,
+:global(.vendorDarkMode) .addSlotBtn:hover,
+:global(.vendorDarkMode) .addCustomSlotBtn:hover { filter:brightness(1.05); }
+
+:global(.vendorDarkMode) .editForm { background:#3d3d3d; box-shadow:none; border:1px solid #4a4a4a; }
+:global(.vendorDarkMode) .label { color:#cbd5e1; }
+:global(.vendorDarkMode) .subLabel { color:#98a2b3; }
+:global(.vendorDarkMode) .input,
+:global(.vendorDarkMode) .select,
+:global(.vendorDarkMode) .textarea { background:#2a2a2a; border-color:#4a4a4a; color:#f1f1f1; }
+:global(.vendorDarkMode) .input:focus,
+:global(.vendorDarkMode) .select:focus,
+:global(.vendorDarkMode) .textarea:focus { box-shadow:0 0 0 3px rgba(213,28,92,0.25); border-color:#ff4d7a; }
+:global(.vendorDarkMode) .input::placeholder,
+:global(.vendorDarkMode) .textarea::placeholder { color:#9ca3af; }
+
+:global(.vendorDarkMode) .uploadLabel { background:#2a2a2a; border-color:#4a4a4a; color:#e6e6e6; }
+:global(.vendorDarkMode) .fileName { color:#98a2b3; }
+:global(.vendorDarkMode) .dayCheckbox { background:#121a26; }
+:global(.vendorDarkMode) .commonSlotsSection,
+:global(.vendorDarkMode) .customSlotsSection { background:#1a1a1a; border-color:#4a4a4a; }
+:global(.vendorDarkMode) .daySlotSection { background:#3d3d3d; box-shadow:none; }
+:global(.vendorDarkMode) .noSlotsMessage { background:#2a2a2a; color:#cbd5e1; border:1px solid #4a4a4a; }
+
+:global(.vendorDarkMode) .submitButton { background:linear-gradient(135deg,#d51c5c,#ff4d7a); box-shadow:none; color:#ffffff; }
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

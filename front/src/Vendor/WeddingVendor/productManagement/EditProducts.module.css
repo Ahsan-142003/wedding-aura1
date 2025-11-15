@@ -8,6 +8,31 @@
   overflow: hidden;
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background-color:#111827; }
+:global(body.vendorDarkMode) { background-color:#111827; }
+:global(.vendorDarkMode) .heading { color:#e6edf3; }
+:global(.vendorDarkMode) .headingIcon { color:#D51C5C; }
+
+:global(.vendorDarkMode) .backButton { background:#6b7280; box-shadow:none; color:#f9fafb; }
+:global(.vendorDarkMode) .editForm { background:#1f2937; box-shadow:none; border:1px solid #374151; }
+:global(.vendorDarkMode) .label { color:#cbd5e1; }
+:global(.vendorDarkMode) .subLabel { color:#98a2b3; }
+:global(.vendorDarkMode) .input,
+:global(.vendorDarkMode) .select,
+:global(.vendorDarkMode) .textarea { background:#111827; border-color:#374151; color:#e5e7eb; }
+:global(.vendorDarkMode) .input:focus,
+:global(.vendorDarkMode) .select:focus,
+:global(.vendorDarkMode) .textarea:focus { box-shadow:0 0 0 3px rgba(148,163,184,0.25); border-color:#94a3b8; }
+:global(.vendorDarkMode) .input::placeholder,
+:global(.vendorDarkMode) .textarea::placeholder { color:#9ca3af; }
+:global(.vendorDarkMode) .uploadLabel { background:#111827; border-color:#475569; color:#e5e7eb; }
+:global(.vendorDarkMode) .fileName { color:#98a2b3; }
+:global(.vendorDarkMode) .imagePreview img { border-color:#2a3340; }
+
+:global(.vendorDarkMode) .submitButton { background:#6b7280; box-shadow:none; color:#f9fafb; }
+:global(.vendorDarkMode) .formHint { color:#98a2b3; }
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;
