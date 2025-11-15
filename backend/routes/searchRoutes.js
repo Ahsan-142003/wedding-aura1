@@ -24,7 +24,8 @@ const makeRegex = (q) => {
 // GET /api/search?q=bridal&limit=6&type=all|product|service|rental|category&mode=suggest|full
 router.get('/', async (req, res) => {
   const { q = '', limit = 6, type = 'all', mode = 'suggest' } = req.query;
-  if (!q || String(q).trim().length < 2) {
+  // Allow single character searches too
+  if (!q || String(q).trim().length < 1) {
     return res.json({ query: q, results: [] });
   }
 

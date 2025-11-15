@@ -147,7 +147,8 @@ export const AppNavbar = () => {
     const controller = new AbortController();
     const run = async () => {
       const q = query.trim();
-      if (q.length < 2) { setResults([]); setShowSuggest(false); return; }
+      // Allow single character searches
+      if (q.length < 1) { setResults([]); setShowSuggest(false); return; }
       setSearching(true);
       try {
         const base = 'http://localhost:5000';

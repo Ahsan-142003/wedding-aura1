@@ -272,6 +272,8 @@ const SearchResults = () => {
                           onClick={() => {
                             if (cat.categoryType === 'service') navigate(`/services/${encodeURIComponent(cat.name)}`);
                             else if (cat.categoryType === 'product') navigate(`/products/${encodeURIComponent(cat.name)}`);
+                            else if (cat.categoryType === 'rental') navigate(`/rental/products/${encodeURIComponent(cat.name)}`);
+                            else if (cat.categoryType === 'customize') navigate(`/customize-products/${encodeURIComponent(cat.name)}`);
                             else navigate(`/products/${encodeURIComponent(cat.name)}`);
                           }}
                         >
