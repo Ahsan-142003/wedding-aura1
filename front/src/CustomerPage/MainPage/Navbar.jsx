@@ -111,10 +111,58 @@ export const AppNavbar = () => {
       if (e.key === 'token' || e.key === 'user') {
         const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
         setIsLoggedIn(hasAuth);
+        
+        // If logged out (no auth), reset all counts
+        if (!hasAuth) {
+          setWishlistCount(0);
+        } else {
+          // If logged in, reload wishlist count
+          try {
+            const raw = localStorage.getItem('wishlist');
+            if (!raw) { setWishlistCount(0); }
+            else {
+              const arr = JSON.parse(raw);
+              setWishlistCount(Array.isArray(arr) ? arr.length : 0);
+            }
+          } catch { setWishlistCount(0); }
+        }
+      }
+      
+      // Also listen for wishlist changes directly
+      if (e.key === 'wishlist') {
+        try {
+          const raw = localStorage.getItem('wishlist');
+          if (!raw) { setWishlistCount(0); }
+          else {
+            const arr = JSON.parse(raw);
+            setWishlistCount(Array.isArray(arr) ? arr.length : 0);
+          }
+        } catch { setWishlistCount(0); }
       }
     };
+    
+    // Listen for same-tab logout event
+    const onLogout = () => {
+      setIsLoggedIn(false);
+      setWishlistCount(0);
+    };
+    
+      // Polling as backup - check auth every second
+      const pollInterval = setInterval(() => {
+        const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+        setIsLoggedIn(hasAuth);
+        if (!hasAuth) {
+          setWishlistCount(0);
+        }
+      }, 1000);
+    
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('auth:logout', onLogout);
+    return () => {
+        clearInterval(pollInterval);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('auth:logout', onLogout);
+    };
   }, [location]);
 
   // Measure heights for fixed wrapper & spacer

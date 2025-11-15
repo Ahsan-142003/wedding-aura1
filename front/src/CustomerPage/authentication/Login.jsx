@@ -31,6 +31,40 @@ const Login = () => {
 
   const toggleTheme = () => setDarkMode(prev => !prev);
 
+  // If already logged in, prevent access to Login page
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
+      let expiry = Number(localStorage.getItem('tokenExpiry') || 0);
+      let valid = false;
+      if (token && user) {
+        if (!expiry) {
+          // Try to read JWT exp if available
+          try {
+            const parts = token.split('.');
+            if (parts.length >= 2) {
+              const payload = JSON.parse(atob(parts[1]));
+              if (payload && payload.exp) {
+                expiry = payload.exp * 1000;
+              }
+            }
+          } catch { /* ignore */ }
+        }
+        valid = !expiry || Date.now() < expiry;
+      }
+      if (valid) {
+        // Already authenticated -> redirect away from login
+        navigate('/', { replace: true });
+      } else if (expiry && Date.now() > expiry) {
+        // Expired -> cleanup so user can log in
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('tokenExpiry');
+      }
+    } catch { /* ignore */ }
+  }, [navigate]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 

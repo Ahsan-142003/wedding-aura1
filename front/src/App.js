@@ -135,8 +135,14 @@ const AppContent = () => {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('tokenExpiry');
-      // Redirect to customer login page
-      try { window.location.href = '/login'; } catch (e) { /* ignore */ }
+      
+      // Dispatch event to clear all counts/sidebars in same tab
+      window.dispatchEvent(new CustomEvent('auth:logout'));
+      
+        // Redirect after a small delay to let event handlers execute
+        setTimeout(() => {
+          try { window.location.href = '/login'; } catch (e) { /* ignore */ }
+        }, 50);
     };
 
     const checkExpiry = () => {
@@ -181,6 +187,10 @@ const AppContent = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         localStorage.removeItem('tokenExpiry');
+        
+        // Dispatch custom events to clear all sidebars/counts in same tab
+        window.dispatchEvent(new CustomEvent('auth:logout'));
+        
         // Let the page's own auth check handle the UI update, don't force redirect
       }
       // if tokenExpiry changed and now past -> logout

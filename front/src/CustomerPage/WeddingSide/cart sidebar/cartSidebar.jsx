@@ -62,6 +62,45 @@ const CartSidebar = () => {
     return () => window.removeEventListener('cart:updated', handler);
   }, [fetchCartItems]);
 
+  // Listen for cross-tab logout
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'token' || e.key === 'user') {
+        const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+        if (!hasAuth) {
+          // Logged out - clear cart
+          setCartItems([]);
+        } else {
+          // Logged in - refetch cart
+          fetchCartItems();
+        }
+      }
+    };
+    
+    // Listen for same-tab logout event
+    const onLogout = () => {
+      setCartItems([]);
+    };
+    
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('auth:logout', onLogout);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('auth:logout', onLogout);
+    };
+  }, [fetchCartItems]);
+
+  // Poll auth state every 1s as a safety net
+  useEffect(() => {
+    const id = setInterval(() => {
+      const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+      if (!hasAuth) {
+        setCartItems([]);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
   };

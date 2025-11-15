@@ -36,6 +36,37 @@ const Signup = () => {
 
   const toggleTheme = () => setDarkMode(prev => !prev);
 
+  // If already logged in, prevent access to Signup page
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
+      let expiry = Number(localStorage.getItem('tokenExpiry') || 0);
+      let valid = false;
+      if (token && user) {
+        if (!expiry) {
+          try {
+            const parts = token.split('.');
+            if (parts.length >= 2) {
+              const payload = JSON.parse(atob(parts[1]));
+              if (payload && payload.exp) {
+                expiry = payload.exp * 1000;
+              }
+            }
+          } catch { /* ignore */ }
+        }
+        valid = !expiry || Date.now() < expiry;
+      }
+      if (valid) {
+        navigate('/', { replace: true });
+      } else if (expiry && Date.now() > expiry) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('tokenExpiry');
+      }
+    } catch { /* ignore */ }
+  }, [navigate]);
+
   const handleChange = (e) => {
     const { id, value } = e.target;
     setFormData({ ...formData, [id]: value });

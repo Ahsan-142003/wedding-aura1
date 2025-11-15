@@ -57,6 +57,45 @@ const RentalSidebar = () => {
     return () => window.removeEventListener('rentalBookings:updated', handler);
   }, [fetchBookings]);
 
+  // Listen for cross-tab logout
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'token' || e.key === 'user') {
+        const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+        if (!hasAuth) {
+          // Logged out - clear bookings
+          setBookings([]);
+        } else {
+          // Logged in - refetch bookings
+          fetchBookings();
+        }
+      }
+    };
+    
+    // Listen for same-tab logout event
+    const onLogout = () => {
+      setBookings([]);
+    };
+    
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('auth:logout', onLogout);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('auth:logout', onLogout);
+    };
+  }, [fetchBookings]);
+
+  // Poll auth state every 1s as a safety net
+  useEffect(() => {
+    const id = setInterval(() => {
+      const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+      if (!hasAuth) {
+        setBookings([]);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
   useEffect(() => {
     const openHandler = () => setIsOpen(true);
     window.addEventListener('rentalBookings:open', openHandler);
