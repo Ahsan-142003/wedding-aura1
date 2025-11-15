@@ -6,6 +6,29 @@
   background-color: #f8f9fa;
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background: #1a1a1a; }
+:global(.vendorDarkMode) .sidebarWrapper { background: #1a1a1a; }
+:global(.vendorDarkMode) .mainContent { background: #1a1a1a; }
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .editButton {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
+}
+:global(.vendorDarkMode) .backButton:hover,
+:global(.vendorDarkMode) .editButton:hover { filter: brightness(1.05); }
+:global(.vendorDarkMode) .serviceTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .detailCard {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) .carouselContainer { background: #2a2a2a; }
+:global(.vendorDarkMode) .detailItem { border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .label { color: #c0c0c0; }
+:global(.vendorDarkMode) .value { color: #f1f1f1; }
+:global(.vendorDarkMode) .price { color: #ff7a9d; }
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

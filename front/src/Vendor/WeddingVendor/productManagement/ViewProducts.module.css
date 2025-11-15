@@ -6,30 +6,30 @@
   background-color: #f8f9fa;
 }
 
-/* Vendor dark theme */
-:global(.vendorDarkMode) .container { background-color:#111827; }
-:global(body.vendorDarkMode) { background-color:#111827; }
-:global(.vendorDarkMode) .serviceTitle { color:#e6edf3; }
+/* Vendor dark theme (palette: bg #1a1a1a, surface #3d3d3d, input #2a2a2a, border #4a4a4a, accent #d51c5c→#ff4d7a) */
+:global(.vendorDarkMode) .container { background-color:#1a1a1a; }
+:global(body.vendorDarkMode) { background-color:#1a1a1a; }
+:global(.vendorDarkMode) .serviceTitle { color:#f1f1f1; }
 :global(.vendorDarkMode) .backButton,
-:global(.vendorDarkMode) .editButton { background:#6b7280; box-shadow:none; color:#f9fafb; }
+:global(.vendorDarkMode) .editButton { background:linear-gradient(135deg, #d51c5c, #ff4d7a); box-shadow:none; color:#ffffff; }
 
 :global(.vendorDarkMode) .carousel { box-shadow:none; }
-:global(.vendorDarkMode) .carouselItem { background-color:#111827; }
-:global(.vendorDarkMode) .thumbnailStrip::-webkit-scrollbar-track { background:#111827; }
-:global(.vendorDarkMode) .thumbnailStrip::-webkit-scrollbar-thumb { background-color:#6b7280; }
-:global(.vendorDarkMode) .thumbnailItem.active { border-color:#6b7280; }
+:global(.vendorDarkMode) .carouselItem { background-color:#2a2a2a; }
+:global(.vendorDarkMode) .thumbnailStrip::-webkit-scrollbar-track { background:#2a2a2a; }
+:global(.vendorDarkMode) .thumbnailStrip::-webkit-scrollbar-thumb { background-color:#4a4a4a; }
+:global(.vendorDarkMode) .thumbnailItem.active { border-color:#d51c5c; }
 
-:global(.vendorDarkMode) .detailCard { background:#1f2937; box-shadow:none; border:1px solid #374151; }
-:global(.vendorDarkMode) .sectionTitle { color:#e6edf3; }
-:global(.vendorDarkMode) .sectionIcon { color:#9ca3af; }
-:global(.vendorDarkMode) .detailLabel { color:#98a2b3; }
-:global(.vendorDarkMode) .detailValue { color:#e6edf3; }
-:global(.vendorDarkMode) .activeDay { background:rgba(148,163,184,0.15); color:#e5e7eb; }
-:global(.vendorDarkMode) .dateRangeItem { background:#111827; }
-:global(.vendorDarkMode) .activeDays { border-bottom-color: rgba(255,255,255,0.08); }
-:global(.vendorDarkMode) .slotsGrid .slotCard { background:#111827; }
-:global(.vendorDarkMode) .slotTime { color:#e5e7eb; }
-:global(.vendorDarkMode) .slotBookings { color:#98a2b3; }
+:global(.vendorDarkMode) .detailCard { background:#3d3d3d; box-shadow:none; border:1px solid #4a4a4a; }
+:global(.vendorDarkMode) .sectionTitle { color:#f1f1f1; }
+:global(.vendorDarkMode) .sectionIcon { color:#c0c0c0; }
+:global(.vendorDarkMode) .detailLabel { color:#c0c0c0; }
+:global(.vendorDarkMode) .detailValue { color:#f1f1f1; }
+:global(.vendorDarkMode) .activeDay { background:rgba(213,28,92,0.15); color:#ff7a9d; }
+:global(.vendorDarkMode) .dateRangeItem { background:#2a2a2a; }
+:global(.vendorDarkMode) .activeDays { border-bottom-color:#4a4a4a; }
+:global(.vendorDarkMode) .slotsGrid .slotCard { background:#2a2a2a; }
+:global(.vendorDarkMode) .slotTime { color:#f1f1f1; }
+:global(.vendorDarkMode) .slotBookings { color:#c0c0c0; }
 
 .sidebarWrapper {
   height: 100vh;

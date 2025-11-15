@@ -7,6 +7,40 @@
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background: #1a1a1a; }
+:global(.vendorDarkMode) .sidebarWrapper { background: #1a1a1a; }
+:global(.vendorDarkMode) .mainContent { background: #1a1a1a; }
+:global(.vendorDarkMode) .header {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .editButton {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
+}
+:global(.vendorDarkMode) .backButton:hover,
+:global(.vendorDarkMode) .editButton:hover { filter: brightness(1.05); }
+:global(.vendorDarkMode) .productTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .detailsCard {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) .carouselSection { background: #2a2a2a; }
+:global(.vendorDarkMode) .detailRow { border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .detailLabel { color: #c0c0c0; }
+:global(.vendorDarkMode) .detailValue { color: #f1f1f1; }
+:global(.vendorDarkMode) .priceValue { color: #ff7a9d; }
+:global(.vendorDarkMode) .colorSwatch { border-color: #4a4a4a; }
+:global(.vendorDarkMode) .sizeChip {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

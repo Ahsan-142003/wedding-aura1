@@ -8,6 +8,7 @@ import
 	FiEye, FiEdit, FiTrash2, FiMapPin, 
 	FiGrid, FiList, FiInbox
 } from 'react-icons/fi';
+import { FaMoon, FaSun } from 'react-icons/fa';
 
 import styles from './RentalPage.module.css';
 
@@ -27,6 +28,7 @@ const RentalPage = () => {
 	const [maxPrice, setMaxPrice] = useState('');
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [viewMode, setViewMode] = useState('card');
+	const [isDarkMode, setIsDarkMode] = useState(false);
 	const navigate = useNavigate();
 	// Dynamic rental categories from admin (type: rental)
 	const [rentalCategories, setRentalCategories] = useState([]);
@@ -75,6 +77,16 @@ const RentalPage = () => {
 	};
 
 	useEffect(() => {
+		// Apply vendor dark mode
+		const saved = localStorage.getItem('vendorDarkMode');
+		if (saved === 'true') {
+			setIsDarkMode(true);
+			document.body.classList.add('vendorDarkMode');
+		} else {
+			setIsDarkMode(false);
+			document.body.classList.remove('vendorDarkMode');
+		}
+
 		const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
 		if (!vendorInfo) {
 			navigate('/vendor/login', { replace: true });
@@ -88,6 +100,17 @@ const RentalPage = () => {
 	fetchRentalCategories();
 		// eslint-disable-next-line
 	}, []);
+
+	const toggleDarkMode = () => {
+		setIsDarkMode(!isDarkMode);
+		if (!isDarkMode) {
+			document.body.classList.add('vendorDarkMode');
+			localStorage.setItem('vendorDarkMode', 'true');
+		} else {
+			document.body.classList.remove('vendorDarkMode');
+			localStorage.setItem('vendorDarkMode', 'false');
+		}
+	};
 
 	const applyFilters = () => {
 	let filtered = [...products];
@@ -160,6 +183,13 @@ const RentalPage = () => {
 					</div>
           
 					<div className={styles.userInfo}>
+						<button 
+							className={styles.themeToggle}
+							onClick={toggleDarkMode}
+							title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+						>
+							{isDarkMode ? <FaSun /> : <FaMoon />}
+						</button>
 						{(() => {
 							const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
 							const profileUrl = vendorInfo.profilePicture

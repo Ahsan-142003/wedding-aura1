@@ -135,6 +135,41 @@
   gap: 0.75rem;
 }
 
+.themeToggle {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #111827;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.themeToggle:hover {
+  background: #e5e7eb;
+  transform: scale(1.05);
+}
+
+:global(.vendorDarkMode) .themeToggle {
+  background: #3d3d3d;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .themeToggle:hover {
+  background: #4a4a4a;
+}
+
+.themeToggle:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(213, 28, 92, 0.2);
+}
+
 .userAvatar {
   width: 40px;
   height: 40px;

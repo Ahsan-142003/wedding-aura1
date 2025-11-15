@@ -23,6 +23,11 @@ const ViewRental = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
+    // Apply vendor dark mode preference
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+
     const fetchRental = async () => {
       try {
         const res = await axios.get(`http://localhost:5000/api/rentals/${id}`);

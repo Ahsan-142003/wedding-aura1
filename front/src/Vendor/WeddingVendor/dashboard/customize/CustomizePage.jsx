@@ -13,6 +13,7 @@ import {
 	FiList,
 	FiInbox
 } from 'react-icons/fi';
+import { FaMoon, FaSun } from 'react-icons/fa';
 
 import styles from './CustomizePage.module.css';
 
@@ -32,6 +33,7 @@ const CustomizePage = () => {
 	const [maxPrice, setMaxPrice] = useState('');
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [viewMode, setViewMode] = useState('card');
+	const [isDarkMode, setIsDarkMode] = useState(false);
 	const navigate = useNavigate();
 
 	const [customizeCategories, setCustomizeCategories] = useState([]);
@@ -79,6 +81,16 @@ const CustomizePage = () => {
 	};
 
 	useEffect(() => {
+		// Apply vendor dark mode
+		const saved = localStorage.getItem('vendorDarkMode');
+		if (saved === 'true') {
+			setIsDarkMode(true);
+			document.body.classList.add('vendorDarkMode');
+		} else {
+			setIsDarkMode(false);
+			document.body.classList.remove('vendorDarkMode');
+		}
+
 		const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
 		if (!vendorInfo || !vendorInfo._id) {
 			navigate('/vendor/login', { replace: true });
@@ -95,6 +107,17 @@ const CustomizePage = () => {
 		fetchCustomizeCategories();
 		// eslint-disable-next-line
 	}, []);
+
+	const toggleDarkMode = () => {
+		setIsDarkMode(!isDarkMode);
+		if (!isDarkMode) {
+			document.body.classList.add('vendorDarkMode');
+			localStorage.setItem('vendorDarkMode', 'true');
+		} else {
+			document.body.classList.remove('vendorDarkMode');
+			localStorage.setItem('vendorDarkMode', 'false');
+		}
+	};
 
 	const applyFilters = () => {
 		let filtered = [...items];
@@ -148,6 +171,13 @@ const CustomizePage = () => {
 					</div>
 
 					<div className={styles.userInfo}>
+						<button 
+							className={styles.themeToggle}
+							onClick={toggleDarkMode}
+							title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+						>
+							{isDarkMode ? <FaSun /> : <FaMoon />}
+						</button>
 						{(() => {
 							const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
 							const profileUrl = vendorInfo.profilePicture

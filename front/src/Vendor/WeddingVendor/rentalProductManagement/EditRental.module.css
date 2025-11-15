@@ -8,6 +8,45 @@
   overflow: hidden;
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background: #1a1a1a; }
+:global(.vendorDarkMode) .sidebarWrapper { background: #1a1a1a; }
+:global(.vendorDarkMode) .mainContent { background: #1a1a1a; }
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .submitButton {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
+}
+:global(.vendorDarkMode) .backButton:hover,
+:global(.vendorDarkMode) .submitButton:hover { filter: brightness(1.05); }
+:global(.vendorDarkMode) .editForm {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) label { color: #cfcfcf; }
+:global(.vendorDarkMode) input,
+:global(.vendorDarkMode) select,
+:global(.vendorDarkMode) textarea {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+:global(.vendorDarkMode) input:focus,
+:global(.vendorDarkMode) select:focus,
+:global(.vendorDarkMode) textarea:focus {
+  border-color: #d51c5c;
+  box-shadow: 0 0 0 3px rgba(213,28,92,0.15);
+}
+:global(.vendorDarkMode) .uploadLabel {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #c0c0c0;
+}
+:global(.vendorDarkMode) .imagePreview { background: #2a2a2a; }
+:global(.vendorDarkMode) .galleryPreview { background: #2a2a2a; }
+:global(.vendorDarkMode) .hint { color: #c0c0c0; }
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

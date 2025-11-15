@@ -25,6 +25,13 @@ const EditCustomize = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  // Apply vendor dark mode preference on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+  }, []);
+
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

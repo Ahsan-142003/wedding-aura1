@@ -4,12 +4,19 @@
   left: 0;
   height: 100%;
   width: 250px;
-  background-color: rgb(42, 41, 41);
+  background-color: rgb(2, 2, 16);
   padding: 30px 20px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
 }
+
+/* Vendor dark theme */
+:global(.vendorDarkMode) .sidebar1 { background-color: #070212; box-shadow: none; }
+:global(.vendorDarkMode) .link { color: #f1f1f1; }
+:global(.vendorDarkMode) .link:hover { background: #2a2a2a; color: #ff4d7a; }
+:global(.vendorDarkMode) .logoutBtn { color: #f1f1f1; }
+:global(.vendorDarkMode) .logoutBtn:hover { background: #2a2a2a; color: #ff4d7a; }
 
 .logo {
   height: 150px;

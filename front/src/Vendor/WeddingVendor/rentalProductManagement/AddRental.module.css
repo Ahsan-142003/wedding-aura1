@@ -8,6 +8,64 @@
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background: #1a1a1a; }
+:global(.vendorDarkMode) .sidebarWrapper { background: #1a1a1a; box-shadow: none; }
+:global(.vendorDarkMode) .mainContent { background: #1a1a1a; }
+:global(.vendorDarkMode) .heading { color: #f1f1f1; }
+:global(.vendorDarkMode) .headingIcon { color: #d51c5c; }
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .addButton,
+:global(.vendorDarkMode) .customButton,
+:global(.vendorDarkMode) .submitButton {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
+}
+:global(.vendorDarkMode) .backButton:hover,
+:global(.vendorDarkMode) .addButton:hover,
+:global(.vendorDarkMode) .customButton:hover,
+:global(.vendorDarkMode) .submitButton:hover {
+  box-shadow: 0 6px 20px rgba(213,28,92,0.4);
+  filter: brightness(1.05);
+}
+:global(.vendorDarkMode) .editForm {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) .sectionTitle { color: #f1f1f1; border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) label { color: #cfcfcf; }
+:global(.vendorDarkMode) input,
+:global(.vendorDarkMode) select,
+:global(.vendorDarkMode) textarea {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+:global(.vendorDarkMode) input::placeholder,
+:global(.vendorDarkMode) textarea::placeholder {
+  color: #888888;
+}
+:global(.vendorDarkMode) input:focus,
+:global(.vendorDarkMode) select:focus,
+:global(.vendorDarkMode) textarea:focus {
+  border-color: #d51c5c;
+  box-shadow: 0 0 0 3px rgba(213,28,92,0.15);
+}
+:global(.vendorDarkMode) .uploadLabel {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #c0c0c0;
+}
+:global(.vendorDarkMode) .uploadLabel:hover { background: #333333; }
+:global(.vendorDarkMode) .imagePlaceholder { background: #2a2a2a; color: #888888; }
+:global(.vendorDarkMode) .imagePreview { background: #2a2a2a; }
+:global(.vendorDarkMode) .clearPreviewBtn { background: rgba(213,28,92,0.9); }
+:global(.vendorDarkMode) .galleryPreview { background: #2a2a2a; }
+:global(.vendorDarkMode) .removeGalleryBtn { background: rgba(213,28,92,0.9); }
+:global(.vendorDarkMode) .categoryErrorMessage,
+:global(.vendorDarkMode) .categoryLoadingMessage { color: #c0c0c0; }
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;
@@ -469,6 +527,7 @@
 }
 
 .input[type="number"] {
+  appearance: textfield;
   -moz-appearance: textfield;
 }
 

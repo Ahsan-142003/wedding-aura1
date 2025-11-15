@@ -1,11 +1,36 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiPackage, FiTruck, FiEdit3 } from 'react-icons/fi';
+import { FaMoon, FaSun } from 'react-icons/fa';
 import Sidebar from '../../sidebar/Sidebar';
 import styles from './Orders.module.css';
 
 const Orders = () => {
   const navigate = useNavigate();
+  const [isDarkMode, setIsDarkMode] = React.useState(false);
+
+  // Apply vendor dark mode on mount
+  React.useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') {
+      setIsDarkMode(true);
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      setIsDarkMode(false);
+      document.body.classList.remove('vendorDarkMode');
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  };
 
   const orderTypes = [
     {
@@ -45,6 +70,13 @@ const Orders = () => {
           </div>
           <div className={styles.headerRight}>
             <div className={styles.userInfo}>
+              <button 
+                className={styles.themeToggle}
+                onClick={toggleDarkMode}
+                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              >
+                {isDarkMode ? <FaSun /> : <FaMoon />}
+              </button>
               {(() => {
                 const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
                 const profileUrl = vendorInfo.profilePicture

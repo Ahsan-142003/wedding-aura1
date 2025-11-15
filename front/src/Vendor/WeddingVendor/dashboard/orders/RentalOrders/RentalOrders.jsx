@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { FiRefreshCw, FiSearch, FiAlertCircle, FiCalendar, FiClock } from 'react-icons/fi';
+import { FaMoon, FaSun } from 'react-icons/fa';
 import Sidebar from '../../../sidebar/Sidebar';
 import styles from './RentalOrders.module.css';
 
@@ -40,6 +41,7 @@ const RentalOrders = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [detailsModal, setDetailsModal] = useState(null); // booking object to show in modal
   const [imageModal, setImageModal] = useState(null); // full-size image URL
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   // We need vendor rentals first to map vendorId
   const fetchVendorRentalBookings = useCallback(async () => {
@@ -65,6 +67,16 @@ const RentalOrders = () => {
   }, []);
 
   useEffect(() => {
+    // Apply vendor dark mode
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') {
+      setIsDarkMode(true);
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      setIsDarkMode(false);
+      document.body.classList.remove('vendorDarkMode');
+    }
+
     fetchVendorRentalBookings();
     
   // Auto-cancel check (server also runs scheduler); refresh list every 5 minutes (5h timeout)
@@ -80,6 +92,17 @@ const RentalOrders = () => {
 
     return () => clearInterval(autoCancelInterval);
   }, [fetchVendorRentalBookings]);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  };
 
   const filtered = bookings.filter(b => {
     const matchesSearch = !search || (
@@ -182,6 +205,13 @@ const RentalOrders = () => {
           </div>
           <div className={styles.headerRight}>
             <div className={styles.userInfo}>
+              <button 
+                className={styles.themeToggle}
+                onClick={toggleDarkMode}
+                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              >
+                {isDarkMode ? <FaSun /> : <FaMoon />}
+              </button>
               {(() => {
                 const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
                 const profileUrl = vendorInfo.profilePicture

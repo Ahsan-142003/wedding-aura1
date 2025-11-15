@@ -8,6 +8,63 @@
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .customizePageContainer { background: #1a1a1a; }
+:global(.vendorDarkMode) .sidebarSection { background: #1a1a1a; box-shadow: none; }
+:global(.vendorDarkMode) .mainContentArea { background: #1a1a1a; }
+:global(.vendorDarkMode) .pageTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .titleIcon { color: #d51c5c; }
+:global(.vendorDarkMode) .navigationButton,
+:global(.vendorDarkMode) .addOptionButton,
+:global(.vendorDarkMode) .customActionButton,
+:global(.vendorDarkMode) .primaryButton {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
+}
+:global(.vendorDarkMode) .navigationButton:hover,
+:global(.vendorDarkMode) .addOptionButton:hover,
+:global(.vendorDarkMode) .customActionButton:hover,
+:global(.vendorDarkMode) .primaryButton:hover {
+  box-shadow: 0 6px 20px rgba(213,28,92,0.4);
+  filter: brightness(1.05);
+}
+:global(.vendorDarkMode) .customizeForm {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) .formSectionHeading { color: #f1f1f1; border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .inputLabel { color: #cfcfcf; }
+:global(.vendorDarkMode) .textInput,
+:global(.vendorDarkMode) .selectInput,
+:global(.vendorDarkMode) .textareaInput {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+:global(.vendorDarkMode) .textInput:focus,
+:global(.vendorDarkMode) .selectInput:focus,
+:global(.vendorDarkMode) .textareaInput:focus {
+  border-color: #d51c5c;
+  box-shadow: 0 0 0 3px rgba(213,28,92,0.15);
+}
+:global(.vendorDarkMode) .imageUploadZone {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #c0c0c0;
+}
+:global(.vendorDarkMode) .imagePlaceholder { background: #2a2a2a; color: #888888; }
+:global(.vendorDarkMode) .colorSwatch { border-color: #4a4a4a; }
+:global(.vendorDarkMode) .sizeTag {
+  background: #2a2a2a;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+:global(.vendorDarkMode) .sizeTag.activeSizeTag {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  border-color: #ff4d7a;
+}
+
 .sidebarSection {
   height: 100vh;
   position: sticky;

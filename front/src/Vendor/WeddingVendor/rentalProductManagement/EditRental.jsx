@@ -17,6 +17,13 @@ const EditRental = () => {
   const navigate = useNavigate();
   const rid = rentalId || id;
 
+  // Apply vendor dark mode preference on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+  }, []);
+
   const [rental, setRental] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

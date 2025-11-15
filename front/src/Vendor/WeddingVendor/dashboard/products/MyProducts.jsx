@@ -8,6 +8,7 @@ import
   FiEye, FiEdit, FiTrash2, FiMapPin, 
   FiGrid, FiList, FiInbox
 } from 'react-icons/fi';
+import { FaMoon, FaSun } from 'react-icons/fa';
 
 import styles from './MyProducts.module.css';
 
@@ -27,21 +28,34 @@ const MyProducts = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('card');
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const navigate = useNavigate();
   // Dynamic product categories from admin (type: product)
   const [productCategories, setProductCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
-
   // Ensure vendor dark theme is applied based on saved preference
   useEffect(() => {
     const saved = localStorage.getItem('vendorDarkMode');
     if (saved === 'true') {
+      setIsDarkMode(true);
       document.body.classList.add('vendorDarkMode');
     } else {
+      setIsDarkMode(false);
       document.body.classList.remove('vendorDarkMode');
     }
   }, []);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  };
 
   const fetchProductCategories = async () => {
     try {
@@ -195,6 +209,13 @@ const MyProducts = () => {
           </div>
           
           <div className={styles.userInfo}>
+            <button 
+              className={styles.themeToggle}
+              onClick={toggleDarkMode}
+              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDarkMode ? <FaSun /> : <FaMoon />}
+            </button>
             {(() => {
               const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
               const profileUrl = vendorInfo.profilePicture

@@ -8,6 +8,12 @@ import Sidebar from '../sidebar/Sidebar';
 
 const AddRental = ({ onRentalAdded = () => {} }) => {
   const navigate = useNavigate();
+  // Apply vendor dark mode preference on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+  }, []);
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
     if (!vendorInfo) {

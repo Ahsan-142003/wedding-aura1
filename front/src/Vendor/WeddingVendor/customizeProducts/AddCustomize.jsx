@@ -18,6 +18,13 @@ const STANDARD_SIZES = [
 const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   const navigate = useNavigate();
   
+  // Ensure vendor dark mode applies based on saved preference
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+  }, []);
+  
   // Authentication check
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
