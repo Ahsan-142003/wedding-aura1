@@ -24,7 +24,7 @@ const ViewRentalProduct = () => {
   const [relatedRentals, setRelatedRentals] = useState([]);
   const [showBookingPopup, setShowBookingPopup] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
-  const storedUser = JSON.parse(sessionStorage.getItem('user') || '{}');
+  const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
   const [email, setEmail] = useState(storedUser.email || '');
   const [cnic, setCnic] = useState('');
   const [cnicError, setCnicError] = useState('');
@@ -179,8 +179,8 @@ const ViewRentalProduct = () => {
         qty = quantity;
       }
 
-      const token = sessionStorage.getItem('token');
-      if (!token) { window.location.href = '/login'; return; }
+  const token = localStorage.getItem('token');
+  if (!token) { window.location.href = '/login'; return; }
 
       await axios.post('http://localhost:5000/api/cart/add', { productId: productId, quantity: qty }, { headers: { Authorization: `Bearer ${token}` } });
       window.dispatchEvent(new Event('cart:updated'));
@@ -237,8 +237,8 @@ const ViewRentalProduct = () => {
         return;
       }
 
-      const token = sessionStorage.getItem('token');
-      if (!token) { window.location.href = '/login'; return; }
+  const token = localStorage.getItem('token');
+  if (!token) { window.location.href = '/login'; return; }
 
       const bookingPayload = {
         rentalId: id,

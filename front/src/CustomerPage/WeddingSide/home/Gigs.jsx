@@ -24,7 +24,7 @@ const Gigs = () => {
   // load wishlist from server if token present and keep sync
   const loadWishlist = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) return;
       const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
       const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -75,7 +75,7 @@ const Gigs = () => {
 
   const handleAddToCart = async (item) => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) {
         window.location.href = '/login';
         return;
@@ -104,7 +104,7 @@ const Gigs = () => {
   navigate(`/wedding/view-product/${item._id}`);
   };
   const toggleWishlist = (id) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       setWishlist((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
       window.dispatchEvent(new Event('wishlistUpdated'));

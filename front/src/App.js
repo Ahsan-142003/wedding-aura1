@@ -107,6 +107,66 @@ const ScrollToTop = () => {
 };
 
 const AppContent = () => {
+  // Global auth expiry handling: logout when token expires (2 hours) and respond to storage events from other tabs
+  React.useEffect(() => {
+    const performLogout = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('tokenExpiry');
+      // Redirect to login page
+      try { window.location.href = '/login'; } catch (e) { /* ignore */ }
+    };
+
+    const checkExpiry = () => {
+      let expiry = Number(localStorage.getItem('tokenExpiry') || 0);
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      // If no stored expiry, try reading from JWT 'exp' claim (seconds since epoch)
+      if (!expiry) {
+        try {
+          const parts = token.split('.');
+          if (parts.length >= 2) {
+            const payload = JSON.parse(atob(parts[1]));
+            if (payload && payload.exp) {
+              expiry = payload.exp * 1000; // convert to ms
+              localStorage.setItem('tokenExpiry', String(expiry));
+            }
+          }
+        } catch (_) {
+          // ignore malformed tokens
+        }
+      }
+      if (expiry && Date.now() > expiry) {
+        performLogout();
+        return;
+      }
+      if (expiry) {
+        // schedule logout for current tab
+        const timeout = expiry - Date.now();
+        if (timeout > 0) {
+          const id = setTimeout(performLogout, timeout);
+          return () => clearTimeout(id);
+        }
+      }
+    };
+
+    checkExpiry();
+
+    const onStorage = (e) => {
+      // if token removed in another tab -> logout here as well
+      if (e.key === 'token' && !e.newValue) {
+        performLogout();
+      }
+      // if tokenExpiry changed and now past -> logout
+      if (e.key === 'tokenExpiry') {
+        const expiry = Number(e.newValue || 0);
+        if (expiry && Date.now() > expiry) performLogout();
+      }
+    };
+
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   return (
     <div className="App">
       <ScrollToTop />

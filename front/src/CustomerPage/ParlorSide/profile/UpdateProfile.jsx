@@ -21,7 +21,7 @@ export const UpdateProfile = () => {
   useEffect(() => {
     const loadUser = () => {
       try {
-        const userData = sessionStorage.getItem('user');
+  const userData = localStorage.getItem('user');
         if (userData) {
           const parsedUser = JSON.parse(userData);
           setUser(parsedUser);
@@ -71,7 +71,7 @@ export const UpdateProfile = () => {
 
       const data = await res.json();
       if (res.ok) {
-        sessionStorage.setItem('user', JSON.stringify(data.updatedUser));
+  localStorage.setItem('user', JSON.stringify(data.updatedUser));
         navigate('/profile');
       } else {
         alert(data.message || 'Error updating profile');

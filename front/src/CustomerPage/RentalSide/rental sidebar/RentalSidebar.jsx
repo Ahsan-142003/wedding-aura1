@@ -13,7 +13,7 @@ const RentalSidebar = () => {
   const navigate = useNavigate();
 
   const fetchBookings = useCallback(async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       setBookings([]);
       return;
@@ -29,7 +29,7 @@ const RentalSidebar = () => {
         const data = await response.json();
         setBookings(Array.isArray(data) ? data : []);
       } else if (response.status === 401) {
-        sessionStorage.removeItem('token');
+        localStorage.removeItem('token');
         setBookings([]);
       } else {
         try {
@@ -122,7 +122,7 @@ const RentalSidebar = () => {
   };
 
   const activeCount = bookings.length || 0;
-  const isAuthenticated = Boolean(sessionStorage.getItem('token'));
+  const isAuthenticated = Boolean(localStorage.getItem('token'));
 
   return (
     <>

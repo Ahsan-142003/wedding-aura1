@@ -28,7 +28,7 @@ const Profile = () => {
   const [newAddress, setNewAddress] = useState('');
 
   useEffect(() => {
-    const storedUser = sessionStorage.getItem('user');
+  const storedUser = localStorage.getItem('user');
     if (storedUser) {
       try {
         const parsedUser = JSON.parse(storedUser);
@@ -48,7 +48,7 @@ const Profile = () => {
       return;
     }
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/auth/update', {
         method: 'PUT',
         headers: {
@@ -63,7 +63,7 @@ const Profile = () => {
       if (response.ok) {
         const updatedUser = { ...user, address: newAddress };
         setUser(updatedUser);
-        sessionStorage.setItem('user', JSON.stringify(updatedUser));
+  localStorage.setItem('user', JSON.stringify(updatedUser));
         setIsEditingAddress(false);
         alert('Address updated successfully!');
       } else {
@@ -79,7 +79,7 @@ const Profile = () => {
     if (!window.confirm('Are you sure you want to delete your address?')) return;
 
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/auth/update', {
         method: 'PUT',
         headers: {
@@ -94,7 +94,7 @@ const Profile = () => {
       if (response.ok) {
         const updatedUser = { ...user, address: '' };
         setUser(updatedUser);
-        sessionStorage.setItem('user', JSON.stringify(updatedUser));
+  localStorage.setItem('user', JSON.stringify(updatedUser));
         setNewAddress('');
         alert('Address deleted successfully!');
       } else {

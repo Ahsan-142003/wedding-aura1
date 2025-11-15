@@ -31,7 +31,7 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
   
   // Toggle follow status (optimistic UI) with loading guard
   const toggleFollow = async () => {
-    const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
     if (!token) {
       window.location.href = '/login';
       return;
@@ -87,7 +87,7 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
   // Load wishlist from server
   const loadWishlist = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       if (!token) return;
       const res = await axios.get('http://localhost:5000/api/whishlist', { 
         headers: { Authorization: `Bearer ${token}` } 
@@ -101,7 +101,7 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
 
   // Toggle wishlist item
   const toggleWishlist = async (serviceId) => {
-    const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
     if (!token) {
       setWishlistItems(prev => {
         const newSet = new Set(prev);
@@ -130,7 +130,7 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
 
   // Book appointment function — navigate to Appointment page
   const handleBookAppointment = (service) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       window.location.href = '/login';
       return;
@@ -270,7 +270,7 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
   useEffect(() => {
     const initFollowing = async () => {
       if (!effectiveVendor) return;
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) return;
       try {
         const parts = token.split('.');

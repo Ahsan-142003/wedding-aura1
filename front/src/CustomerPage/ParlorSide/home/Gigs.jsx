@@ -27,7 +27,7 @@ const Gigs = () => {
     // load wishlist from server if token present
     const loadWishlist = async () => {
       try {
-        const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
         if (!token) return; // not logged in
         const res = await axios.get('http://localhost:5000/api/whishlist', { headers: { Authorization: `Bearer ${token}` } });
         // server returns full wishlist entries; keep array of itemId strings
@@ -56,7 +56,7 @@ const Gigs = () => {
 
   const toggleWishlist = (id) => {
     // optimistic update + server sync
-    const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
     if (!token) {
       // fallback to local state for non-logged users
       setWishlist(prev => prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]);

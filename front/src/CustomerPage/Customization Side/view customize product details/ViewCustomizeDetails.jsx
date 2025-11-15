@@ -100,7 +100,7 @@ const ViewCustomizeDetails = () => {
   useEffect(() => {
     const checkWishlist = async () => {
       try {
-        const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
         if (!token) return;
         const res = await axios.get('http://localhost:5000/api/whishlist', {
           headers: { Authorization: `Bearer ${token}` }
@@ -165,7 +165,7 @@ const ViewCustomizeDetails = () => {
           setRelatedProducts(related);
           
           // Check wishlist status for related products
-          const token = sessionStorage.getItem('token');
+          const token = localStorage.getItem('token');
           if (token && related.length > 0) {
             try {
               const wishRes = await axios.get('http://localhost:5000/api/whishlist', {
@@ -192,7 +192,7 @@ const ViewCustomizeDetails = () => {
 
   const handleAddToCart = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       if (!token) {
         navigate('/login');
         return;
@@ -277,7 +277,7 @@ const ViewCustomizeDetails = () => {
 
   const toggleWishlist = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       if (!token) {
         navigate('/login');
         return;
@@ -300,7 +300,7 @@ const ViewCustomizeDetails = () => {
 
   const toggleRelatedProductWishlist = async (productId) => {
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       if (!token) {
         navigate('/login');
         return;

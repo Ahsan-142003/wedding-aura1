@@ -32,7 +32,7 @@ const RentalBookingDetails = () => {
     try {
       setLoading(true);
       setError('');
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       if (!token) {
         setError('Please login to view booking details');
         setLoading(false);
@@ -119,7 +119,7 @@ const RentalBookingDetails = () => {
       formData.append('paymentProof', paymentProof);
       formData.append('bookingId', bookingId);
 
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       await axios.post('http://localhost:5000/api/bookings/rental/upload-payment-proof', formData, {
         headers: {
           'Authorization': `Bearer ${token}`,

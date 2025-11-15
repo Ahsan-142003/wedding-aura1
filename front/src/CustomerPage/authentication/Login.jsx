@@ -43,8 +43,23 @@ const Login = () => {
     const data = await res.json();
 
     if (res.ok) {
-      sessionStorage.setItem("token", data.token);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
+      // Persist auth across tabs using localStorage
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      // store token expiry for client-side auto-logout (2 hours)
+      const expiry = Date.now() + 2 * 60 * 60 * 1000; // 2 hours in ms
+      localStorage.setItem('tokenExpiry', String(expiry));
+
+      // Notify other tabs (storage event will fire automatically on other tabs when localStorage changes)
+
+      // Schedule logout for current tab as well
+      setTimeout(() => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('tokenExpiry');
+        window.location.href = '/login';
+      }, 2 * 60 * 60 * 1000);
+
       alert("Login successful!");
       window.location.href = "/";
     } else {

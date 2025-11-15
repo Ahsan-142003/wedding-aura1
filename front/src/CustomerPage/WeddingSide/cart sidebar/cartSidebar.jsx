@@ -10,7 +10,7 @@ const CartSidebar = () => {
   const navigate = useNavigate();
 
   const fetchCartItems = useCallback(async () => {
-    const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
     if (!token) {
       setCartItems([]);
       return;
@@ -31,7 +31,7 @@ const CartSidebar = () => {
         } catch (e) {
           console.warn('Cart fetch unauthorized (no json body)');
         }
-        sessionStorage.removeItem('token');
+  localStorage.removeItem('token');
         setCartItems([]);
       } else {
         // Log response body to get better diagnostics
@@ -93,7 +93,7 @@ const CartSidebar = () => {
     if (newQuantity < 1) return;
     
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
         method: 'PATCH',
         headers: {
@@ -110,7 +110,7 @@ const CartSidebar = () => {
         );
       } else if (response.status === 401) {
         // Invalid token while performing protected action
-        sessionStorage.removeItem('token');
+  localStorage.removeItem('token');
         navigate('/login');
       } else {
         try {
@@ -127,7 +127,7 @@ const CartSidebar = () => {
 
   const removeItem = async (itemId) => {
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
         method: 'DELETE',
         headers: {
@@ -137,7 +137,7 @@ const CartSidebar = () => {
       if (response.ok) {
         setCartItems(prevItems => prevItems.filter(item => item._id !== itemId));
       } else if (response.status === 401) {
-        sessionStorage.removeItem('token');
+  localStorage.removeItem('token');
         navigate('/login');
       } else {
         try {

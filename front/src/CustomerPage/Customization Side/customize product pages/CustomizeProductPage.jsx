@@ -69,7 +69,7 @@ const CustomizeProductPage = () => {
   useEffect(() => {
     const loadWishlist = async () => {
       try {
-        const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
         if (!token) return;
         const res = await axios.get(`${API_BASE}/api/whishlist`, { headers: { Authorization: `Bearer ${token}` } });
         const saved = Array.isArray(res.data) ? res.data.map(i => String(i.itemId)) : [];
@@ -98,7 +98,7 @@ const CustomizeProductPage = () => {
     // Convert id to string for consistent comparison
     const itemIdStr = String(id);
     
-    const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
     if (!token) {
       setWishlist((prev) => (prev.includes(itemIdStr) ? prev.filter((x) => x !== itemIdStr) : [...prev, itemIdStr]));
       window.dispatchEvent(new Event('wishlistUpdated'));

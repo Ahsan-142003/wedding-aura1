@@ -10,8 +10,8 @@ const ApprovalPage = ({ vendor, savedImages }) => {
   // One-time auto refresh on first arrival to ensure latest images/data
   useEffect(() => {
     const key = 'approvalReloaded:' + (vendor?.email || 'default');
-    if (!sessionStorage.getItem(key)) {
-      sessionStorage.setItem(key, '1');
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, '1');
       // Small timeout so React initial paint completes (avoids flashing)
       setTimeout(() => {
         window.location.reload();

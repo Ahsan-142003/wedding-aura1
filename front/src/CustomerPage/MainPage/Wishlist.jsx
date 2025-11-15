@@ -16,7 +16,7 @@ import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeS
 
 const Wishlist = () => {
   const [items, setItems] = useState([]);
-  const [isAuth, setIsAuth] = useState(Boolean(sessionStorage.getItem('token')));
+  const [isAuth, setIsAuth] = useState(Boolean(localStorage.getItem('token')));
   const [productDetails, setProductDetails] = useState([]);
   const [serviceDetails, setServiceDetails] = useState([]);
   const [rentalDetails, setRentalDetails] = useState([]);
@@ -44,7 +44,7 @@ const Wishlist = () => {
 
         const loadServer = async () => {
           try {
-            const token = sessionStorage.getItem('token');
+            const token = localStorage.getItem('token');
             if (!token) { loadLocal(); return; }
             const res = await axios.get('http://localhost:5000/api/whishlist', { 
               headers: { Authorization: `Bearer ${token}` } 
@@ -83,7 +83,7 @@ const Wishlist = () => {
       }
     };
     
-    const onAuthChange = () => setIsAuth(Boolean(sessionStorage.getItem('token')));
+  const onAuthChange = () => setIsAuth(Boolean(localStorage.getItem('token')));
     
     window.addEventListener('storage', onStorage);
     window.addEventListener('authChanged', onAuthChange);
@@ -115,7 +115,7 @@ const Wishlist = () => {
             if (type === 'Product') {
               const r = await axios.get(`http://localhost:5000/api/products/${id}`);
               prods.push({ ...r.data, itemType: 'product' });
-              continue;
+     const onAuthChange = () => setIsAuth(Boolean(localStorage.getItem('token')));
             }
             if (type === 'Service') {
               const r = await axios.get(`http://localhost:5000/api/services/${id}`);
@@ -180,7 +180,7 @@ const Wishlist = () => {
   const removeItem = async (id, type = null) => {
     if (isAuth) {
       try {
-        const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
         await axios.post('http://localhost:5000/api/whishlist/toggle', 
           { itemId: id, itemType: type || 'Product' }, 
           { headers: { Authorization: `Bearer ${token}` } }
@@ -211,7 +211,7 @@ const Wishlist = () => {
 
     if (isAuth) {
       try {
-        const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
         const current = await axios.get('http://localhost:5000/api/whishlist', 
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -244,7 +244,7 @@ const Wishlist = () => {
 
   const handleAddToCart = async (product) => {
     try {
-      const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
       if (!token) {
         window.location.href = '/login';
         return;

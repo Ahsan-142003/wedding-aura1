@@ -51,16 +51,27 @@ export const AppNavbar = () => {
   }, []);
 
   useEffect(() => {
-    const user = sessionStorage.getItem("user");
-    setIsLoggedIn(!!user);
-    
+    const user = localStorage.getItem("user");
+    const token = localStorage.getItem('token');
+    setIsLoggedIn(!!user || !!token);
+
     // Check for saved theme preference
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme === "dark") {
       setDarkMode(true);
       document.body.classList.add(navStyles.darkTheme);
-      document.body.classList.add('darkMode'); // global body class for page background
+      document.body.classList.add('darkMode');
     }
+
+    // Listen for cross-tab auth changes
+    const onStorage = (e) => {
+      if (e.key === 'token' || e.key === 'user') {
+        const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+        setIsLoggedIn(hasAuth);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, [location]);
 
   // Measure heights for fixed wrapper & spacer
@@ -118,8 +129,9 @@ export const AppNavbar = () => {
     return currentPath.startsWith(pathStarts);
   };
   const handleLogout = () => {
-    sessionStorage.removeItem("user");
-    sessionStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    localStorage.removeItem('tokenExpiry');
     setIsLoggedIn(false);
     window.location.href = homePath;
   };

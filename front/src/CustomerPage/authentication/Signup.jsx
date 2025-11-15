@@ -69,8 +69,20 @@ const Signup = () => {
       const data = await response.json();
 
       if (response.ok) {
-        sessionStorage.setItem("token", data.token);
-        sessionStorage.setItem("user", JSON.stringify(data.user));
+        // Persist across tabs and set 2-hour expiry same as server
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        const expiry = Date.now() + 2 * 60 * 60 * 1000;
+        localStorage.setItem('tokenExpiry', String(expiry));
+
+        // Schedule auto-logout for current tab
+        setTimeout(() => {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          localStorage.removeItem('tokenExpiry');
+          window.location.href = '/login';
+        }, 2 * 60 * 60 * 1000);
+
         navigate("/");
       } else {
         alert(data.message || "Signup failed");

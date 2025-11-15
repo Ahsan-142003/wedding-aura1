@@ -17,7 +17,7 @@ const FollowingShops = () => {
       setLoading(true);
       setError(null);
       try {
-        const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
         if (!token) {
           setShops([]);
           setLoading(false);
@@ -139,7 +139,7 @@ const FollowingShops = () => {
   const handleUnfollow = async (e, shopId) => {
     // prevent card click navigation
     if (e && e.stopPropagation) e.stopPropagation();
-    const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
     if (!token) {
       window.location.href = '/login';
       return;
