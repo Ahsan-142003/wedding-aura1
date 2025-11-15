@@ -35,6 +35,10 @@ const ViewProducts = () => {
       }
     };
     fetchProduct();
+    // Apply vendor dark theme preference
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
   }, [id]);
 
   if (loading) return <div className={styles.loading}>Loading product details...</div>;

@@ -62,6 +62,13 @@ const EditProducts = () => {
     fetchCategories();
   }, []);
 
+  // Ensure vendor dark mode applies based on saved preference
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+  }, []);
+
   useEffect(() => {
     const fetchProduct = async () => {
       try {

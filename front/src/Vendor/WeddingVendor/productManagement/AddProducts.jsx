@@ -18,6 +18,13 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       navigate('/parlor/dashboard', { replace: true });
       return;
     }
+    // Apply vendor dark theme if saved
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+    }
   }, [navigate]);
   // Dynamic categories fetched from admin product categories
   const [categories, setCategories] = useState([]);

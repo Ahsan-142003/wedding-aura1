@@ -33,6 +33,16 @@ const MyProducts = () => {
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
 
+  // Ensure vendor dark theme is applied based on saved preference
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+    }
+  }, []);
+
   const fetchProductCategories = async () => {
     try {
       setCatLoading(true);

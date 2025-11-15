@@ -6,6 +6,31 @@
   background-color: #f8f9fa;
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background-color:#111827; }
+:global(body.vendorDarkMode) { background-color:#111827; }
+:global(.vendorDarkMode) .serviceTitle { color:#e6edf3; }
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .editButton { background:#6b7280; box-shadow:none; color:#f9fafb; }
+
+:global(.vendorDarkMode) .carousel { box-shadow:none; }
+:global(.vendorDarkMode) .carouselItem { background-color:#111827; }
+:global(.vendorDarkMode) .thumbnailStrip::-webkit-scrollbar-track { background:#111827; }
+:global(.vendorDarkMode) .thumbnailStrip::-webkit-scrollbar-thumb { background-color:#6b7280; }
+:global(.vendorDarkMode) .thumbnailItem.active { border-color:#6b7280; }
+
+:global(.vendorDarkMode) .detailCard { background:#1f2937; box-shadow:none; border:1px solid #374151; }
+:global(.vendorDarkMode) .sectionTitle { color:#e6edf3; }
+:global(.vendorDarkMode) .sectionIcon { color:#9ca3af; }
+:global(.vendorDarkMode) .detailLabel { color:#98a2b3; }
+:global(.vendorDarkMode) .detailValue { color:#e6edf3; }
+:global(.vendorDarkMode) .activeDay { background:rgba(148,163,184,0.15); color:#e5e7eb; }
+:global(.vendorDarkMode) .dateRangeItem { background:#111827; }
+:global(.vendorDarkMode) .activeDays { border-bottom-color: rgba(255,255,255,0.08); }
+:global(.vendorDarkMode) .slotsGrid .slotCard { background:#111827; }
+:global(.vendorDarkMode) .slotTime { color:#e5e7eb; }
+:global(.vendorDarkMode) .slotBookings { color:#98a2b3; }
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;
