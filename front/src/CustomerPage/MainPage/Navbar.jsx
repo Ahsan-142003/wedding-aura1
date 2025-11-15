@@ -23,6 +23,12 @@ export const AppNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // for small screen categories bar toggle icon swap
   const [isMobile, setIsMobile] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
+  // Search state
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+  const [showSuggest, setShowSuggest] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
     const handleResize = () => {
@@ -136,6 +142,90 @@ export const AppNavbar = () => {
     window.location.href = homePath;
   };
 
+  // Debounced suggestions
+  useEffect(() => {
+    const controller = new AbortController();
+    const run = async () => {
+      const q = query.trim();
+      if (q.length < 2) { setResults([]); setShowSuggest(false); return; }
+      setSearching(true);
+      try {
+        const base = 'http://localhost:5000';
+        const res = await fetch(`${base}/api/search?q=${encodeURIComponent(q)}&limit=6&mode=suggest`, { signal: controller.signal });
+        const data = await res.json();
+        setResults(Array.isArray(data?.results) ? data.results : []);
+        setShowSuggest(true);
+      } catch (e) {
+        if (e?.name !== 'AbortError') {
+          setResults([]);
+          setShowSuggest(false);
+        }
+      } finally { setSearching(false); }
+    };
+    const id = setTimeout(run, 250); // debounce
+    return () => { clearTimeout(id); controller.abort(); };
+  }, [query]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const onDoc = (e) => {
+      if (!wrapperRef.current) return;
+      if (!wrapperRef.current.contains(e.target)) {
+        setShowSuggest(false);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener('click', onDoc);
+    return () => document.removeEventListener('click', onDoc);
+  }, []);
+
+  const goToSearchPage = () => {
+    const q = query.trim();
+    if (!q) return;
+    setShowSuggest(false);
+    navigate(`/search?q=${encodeURIComponent(q)}`);
+  };
+
+  const onKeyDown = (e) => {
+    if (!showSuggest || results.length === 0) {
+      if (e.key === 'Enter') { e.preventDefault(); goToSearchPage(); }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault(); setActiveIndex(i => (i + 1) % results.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault(); setActiveIndex(i => (i - 1 + results.length) % results.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const item = results[activeIndex];
+      if (item) handleResultClick(item); else goToSearchPage();
+    } else if (e.key === 'Escape') {
+      setShowSuggest(false); setActiveIndex(-1);
+    }
+  };
+
+  const handleResultClick = (item) => {
+    setShowSuggest(false);
+    // Navigate to an appropriate page based on type
+    if (item.type === 'product') {
+      navigate(`/wedding/view-product/${item.id}`);
+    } else if (item.type === 'service') {
+      navigate(`/appointment/${item.id}`);
+    } else if (item.type === 'rental') {
+      navigate(`/rental/view-product/${item.id}`);
+    } else if (item.type === 'category') {
+      if (item.categoryType === 'service') {
+        navigate(`/services/${encodeURIComponent(item.name)}`);
+      } else if (item.categoryType === 'product') {
+        navigate(`/products/${encodeURIComponent(item.name)}`);
+      } else {
+        navigate(`/products/${encodeURIComponent(item.name)}`);
+      }
+    } else {
+      goToSearchPage();
+    }
+  };
+
   return (
     <>
     <div ref={wrapperRef} className={navStyles.navFixedWrapper}>
@@ -159,17 +249,69 @@ export const AppNavbar = () => {
 
           {/* Center - Search Bar */}
           <div className={navStyles.navCenterSection}>
-            <Form className={navStyles.navSearchForm}>
+            <Form className={navStyles.navSearchForm} onSubmit={(e) => { e.preventDefault(); goToSearchPage(); }}>
               <div className={navStyles.navSearchContainer}>
                 <Form.Control
                   type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onFocus={() => { if (results.length) setShowSuggest(true); }}
+                  onKeyDown={onKeyDown}
                   placeholder="Search for products or services..."
                   className={navStyles.navSearchInput}
                   aria-label="Search"
                 />
-                <Button className={navStyles.navSearchBtn}>
+                <Button className={navStyles.navSearchBtn} type="submit" aria-label="Submit search">
                   <Search size={18} />
                 </Button>
+                {showSuggest && (
+                  <div className={navStyles.navSuggestPanel} role="listbox">
+                    {searching && results.length === 0 && (
+                      <div className={navStyles.navSuggestItem}>
+                        <span className={navStyles.navSuggestLoading}></span>
+                        Searching...
+                      </div>
+                    )}
+                    {results.map((item, idx) => (
+                      <div
+                        key={`${item.type}-${item.id}-${idx}`}
+                        className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                        role="option"
+                        aria-selected={idx === activeIndex}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleResultClick(item)}
+                      >
+                        {item.image ? (
+                          <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
+                        ) : (
+                          <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
+                        )}
+                        <div className={navStyles.navSuggestText}>
+                          <div className={navStyles.navSuggestTitle}>{item.name}</div>
+                          <div className={navStyles.navSuggestMeta}>
+                            <span className={navStyles.navSuggestType}>{item.type}</span>
+                            {item.category && <span> • {item.category}</span>}
+                            {item.location && <span> • {item.location}</span>}
+                          </div>
+                        </div>
+                        {typeof item.price === 'number' && (
+                          <div className={navStyles.navSuggestPrice}>Rs.{item.price}</div>
+                        )}
+                      </div>
+                    ))}
+                    {(!searching && results.length === 0) && (
+                      <div className={navStyles.navSuggestItem}>
+                        No matches. Press Enter to search all results.
+                      </div>
+                    )}
+                    {results.length > 0 && (
+                      <button type="button" className={navStyles.navSuggestAllBtn} onClick={goToSearchPage}>
+                        View all results for "{query.trim()}"
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </Form>
           </div>

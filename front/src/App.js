@@ -8,6 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 import Home from './CustomerPage/MainPage/Home';
 import Wishlist from './CustomerPage/MainPage/Wishlist';
+import SearchResults from './CustomerPage/MainPage/SearchResults';
 import FollowingShops from './CustomerPage/MainPage/FollowingShops/FollowingShops';
 import { ParlorHome } from './CustomerPage/ParlorSide/home/ParlorHome';
 import ServiceDetailsPage from './CustomerPage/ParlorSide/servicesPages/ServiceDetailsPage';
@@ -107,13 +108,34 @@ const ScrollToTop = () => {
 };
 
 const AppContent = () => {
+  const location = useLocation();
+  
   // Global auth expiry handling: logout when token expires (2 hours) and respond to storage events from other tabs
   React.useEffect(() => {
+    const currentPath = location.pathname;
+    const isVendorOrAdminPage = currentPath.startsWith('/vendor') || currentPath.startsWith('/admin') || 
+                                 currentPath.startsWith('/wedding/dashboard') || currentPath.startsWith('/parlor/dashboard') ||
+                                 currentPath.startsWith('/wedding/products') || currentPath.startsWith('/parlor/services') ||
+                                 currentPath.startsWith('/wedding/orders') || currentPath.startsWith('/parlor/appointments') ||
+                                 currentPath.startsWith('/rental-orders') || currentPath.startsWith('/wedding/customize') ||
+                                 currentPath.startsWith('/wedding/add-rental') || currentPath.startsWith('/add-product') ||
+                                 currentPath.startsWith('/add-service') || currentPath.startsWith('/edit-service') ||
+                                 currentPath.startsWith('/add-customize') || currentPath.startsWith('/add-rental') ||
+                                 currentPath.startsWith('/edit-product') || currentPath.startsWith('/edit-rental') ||
+                                 currentPath.startsWith('/edit-customize') || currentPath.startsWith('/view-rental') ||
+                                 currentPath.startsWith('/view-product') || currentPath.startsWith('/view-service') ||
+                                 currentPath.startsWith('/view-customize');
+    
+    // Skip all customer auth logic if we're on vendor/admin pages
+    if (isVendorOrAdminPage) {
+      return;
+    }
+
     const performLogout = () => {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('tokenExpiry');
-      // Redirect to login page
+      // Redirect to customer login page
       try { window.location.href = '/login'; } catch (e) { /* ignore */ }
     };
 
@@ -153,9 +175,13 @@ const AppContent = () => {
     checkExpiry();
 
     const onStorage = (e) => {
-      // if token removed in another tab -> logout here as well
+      // if token removed in another tab -> clear local storage but stay on current page
       if (e.key === 'token' && !e.newValue) {
-        performLogout();
+        // Just remove the keys, don't redirect
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('tokenExpiry');
+        // Let the page's own auth check handle the UI update, don't force redirect
       }
       // if tokenExpiry changed and now past -> logout
       if (e.key === 'tokenExpiry') {
@@ -166,7 +192,7 @@ const AppContent = () => {
 
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [location.pathname]);
   return (
     <div className="App">
       <ScrollToTop />
@@ -179,6 +205,7 @@ const AppContent = () => {
           <Route path='/login' element={<Login />}/>
           <Route path='/signup' element={<Signup />}/>
           <Route path='/wishlist' element={<Wishlist />}/>
+          <Route path='/search' element={<SearchResults />}/>
 
 
           {/* Profile Routes */} 

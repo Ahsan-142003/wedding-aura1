@@ -166,6 +166,48 @@
 
 .navSearchBtn:hover { filter: brightness(1.08); }
 
+/* Suggestions dropdown */
+.navSuggestPanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  background: var(--nav-dropdown-bg);
+  border: 1px solid var(--nav-border-color);
+  border-radius: 14px;
+  box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+  padding: 8px;
+  z-index: 2000;
+}
+
+.navSuggestItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--nav-dropdown-text);
+}
+
+.navSuggestItem:hover, .navSuggestActive { background: var(--nav-dropdown-hover); }
+
+.navSuggestItem img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--nav-border-color); }
+.navSuggestThumbFallback { width: 42px; height: 42px; border-radius: 8px; background: var(--nav-search-bg); display:flex; align-items:center; justify-content:center; font-weight:700; color: var(--nav-accent-color); border: 1px dashed var(--nav-border-color); }
+
+.navSuggestText { flex: 1; min-width: 0; }
+.navSuggestTitle { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navSuggestMeta { font-size: 0.8rem; color: #7a8699; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.darkTheme .navSuggestMeta { color: #a6b0bf; }
+
+.navSuggestPrice { font-weight: 700; font-size: 0.9rem; color: var(--nav-text-color); }
+.darkTheme .navSuggestPrice { color: #e9edf3; }
+
+.navSuggestAllBtn { width: 100%; margin-top: 4px; border: none; background: linear-gradient(90deg,var(--nav-accent-color),var(--nav-accent-hover)); color: #fff; padding: 10px 12px; border-radius: 10px; font-weight: 700; }
+
+.navSuggestLoading { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ccc; border-top-color: var(--nav-accent-color); display:inline-block; margin-right:8px; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* Dark theme specific improvements for search & categories */
 .darkTheme .navSearchContainer { background:#2b3342; border-color:#3a4554; }
 .darkTheme .navSearchInput { color:#f5f7fa; }

@@ -9,7 +9,9 @@ const Sidebar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    // Only remove vendor-specific keys to avoid affecting customer session
     localStorage.removeItem('vendorInfo');
+    localStorage.removeItem('vendorToken');
     navigate('/vendor/login'); 
   };
 
