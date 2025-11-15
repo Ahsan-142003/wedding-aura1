@@ -10,7 +10,7 @@ import Button from "react-bootstrap/Button";
 import Dropdown from "react-bootstrap/Dropdown";
 import Image from "react-bootstrap/Image";
 // Replaced react-bootstrap-icons (not installed) with react-icons equivalents
-import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaHeart } from 'react-icons/fa';
+import { FaMoon as Moon, FaSun as Sun, FaSearch as Search, FaUser as Person, FaSignOutAlt as BoxArrowRight, FaHeart, FaClock, FaFire, FaTh, FaTimes, FaTag, FaMapMarkerAlt } from 'react-icons/fa';
 
 export const AppNavbar = () => {
   const navigate = useNavigate();
@@ -29,6 +29,43 @@ export const AppNavbar = () => {
   const [showSuggest, setShowSuggest] = useState(false);
   const [searching, setSearching] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [trendingSearches] = useState(['Bridal Makeup', 'Wedding Dress', 'Mehndi Design', 'Photography']);
+
+  // Load search history from localStorage
+  useEffect(() => {
+    try {
+      const history = localStorage.getItem('searchHistory');
+      if (history) {
+        setSearchHistory(JSON.parse(history));
+      }
+    } catch (e) {
+      console.warn('Failed to load search history', e);
+    }
+  }, []);
+
+  // Save search to history
+  const saveSearchHistory = (searchTerm) => {
+    try {
+      let history = searchHistory.filter(item => item.toLowerCase() !== searchTerm.toLowerCase());
+      history = [searchTerm, ...history].slice(0, 5); // Keep last 5
+      setSearchHistory(history);
+      localStorage.setItem('searchHistory', JSON.stringify(history));
+    } catch (e) {
+      console.warn('Failed to save search history', e);
+    }
+  };
+
+  // Remove from history
+  const removeFromHistory = (searchTerm) => {
+    try {
+      const history = searchHistory.filter(item => item !== searchTerm);
+      setSearchHistory(history);
+      localStorage.setItem('searchHistory', JSON.stringify(history));
+    } catch (e) {
+      console.warn('Failed to remove from history', e);
+    }
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -147,8 +184,13 @@ export const AppNavbar = () => {
     const controller = new AbortController();
     const run = async () => {
       const q = query.trim();
-      // Allow single character searches
-      if (q.length < 1) { setResults([]); setShowSuggest(false); return; }
+      // If empty query, just clear results but keep panel open for Recent/Trending
+      if (q.length < 1) { 
+        setResults([]); 
+        setSearching(false);
+        // Don't close panel here - let it show Recent/Trending
+        return; 
+      }
       setSearching(true);
       try {
         const base = 'http://localhost:5000';
@@ -183,6 +225,7 @@ export const AppNavbar = () => {
   const goToSearchPage = () => {
     const q = query.trim();
     if (!q) return;
+    saveSearchHistory(q); // Save to history
     setShowSuggest(false);
     navigate(`/search?q=${encodeURIComponent(q)}`);
   };
@@ -251,65 +294,351 @@ export const AppNavbar = () => {
           {/* Center - Search Bar */}
           <div className={navStyles.navCenterSection}>
             <Form className={navStyles.navSearchForm} onSubmit={(e) => { e.preventDefault(); goToSearchPage(); }}>
-              <div className={navStyles.navSearchContainer}>
-                <Form.Control
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onFocus={() => { if (results.length) setShowSuggest(true); }}
-                  onKeyDown={onKeyDown}
-                  placeholder="Search for products or services..."
-                  className={navStyles.navSearchInput}
-                  aria-label="Search"
-                />
-                <Button className={navStyles.navSearchBtn} type="submit" aria-label="Submit search">
-                  <Search size={18} />
-                </Button>
+              <div style={{ position: 'relative', width: '100%' }}>
+                <div className={navStyles.navSearchContainer}>
+                  <Form.Control
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onFocus={() => setShowSuggest(true)}
+                    onKeyDown={onKeyDown}
+                    placeholder="Search for products or services..."
+                    className={navStyles.navSearchInput}
+                    aria-label="Search"
+                  />
+                  <Button className={navStyles.navSearchBtn} type="submit" aria-label="Submit search">
+                    <Search size={18} />
+                  </Button>
+                </div>
                 {showSuggest && (
                   <div className={navStyles.navSuggestPanel} role="listbox">
-                    {searching && results.length === 0 && (
-                      <div className={navStyles.navSuggestItem}>
-                        <span className={navStyles.navSuggestLoading}></span>
-                        Searching...
+                    {/* Recent Searches - Show when no query or no results */}
+                    {!searching && query.trim().length === 0 && searchHistory.length > 0 && (
+                      <div className={navStyles.navSuggestGroup}>
+                        <div className={navStyles.navSuggestGroupTitle}>
+                          <FaClock className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }} />
+                          Recent Searches
+                        </div>
+                        {searchHistory.map((term, idx) => (
+                          <div
+                            key={`history-${idx}`}
+                            className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                            role="option"
+                            aria-selected={idx === activeIndex}
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => {
+                              setQuery(term);
+                              setShowSuggest(false);
+                              navigate(`/search?q=${encodeURIComponent(term)}`);
+                            }}
+                          >
+                            <FaClock style={{ color: '#667eea', fontSize: '16px', marginRight: '10px' }} />
+                            <div className={navStyles.navSuggestText}>
+                              <div className={navStyles.navSuggestTitle}>{term}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={navStyles.navSuggestRemove}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeFromHistory(term);
+                              }}
+                              aria-label="Remove from history"
+                            >
+                              <FaTimes />
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     )}
-                    {results.map((item, idx) => (
-                      <div
-                        key={`${item.type}-${item.id}-${idx}`}
-                        className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
-                        role="option"
-                        aria-selected={idx === activeIndex}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => handleResultClick(item)}
-                      >
-                        {item.image ? (
-                          <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
-                        ) : (
-                          <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
-                        )}
-                        <div className={navStyles.navSuggestText}>
-                          <div className={navStyles.navSuggestTitle}>{item.name}</div>
-                          <div className={navStyles.navSuggestMeta}>
-                            <span className={navStyles.navSuggestType}>{item.type}</span>
-                            {item.category && <span> • {item.category}</span>}
-                            {item.location && <span> • {item.location}</span>}
-                          </div>
+
+                    {/* Trending Searches - Show when no query */}
+                    {!searching && query.trim().length === 0 && (
+                      <div className={navStyles.navSuggestGroup}>
+                        <div className={navStyles.navSuggestGroupTitle}>
+                          <FaFire className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' }} />
+                          Trending Searches
                         </div>
-                        {typeof item.price === 'number' && (
-                          <div className={navStyles.navSuggestPrice}>Rs.{item.price}</div>
-                        )}
+                        {trendingSearches.map((term, idx) => (
+                          <div
+                            key={`trending-${idx}`}
+                            className={`${navStyles.navSuggestItem} ${(idx + searchHistory.length) === activeIndex ? navStyles.navSuggestActive : ''}`}
+                            role="option"
+                            aria-selected={(idx + searchHistory.length) === activeIndex}
+                            onMouseEnter={() => setActiveIndex(idx + searchHistory.length)}
+                            onClick={() => {
+                              setQuery(term);
+                              setShowSuggest(false);
+                              navigate(`/search?q=${encodeURIComponent(term)}`);
+                            }}
+                          >
+                            <FaFire style={{ color: '#f5576c', fontSize: '16px', marginRight: '10px' }} />
+                            <div className={navStyles.navSuggestText}>
+                              <div className={navStyles.navSuggestTitle}>{term}</div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                    {(!searching && results.length === 0) && (
+                    )}
+
+                    {/* Search Results - Grouped by Type */}
+                    {!searching && results.length > 0 && (() => {
+                      const grouped = {
+                        products: results.filter(r => r.type === 'product'),
+                        services: results.filter(r => r.type === 'service'),
+                        rentals: results.filter(r => r.type === 'rental'),
+                        customize: results.filter(r => r.type === 'customize'),
+                        categories: results.filter(r => r.type === 'category')
+                      };
+                      let currentIndex = 0;
+
+                      return (
+                        <>
+                          {/* Products Group */}
+                          {grouped.products.length > 0 && (
+                            <div className={navStyles.navSuggestGroup}>
+                              <div className={navStyles.navSuggestGroupTitle}>
+                                <FaTag className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)' }} />
+                                Products
+                              </div>
+                              {grouped.products.map((item) => {
+                                const idx = currentIndex++;
+                                return (
+                                  <div
+                                    key={`${item.type}-${item.id}`}
+                                    className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                                    role="option"
+                                    aria-selected={idx === activeIndex}
+                                    onMouseEnter={() => setActiveIndex(idx)}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleResultClick(item)}
+                                  >
+                                    {item.image ? (
+                                      <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
+                                    ) : (
+                                      <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
+                                    )}
+                                    <div className={navStyles.navSuggestText}>
+                                      <div className={navStyles.navSuggestTitle}>
+                                        {item.name.split(new RegExp(`(${query.trim()})`, 'gi')).map((part, i) =>
+                                          part.toLowerCase() === query.trim().toLowerCase() ? (
+                                            <span key={i} className={navStyles.navSuggestHighlight}>{part}</span>
+                                          ) : part
+                                        )}
+                                      </div>
+                                      <div className={navStyles.navSuggestMeta}>
+                                        {item.category && <span>{item.category}</span>}
+                                        {item.location && item.category && <span> • </span>}
+                                        {item.location && <span><FaMapMarkerAlt style={{ fontSize: '11px', marginRight: '2px' }} />{item.location}</span>}
+                                      </div>
+                                    </div>
+                                    {typeof item.price === 'number' && (
+                                      <div className={navStyles.navSuggestPrice}>Rs.{item.price}</div>
+                                    )}
+                                    <span className={`${navStyles.navSuggestBadge} ${navStyles.navSuggestBadgeProduct}`}>Product</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Services Group */}
+                          {grouped.services.length > 0 && (
+                            <div className={navStyles.navSuggestGroup}>
+                              <div className={navStyles.navSuggestGroupTitle}>
+                                <FaTag className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' }} />
+                                Services
+                              </div>
+                              {grouped.services.map((item) => {
+                                const idx = currentIndex++;
+                                return (
+                                  <div
+                                    key={`${item.type}-${item.id}`}
+                                    className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                                    role="option"
+                                    aria-selected={idx === activeIndex}
+                                    onMouseEnter={() => setActiveIndex(idx)}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleResultClick(item)}
+                                  >
+                                    {item.image ? (
+                                      <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
+                                    ) : (
+                                      <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
+                                    )}
+                                    <div className={navStyles.navSuggestText}>
+                                      <div className={navStyles.navSuggestTitle}>
+                                        {item.name.split(new RegExp(`(${query.trim()})`, 'gi')).map((part, i) =>
+                                          part.toLowerCase() === query.trim().toLowerCase() ? (
+                                            <span key={i} className={navStyles.navSuggestHighlight}>{part}</span>
+                                          ) : part
+                                        )}
+                                      </div>
+                                      <div className={navStyles.navSuggestMeta}>
+                                        {item.category && <span>{item.category}</span>}
+                                        {item.location && item.category && <span> • </span>}
+                                        {item.location && <span><FaMapMarkerAlt style={{ fontSize: '11px', marginRight: '2px' }} />{item.location}</span>}
+                                      </div>
+                                    </div>
+                                    {typeof item.price === 'number' && (
+                                      <div className={navStyles.navSuggestPrice}>Rs.{item.price}</div>
+                                    )}
+                                    <span className={`${navStyles.navSuggestBadge} ${navStyles.navSuggestBadgeService}`}>Service</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Rentals Group */}
+                          {grouped.rentals.length > 0 && (
+                            <div className={navStyles.navSuggestGroup}>
+                              <div className={navStyles.navSuggestGroupTitle}>
+                                <FaTag className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)' }} />
+                                Rentals
+                              </div>
+                              {grouped.rentals.map((item) => {
+                                const idx = currentIndex++;
+                                return (
+                                  <div
+                                    key={`${item.type}-${item.id}`}
+                                    className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                                    role="option"
+                                    aria-selected={idx === activeIndex}
+                                    onMouseEnter={() => setActiveIndex(idx)}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleResultClick(item)}
+                                  >
+                                    {item.image ? (
+                                      <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
+                                    ) : (
+                                      <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
+                                    )}
+                                    <div className={navStyles.navSuggestText}>
+                                      <div className={navStyles.navSuggestTitle}>
+                                        {item.name.split(new RegExp(`(${query.trim()})`, 'gi')).map((part, i) =>
+                                          part.toLowerCase() === query.trim().toLowerCase() ? (
+                                            <span key={i} className={navStyles.navSuggestHighlight}>{part}</span>
+                                          ) : part
+                                        )}
+                                      </div>
+                                      <div className={navStyles.navSuggestMeta}>
+                                        {item.category && <span>{item.category}</span>}
+                                        {item.location && item.category && <span> • </span>}
+                                        {item.location && <span><FaMapMarkerAlt style={{ fontSize: '11px', marginRight: '2px' }} />{item.location}</span>}
+                                      </div>
+                                    </div>
+                                    {typeof item.price === 'number' && (
+                                      <div className={navStyles.navSuggestPrice}>Rs.{item.price}</div>
+                                    )}
+                                    <span className={`${navStyles.navSuggestBadge} ${navStyles.navSuggestBadgeRental}`}>Rental</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Customize Group */}
+                          {grouped.customize.length > 0 && (
+                            <div className={navStyles.navSuggestGroup}>
+                              <div className={navStyles.navSuggestGroupTitle}>
+                                <FaTag className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)' }} />
+                                Customization
+                              </div>
+                              {grouped.customize.map((item) => {
+                                const idx = currentIndex++;
+                                return (
+                                  <div
+                                    key={`${item.type}-${item.id}`}
+                                    className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                                    role="option"
+                                    aria-selected={idx === activeIndex}
+                                    onMouseEnter={() => setActiveIndex(idx)}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleResultClick(item)}
+                                  >
+                                    {item.image ? (
+                                      <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
+                                    ) : (
+                                      <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
+                                    )}
+                                    <div className={navStyles.navSuggestText}>
+                                      <div className={navStyles.navSuggestTitle}>
+                                        {item.name.split(new RegExp(`(${query.trim()})`, 'gi')).map((part, i) =>
+                                          part.toLowerCase() === query.trim().toLowerCase() ? (
+                                            <span key={i} className={navStyles.navSuggestHighlight}>{part}</span>
+                                          ) : part
+                                        )}
+                                      </div>
+                                      <div className={navStyles.navSuggestMeta}>
+                                        {item.category && <span>{item.category}</span>}
+                                        {item.location && item.category && <span> • </span>}
+                                        {item.location && <span><FaMapMarkerAlt style={{ fontSize: '11px', marginRight: '2px' }} />{item.location}</span>}
+                                      </div>
+                                    </div>
+                                    {typeof item.price === 'number' && (
+                                      <div className={navStyles.navSuggestPrice}>Rs.{item.price}</div>
+                                    )}
+                                    <span className={`${navStyles.navSuggestBadge} ${navStyles.navSuggestBadgeRental}`}>Custom</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Categories Group */}
+                          {grouped.categories.length > 0 && (
+                            <div className={navStyles.navSuggestGroup}>
+                              <div className={navStyles.navSuggestGroupTitle}>
+                                <FaTh className={navStyles.navSuggestIcon} style={{ background: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)' }} />
+                                Categories
+                              </div>
+                              {grouped.categories.map((item) => {
+                                const idx = currentIndex++;
+                                return (
+                                  <div
+                                    key={`${item.type}-${item.id}`}
+                                    className={`${navStyles.navSuggestItem} ${idx === activeIndex ? navStyles.navSuggestActive : ''}`}
+                                    role="option"
+                                    aria-selected={idx === activeIndex}
+                                    onMouseEnter={() => setActiveIndex(idx)}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleResultClick(item)}
+                                  >
+                                    {item.image ? (
+                                      <img src={item.image.startsWith('/') ? `http://localhost:5000${item.image}` : item.image} alt="" />
+                                    ) : (
+                                      <div className={navStyles.navSuggestThumbFallback}>{item.name?.[0] || '?'}</div>
+                                    )}
+                                    <div className={navStyles.navSuggestText}>
+                                      <div className={navStyles.navSuggestTitle}>
+                                        {item.name.split(new RegExp(`(${query.trim()})`, 'gi')).map((part, i) =>
+                                          part.toLowerCase() === query.trim().toLowerCase() ? (
+                                            <span key={i} className={navStyles.navSuggestHighlight}>{part}</span>
+                                          ) : part
+                                        )}
+                                      </div>
+                                    </div>
+                                    <span className={`${navStyles.navSuggestBadge} ${navStyles.navSuggestBadgeCategory}`}>Category</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* View All Results Button */}
+                          <button type="button" className={navStyles.navSuggestAllBtn} onClick={goToSearchPage}>
+                            View all results for "{query.trim()}"
+                          </button>
+                        </>
+                      );
+                    })()}
+
+                    {/* No Results */}
+                    {!searching && results.length === 0 && query.trim().length > 0 && (
                       <div className={navStyles.navSuggestItem}>
                         No matches. Press Enter to search all results.
                       </div>
-                    )}
-                    {results.length > 0 && (
-                      <button type="button" className={navStyles.navSuggestAllBtn} onClick={goToSearchPage}>
-                        View all results for "{query.trim()}"
-                      </button>
                     )}
                   </div>
                 )}
