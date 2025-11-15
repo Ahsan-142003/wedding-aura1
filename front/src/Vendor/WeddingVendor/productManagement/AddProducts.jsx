@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash } from 'react-icons/fa';
+import { 
+  FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash, 
+  FaRuler, FaPalette, FaTag, FaCut, FaEyeDropper 
+} from 'react-icons/fa';
 
 import style from './AddProducts.module.css';
 import Sidebar from '../sidebar/Sidebar';
 
 const AddProducts = ({ onProductAdded = () => {} }) => {
   const navigate = useNavigate();
+  
   useEffect(() => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
     if (!vendorInfo) {
@@ -18,7 +22,6 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       navigate('/parlor/dashboard', { replace: true });
       return;
     }
-    // Apply vendor dark theme if saved
     const saved = localStorage.getItem('vendorDarkMode');
     if (saved === 'true') {
       document.body.classList.add('vendorDarkMode');
@@ -26,37 +29,59 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       document.body.classList.remove('vendorDarkMode');
     }
   }, [navigate]);
-  // Dynamic categories fetched from admin product categories
+
   const [categories, setCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
+  
   const [product, setProduct] = useState({
     name: '',
     category: '',
-    price: '',
+    basePrice: '',
     description: '',
-    location: '',
+    careInstructions: '',
     image: null,
     imageName: '',
-    gallery: [], // File[]
+    gallery: [],
     galleryCount: 0,
-    stock: 0,
-    deliveryFee: ''
+    
+    // Stock Management
+    stockType: 'simple',
+    simpleStock: 0,
+    
+    // Colors for simple stock
+    simpleColors: [
+      { name: '', code: '#000000', stock: 0 }
+    ],
+    
+    // Variations (for size-color combinations)
+    variations: [
+      {
+        size: '',
+        colors: [
+          { name: '', code: '#000000', stock: 0, price: '' }
+        ]
+      }
+    ],
+    
+    materials: [''],
+    stitchingType: 'Not Applicable',
+    brand: ''
   });
+
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch product type categories (wedding product categories)
+  // Fetch categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         setCatLoading(true);
         setCatError('');
-  const res = await axios.get('http://localhost:5000/api/category/categories/product');
-  // Expecting array of category objects with name; sort A-Z case-insensitive
-  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  setCategories(sorted);
+        const res = await axios.get('http://localhost:5000/api/category/categories/product');
+        const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+        setCategories(sorted);
       } catch (err) {
         console.error('Failed to load categories', err);
         setCatError('Failed to load categories');
@@ -66,7 +91,151 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     };
     fetchCategories();
   }, []);
-  
+
+  // Handle basic input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setProduct(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Handle stock type change
+  const handleStockTypeChange = (type) => {
+    setProduct(prev => ({ ...prev, stockType: type }));
+  };
+
+  // Handle simple color changes
+  const handleSimpleColorChange = (colorIndex, field, value) => {
+    setProduct(prev => ({
+      ...prev,
+      simpleColors: prev.simpleColors.map((color, index) =>
+        index === colorIndex ? { ...color, [field]: value } : color
+      )
+    }));
+  };
+
+  // Add simple color
+  const addSimpleColor = () => {
+    setProduct(prev => ({
+      ...prev,
+      simpleColors: [
+        ...prev.simpleColors,
+        { name: '', code: '#000000', stock: 0 }
+      ]
+    }));
+  };
+
+  // Remove simple color
+  const removeSimpleColor = (colorIndex) => {
+    setProduct(prev => ({
+      ...prev,
+      simpleColors: prev.simpleColors.filter((_, index) => index !== colorIndex)
+    }));
+  };
+
+  // Handle variation changes
+  const handleSizeChange = (sizeIndex, value) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, index) =>
+        index === sizeIndex ? { ...variation, size: value } : variation
+      )
+    }));
+  };
+
+  const handleColorChange = (sizeIndex, colorIndex, field, value) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, sIndex) =>
+        sIndex === sizeIndex
+          ? {
+              ...variation,
+              colors: variation.colors.map((color, cIndex) =>
+                cIndex === colorIndex ? { ...color, [field]: value } : color
+              )
+            }
+          : variation
+      )
+    }));
+  };
+
+  // Add new size variation
+  const addSizeVariation = () => {
+    setProduct(prev => ({
+      ...prev,
+      variations: [
+        ...prev.variations,
+        {
+          size: '',
+          colors: [{ name: '', code: '#000000', stock: 0, price: '' }]
+        }
+      ]
+    }));
+  };
+
+  // Remove size variation
+  const removeSizeVariation = (sizeIndex) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.filter((_, index) => index !== sizeIndex)
+    }));
+  };
+
+  // Add color to a size
+  const addColorToSize = (sizeIndex) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, index) =>
+        index === sizeIndex
+          ? {
+              ...variation,
+              colors: [
+                ...variation.colors,
+                { name: '', code: '#000000', stock: 0, price: '' }
+              ]
+            }
+          : variation
+      )
+    }));
+  };
+
+  // Remove color from size
+  const removeColorFromSize = (sizeIndex, colorIndex) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, index) =>
+        index === sizeIndex
+          ? {
+              ...variation,
+              colors: variation.colors.filter((_, cIndex) => cIndex !== colorIndex)
+            }
+          : variation
+      )
+    }));
+  };
+
+  // Handle materials array
+  const handleSimpleArrayChange = (field, index, value) => {
+    setProduct(prev => ({
+      ...prev,
+      [field]: prev[field].map((item, i) => i === index ? value : item)
+    }));
+  };
+
+  const addSimpleArrayItem = (field) => {
+    setProduct(prev => ({
+      ...prev,
+      [field]: [...prev[field], '']
+    }));
+  };
+
+  const removeSimpleArrayItem = (field, index) => {
+    setProduct(prev => ({
+      ...prev,
+      [field]: prev[field].filter((_, i) => i !== index)
+    }));
+  };
+
+  // Image handling functions
   const handleRemoveCover = () => {
     if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
     setImagePreviewUrl(null);
@@ -77,11 +246,6 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     galleryPreviewUrls.forEach(url => URL.revokeObjectURL(url));
     setGalleryPreviewUrls([]);
     setProduct(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setProduct(prev => ({ ...prev, [name]: value }));
   };
 
   const handleImageChange = (e) => {
@@ -134,27 +298,64 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
         setIsSubmitting(false);
         return;
       }
+
       const formData = new FormData();
+      
+      // Basic fields
       formData.append('name', product.name);
       formData.append('category', product.category);
-      formData.append('price', product.price);
+      formData.append('basePrice', product.basePrice);
       formData.append('description', product.description);
-      formData.append('location', product.location);
-      formData.append('stock', product.stock);
+      formData.append('careInstructions', product.careInstructions);
       formData.append('vendorId', vendorId);
-      if (product.deliveryFee !== '') formData.append('deliveryFee', product.deliveryFee);
+      formData.append('stitchingType', product.stitchingType);
+      formData.append('stockType', product.stockType);
+      
+      // Stock management
+      if (product.stockType === 'simple') {
+        formData.append('simpleStock', product.simpleStock);
+        formData.append('simpleColors', JSON.stringify(
+          product.simpleColors.filter(c => c.name.trim() !== '')
+        ));
+      } else {
+        formData.append('variations', JSON.stringify(
+          product.variations.filter(v => v.size.trim() !== '')
+        ));
+      }
+      
+      // Optional fields
+      if (product.brand) formData.append('brand', product.brand);
+      
+      // Array fields
+      formData.append('materials', JSON.stringify(product.materials.filter(m => m.trim() !== '')));
+      
+      // Images
       if (product.image) formData.append('image', product.image);
       product.gallery.forEach(file => formData.append('gallery', file));
 
       const response = await axios.post('http://localhost:5000/api/products/add', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
+      
       onProductAdded(response.data);
+      alert('Product added successfully!');
       navigate('/wedding/products');
     } catch (error) {
       console.error('Error adding product:', error);
+      alert(`Error adding product: ${error.response?.data?.message || error.message}`);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Calculate total stock
+  const getTotalStock = () => {
+    if (product.stockType === 'simple') {
+      return product.simpleColors.reduce((total, color) => total + (parseInt(color.stock) || 0), 0);
+    } else {
+      return product.variations.reduce((total, variation) => {
+        return total + variation.colors.reduce((colorTotal, color) => colorTotal + (parseInt(color.stock) || 0), 0);
+      }, 0);
     }
   };
 
@@ -163,12 +364,11 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       <div className={style.sidebarWrapper}>
         <Sidebar />
       </div>
-      
 
       <div className={style.mainContent}>
         <div className={style.header}>
           <button onClick={() => navigate('/wedding/products')} className={style.backButton}>
-            <FaArrowLeft className={style.backIcon} /> Back to My Products
+            <FaArrowLeft className={style.backIcon} /> Back to Products
           </button>
           <h1 className={style.heading}>
             <FaPlus className={style.headingIcon} /> Add New Product
@@ -178,207 +378,467 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
         <form className={style.editForm} onSubmit={handleSubmit}>
           {/* Left Column - Basic Product Info */}
           <div className={style.formLeft}>
-            {/* Product Name */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Product Name*
-              </label>
-              <input 
-                type="text" 
-                className={style.input}
-                name="name" 
-                value={product.name} 
-                onChange={handleChange} 
-                required 
-                placeholder="e.g. Handmade Wedding Invitations"
-              />
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Basic Information</h3>
+              
+              <div className={style.formGroup}>
+                <label className={style.label}>Product Name*</label>
+                <input 
+                  type="text" 
+                  className={style.input}
+                  name="name" 
+                  value={product.name} 
+                  onChange={handleChange} 
+                  required 
+                  placeholder="e.g. Handmade Wedding Invitations"
+                />
+              </div>
+
+              <div className={style.formGroup}>
+                <label className={style.label}>Category*</label>
+                <select 
+                  className={style.select}
+                  name="category" 
+                  value={product.category} 
+                  onChange={handleChange} 
+                  required
+                >
+                  <option value="">Select a category</option>
+                  {catLoading && <option value="" disabled>Loading categories...</option>}
+                  {catError && <option value="" disabled>{catError}</option>}
+                  {!catLoading && !catError && categories.length === 0 && (
+                    <option value="" disabled>No categories found</option>
+                  )}
+                  {categories.map(cat => (
+                    <option key={cat._id} value={cat.name}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={style.formGroup}>
+                <label className={style.label}>Base Price (Rs)*</label>
+                <input 
+                  type="number" 
+                  className={style.input}
+                  name="basePrice" 
+                  value={product.basePrice} 
+                  onChange={handleChange} 
+                  min="1" 
+                  required 
+                  placeholder="2500"
+                />
+              </div>
+
+              <div className={style.formGroup}>
+                <label className={style.label}>Brand</label>
+                <input 
+                  type="text" 
+                  className={style.input}
+                  name="brand" 
+                  value={product.brand} 
+                  onChange={handleChange} 
+                  placeholder="e.g. Sana Safinaz, Khaadi"
+                />
+              </div>
             </div>
 
-            {/* Category */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Category*
-              </label>
-              <select 
-                className={style.select}
-                name="category" 
-                value={product.category} 
-                onChange={handleChange} 
-                required
-              >
-                <option value="">Select a category</option>
-                {catLoading && <option value="" disabled>Loading categories...</option>}
-                {catError && <option value="" disabled>{catError}</option>}
-                {!catLoading && !catError && categories.length === 0 && (
-                  <option value="" disabled>No categories found</option>
-                )}
-                {categories.map(cat => (
-                  <option key={cat._id} value={cat.name}>{cat.name}</option>
-                ))}
-              </select>
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Product Details</h3>
+              
+              <div className={style.formGroup}>
+                <label className={style.label}>Description*</label>
+                <textarea 
+                  className={style.textarea}
+                  name="description" 
+                  value={product.description} 
+                  onChange={handleChange} 
+                  required 
+                  placeholder="Describe the product features, quality, and unique selling points..."
+                  rows="5"
+                />
+              </div>
+
+              <div className={style.formGroup}>
+                <label className={style.label}>Care Instructions</label>
+                <textarea 
+                  className={style.textarea}
+                  name="careInstructions" 
+                  value={product.careInstructions} 
+                  onChange={handleChange} 
+                  placeholder="Washing, drying, and maintenance instructions..."
+                  rows="3"
+                />
+              </div>
             </div>
 
-            {/* Price */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Price (Rs)*
-              </label>
-              <input 
-                type="number" 
-                className={style.input}
-                name="price" 
-                value={product.price} 
-                onChange={handleChange} 
-                min="1" 
-                required 
-                placeholder="e.g. 2500"
-              />
-            </div>
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Specifications</h3>
+              
+              <div className={style.formGroup}>
+                <label className={style.label}>
+                  <FaCut className={style.labelIcon} />
+                  Stitching Type
+                </label>
+                <select 
+                  className={style.select}
+                  name="stitchingType" 
+                  value={product.stitchingType} 
+                  onChange={handleChange}
+                >
+                  <option value="Not Applicable">Not Applicable</option>
+                  <option value="Stitched">Stitched</option>
+                  <option value="Unstitched">Unstitched</option>
+                  <option value="Semi-Stitched">Semi-Stitched</option>
+                </select>
+              </div>
 
-            {/* Stock Quantity */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Stock Quantity*
-              </label>
-              <input 
-                type="number" 
-                className={style.input}
-                name="stock" 
-                value={product.stock} 
-                onChange={handleChange} 
-                min="0" 
-                required 
-                placeholder="Available pieces"
-              />
-            </div>
-
-            {/* Description */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Description*
-              </label>
-              <textarea 
-                className={style.textarea}
-                name="description" 
-                value={product.description} 
-                onChange={handleChange} 
-                required 
-                placeholder="Describe the product in detail..."
-              />
-            </div>
-
-            {/* Location */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Location*
-              </label>
-              <input 
-                type="text" 
-                className={style.input}
-                name="location" 
-                value={product.location} 
-                onChange={handleChange} 
-                required 
-                placeholder="e.g. Main Branch, Gulshan"
-              />
-            </div>
-
-            {/* Delivery Fee */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                Delivery Fee (Rs)
-              </label>
-              <input 
-                type="number" 
-                className={style.input}
-                name="deliveryFee" 
-                value={product.deliveryFee} 
-                onChange={handleChange} 
-                min="0" 
-                placeholder="Optional"
-              />
+              <div className={style.formGroup}>
+                <label className={style.label}>Materials/Fabric</label>
+                <div className={style.arraySection}>
+                  {product.materials.map((material, index) => (
+                    <div key={index} className={style.arrayRow}>
+                      <input
+                        type="text"
+                        className={style.input}
+                        placeholder="e.g., Silk, Cotton, Lace"
+                        value={material}
+                        onChange={(e) => handleSimpleArrayChange('materials', index, e.target.value)}
+                      />
+                      {product.materials.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeSimpleArrayItem('materials', index)}
+                          className={style.removeItemBtn}
+                        >
+                          <FaTrash />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => addSimpleArrayItem('materials')}
+                    className={style.addItemBtn}
+                  >
+                    <FaPlus /> Add Material
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Right Column - Images */}
+          {/* Right Column - Stock Management & Images */}
           <div className={style.formRight}>
-            {/* Cover Image */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                <FaImage className={style.labelIcon} />
-                Cover Image*
-              </label>
-              <label className={style.uploadLabel}>
-                <input 
-                  type="file" 
-                  className={style.fileInput}
-                  accept="image/*" 
-                  onChange={handleImageChange} 
-                  required
-                />
-                Choose File
-              </label>
-              {product.imageName && <p className={style.fileName}>Selected: {product.imageName}</p>}
-              {imagePreviewUrl && (
-                <div className={style.imagePreview}>
-                  <img src={imagePreviewUrl} alt="Cover Preview" />
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Stock Management</h3>
+              
+              <div className={style.formGroup}>
+                <label className={style.label}>Stock Type*</label>
+                <div className={style.stockTypeSelector}>
                   <button
                     type="button"
-                    className={style.removeImageBtn}
-                    onClick={handleRemoveCover}
-                    title="Remove cover image"
+                    className={`${style.stockTypeBtn} ${product.stockType === 'simple' ? style.active : ''}`}
+                    onClick={() => handleStockTypeChange('simple')}
                   >
-                    <FaTrash />
+                    Simple Stock
                   </button>
+                  <button
+                    type="button"
+                    className={`${style.stockTypeBtn} ${product.stockType === 'variations' ? style.active : ''}`}
+                    onClick={() => handleStockTypeChange('variations')}
+                  >
+                    Size & Color Variations
+                  </button>
+                </div>
+              </div>
+
+              {/* Simple Stock with Colors */}
+              {product.stockType === 'simple' && (
+                <div className={style.stockSection}>
+                  <div className={style.formGroup}>
+                    <label className={style.label}>
+                      <FaPalette className={style.labelIcon} />
+                      Colors & Stock
+                      <span className={style.totalStock}>
+                        Total: {getTotalStock()} units
+                      </span>
+                    </label>
+                    
+                    <div className={style.colorsSection}>
+                      {product.simpleColors.map((color, index) => (
+                        <div key={index} className={style.colorRow}>
+                          <div className={style.colorInputGroup}>
+                            <input
+                              type="text"
+                              className={style.input}
+                              placeholder="Color Name"
+                              value={color.name}
+                              onChange={(e) => handleSimpleColorChange(index, 'name', e.target.value)}
+                            />
+                            
+                            <div className={style.colorPickerGroup}>
+                              <input
+                                type="text"
+                                className={style.colorCodeInput}
+                                placeholder="#000000"
+                                value={color.code}
+                                onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)}
+                              />
+                              <div className={style.colorPickerWrapper}>
+                                <input
+                                  type="color"
+                                  value={color.code || '#000000'}
+                                  onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)}
+                                  className={style.colorPicker}
+                                />
+                                <FaEyeDropper className={style.colorPickerIcon} />
+                              </div>
+                              <div 
+                                className={style.colorPreview}
+                                style={{ backgroundColor: color.code || '#000000' }}
+                              ></div>
+                            </div>
+                          </div>
+
+                          <div className={style.stockInputGroup}>
+                            <label className={style.stockLabel}>Stock</label>
+                            <input
+                              type="number"
+                              className={style.input}
+                              placeholder="Stock"
+                              value={color.stock}
+                              onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)}
+                              min="0"
+                            />
+                            {product.simpleColors.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeSimpleColor(index)}
+                                className={style.removeItemBtn}
+                              >
+                                <FaTrash />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      
+                      <button
+                        type="button"
+                        onClick={addSimpleColor}
+                        className={style.addColorBtn}
+                      >
+                        <FaPlus /> Add Color
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Size & Color Variations */}
+              {product.stockType === 'variations' && (
+                <div className={style.stockSection}>
+                  <div className={style.formGroup}>
+                    <label className={style.label}>
+                      <FaRuler className={style.labelIcon} />
+                      Size & Color Variations
+                      <span className={style.totalStock}>
+                        Total: {getTotalStock()} units
+                      </span>
+                    </label>
+                    
+                    <div className={style.variationsSection}>
+                      {product.variations.map((variation, sizeIndex) => (
+                        <div key={sizeIndex} className={style.sizeVariation}>
+                          <div className={style.sizeHeader}>
+                            <input
+                              type="text"
+                              className={style.input}
+                              placeholder="Size (e.g., S, M, L, 28)"
+                              value={variation.size}
+                              onChange={(e) => handleSizeChange(sizeIndex, e.target.value)}
+                            />
+                            {product.variations.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeSizeVariation(sizeIndex)}
+                                className={style.removeItemBtn}
+                              >
+                                <FaTrash />
+                              </button>
+                            )}
+                          </div>
+
+                          <div className={style.colorsSection}>
+                            {variation.colors.map((color, colorIndex) => (
+                              <div key={colorIndex} className={style.colorRow}>
+                                <div className={style.colorInputGroup}>
+                                  <input
+                                    type="text"
+                                    className={style.input}
+                                    placeholder="Color Name"
+                                    value={color.name}
+                                    onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'name', e.target.value)}
+                                  />
+                                  
+                                  <div className={style.colorPickerGroup}>
+                                    <input
+                                      type="text"
+                                      className={style.colorCodeInput}
+                                      placeholder="#000000"
+                                      value={color.code}
+                                      onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)}
+                                    />
+                                    <div className={style.colorPickerWrapper}>
+                                      <input
+                                        type="color"
+                                        value={color.code || '#000000'}
+                                        onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)}
+                                        className={style.colorPicker}
+                                      />
+                                      <FaEyeDropper className={style.colorPickerIcon} />
+                                    </div>
+                                    <div 
+                                      className={style.colorPreview}
+                                      style={{ backgroundColor: color.code || '#000000' }}
+                                    ></div>
+                                  </div>
+                                </div>
+
+                                <div className={style.stockInputGroup}>
+                                  <label className={style.stockLabel}>Stock</label>
+                                  <input
+                                    type="number"
+                                    className={style.input}
+                                    placeholder="Stock"
+                                    value={color.stock}
+                                    onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'stock', e.target.value)}
+                                    min="0"
+                                  />
+                                  <input
+                                    type="number"
+                                    className={style.input}
+                                    placeholder="Price (optional)"
+                                    value={color.price}
+                                    onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'price', e.target.value)}
+                                    min="0"
+                                  />
+                                  {variation.colors.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => removeColorFromSize(sizeIndex, colorIndex)}
+                                      className={style.removeItemBtn}
+                                    >
+                                      <FaTrash />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                            
+                            <button
+                              type="button"
+                              onClick={() => addColorToSize(sizeIndex)}
+                              className={style.addColorBtn}
+                            >
+                              <FaPlus /> Add Color
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      
+                      <button
+                        type="button"
+                        onClick={addSizeVariation}
+                        className={style.addSizeBtn}
+                      >
+                        <FaPlus /> Add Size
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Gallery Images (max 10) */}
-            <div className={style.formGroup}>
-              <label className={style.label}>
-                <FaImages className={style.labelIcon} />
-                Gallery Images (max 10)
-              </label>
-              <label className={style.uploadLabel}>
-                <input
-                  type="file"
-                  className={style.fileInput}
-                  name="gallery"
-                  multiple
-                  accept="image/*"
-                  onChange={handleGalleryChange}
-                />
-                Choose Files
-              </label>
-              {product.galleryCount > 0 && (
-                <p className={style.fileName}>{product.galleryCount} image(s) selected</p>
-              )}
-              {product.galleryCount > 0 && (
-                <div className={style.galleryPreview}>
-                  {Array.from(product.gallery).map((file, index) => (
-                    <div key={index} className={style.galleryImage}>
-                      <img src={galleryPreviewUrls[index]} alt={`gallery-${index}`} />
-                      <button
-                        type="button"
-                        onClick={() => removeGalleryImage(index)}
-                        className={style.removeSlotBtn}
-                      >
-                        <FaTrash />
-                      </button>
-                    </div>
-                  ))}
-                  <div className={style.galleryActionsRow}>
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Product Images</h3>
+              
+              <div className={style.formGroup}>
+                <label className={style.label}>
+                  <FaImage className={style.labelIcon} />
+                  Cover Image*
+                </label>
+                <label className={style.uploadLabel}>
+                  <input 
+                    type="file" 
+                    className={style.fileInput}
+                    accept="image/*" 
+                    onChange={handleImageChange} 
+                    required
+                  />
+                  Choose File
+                </label>
+                {product.imageName && <p className={style.fileName}>Selected: {product.imageName}</p>}
+                {imagePreviewUrl && (
+                  <div className={style.imagePreview}>
+                    <img src={imagePreviewUrl} alt="Cover Preview" />
                     <button
                       type="button"
-                      onClick={clearGallery}
-                      className={style.clearGalleryBtn}
+                      className={style.removeImageBtn}
+                      onClick={handleRemoveCover}
+                      title="Remove cover image"
                     >
-                      <FaTrash /> Remove All
+                      <FaTrash />
                     </button>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+
+              <div className={style.formGroup}>
+                <label className={style.label}>
+                  <FaImages className={style.labelIcon} />
+                  Gallery Images (max 10)
+                </label>
+                <label className={style.uploadLabel}>
+                  <input
+                    type="file"
+                    className={style.fileInput}
+                    name="gallery"
+                    multiple
+                    accept="image/*"
+                    onChange={handleGalleryChange}
+                  />
+                  Choose Files
+                </label>
+                {product.galleryCount > 0 && (
+                  <p className={style.fileName}>{product.galleryCount} image(s) selected</p>
+                )}
+                {product.galleryCount > 0 && (
+                  <div className={style.galleryPreview}>
+                    {Array.from(product.gallery).map((file, index) => (
+                      <div key={index} className={style.galleryImage}>
+                        <img src={galleryPreviewUrls[index]} alt={`gallery-${index}`} />
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryImage(index)}
+                          className={style.removeSlotBtn}
+                        >
+                          <FaTrash />
+                        </button>
+                      </div>
+                    ))}
+                    <div className={style.galleryActionsRow}>
+                      <button
+                        type="button"
+                        onClick={clearGallery}
+                        className={style.clearGalleryBtn}
+                      >
+                        <FaTrash /> Remove All
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 

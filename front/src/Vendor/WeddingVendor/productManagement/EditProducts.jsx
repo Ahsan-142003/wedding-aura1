@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FiArrowLeft, FiUpload,  FiMapPin,  FiEdit } from 'react-icons/fi';
-import { FaTrash } from 'react-icons/fa';
+import { FaArrowLeft, FaPlus, FaImage, FaImages, FaEyeDropper, FaRuler, FaPalette, FaCut, FaTrash } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
-import styles from './EditProducts.module.css';
+// Reuse AddProducts styles for identical design parity
+import style from './AddProducts.module.css';
 
 const getImageUrl = (path) => {
   if (!path) return '';
@@ -17,21 +17,33 @@ const EditProducts = () => {
   const navigate = useNavigate();
   const pid = productId || id; // unified param
 
-  const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [formData, setFormData] = useState({
+  // Mirror AddProducts state shape for full parity
+  const [product, setProduct] = useState({
     name: '',
     category: '',
-    price: '',
+    basePrice: '',
     description: '',
-    location: '',
-    stock: 0,
+    careInstructions: '',
     image: null,
     imageName: '',
     gallery: [],
-    galleryCount: 0
+    galleryCount: 0,
+
+    // Stock Management
+    stockType: 'simple',
+    simpleColors: [
+      { name: '', code: '#000000', stock: 0 }
+    ],
+    variations: [
+      { size: '', colors: [{ name: '', code: '#000000', stock: 0, price: '' }] }
+    ],
+
+    materials: [''],
+    stitchingType: 'Not Applicable',
+    brand: ''
   });
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
@@ -49,9 +61,9 @@ const EditProducts = () => {
       try {
         setCatLoading(true);
         setCatError('');
-  const res = await axios.get('http://localhost:5000/api/category/categories/product');
-  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  setCategories(sorted);
+        const res = await axios.get('http://localhost:5000/api/category/categories/product');
+        const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+        setCategories(sorted);
       } catch (err) {
         console.error('Failed to load categories', err);
         setCatError('Failed to load categories');
@@ -73,20 +85,25 @@ const EditProducts = () => {
     const fetchProduct = async () => {
       try {
         const res = await axios.get(`http://localhost:5000/api/products/${pid}`);
-        const data = res.data;
-        setProduct(data);
-        setFormData(prev => ({
+        const data = res.data || {};
+        // Populate form with fallbacks to support legacy fields
+        setProduct(prev => ({
           ...prev,
           name: data.name || '',
-            category: data.category || '',
-            price: data.price || '',
-            description: data.description || '',
-            location: data.location || '',
-            stock: data.stock ?? 0
+          category: data.category || '',
+          basePrice: data.basePrice ?? data.price ?? '',
+          description: data.description || '',
+          careInstructions: data.careInstructions || '',
+          brand: data.brand || '',
+          stitchingType: data.stitchingType || 'Not Applicable',
+          materials: Array.isArray(data.materials) && data.materials.length ? data.materials : [''],
+          stockType: (Array.isArray(data.variations) && data.variations.length) ? 'variations' : 'simple',
+          simpleColors: Array.isArray(data.simpleColors) && data.simpleColors.length ? data.simpleColors : [{ name: '', code: '#000000', stock: Number(data.stock ?? 0) }],
+          variations: Array.isArray(data.variations) && data.variations.length ? data.variations : [{ size: '', colors: [{ name: '', code: '#000000', stock: 0, price: '' }] }],
         }));
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
-  setExistingGallery(data.gallery || []); // store raw paths
-  setGalleryPreviewUrls([]); // only used for NEW uploads
+        setExistingGallery(Array.isArray(data.gallery) ? data.gallery : []);
+        setGalleryPreviewUrls([]);
       } catch (err) {
         setError('Failed to load product data');
         console.error(err);
@@ -97,9 +114,85 @@ const EditProducts = () => {
     if (pid) fetchProduct();
   }, [pid]);
 
+  // Basic input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setProduct(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Stock type change
+  const handleStockTypeChange = (type) => {
+    setProduct(prev => ({ ...prev, stockType: type }));
+  };
+
+  // Simple color changes
+  const handleSimpleColorChange = (colorIndex, field, value) => {
+    setProduct(prev => ({
+      ...prev,
+      simpleColors: prev.simpleColors.map((c, i) => i === colorIndex ? { ...c, [field]: value } : c)
+    }));
+  };
+
+  const addSimpleColor = () => {
+    setProduct(prev => ({ ...prev, simpleColors: [...prev.simpleColors, { name: '', code: '#000000', stock: 0 }] }));
+  };
+
+  const removeSimpleColor = (colorIndex) => {
+    setProduct(prev => ({ ...prev, simpleColors: prev.simpleColors.filter((_, i) => i !== colorIndex) }));
+  };
+
+  // Variations handlers
+  const handleSizeChange = (sizeIndex, value) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((v, i) => i === sizeIndex ? { ...v, size: value } : v)
+    }));
+  };
+
+  const handleColorChange = (sizeIndex, colorIndex, field, value) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, sIndex) =>
+        sIndex === sizeIndex
+          ? { ...variation, colors: variation.colors.map((color, cIndex) => cIndex === colorIndex ? { ...color, [field]: value } : color) }
+          : variation
+      )
+    }));
+  };
+
+  const addSizeVariation = () => {
+    setProduct(prev => ({ ...prev, variations: [...prev.variations, { size: '', colors: [{ name: '', code: '#000000', stock: 0, price: '' }] }] }));
+  };
+
+  const removeSizeVariation = (sizeIndex) => {
+    setProduct(prev => ({ ...prev, variations: prev.variations.filter((_, i) => i !== sizeIndex) }));
+  };
+
+  const addColorToSize = (sizeIndex) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, i) => i === sizeIndex ? { ...variation, colors: [...variation.colors, { name: '', code: '#000000', stock: 0, price: '' }] } : variation)
+    }));
+  };
+
+  const removeColorFromSize = (sizeIndex, colorIndex) => {
+    setProduct(prev => ({
+      ...prev,
+      variations: prev.variations.map((variation, i) => i === sizeIndex ? { ...variation, colors: variation.colors.filter((_, ci) => ci !== colorIndex) } : variation)
+    }));
+  };
+
+  // Simple arrays (materials, tags)
+  const handleSimpleArrayChange = (field, index, value) => {
+    setProduct(prev => ({ ...prev, [field]: prev[field].map((item, i) => i === index ? value : item) }));
+  };
+
+  const addSimpleArrayItem = (field) => {
+    setProduct(prev => ({ ...prev, [field]: [...prev[field], ''] }));
+  };
+
+  const removeSimpleArrayItem = (field, index) => {
+    setProduct(prev => ({ ...prev, [field]: prev[field].filter((_, i) => i !== index) }));
   };
 
   // Removed scheduling/slot logic for products
@@ -110,72 +203,55 @@ const EditProducts = () => {
     if (file) {
       if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
       const newUrl = URL.createObjectURL(file);
-      setFormData(prev => ({
-        ...prev,
-        image: file,
-        imageName: file.name,
-      }));
+      setProduct(prev => ({ ...prev, image: file, imageName: file.name }));
       setImagePreviewUrl(newUrl);
-      // user picked a new image, so any previous removal flag no longer matters
       setRemovedExistingImage(false);
     }
   };
 
   const removeCoverImage = () => {
-    if (formData.image) {
-      // removing a newly selected image
+    if (product.image) {
       if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
       setImagePreviewUrl(null);
-      setFormData(prev => ({ ...prev, image: null, imageName: '' }));
+      setProduct(prev => ({ ...prev, image: null, imageName: '' }));
     } else {
-      // removing existing stored image
-  setRemovedExistingImage(true);
-  setImagePreviewUrl(null); // hide preview too
+      setRemovedExistingImage(true);
+      setImagePreviewUrl(null);
     }
   };
 
   const handleGalleryChange = (e) => {
     const files = e.target.files;
     if (files.length > 10) {
-      alert("You can only upload up to 10 gallery images.");
-      e.target.value = "";
-      setFormData(prev => ({
-        ...prev,
-        gallery: [],
-        galleryCount: 0,
-      }));
+      alert('You can only upload up to 10 gallery images.');
+      e.target.value = '';
       galleryPreviewUrls.forEach(url => URL.revokeObjectURL(url));
       setGalleryPreviewUrls([]);
+      setProduct(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
       return;
     }
 
     galleryPreviewUrls.forEach(url => URL.revokeObjectURL(url));
     const newUrls = Array.from(files).map(file => URL.createObjectURL(file));
-
-    setFormData(prev => ({
-      ...prev,
-      gallery: Array.from(files),
-      galleryCount: files.length,
-    }));
+    setProduct(prev => ({ ...prev, gallery: Array.from(files), galleryCount: files.length }));
     setGalleryPreviewUrls(newUrls);
     // once user selects new gallery, we disregard existing gallery until cleared
     setExistingGallery([]);
   };
 
   const removeNewGalleryImage = (index) => {
-    // remove from new uploads
-    const updatedFiles = formData.gallery.filter((_, i) => i !== index);
+    const updatedFiles = product.gallery.filter((_, i) => i !== index);
     const removedUrl = galleryPreviewUrls[index];
     if (removedUrl) URL.revokeObjectURL(removedUrl);
     const updatedUrls = galleryPreviewUrls.filter((_, i) => i !== index);
-    setFormData(prev => ({ ...prev, gallery: updatedFiles, galleryCount: updatedFiles.length }));
+    setProduct(prev => ({ ...prev, gallery: updatedFiles, galleryCount: updatedFiles.length }));
     setGalleryPreviewUrls(updatedUrls);
   };
 
   const clearNewGallery = () => {
     galleryPreviewUrls.forEach(u => URL.revokeObjectURL(u));
     setGalleryPreviewUrls([]);
-    setFormData(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
+    setProduct(prev => ({ ...prev, gallery: [], galleryCount: 0 }));
   };
 
   const removeExistingGalleryImage = (index) => {
@@ -186,172 +262,314 @@ const EditProducts = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
     try {
       const formDataToSend = new FormData();
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('category', formData.category);
-      formDataToSend.append('price', formData.price);
-  // product has no duration
-      formDataToSend.append('description', formData.description);
-      formDataToSend.append('location', formData.location);
-  formDataToSend.append('stock', formData.stock);
-      
-      if (formData.image) {
-        formDataToSend.append('image', formData.image);
-      }
-      formData.gallery.forEach(file => formDataToSend.append('gallery', file));
+      // Basic fields (matching Add)
+      formDataToSend.append('name', product.name);
+      formDataToSend.append('category', product.category);
+      formDataToSend.append('basePrice', product.basePrice);
+      formDataToSend.append('description', product.description);
+      formDataToSend.append('careInstructions', product.careInstructions || '');
+      formDataToSend.append('stitchingType', product.stitchingType || 'Not Applicable');
+      formDataToSend.append('materials', JSON.stringify(product.materials || []));
+      formDataToSend.append('brand', product.brand || '');
 
-      // if user did NOT upload new gallery but modified existingGallery (removed some) send retainGallery list
-      if (formData.gallery.length === 0) {
+      // Stock management
+      formDataToSend.append('stockType', product.stockType);
+      if (product.stockType === 'simple') {
+        formDataToSend.append('simpleColors', JSON.stringify(product.simpleColors));
+      } else {
+        formDataToSend.append('variations', JSON.stringify(product.variations));
+      }
+
+      // Images
+      if (product.image) formDataToSend.append('image', product.image);
+      (product.gallery || []).forEach(file => formDataToSend.append('gallery', file));
+
+      // Retain server gallery if user didn't upload new files
+      if ((product.gallery || []).length === 0) {
         formDataToSend.append('retainGallery', JSON.stringify(existingGallery));
       }
-
-      // if user removed existing image and did not provide a new one
-      if (removedExistingImage && !formData.image) {
+      if (removedExistingImage && !product.image) {
         formDataToSend.append('removeImage', 'true');
       }
 
-  await axios.put(`http://localhost:5000/api/products/${pid}`, formDataToSend, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+      await axios.put(`http://localhost:5000/api/products/${pid}`, formDataToSend, {
+        headers: { 'Content-Type': 'multipart/form-data' }
       });
-  navigate('/wedding/products');
+      navigate('/wedding/products');
     } catch (err) {
-  console.error('Error updating product:', err);
-  alert('Failed to update product. Please try again.');
+      console.error('Error updating product:', err);
+      alert('Failed to update product. Please try again.');
     }
   };
 
-  if (loading) return <div className={styles.loading}>Loading...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
+  // Calculate total stock for display
+  const getTotalStock = () => {
+    if (product.stockType === 'simple') {
+      return (product.simpleColors || []).reduce((sum, c) => sum + Number(c.stock || 0), 0);
+    } else {
+      return (product.variations || []).reduce((sum, v) => sum + (v.colors || []).reduce((s, c) => s + Number(c.stock || 0), 0), 0);
+    }
+  };
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div style={{ color: '#ff5252', padding: '1rem' }}>{error}</div>;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.sidebarWrapper}>
+    <div className={style.container}>
+      <div className={style.sidebarWrapper}>
         <Sidebar />
       </div>
-      <div className={styles.mainContent}>
-        <div className={styles.header}>
-          <button onClick={() => navigate('/wedding/products')} className={styles.backButton}>
-            <FiArrowLeft className={styles.backIcon} /> Back to My Products
+      <div className={style.mainContent}>
+        <div className={style.header}>
+          <button onClick={() => navigate('/wedding/products')} className={style.backButton}>
+            <FaArrowLeft className={style.backIcon} /> Back to Products
           </button>
-          <h1 className={styles.heading}>
-            <FiEdit className={styles.headingIcon} /> Edit Product
+          <h1 className={style.heading}>
+            Edit Product
           </h1>
         </div>
-        <form className={styles.editForm} onSubmit={handleSubmit}>
-          <div className={styles.formLeft}>
-            {/* Basic Info + Description now on left */}
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Product Name*</label>
-              <input type="text" className={styles.input} name="name" value={formData.name} onChange={handleChange} required placeholder="e.g. Handmade Wedding Invitation" />
-            </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Category*</label>
-              <select className={styles.select} name="category" value={formData.category} onChange={handleChange} required>
-                <option value="">Select a category</option>
-                {catLoading && <option value="" disabled>Loading categories...</option>}
-                {catError && <option value="" disabled>{catError}</option>}
-                {!catLoading && !catError && categories.length === 0 && (
-                  <option value="" disabled>No categories found</option>
-                )}
-                {/* Show current category if it exists but backend list empty or missing it */}
-                {formData.category && !catLoading && !catError && categories.length > 0 && !categories.some(c => c.name === formData.category) && (
-                  <option value={formData.category}>{formData.category} (current)</option>
-                )}
-                {categories.map(cat => (
-                  <option key={cat._id} value={cat.name}>{cat.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className={styles.formRow}> 
-              <div className={styles.formGroup}>
-                <label className={styles.label}>Price (Rs)*</label>
-                <input type="number" className={styles.input} name="price" value={formData.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
+        <form className={style.editForm} onSubmit={handleSubmit}>
+          {/* Left Column - Basic Product Info */}
+          <div className={style.formLeft}>
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Basic Information</h3>
+              <div className={style.formGroup}>
+                <label className={style.label}>Product Name*</label>
+                <input type="text" className={style.input} name="name" value={product.name} onChange={handleChange} required placeholder="e.g. Handmade Wedding Invitations" />
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>Stock*</label>
-                <input type="number" className={styles.input} name="stock" value={formData.stock} onChange={handleChange} min="0" required placeholder="Available pieces" />
+              <div className={style.formGroup}>
+                <label className={style.label}>Category*</label>
+                <select className={style.select} name="category" value={product.category} onChange={handleChange} required>
+                  <option value="">Select a category</option>
+                  {catLoading && <option value="" disabled>Loading categories...</option>}
+                  {catError && <option value="" disabled>{catError}</option>}
+                  {!catLoading && !catError && categories.length === 0 && (
+                    <option value="" disabled>No categories found</option>
+                  )}
+                  {product.category && !catLoading && !catError && categories.length > 0 && !categories.some(c => c.name === product.category) && (
+                    <option value={product.category}>{product.category} (current)</option>
+                  )}
+                  {categories.map(cat => (
+                    <option key={cat._id} value={cat.name}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className={style.formGroup}>
+                <label className={style.label}>Base Price (Rs)*</label>
+                <input type="number" className={style.input} name="basePrice" value={product.basePrice} onChange={handleChange} min="1" required placeholder="2500" />
+              </div>
+              <div className={style.formGroup}>
+                <label className={style.label}>Brand</label>
+                <input type="text" className={style.input} name="brand" value={product.brand} onChange={handleChange} placeholder="e.g. Sana Safinaz, Khaadi" />
               </div>
             </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Description*</label>
-              <textarea className={styles.textarea} name="description" value={formData.description} onChange={handleChange} required placeholder="Describe the product in detail..." />
+
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Product Details</h3>
+              <div className={style.formGroup}>
+                <label className={style.label}>Description*</label>
+                <textarea className={style.textarea} name="description" value={product.description} onChange={handleChange} required placeholder="Describe the product features, quality, and unique selling points..." rows="5" />
+              </div>
+              <div className={style.formGroup}>
+                <label className={style.label}>Care Instructions</label>
+                <textarea className={style.textarea} name="careInstructions" value={product.careInstructions} onChange={handleChange} placeholder="Washing, drying, and maintenance instructions..." rows="3" />
+              </div>
             </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiMapPin className={styles.labelIcon} />Location*</label>
-              <input type="text" className={styles.input} name="location" value={formData.location} onChange={handleChange} required placeholder="e.g. Main Branch, Gulshan" />
+
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Specifications</h3>
+              <div className={style.formGroup}>
+                <label className={style.label}><FaCut className={style.labelIcon} /> Stitching Type</label>
+                <select className={style.select} name="stitchingType" value={product.stitchingType} onChange={handleChange}>
+                  <option value="Not Applicable">Not Applicable</option>
+                  <option value="Stitched">Stitched</option>
+                  <option value="Unstitched">Unstitched</option>
+                  <option value="Semi-Stitched">Semi-Stitched</option>
+                </select>
+              </div>
+              <div className={style.formGroup}>
+                <label className={style.label}>Materials/Fabric</label>
+                <div className={style.arraySection}>
+                  {product.materials.map((material, index) => (
+                    <div key={index} className={style.arrayRow}>
+                      <input type="text" className={style.input} placeholder="e.g., Silk, Cotton, Lace" value={material} onChange={(e) => handleSimpleArrayChange('materials', index, e.target.value)} />
+                      {product.materials.length > 1 && (
+                        <button type="button" onClick={() => removeSimpleArrayItem('materials', index)} className={style.removeItemBtn}><FaTrash /></button>
+                      )}
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => addSimpleArrayItem('materials')} className={style.addItemBtn}><FaPlus /> Add Material</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div className={styles.formRight}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiUpload className={styles.labelIcon} />Cover Image*</label>
-              <label className={styles.uploadLabel}>
-                <input type="file" className={styles.fileInput} name="image" accept="image/*" onChange={handleImageChange} />
-                Choose File
-              </label>
-              {formData.imageName && !removedExistingImage && <p className={styles.fileName}>Selected: {formData.imageName}</p>}
-              {!formData.imageName && imagePreviewUrl && product && product.image && !removedExistingImage && (
-                <p className={styles.fileName}>Current: {product.image.split('/').pop()}</p>
-              )}
-              {(imagePreviewUrl || (product && product.image)) && !removedExistingImage && (
-                <div className={styles.imagePreview}>
-                  <img src={imagePreviewUrl || getImageUrl(product.image)} alt="Cover Preview" />
-                  <button type="button" className={styles.removeImageBtn} onClick={removeCoverImage} title="Remove cover"><FaTrash /></button>
+
+          {/* Right Column - Stock Management & Images */}
+          <div className={style.formRight}>
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Stock Management</h3>
+              <div className={style.formGroup}>
+                <label className={style.label}>Stock Type*</label>
+                <div className={style.stockTypeSelector}>
+                  <button type="button" className={`${style.stockTypeBtn} ${product.stockType === 'simple' ? style.active : ''}`} onClick={() => handleStockTypeChange('simple')}>Simple Stock</button>
+                  <button type="button" className={`${style.stockTypeBtn} ${product.stockType === 'variations' ? style.active : ''}`} onClick={() => handleStockTypeChange('variations')}>Size & Color Variations</button>
+                </div>
+              </div>
+
+              {product.stockType === 'simple' && (
+                <div className={style.stockSection}>
+                  <div className={style.formGroup}>
+                    <label className={style.label}><FaPalette className={style.labelIcon} /> Colors & Stock <span className={style.totalStock}>Total: {getTotalStock()} units</span></label>
+                    <div className={style.colorsSection}>
+                      {product.simpleColors.map((color, index) => (
+                        <div key={index} className={style.colorRow}>
+                          <div className={style.colorInputGroup}>
+                            <input type="text" className={style.input} placeholder="Color Name" value={color.name} onChange={(e) => handleSimpleColorChange(index, 'name', e.target.value)} />
+                            <div className={style.colorPickerGroup}>
+                              <input type="text" className={style.colorCodeInput} placeholder="#000000" value={color.code} onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)} />
+                              <div className={style.colorPickerWrapper}>
+                                <input type="color" value={color.code || '#000000'} onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)} className={style.colorPicker} />
+                                <FaEyeDropper className={style.colorPickerIcon} />
+                              </div>
+                              <div className={style.colorPreview} style={{ backgroundColor: color.code || '#000000' }}></div>
+                            </div>
+                          </div>
+                          <div className={style.stockInputGroup}>
+                            <label className={style.stockLabel}>Stock</label>
+                            <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)} min="0" />
+                            {product.simpleColors.length > 1 && (
+                              <button type="button" onClick={() => removeSimpleColor(index)} className={style.removeItemBtn}><FaTrash /></button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      <button type="button" onClick={addSimpleColor} className={style.addColorBtn}><FaPlus /> Add Color</button>
+                    </div>
+                  </div>
                 </div>
               )}
-              {removedExistingImage && !formData.image && (
-                <p className={styles.fileName} style={{color:'#ff5252'}}>Cover image removed. Please upload a new one before saving.</p>
-              )}
-            </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}><FiUpload className={styles.labelIcon} />Gallery Images (max 10)</label>
-              <label className={styles.uploadLabel}>
-                <input type="file" className={styles.fileInput} name="gallery" multiple accept="image/*" onChange={handleGalleryChange} />
-                Choose Files
-              </label>
-              {formData.galleryCount > 0 && (
-                <p className={styles.fileName}>{formData.galleryCount} image(s) selected</p>
-              )}
-              {formData.galleryCount === 0 && existingGallery.length > 0 && (
-                <p className={styles.fileName}>{existingGallery.length} current image(s)</p>
-              )}
-              {(galleryPreviewUrls.length > 0 || existingGallery.length > 0) && (
-                <div className={styles.galleryPreview}>
-                  {galleryPreviewUrls.length > 0 ? (
-                    galleryPreviewUrls.map((url, index) => (
-                      <div key={`new-${index}`} className={styles.galleryImage}>
-                        <img src={url} alt={`gallery-${index}`} />
-                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeNewGalleryImage(index)} title="Remove image"><FaTrash /></button>
-                      </div>
-                    ))
-                  ) : (
-                    existingGallery.map((img, index) => (
-                      <div key={`existing-${index}`} className={styles.galleryImage}>
-                        <img src={getImageUrl(img)} alt={`gallery-${index}`} />
-                        <button type="button" className={styles.galleryDeleteBtn} onClick={() => removeExistingGalleryImage(index)} title="Remove image"><FaTrash /></button>
-                      </div>
-                    ))
-                  )}
-                  <div className={styles.galleryActionsRow}>
-                    {galleryPreviewUrls.length > 0 ? (
-                      <button type="button" className={styles.clearGalleryBtn} onClick={clearNewGallery}>Remove All</button>
-                    ) : existingGallery.length > 0 ? (
-                      <button type="button" className={styles.clearGalleryBtn} onClick={clearExistingGallery}>Remove All</button>
-                    ) : null}
+
+              {product.stockType === 'variations' && (
+                <div className={style.stockSection}>
+                  <div className={style.formGroup}>
+                    <label className={style.label}><FaRuler className={style.labelIcon} /> Size & Color Variations <span className={style.totalStock}>Total: {getTotalStock()} units</span></label>
+                    <div className={style.variationsSection}>
+                      {product.variations.map((variation, sizeIndex) => (
+                        <div key={sizeIndex} className={style.sizeVariation}>
+                          <div className={style.sizeHeader}>
+                            <input type="text" className={style.input} placeholder="Size (e.g., S, M, L, 28)" value={variation.size} onChange={(e) => handleSizeChange(sizeIndex, e.target.value)} />
+                            {product.variations.length > 1 && (
+                              <button type="button" onClick={() => removeSizeVariation(sizeIndex)} className={style.removeItemBtn}><FaTrash /></button>
+                            )}
+                          </div>
+                          <div className={style.colorsSection}>
+                            {variation.colors.map((color, colorIndex) => (
+                              <div key={colorIndex} className={style.colorRow}>
+                                <div className={style.colorInputGroup}>
+                                  <input type="text" className={style.input} placeholder="Color Name" value={color.name} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'name', e.target.value)} />
+                                  <div className={style.colorPickerGroup}>
+                                    <input type="text" className={style.colorCodeInput} placeholder="#000000" value={color.code} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)} />
+                                    <div className={style.colorPickerWrapper}>
+                                      <input type="color" value={color.code || '#000000'} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)} className={style.colorPicker} />
+                                      <FaEyeDropper className={style.colorPickerIcon} />
+                                    </div>
+                                    <div className={style.colorPreview} style={{ backgroundColor: color.code || '#000000' }}></div>
+                                  </div>
+                                </div>
+                                <div className={style.stockInputGroup}>
+                                  <label className={style.stockLabel}>Stock</label>
+                                  <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'stock', e.target.value)} min="0" />
+                                  <input type="number" className={style.input} placeholder="Price (optional)" value={color.price} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'price', e.target.value)} min="0" />
+                                  {variation.colors.length > 1 && (
+                                    <button type="button" onClick={() => removeColorFromSize(sizeIndex, colorIndex)} className={style.removeItemBtn}><FaTrash /></button>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                            <button type="button" onClick={() => addColorToSize(sizeIndex)} className={style.addColorBtn}><FaPlus /> Add Color</button>
+                          </div>
+                        </div>
+                      ))}
+                      <button type="button" onClick={addSizeVariation} className={style.addSizeBtn}><FaPlus /> Add Size</button>
+                    </div>
                   </div>
                 </div>
               )}
             </div>
+
+            <div className={style.formSection}>
+              <h3 className={style.sectionTitle}>Product Images</h3>
+              <div className={style.formGroup}>
+                <label className={style.label}><FaImage className={style.labelIcon} /> Cover Image*</label>
+                <label className={style.uploadLabel}>
+                  <input type="file" className={style.fileInput} name="image" accept="image/*" onChange={handleImageChange} />
+                  Choose File
+                </label>
+                {product.imageName && !removedExistingImage && <p className={style.fileName}>Selected: {product.imageName}</p>}
+                {!product.imageName && imagePreviewUrl && !removedExistingImage && (
+                  <p className={style.fileName}>Current cover set</p>
+                )}
+                {(imagePreviewUrl) && !removedExistingImage && (
+                  <div className={style.imagePreview}>
+                    <img src={imagePreviewUrl} alt="Cover Preview" />
+                    <button type="button" className={style.removeImageBtn} onClick={removeCoverImage} title="Remove cover image"><FaTrash /></button>
+                  </div>
+                )}
+                {!imagePreviewUrl && !product.imageName && removedExistingImage && (
+                  <p className={style.fileName} style={{ color: '#ff5252' }}>Cover image removed. Please upload a new one before saving.</p>
+                )}
+                {/* If there was an existing server image and user hasn't removed it, show preview */}
+                {/* When loading existing product, cover preview is set via imagePreviewUrl */}
+              </div>
+
+              <div className={style.formGroup}>
+                <label className={style.label}><FaImages className={style.labelIcon} /> Gallery Images (max 10)</label>
+                <label className={style.uploadLabel}>
+                  <input type="file" className={style.fileInput} name="gallery" multiple accept="image/*" onChange={handleGalleryChange} />
+                  Choose Files
+                </label>
+                {product.galleryCount > 0 && (
+                  <p className={style.fileName}>{product.galleryCount} image(s) selected</p>
+                )}
+                {product.galleryCount === 0 && existingGallery.length > 0 && (
+                  <p className={style.fileName}>{existingGallery.length} current image(s)</p>
+                )}
+                {(galleryPreviewUrls.length > 0 || existingGallery.length > 0) && (
+                  <div className={style.galleryPreview}>
+                    {galleryPreviewUrls.length > 0 ? (
+                      galleryPreviewUrls.map((url, index) => (
+                        <div key={`new-${index}`} className={style.galleryImage}>
+                          <img src={url} alt={`gallery-${index}`} />
+                          <button type="button" className={style.removeSlotBtn} onClick={() => removeNewGalleryImage(index)} title="Remove image"><FaTrash /></button>
+                        </div>
+                      ))
+                    ) : (
+                      existingGallery.map((img, index) => (
+                        <div key={`existing-${index}`} className={style.galleryImage}>
+                          <img src={getImageUrl(img)} alt={`gallery-${index}`} />
+                          <button type="button" className={style.removeSlotBtn} onClick={() => removeExistingGalleryImage(index)} title="Remove image"><FaTrash /></button>
+                        </div>
+                      ))
+                    )}
+                    <div className={style.galleryActionsRow}>
+                      {galleryPreviewUrls.length > 0 ? (
+                        <button type="button" className={style.clearGalleryBtn} onClick={clearNewGallery}><FaTrash /> Remove All</button>
+                      ) : existingGallery.length > 0 ? (
+                        <button type="button" className={style.clearGalleryBtn} onClick={clearExistingGallery}><FaTrash /> Remove All</button>
+                      ) : null}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          
-          <div className={styles.formFooter}>
-            <button type="submit" className={styles.submitButton} disabled={removedExistingImage && !formData.image}>
-              {removedExistingImage && !formData.image ? 'Add New Cover Image First' : 'Update Product'}
+
+          <div className={style.formFooter}>
+            <button type="submit" className={style.submitButton} disabled={removedExistingImage && !product.image}>
+              {removedExistingImage && !product.image ? 'Add New Cover Image First' : 'Update Product'}
             </button>
-            <p className={styles.formHint}>* Required fields. Make sure to review all information before saving.</p>
           </div>
         </form>
       </div>

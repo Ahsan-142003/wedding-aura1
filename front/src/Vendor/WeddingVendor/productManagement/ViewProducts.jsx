@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Carousel } from 'react-responsive-carousel';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
-import { FaArrowLeft, FaEdit, FaMoneyBillWave, FaMapMarkerAlt, FaInfoCircle, FaTags } from 'react-icons/fa';
+import { FaArrowLeft, FaEdit, FaMoneyBillWave, FaInfoCircle, FaTags, FaPalette, FaRuler } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import styles from './ViewProducts.module.css';
 
@@ -53,6 +53,24 @@ const ViewProducts = () => {
       images.push({ src: getImageUrl(img), label: `Gallery Image ${idx + 1}` });
     });
   }
+
+  // Derive base price and total stock based on new schema
+  const basePrice = product.basePrice ?? product.price ?? '';
+  const getTotalStock = () => {
+    if (Array.isArray(product.simpleColors) && product.simpleColors.length > 0) {
+      return product.simpleColors.reduce((sum, c) => sum + Number(c?.stock || 0), 0);
+    }
+    if (Array.isArray(product.variations) && product.variations.length > 0) {
+      return product.variations.reduce(
+        (sum, v) => sum + (Array.isArray(v.colors) ? v.colors.reduce((s, c) => s + Number(c?.stock || 0), 0) : 0),
+        0
+      );
+    }
+    // fallback to legacy stock if present
+    if (typeof product.stock !== 'undefined') return product.stock;
+    return null;
+  };
+  const totalStock = getTotalStock();
 
   return (
     <div className={styles.container}>
@@ -136,26 +154,19 @@ const ViewProducts = () => {
               <div className={styles.detailItem}>
                 <FaMoneyBillWave className={styles.detailIcon} />
                 <div>
-                  <span className={styles.detailLabel}>Price:</span>
-                  <span className={styles.detailValue}>Rs {product.price}</span>
+                  <span className={styles.detailLabel}>Base Price:</span>
+                  <span className={styles.detailValue}>Rs {basePrice}</span>
                 </div>
               </div>
-              {product.stock !== undefined && (
+              {totalStock !== null && (
                 <div className={styles.detailItem}>
                   <FaInfoCircle className={styles.detailIcon} />
                   <div>
-                    <span className={styles.detailLabel}>Stock:</span>
-                    <span className={styles.detailValue}>{product.stock}</span>
+                    <span className={styles.detailLabel}>Total Stock:</span>
+                    <span className={styles.detailValue}>{totalStock}</span>
                   </div>
                 </div>
               )}
-              <div className={styles.detailItem}>
-                <FaMapMarkerAlt className={styles.detailIcon} />
-                <div>
-                  <span className={styles.detailLabel}>Location:</span>
-                  <span className={styles.detailValue}>{product.location}</span>
-                </div>
-              </div>
               <div className={styles.detailItem}>
                 <FaInfoCircle className={styles.detailIcon} />
                 <div>
@@ -163,7 +174,90 @@ const ViewProducts = () => {
                   <p className={styles.detailValue}>{product.description}</p>
                 </div>
               </div>
+              {product.brand && (
+                <div className={styles.detailItem}>
+                  <FaTags className={styles.detailIcon} />
+                  <div>
+                    <span className={styles.detailLabel}>Brand:</span>
+                    <span className={styles.detailValue}>{product.brand}</span>
+                  </div>
+                </div>
+              )}
+              {product.stitchingType && (
+                <div className={styles.detailItem}>
+                  <FaInfoCircle className={styles.detailIcon} />
+                  <div>
+                    <span className={styles.detailLabel}>Stitching:</span>
+                    <span className={styles.detailValue}>{product.stitchingType}</span>
+                  </div>
+                </div>
+              )}
+              {Array.isArray(product.materials) && product.materials.length > 0 && (
+                <div className={styles.detailItem}>
+                  <FaInfoCircle className={styles.detailIcon} />
+                  <div>
+                    <span className={styles.detailLabel}>Materials:</span>
+                    <span className={styles.detailValue}>{product.materials.filter(Boolean).join(', ')}</span>
+                  </div>
+                </div>
+              )}
+              {product.careInstructions && (
+                <div className={styles.detailItem}>
+                  <FaInfoCircle className={styles.detailIcon} />
+                  <div>
+                    <span className={styles.detailLabel}>Care:</span>
+                    <span className={styles.detailValue}>{product.careInstructions}</span>
+                  </div>
+                </div>
+              )}
             </div>
+
+            {(Array.isArray(product.simpleColors) && product.simpleColors.length > 0) ||
+            (Array.isArray(product.variations) && product.variations.length > 0) ? (
+              <div className={styles.detailCard}>
+                <h2 className={styles.sectionTitle}>Stock & Variations</h2>
+                {Array.isArray(product.simpleColors) && product.simpleColors.length > 0 && (
+                  <div className={styles.detailItem}>
+                    <FaPalette className={styles.detailIcon} />
+                    <div>
+                      <span className={styles.detailLabel}>Colors:</span>
+                      <div className={styles.detailValue}>
+                        {(product.simpleColors || []).map((c, idx) => (
+                          <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <span style={{ width: 16, height: 16, borderRadius: 3, background: c?.code || '#000', border: '1px solid #e2e8f0' }} />
+                            <span>{c?.name || 'Color'} — Stock: {c?.stock ?? 0}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {Array.isArray(product.variations) && product.variations.length > 0 && (
+                  <div className={styles.detailItem}>
+                    <FaRuler className={styles.detailIcon} />
+                    <div>
+                      <span className={styles.detailLabel}>Sizes:</span>
+                      <div className={styles.detailValue}>
+                        {(product.variations || []).map((v, vIdx) => (
+                          <div key={vIdx} style={{ marginBottom: 10 }}>
+                            <div style={{ fontWeight: 600, marginBottom: 6 }}>Size: {v?.size || '-'}</div>
+                            {(v.colors || []).map((c, cIdx) => (
+                              <div key={cIdx} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                                <span style={{ width: 16, height: 16, borderRadius: 3, background: c?.code || '#000', border: '1px solid #e2e8f0' }} />
+                                <span>
+                                  {c?.name || 'Color'} — Stock: {c?.stock ?? 0}
+                                  {typeof c?.price !== 'undefined' && c?.price !== '' ? `, Price: Rs ${c.price}` : ''}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null}
           </div> {/* end rightColumn */}
         </div> {/* end contentWrapper */}
       </div>

@@ -33,6 +33,47 @@ if (!fs.existsSync('uploads/products')) {
 const upload = multer({ storage, fileFilter });
 
 // Add product (same pattern as /services/add)
+// Helper to find duplicate values in array (case-insensitive for strings)
+function findDuplicates(values) {
+    const seen = new Map();
+    const dupes = new Set();
+    values.forEach(v => {
+        const key = typeof v === 'string' ? v.toLowerCase() : v;
+        if (seen.has(key)) dupes.add(v);
+        else seen.set(key, true);
+    });
+    return Array.from(dupes);
+}
+
+// Validate stock uniqueness rules
+function validateStockUniqueness({ stockType, simpleColors, variations }) {
+    // Rule 1: In simple stock, no duplicate color code
+    if (stockType === 'simple') {
+        const codes = simpleColors.map(c => c.code).filter(Boolean);
+        const dupCodes = findDuplicates(codes);
+        if (dupCodes.length) {
+            return `Duplicate color codes in simple stock: ${dupCodes.join(', ')}`;
+        }
+    }
+    // Rule 2: In variations, sizes unique
+    if (stockType === 'variations') {
+        const sizes = variations.map(v => v.size).filter(Boolean);
+        const dupSizes = findDuplicates(sizes);
+        if (dupSizes.length) {
+            return `Duplicate variation sizes: ${dupSizes.join(', ')}`;
+        }
+        // Rule 3: Within each variation, color codes unique
+        for (const v of variations) {
+            const codes = (v.colors || []).map(c => c.code).filter(Boolean);
+            const dupCodes = findDuplicates(codes);
+            if (dupCodes.length) {
+                return `Duplicate color codes in size "${v.size}": ${dupCodes.join(', ')}`;
+            }
+        }
+    }
+    return null; // no error
+}
+
 router.post(
 	'/add',
 	upload.fields([
@@ -51,19 +92,54 @@ router.post(
 				return res.status(400).json({ error: 'Cover image required' });
 			}
 
-			console.log('Creating product for vendorId:', req.body.vendorId);
-			const newProduct = new Product({
+			// Parse JSON fields
+			const simpleColors = req.body.simpleColors ? JSON.parse(req.body.simpleColors) : [];
+			const variations = req.body.variations ? JSON.parse(req.body.variations) : [];
+			const materials = req.body.materials ? JSON.parse(req.body.materials) : [];
+
+			const stockType = req.body.stockType || 'simple';
+
+			// Run uniqueness validation
+			const uniquenessError = validateStockUniqueness({ stockType, simpleColors, variations });
+			if (uniquenessError) {
+				return res.status(400).json({ error: uniquenessError });
+			}
+
+			// Build product data based on stock type
+			const productData = {
 				vendorId: req.body.vendorId,
 				name: req.body.name,
 				category: req.body.category,
-				price: Number(req.body.price),
+				basePrice: Number(req.body.basePrice),
 				description: req.body.description,
-				location: req.body.location,
+				careInstructions: req.body.careInstructions || '',
 				image: coverImageUrl,
 				gallery: galleryUrls,
-				stock: Number(req.body.stock || 0),
-				deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
-			});
+				stockType: stockType,
+				materials: materials,
+				stitchingType: req.body.stitchingType || 'Not Applicable',
+				brand: req.body.brand || ''
+			};
+
+			// Only include relevant stock fields based on stockType
+			if (stockType === 'simple') {
+				productData.simpleStock = Number(req.body.simpleStock || 0);
+				productData.simpleColors = simpleColors.filter(c => c.name && c.name.trim() !== '');
+				productData.variations = []; // Explicitly set empty array
+			} else {
+				// Filter variations: keep only those with valid size AND filter out empty color names
+				productData.variations = variations
+					.filter(v => v.size && v.size.trim() !== '')
+					.map(v => ({
+						...v,
+						colors: v.colors.filter(c => c.name && c.name.trim() !== '')
+					}))
+					.filter(v => v.colors.length > 0); // Remove variations with no valid colors
+				productData.simpleColors = []; // Explicitly set empty array
+				productData.simpleStock = 0;
+			}
+
+			const newProduct = new Product(productData);
 
 			await newProduct.save();
 			res.status(201).json(newProduct);
@@ -93,18 +169,55 @@ router.post(
 					return res.status(400).json({ error: 'Cover image required' });
 				}
 
-				const newProduct = new Product({
+				// Parse JSON fields
+				const simpleColors = req.body.simpleColors ? JSON.parse(req.body.simpleColors) : [];
+				const variations = req.body.variations ? JSON.parse(req.body.variations) : [];
+				const materials = req.body.materials ? JSON.parse(req.body.materials) : [];
+				// tags removed from schema; ignore any incoming legacy field
+
+				const stockType = req.body.stockType || 'simple';
+
+				// Run uniqueness validation BEFORE building data
+				const uniquenessError = validateStockUniqueness({ stockType, simpleColors, variations });
+				if (uniquenessError) {
+					return res.status(400).json({ error: uniquenessError });
+				}
+
+				// Build product data based on stock type
+				const productData = {
 					vendorId: req.body.vendorId,
 					name: req.body.name,
 					category: req.body.category,
-					price: Number(req.body.price),
+					basePrice: Number(req.body.basePrice),
 					description: req.body.description,
-					location: req.body.location,
+					careInstructions: req.body.careInstructions || '',
 					image: coverImageUrl,
 					gallery: galleryUrls,
-					stock: Number(req.body.stock || 0),
-					deliveryFee: req.body.deliveryFee ? Number(req.body.deliveryFee) : undefined
-				});
+					stockType: stockType,
+					materials: materials,
+					stitchingType: req.body.stitchingType || 'Not Applicable',
+					brand: req.body.brand || ''
+				};
+
+				// Only include relevant stock fields based on stockType
+				if (stockType === 'simple') {
+					productData.simpleStock = Number(req.body.simpleStock || 0);
+					productData.simpleColors = simpleColors.filter(c => c.name && c.name.trim() !== '');
+					productData.variations = []; // Explicitly set empty array
+				} else {
+					// Filter variations: keep only those with valid size AND filter out empty color names
+					productData.variations = variations
+						.filter(v => v.size && v.size.trim() !== '')
+						.map(v => ({
+							...v,
+							colors: v.colors.filter(c => c.name && c.name.trim() !== '')
+						}))
+						.filter(v => v.colors.length > 0); // Remove variations with no valid colors
+					productData.simpleColors = []; // Explicitly set empty array
+					productData.simpleStock = 0;
+				}
+
+				const newProduct = new Product(productData);
 
 				await newProduct.save();
 				res.status(201).json(newProduct);
@@ -166,11 +279,64 @@ router.put('/:id', upload.fields([
 		// Basic fields
 		product.name = req.body.name || product.name;
 		product.category = req.body.category || product.category;
-		product.price = req.body.price || product.price;
+		product.basePrice = req.body.basePrice || product.basePrice;
 		product.description = req.body.description || product.description;
-		product.location = req.body.location || product.location;
-		if (req.body.stock !== undefined) product.stock = req.body.stock;
-		if (req.body.deliveryFee !== undefined && req.body.deliveryFee !== '') product.deliveryFee = req.body.deliveryFee;
+		product.careInstructions = req.body.careInstructions !== undefined ? req.body.careInstructions : product.careInstructions;
+		product.brand = req.body.brand !== undefined ? req.body.brand : product.brand;
+		product.stitchingType = req.body.stitchingType || product.stitchingType;
+
+		// Stock management
+		if (req.body.stockType) {
+			product.stockType = req.body.stockType;
+			
+			// Clear opposite stock type fields to avoid validation errors
+			if (req.body.stockType === 'simple') {
+				product.variations = []; // Clear variations when switching to simple
+			} else {
+				product.simpleColors = []; // Clear simpleColors when switching to variations
+				product.simpleStock = 0;
+			}
+		}
+		
+		if (req.body.simpleStock !== undefined) product.simpleStock = req.body.simpleStock;
+		
+		// Parse JSON fields if provided
+		if (req.body.simpleColors) {
+			try {
+				product.simpleColors = JSON.parse(req.body.simpleColors);
+				if (product.stockType === 'simple') product.variations = [];
+			} catch (e) {
+				console.warn('Failed to parse simpleColors:', e.message);
+			}
+		}
+		if (req.body.variations) {
+			try {
+				product.variations = JSON.parse(req.body.variations);
+				if (product.stockType === 'variations') {
+					product.simpleColors = [];
+					product.simpleStock = 0;
+				}
+			} catch (e) {
+				console.warn('Failed to parse variations:', e.message);
+			}
+		}
+		if (req.body.materials) {
+			try {
+				product.materials = JSON.parse(req.body.materials);
+			} catch (e) {
+				console.warn('Failed to parse materials:', e.message);
+			}
+		}
+
+		// Uniqueness validation after parsing
+		const uniquenessError = validateStockUniqueness({
+			stockType: product.stockType,
+			simpleColors: product.simpleColors || [],
+			variations: product.variations || []
+		});
+		if (uniquenessError) {
+			return res.status(400).json({ error: uniquenessError });
+		}
 
 		// Update images
 		if (req.files['image']) {
