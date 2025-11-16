@@ -52,7 +52,8 @@ const SearchResults = () => {
       if (!term) { setResults([]); return; }
       setLoading(true);
       try {
-        const res = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(term)}&limit=24&mode=full`, { signal: controller.signal });
+        // Use prefix mode so results start with the query (like suggestions)
+        const res = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(term)}&limit=24&mode=suggest`, { signal: controller.signal });
         const data = await res.json();
         setResults(Array.isArray(data?.results) ? data.results : []);
       } catch (_) {

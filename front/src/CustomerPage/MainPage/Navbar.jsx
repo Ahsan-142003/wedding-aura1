@@ -279,18 +279,21 @@ export const AppNavbar = () => {
   };
 
   const onKeyDown = (e) => {
+    // Always perform a full search on Enter (don't open a single item)
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      setActiveIndex(-1);
+      setShowSuggest(false);
+      goToSearchPage();
+      return;
+    }
     if (!showSuggest || results.length === 0) {
-      if (e.key === 'Enter') { e.preventDefault(); goToSearchPage(); }
       return;
     }
     if (e.key === 'ArrowDown') {
       e.preventDefault(); setActiveIndex(i => (i + 1) % results.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault(); setActiveIndex(i => (i - 1 + results.length) % results.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const item = results[activeIndex];
-      if (item) handleResultClick(item); else goToSearchPage();
     } else if (e.key === 'Escape') {
       setShowSuggest(false); setActiveIndex(-1);
     }
