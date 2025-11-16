@@ -121,17 +121,16 @@ const OrderHistory = () => {
       return fields.some(f => f.includes(q));
     });
 
-  // Summary metrics removed (currency not needed)
-  // Default status sets per section (used if current data has no statuses yet)
-  const defaultStatuses = {
-    products: ['Placed','Processing','Shipped','Delivered','Cancelled'],
-    rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
-    appointments: ['Pending','Confirmed','Completed','Cancelled'],
-    customizations: ['Ordered','Completed','Cancelled']
-  };
-
   // Dynamic status list for active section (data-derived or defaults)
   const sectionStatuses = React.useMemo(() => {
+    // Default status sets per section (used if current data has no statuses yet)
+    const defaultStatuses = {
+      products: ['Placed','Processing','Shipped','Delivered','Cancelled'],
+      rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
+      appointments: ['Pending','Confirmed','Completed','Cancelled'],
+      customizations: ['Ordered','Completed','Cancelled']
+    };
+    
     const dataStatuses = Array.from(new Set(currentData.map(d => d.status).filter(Boolean)));
     const base = dataStatuses.length ? dataStatuses : (defaultStatuses[activeSection] || []);
     return [''].concat(base); // prepend empty for 'All'
