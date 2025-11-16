@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FaArrowLeft, FaPlus, FaImage, FaImages, FaEyeDropper, FaRuler, FaPalette, FaCut, FaTrash } from 'react-icons/fa';
+import { FaArrowLeft, FaPlus, FaImage, FaImages, FaEyeDropper, FaRuler, FaPalette, FaCut, FaTrash, FaEdit } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 // Reuse AddProducts styles for identical design parity
@@ -35,7 +35,7 @@ const EditProducts = () => {
     // Stock Management
     stockType: 'simple',
     simpleColors: [
-      { name: '', code: '#000000', stock: 0 }
+      { name: '', code: '#000000', stock: 0, price: '' }
     ],
     variations: [
       { size: '', colors: [{ name: '', code: '#000000', stock: 0, price: '' }] }
@@ -134,7 +134,7 @@ const EditProducts = () => {
   };
 
   const addSimpleColor = () => {
-    setProduct(prev => ({ ...prev, simpleColors: [...prev.simpleColors, { name: '', code: '#000000', stock: 0 }] }));
+    setProduct(prev => ({ ...prev, simpleColors: [...prev.simpleColors, { name: '', code: '#000000', stock: 0, price: '' }] }));
   };
 
   const removeSimpleColor = (colorIndex) => {
@@ -327,7 +327,7 @@ const EditProducts = () => {
             <FaArrowLeft className={style.backIcon} /> Back to Products
           </button>
           <h1 className={style.heading}>
-            Edit Product
+            <FaEdit className={style.headingIcon} /> Edit Product
           </h1>
         </div>
         <form className={style.editForm} onSubmit={handleSubmit}>
@@ -439,6 +439,7 @@ const EditProducts = () => {
                           <div className={style.stockInputGroup}>
                             <label className={style.stockLabel}>Stock</label>
                             <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)} min="0" />
+                            <input type="number" className={style.input} placeholder="Price (optional)" value={color.price} onChange={(e) => handleSimpleColorChange(index, 'price', e.target.value)} min="0" />
                             {product.simpleColors.length > 1 && (
                               <button type="button" onClick={() => removeSimpleColor(index)} className={style.removeItemBtn}><FaTrash /></button>
                             )}

@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { 
   FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash, 
-  FaRuler, FaPalette, FaTag, FaCut, FaEyeDropper 
+  FaRuler, FaPalette,  FaCut, FaEyeDropper 
 } from 'react-icons/fa';
 
 import style from './AddProducts.module.css';
@@ -51,7 +51,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     
     // Colors for simple stock
     simpleColors: [
-      { name: '', code: '#000000', stock: 0 }
+      { name: '', code: '#000000', stock: 0, price: '' }
     ],
     
     // Variations (for size-color combinations)
@@ -119,7 +119,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       ...prev,
       simpleColors: [
         ...prev.simpleColors,
-        { name: '', code: '#000000', stock: 0 }
+        { name: '', code: '#000000', stock: 0, price: '' }
       ]
     }));
   };
@@ -608,6 +608,14 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                               placeholder="Stock"
                               value={color.stock}
                               onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)}
+                              min="0"
+                            />
+                            <input
+                              type="number"
+                              className={style.input}
+                              placeholder="Price (optional)"
+                              value={color.price}
+                              onChange={(e) => handleSimpleColorChange(index, 'price', e.target.value)}
                               min="0"
                             />
                             {product.simpleColors.length > 1 && (

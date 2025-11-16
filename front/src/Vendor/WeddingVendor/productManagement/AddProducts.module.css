@@ -211,7 +211,7 @@
 
 .sizeVariation {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #ffffff; /* thicker white border */
   border-radius: 8px;
   padding: 1rem;
 }
@@ -239,7 +239,7 @@
   background: white;
   padding: 1rem;
   border-radius: 8px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #f0efff; /* soften inner border a bit */
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -404,6 +404,15 @@
 .addSizeBtn:hover {
   background: #5649c0;
   transform: translateY(-1px);
+}
+
+/* Override: make only Add Color button purple in light mode */
+.addColorBtn {
+  background: #6c5ce7;
+}
+
+.addColorBtn:hover {
+  background: #5649c0;
 }
 
 /* File Upload Styles */
@@ -659,12 +668,12 @@
 
 :global(.vendorDarkMode) .sizeVariation {
   background: #3d3d3d;
-  border-color: #4a4a4a;
+  border-color: #ffffff; /* keep outer (stock) border white */
 }
 
 :global(.vendorDarkMode) .colorRow {
   background: #3d3d3d;
-  border-color: #4a4a4a;
+  border-color: rgba(255, 255, 255, 0.25); /* soften inner border */
 }
 
 :global(.vendorDarkMode) .uploadLabel {
@@ -722,6 +731,16 @@
 :global(.vendorDarkMode) .addSizeBtn:hover,
 :global(.vendorDarkMode) .backButton:hover {
   filter: brightness(1.05);
+}
+
+/* Override: purple theme for Add Color in dark mode */
+:global(.vendorDarkMode) .addColorBtn {
+  background: linear-gradient(135deg, #6c5ce7, #8a6eff);
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+}
+
+:global(.vendorDarkMode) .addColorBtn:hover {
+  filter: brightness(1.06);
 }
 
 :global(.vendorDarkMode) .totalStock {

@@ -12,13 +12,13 @@ const productSchema = new mongoose.Schema({
   
   // Stock Management
   stockType: { type: String, enum: ['simple', 'variations'], default: 'simple' },
-  simpleStock: { type: Number, default: 0 },
   
   // Colors for simple stock
   simpleColors: [{
     name: { type: String },
     code: { type: String, default: '#000000' },
-    stock: { type: Number, default: 0 }
+    stock: { type: Number, default: 0 },
+    price: { type: Number }
   }],
   
   // Variations (for size-color combinations)

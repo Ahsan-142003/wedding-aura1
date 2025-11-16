@@ -123,7 +123,6 @@ router.post(
 
 			// Only include relevant stock fields based on stockType
 			if (stockType === 'simple') {
-				productData.simpleStock = Number(req.body.simpleStock || 0);
 				productData.simpleColors = simpleColors.filter(c => c.name && c.name.trim() !== '');
 				productData.variations = []; // Explicitly set empty array
 			} else {
@@ -136,7 +135,6 @@ router.post(
 					}))
 					.filter(v => v.colors.length > 0); // Remove variations with no valid colors
 				productData.simpleColors = []; // Explicitly set empty array
-				productData.simpleStock = 0;
 			}
 
 			const newProduct = new Product(productData);
@@ -201,7 +199,6 @@ router.post(
 
 				// Only include relevant stock fields based on stockType
 				if (stockType === 'simple') {
-					productData.simpleStock = Number(req.body.simpleStock || 0);
 					productData.simpleColors = simpleColors.filter(c => c.name && c.name.trim() !== '');
 					productData.variations = []; // Explicitly set empty array
 				} else {
@@ -214,7 +211,6 @@ router.post(
 						}))
 						.filter(v => v.colors.length > 0); // Remove variations with no valid colors
 					productData.simpleColors = []; // Explicitly set empty array
-					productData.simpleStock = 0;
 				}
 
 				const newProduct = new Product(productData);
@@ -294,11 +290,8 @@ router.put('/:id', upload.fields([
 				product.variations = []; // Clear variations when switching to simple
 			} else {
 				product.simpleColors = []; // Clear simpleColors when switching to variations
-				product.simpleStock = 0;
 			}
 		}
-		
-		if (req.body.simpleStock !== undefined) product.simpleStock = req.body.simpleStock;
 		
 		// Parse JSON fields if provided
 		if (req.body.simpleColors) {
@@ -314,7 +307,6 @@ router.put('/:id', upload.fields([
 				product.variations = JSON.parse(req.body.variations);
 				if (product.stockType === 'variations') {
 					product.simpleColors = [];
-					product.simpleStock = 0;
 				}
 			} catch (e) {
 				console.warn('Failed to parse variations:', e.message);
