@@ -34,6 +34,14 @@ const Profile = () => {
   const navigate = useNavigate();
   // Removed inline editing states (revert to view-only profile)
   const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
+  
+  // State for counts
+  const [counts, setCounts] = useState({
+    orders: 0,
+    wishlist: 0,
+    appointments: 0,
+    rentals: 0
+  });
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -45,6 +53,134 @@ const Profile = () => {
         console.error('Failed to parse user from localStorage', err);
       }
     }
+  }, []);
+
+  // Fetch counts from localStorage and API
+  useEffect(() => {
+    const fetchCounts = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const userData = localStorage.getItem('user');
+
+        // Get wishlist count from localStorage
+        const wishlistData = localStorage.getItem('wishlist');
+        let wishlistCount = 0;
+        if (wishlistData) {
+          try {
+            const wishlistArray = JSON.parse(wishlistData);
+            wishlistCount = Array.isArray(wishlistArray) ? wishlistArray.length : 0;
+            console.log('Wishlist items:', wishlistArray, 'Count:', wishlistCount);
+          } catch (e) {
+            console.error('Wishlist parse error:', e);
+            wishlistCount = 0;
+          }
+        } else {
+          console.log('No wishlist data in localStorage');
+        }
+
+        // Also try fetching from API if user is logged in
+        if (token) {
+          try {
+            const response = await fetch('http://localhost:5000/api/whishlist', {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+              const data = await response.json();
+              const apiWishlistCount = Array.isArray(data) ? data.length : 0;
+              console.log('API Wishlist count:', apiWishlistCount);
+              // Use the larger of the two counts
+              wishlistCount = Math.max(wishlistCount, apiWishlistCount);
+            }
+          } catch (e) {
+            console.error('Error fetching wishlist from API:', e);
+          }
+        }
+
+        // Get cart count from API
+        let cartCount = 0;
+        if (token) {
+          try {
+            const response = await fetch('http://localhost:5000/api/cart', {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+              const data = await response.json();
+              cartCount = Array.isArray(data) ? data.length : 0;
+              console.log('Cart count:', cartCount);
+            }
+          } catch (e) {
+            console.error('Error fetching cart:', e);
+          }
+        }
+
+        // Get appointments count from API
+        let appointmentsCount = 0;
+        if (userData) {
+          try {
+            const user = JSON.parse(userData);
+            const response = await fetch(`http://localhost:5000/api/bookings/user/${user.email}`);
+            if (response.ok) {
+              const data = await response.json();
+              appointmentsCount = Array.isArray(data) ? data.length : 0;
+              console.log('Appointments count:', appointmentsCount);
+            }
+          } catch (e) {
+            console.error('Error fetching appointments:', e);
+          }
+        }
+
+        // Get rental bookings count from API
+        let rentalCount = 0;
+        if (token) {
+          try {
+            const response = await fetch('http://localhost:5000/api/bookings/rental/mine', {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (response.ok) {
+              const data = await response.json();
+              rentalCount = Array.isArray(data) ? data.length : 0;
+              console.log('Rentals count:', rentalCount);
+            }
+          } catch (e) {
+            console.error('Error fetching rentals:', e);
+          }
+        }
+
+        console.log('Setting final counts:', { orders: cartCount, wishlist: wishlistCount, appointments: appointmentsCount, rentals: rentalCount });
+
+        setCounts({
+          orders: cartCount,
+          wishlist: wishlistCount,
+          appointments: appointmentsCount,
+          rentals: rentalCount
+        });
+      } catch (err) {
+        console.error('Failed to fetch counts:', err);
+        setCounts({ orders: 0, wishlist: 0, appointments: 0, rentals: 0 });
+      }
+    };
+
+    fetchCounts();
+
+    // Listen for storage changes and updates
+    const handleUpdate = () => {
+      console.log('Refreshing counts due to event...');
+      fetchCounts();
+    };
+
+    window.addEventListener('storage', handleUpdate);
+    window.addEventListener('wishlist:updated', handleUpdate);
+    window.addEventListener('cart:updated', handleUpdate);
+    window.addEventListener('bookings:updated', handleUpdate);
+    window.addEventListener('rentalBookings:updated', handleUpdate);
+
+    return () => {
+      window.removeEventListener('storage', handleUpdate);
+      window.removeEventListener('wishlist:updated', handleUpdate);
+      window.removeEventListener('cart:updated', handleUpdate);
+      window.removeEventListener('bookings:updated', handleUpdate);
+      window.removeEventListener('rentalBookings:updated', handleUpdate);
+    };
   }, []);
 
 
@@ -114,7 +250,7 @@ const Profile = () => {
               </div>
               <div className={styles.statContent}>
                 <p className={styles.statLabel}>Orders</p>
-                <h3 className={styles.statValue}>0</h3>
+                <h3 className={styles.statValue}>{counts.orders}</h3>
               </div>
             </div>
             <div className={styles.statCard}>
@@ -123,7 +259,7 @@ const Profile = () => {
               </div>
               <div className={styles.statContent}>
                 <p className={styles.statLabel}>Wishlist</p>
-                <h3 className={styles.statValue}>0</h3>
+                <h3 className={styles.statValue}>{counts.wishlist}</h3>
               </div>
             </div>
             <div className={styles.statCard}>
@@ -132,7 +268,7 @@ const Profile = () => {
               </div>
               <div className={styles.statContent}>
                 <p className={styles.statLabel}>Appointments</p>
-                <h3 className={styles.statValue}>0</h3>
+                <h3 className={styles.statValue}>{counts.appointments}</h3>
               </div>
             </div>
             <div className={styles.statCard}>
@@ -141,7 +277,7 @@ const Profile = () => {
               </div>
               <div className={styles.statContent}>
                 <p className={styles.statLabel}>Rentals</p>
-                <h3 className={styles.statValue}>0</h3>
+                <h3 className={styles.statValue}>{counts.rentals}</h3>
               </div>
             </div>
           </div>
