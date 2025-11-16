@@ -74,6 +74,41 @@ function validateStockUniqueness({ stockType, simpleColors, variations }) {
     return null; // no error
 }
 
+const toNonNegativeNumber = (value, fallback = 0) => {
+	const parsed = Number(value);
+	return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+};
+
+const parseBasePrice = (value) => toNonNegativeNumber(value, 0);
+
+const sanitizeColorEntry = (color = {}, fallbackPrice = 0) => {
+	const normalizedFallback = Number.isFinite(fallbackPrice) ? fallbackPrice : 0;
+	return {
+		...color,
+		name: typeof color.name === 'string' ? color.name.trim() : '',
+		code: typeof color.code === 'string' && color.code.trim() ? color.code.trim() : '#000000',
+		stock: toNonNegativeNumber(color.stock, 0),
+		price: toNonNegativeNumber(color.price, normalizedFallback)
+	};
+};
+
+const sanitizeSimpleColors = (colors = [], fallbackPrice = 0) =>
+	colors
+		.filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
+		.map(color => sanitizeColorEntry(color, fallbackPrice));
+
+const sanitizeVariations = (variations = [], fallbackPrice = 0) =>
+	variations
+		.filter(v => v && typeof v.size === 'string' && v.size.trim() !== '')
+		.map(variation => ({
+			...variation,
+			size: variation.size.trim(),
+			colors: (variation.colors || [])
+				.filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
+				.map(color => sanitizeColorEntry(color, fallbackPrice))
+		}))
+		.filter(variation => variation.colors.length > 0);
+
 router.post(
 	'/add',
 	upload.fields([
@@ -98,10 +133,17 @@ router.post(
 			const materials = req.body.materials ? JSON.parse(req.body.materials) : [];
 
 			const stockType = req.body.stockType || 'simple';
-			const incomingProductType = req.body.productType || req.body.stitchingType || 'Not Applicable';
+			const basePrice = parseBasePrice(req.body.basePrice);
+			const incomingProductionType = req.body.productionType || req.body.productType  || 'Not Applicable';
+			const sanitizedSimpleColors = sanitizeSimpleColors(simpleColors, basePrice);
+			const sanitizedVariations = sanitizeVariations(variations, basePrice);
 
 			// Run uniqueness validation
-			const uniquenessError = validateStockUniqueness({ stockType, simpleColors, variations });
+			const uniquenessError = validateStockUniqueness({
+				stockType,
+				simpleColors: sanitizedSimpleColors,
+				variations: sanitizedVariations
+			});
 			if (uniquenessError) {
 				return res.status(400).json({ error: uniquenessError });
 			}
@@ -111,31 +153,24 @@ router.post(
 				vendorId: req.body.vendorId,
 				name: req.body.name,
 				category: req.body.category,
-				basePrice: Number(req.body.basePrice),
+				basePrice,
 				description: req.body.description,
 				careInstructions: req.body.careInstructions || '',
 				image: coverImageUrl,
 				gallery: galleryUrls,
 				stockType: stockType,
 				materials: materials,
-				productType: incomingProductType,
-				stitchingType: incomingProductType,
+				productionType: incomingProductionType,
 				brand: req.body.brand || ''
 			};
 
 			// Only include relevant stock fields based on stockType
 			if (stockType === 'simple') {
-				productData.simpleColors = simpleColors.filter(c => c.name && c.name.trim() !== '');
+				productData.simpleColors = sanitizedSimpleColors;
 				productData.variations = []; // Explicitly set empty array
 			} else {
 				// Filter variations: keep only those with valid size AND filter out empty color names
-				productData.variations = variations
-					.filter(v => v.size && v.size.trim() !== '')
-					.map(v => ({
-						...v,
-						colors: v.colors.filter(c => c.name && c.name.trim() !== '')
-					}))
-					.filter(v => v.colors.length > 0); // Remove variations with no valid colors
+				productData.variations = sanitizedVariations;
 				productData.simpleColors = []; // Explicitly set empty array
 			}
 
@@ -176,10 +211,17 @@ router.post(
 				// tags removed from schema; ignore any incoming legacy field
 
 				const stockType = req.body.stockType || 'simple';
-				const incomingProductType = req.body.productType || req.body.stitchingType || 'Not Applicable';
+				const basePrice = parseBasePrice(req.body.basePrice);
+				const incomingProductionType = req.body.productionType || req.body.productType  || 'Not Applicable';
+				const sanitizedSimpleColors = sanitizeSimpleColors(simpleColors, basePrice);
+				const sanitizedVariations = sanitizeVariations(variations, basePrice);
 
 				// Run uniqueness validation BEFORE building data
-				const uniquenessError = validateStockUniqueness({ stockType, simpleColors, variations });
+				const uniquenessError = validateStockUniqueness({
+					stockType,
+					simpleColors: sanitizedSimpleColors,
+					variations: sanitizedVariations
+				});
 				if (uniquenessError) {
 					return res.status(400).json({ error: uniquenessError });
 				}
@@ -189,31 +231,23 @@ router.post(
 					vendorId: req.body.vendorId,
 					name: req.body.name,
 					category: req.body.category,
-					basePrice: Number(req.body.basePrice),
+					basePrice,
 					description: req.body.description,
 					careInstructions: req.body.careInstructions || '',
 					image: coverImageUrl,
 					gallery: galleryUrls,
 					stockType: stockType,
 					materials: materials,
-					productType: incomingProductType,
-					stitchingType: incomingProductType,
+					productionType: incomingProductionType,
 					brand: req.body.brand || ''
 				};
 
 				// Only include relevant stock fields based on stockType
 				if (stockType === 'simple') {
-					productData.simpleColors = simpleColors.filter(c => c.name && c.name.trim() !== '');
+					productData.simpleColors = sanitizedSimpleColors;
 					productData.variations = []; // Explicitly set empty array
 				} else {
-					// Filter variations: keep only those with valid size AND filter out empty color names
-					productData.variations = variations
-						.filter(v => v.size && v.size.trim() !== '')
-						.map(v => ({
-							...v,
-							colors: v.colors.filter(c => c.name && c.name.trim() !== '')
-						}))
-						.filter(v => v.colors.length > 0); // Remove variations with no valid colors
+					productData.variations = sanitizedVariations;
 					productData.simpleColors = []; // Explicitly set empty array
 				}
 
@@ -279,14 +313,17 @@ router.put('/:id', upload.fields([
 		// Basic fields
 		product.name = req.body.name || product.name;
 		product.category = req.body.category || product.category;
-		product.basePrice = req.body.basePrice || product.basePrice;
+		if (Object.prototype.hasOwnProperty.call(req.body, 'basePrice')) {
+			product.basePrice = parseBasePrice(req.body.basePrice);
+		} else if (!Number.isFinite(product.basePrice)) {
+			product.basePrice = 0;
+		}
 		product.description = req.body.description || product.description;
 		product.careInstructions = req.body.careInstructions !== undefined ? req.body.careInstructions : product.careInstructions;
 		product.brand = req.body.brand !== undefined ? req.body.brand : product.brand;
-		const incomingProductType = req.body.productType || req.body.stitchingType;
-		if (incomingProductType) {
-			product.productType = incomingProductType;
-			product.stitchingType = incomingProductType;
+		const incomingProductionType = req.body.productionType || req.body.productType ;
+		if (incomingProductionType) {
+			product.productionType = incomingProductionType;
 		}
 
 		// Stock management
@@ -328,7 +365,18 @@ router.put('/:id', upload.fields([
 			}
 		}
 
-		// Uniqueness validation after parsing
+		const basePriceForStock = Number.isFinite(product.basePrice) ? product.basePrice : 0;
+		const sanitizedSimple = sanitizeSimpleColors(product.simpleColors || [], basePriceForStock);
+		const sanitizedVariations = sanitizeVariations(product.variations || [], basePriceForStock);
+		if (product.stockType === 'simple') {
+			product.simpleColors = sanitizedSimple;
+			product.variations = [];
+		} else {
+			product.variations = sanitizedVariations;
+			product.simpleColors = [];
+		}
+
+		// Uniqueness validation after parsing & sanitizing
 		const uniquenessError = validateStockUniqueness({
 			stockType: product.stockType,
 			simpleColors: product.simpleColors || [],

@@ -65,7 +65,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     ],
     
     materials: [''],
-    productType: 'Not Applicable',
+    productionType: 'Not Applicable',
     brand: ''
   });
 
@@ -101,7 +101,25 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
   // Handle basic input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setProduct(prev => ({ ...prev, [name]: value }));
+    if (name === 'basePrice') {
+      setProduct(prev => ({
+        ...prev,
+        basePrice: value,
+        simpleColors: prev.simpleColors.map(color => ({
+          ...color,
+          price: color.price === '' || color.price == null ? value : color.price
+        })),
+        variations: prev.variations.map(variation => ({
+          ...variation,
+          colors: variation.colors.map(color => ({
+            ...color,
+            price: color.price === '' || color.price == null ? value : color.price
+          }))
+        }))
+      }));
+    } else {
+      setProduct(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   // Handle stock type change
@@ -125,7 +143,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       ...prev,
       simpleColors: [
         ...prev.simpleColors,
-        { name: '', code: '#000000', stock: 0, price: '' }
+        { name: '', code: '#000000', stock: 0, price: prev.basePrice || '' }
       ]
     }));
   };
@@ -208,7 +226,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
         ...prev.variations,
         {
           size: '',
-          colors: [{ name: '', code: '#000000', stock: 0, price: '' }]
+          colors: [{ name: '', code: '#000000', stock: 0, price: prev.basePrice || '' }]
         }
       ]
     }));
@@ -232,7 +250,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
               ...variation,
               colors: [
                 ...variation.colors,
-                { name: '', code: '#000000', stock: 0, price: '' }
+                { name: '', code: '#000000', stock: 0, price: prev.basePrice || '' }
               ]
             }
           : variation
@@ -369,7 +387,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       formData.append('description', product.description);
       formData.append('careInstructions', product.careInstructions);
       formData.append('vendorId', vendorId);
-      formData.append('productType', product.productType);
+      formData.append('productionType', product.productionType);
       formData.append('stockType', product.stockType);
       
       // Stock management
@@ -539,12 +557,12 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
               <div className={style.formGroup}>
                 <label className={style.label}>
                   <FaCut className={style.labelIcon} />
-                  Product Type
+                  Production Type
                 </label>
                 <select 
                   className={style.select}
-                  name="productType" 
-                  value={product.productType} 
+                  name="productionType" 
+                  value={product.productionType} 
                   onChange={handleChange}
                 >
                   <option value="Not Applicable">Not Applicable</option>
@@ -677,7 +695,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                               type="number"
                               className={style.input}
                               placeholder="Price (optional)"
-                              value={color.price}
+                              value={color.price === '' || color.price == null ? product.basePrice : color.price}
                               onChange={(e) => handleSimpleColorChange(index, 'price', e.target.value)}
                                onWheel={stopScrollChange}
                               min="0"
@@ -792,7 +810,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                                     type="number"
                                     className={style.input}
                                     placeholder="Price (optional)"
-                                    value={color.price}
+                                    value={color.price === '' || color.price == null ? product.basePrice : color.price}
                                     onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'price', e.target.value)}
                                      onWheel={stopScrollChange}
                                     min="0"

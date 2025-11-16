@@ -102,7 +102,7 @@ const ViewProducts = () => {
   if (!product) return <div className={styles.notFoundState}>Product not found.</div>;
 
   const { basePrice, totalStock, totalColors, totalSizes } = getProductStats();
-  const resolvedProductType = product.productType || product.stitchingType || 'Not Applicable';
+  const resolvedProductionType = product.productionType || product.productType || 'Not Applicable';
   const images = [];
   if (product.image) images.push(getImageUrl(product.image));
   if (product.gallery?.length > 0) {
@@ -182,14 +182,14 @@ const ViewProducts = () => {
                   </div>
                 )}
 
-                {resolvedProductType && resolvedProductType !== 'Not Applicable' && (
+                {resolvedProductionType && resolvedProductionType !== 'Not Applicable' && (
                   <div className={styles.highlightItem}>
                     <div className={styles.highlightIcon}>
                       <FaCheckCircle />
                     </div>
                     <div>
-                      <span className={styles.highlightLabel}>Product Type</span>
-                      <span className={styles.highlightValue}>{resolvedProductType}</span>
+                      <span className={styles.highlightLabel}>Production Type</span>
+                      <span className={styles.highlightValue}>{resolvedProductionType}</span>
                     </div>
                   </div>
                 )}
@@ -349,17 +349,17 @@ const ViewProducts = () => {
               </div>
             )}
 
-            {(product.materials?.length > 0 || resolvedProductType) && (
+            {(product.materials?.length > 0 || resolvedProductionType) && (
               <div className={`${styles.infoCard} ${styles.materialsCard}`}>
                 <div className={styles.cardTitle}>
                   <FaLayerGroup className={styles.cardIcon} />
                   Materials
                 </div>
-                {resolvedProductType && (
+                {resolvedProductionType && (
                   <div className={styles.materialsMeta}>
-                    <span className={styles.materialsMetaLabel}>Product Type</span>
+                    <span className={styles.materialsMetaLabel}>Production Type</span>
                     <span className={styles.materialsMetaValue}>
-                      {resolvedProductType === 'Not Applicable' ? 'Not specified' : resolvedProductType}
+                      {resolvedProductionType === 'Not Applicable' ? 'Not specified' : resolvedProductionType}
                     </span>
                   </div>
                 )}

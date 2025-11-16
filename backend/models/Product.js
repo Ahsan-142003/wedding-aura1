@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+const LEGACY_PRODUCTION_FIELD = 'stitchingType';
+
 const productSchema = new mongoose.Schema({
   vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
   name: { type: String, required: true },
@@ -33,7 +35,7 @@ const productSchema = new mongoose.Schema({
   }],
   
   materials: [String],
-  stitchingType: {
+  productionType: {
     type: String,
     enum: ['Stitched', 'Unstitched', 'Semi-Stitched', 'Not Applicable'],
     default: 'Not Applicable'
@@ -45,10 +47,55 @@ const productSchema = new mongoose.Schema({
 
 productSchema.virtual('productType')
   .get(function() {
-    return this.stitchingType;
+    return this.productionType;
   })
   .set(function(value) {
-    this.stitchingType = value;
+    this.productionType = value;
   });
+
+function backfillAndStripLegacy(target) {
+  if (!target) return;
+  if (!target.productionType && target[LEGACY_PRODUCTION_FIELD]) {
+    target.productionType = target[LEGACY_PRODUCTION_FIELD];
+  }
+  if (Object.prototype.hasOwnProperty.call(target, LEGACY_PRODUCTION_FIELD)) {
+    delete target[LEGACY_PRODUCTION_FIELD];
+  }
+}
+
+productSchema.post('init', backfillAndStripLegacy);
+productSchema.post('find', docs => Array.isArray(docs) && docs.forEach(backfillAndStripLegacy));
+productSchema.post('findOne', backfillAndStripLegacy);
+
+productSchema.pre('save', function(next) {
+  backfillAndStripLegacy(this);
+  next();
+});
+
+const baseToJSON = productSchema.get('toJSON') || {};
+productSchema.set('toJSON', {
+  ...baseToJSON,
+  virtuals: true,
+  transform(doc, ret) {
+    backfillAndStripLegacy(ret);
+    if (typeof baseToJSON.transform === 'function') {
+      return baseToJSON.transform(doc, ret);
+    }
+    return ret;
+  }
+});
+
+const baseToObject = productSchema.get('toObject') || {};
+productSchema.set('toObject', {
+  ...baseToObject,
+  virtuals: true,
+  transform(doc, ret) {
+    backfillAndStripLegacy(ret);
+    if (typeof baseToObject.transform === 'function') {
+      return baseToObject.transform(doc, ret);
+    }
+    return ret;
+  }
+});
 
 module.exports = mongoose.model('Product', productSchema);

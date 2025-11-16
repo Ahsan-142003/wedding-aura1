@@ -787,7 +787,7 @@
 }
 
 :global(.vendorDarkMode) .sidebarSection {
-  background: #120a1f;
+  background: #0c0c11;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 

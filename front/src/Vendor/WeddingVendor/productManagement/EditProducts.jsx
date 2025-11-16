@@ -42,7 +42,7 @@ const EditProducts = () => {
     ],
 
     materials: [''],
-    productType: 'Not Applicable',
+    productionType: 'Not Applicable',
     brand: ''
   });
 
@@ -101,7 +101,7 @@ const EditProducts = () => {
           description: data.description || '',
           careInstructions: data.careInstructions || '',
           brand: data.brand || '',
-          productType: data.productType || data.stitchingType || 'Not Applicable',
+          productionType: data.productionType || data.productType || 'Not Applicable',
           materials: Array.isArray(data.materials) && data.materials.length ? data.materials : [''],
           stockType: (Array.isArray(data.variations) && data.variations.length) ? 'variations' : 'simple',
           simpleColors: Array.isArray(data.simpleColors) && data.simpleColors.length ? data.simpleColors : [{ name: '', code: '#000000', stock: Number(data.stock ?? 0) }],
@@ -331,7 +331,7 @@ const EditProducts = () => {
       formDataToSend.append('basePrice', product.basePrice);
       formDataToSend.append('description', product.description);
       formDataToSend.append('careInstructions', product.careInstructions || '');
-      formDataToSend.append('productType', product.productType || 'Not Applicable');
+      formDataToSend.append('productionType', product.productionType || 'Not Applicable');
       formDataToSend.append('materials', JSON.stringify(product.materials || []));
       formDataToSend.append('brand', product.brand || '');
 
@@ -441,9 +441,9 @@ const EditProducts = () => {
 
             <div className={style.formSection}>
               <h3 className={style.sectionTitle}>Specifications</h3>
-              <div className={style.formGroup}>
-                <label className={style.label}><FaCut className={style.labelIcon} /> Product Type</label>
-                <select className={style.select} name="productType" value={product.productType} onChange={handleChange}>
+                <div className={style.formGroup}>
+                  <label className={style.label}><FaCut className={style.labelIcon} /> Production Type</label>
+                  <select className={style.select} name="productionType" value={product.productionType} onChange={handleChange}>
                   <option value="Not Applicable">Not Applicable</option>
                   <option value="Stitched">Stitched</option>
                   <option value="Unstitched">Unstitched</option>
