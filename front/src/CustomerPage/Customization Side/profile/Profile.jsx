@@ -23,18 +23,17 @@ import {
   FaPalette,
   FaHistory,
   FaUserCircle,
-  FaEnvelope,
   FaBirthdayCake,
-  FaVenusMars,
-  FaCrown
+  FaVenusMars
 } from 'react-icons/fa';
 import { GiLipstick } from 'react-icons/gi';
+import { FaTimes } from 'react-icons/fa';
 
 const Profile = () => {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
-  const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [newAddress, setNewAddress] = useState('');
+  // Removed inline editing states (revert to view-only profile)
+  const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -42,80 +41,33 @@ const Profile = () => {
       try {
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
-        setNewAddress(parsedUser.address || '');
       } catch (err) {
         console.error('Failed to parse user from localStorage', err);
       }
     }
   }, []);
 
+
+  // Close image viewer on ESC
+  useEffect(() => {
+    if (!isImageViewerOpen) return;
+    const onKeyDown = (e) => { if (e.key === 'Escape') setIsImageViewerOpen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isImageViewerOpen]);
+
+  // View-only mode: navigate to separate update page
   const handleUpdateClick = () => navigate('/update-profile');
 
-  const updateAddress = async () => {
-    if (!newAddress.trim()) {
-      alert('Address cannot be empty');
-      return;
-    }
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/auth/update', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ address: newAddress, email: user.email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        const updatedUser = { ...user, address: newAddress };
-        setUser(updatedUser);
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-        setIsEditingAddress(false);
-        alert('Address updated successfully!');
-      } else {
-        alert(data.message || 'Failed to update address');
-      }
-    } catch (error) {
-      console.error('Error updating address:', error);
-      alert('Something went wrong while updating address');
-    }
-  };
-
-  const deleteAddress = async () => {
-    if (!window.confirm('Are you sure you want to delete your address?')) return;
-
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/auth/update', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ address: '', email: user.email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        const updatedUser = { ...user, address: '' };
-        setUser(updatedUser);
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-        setNewAddress('');
-        alert('Address deleted successfully!');
-      } else {
-        alert(data.message || 'Failed to delete address');
-      }
-    } catch (error) {
-      console.error('Error deleting address:', error);
-      alert('Something went wrong while deleting address');
-    }
-  };
-
   if (!user) return <div className={styles.loading}>Loading Profile...</div>;
+
+  // Configurable personal info fields (show only essential ones)
+  const personalInfoFields = [
+    { label: 'Full Name', value: user.fullName || 'Not specified', icon: FaUserCircle },
+    { label: 'Date of Birth', value: user.dob || 'Not specified', icon: FaBirthdayCake },
+    { label: 'Gender', value: user.gender || 'Not specified', icon: FaVenusMars }
+    // Additional fields can be added here if needed
+  ];
 
   return (
     <>
@@ -136,15 +88,13 @@ const Profile = () => {
                     {/* Profile Header with Avatar */}
           <div className={styles.profileHeader}>
             <div className={styles.profileAvatarWrapper}>
-              <div className={styles.avatarRing}>
+              <div className={styles.avatarRing} onClick={() => setIsImageViewerOpen(true)} role="button" aria-label="View profile image" tabIndex={0}
+                   onKeyDown={(e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); setIsImageViewerOpen(true);} }}>
                 <img
                   src={user.UserImage ? `http://localhost:5000${user.UserImage}` : profileImage}
                   alt="Profile"
                   className={styles.avatarImage}
                 />
-                <div className={styles.avatarBadge}>
-                  <FaCrown />
-                </div>
               </div>
               <div className={styles.profileHeaderInfo}>
                 <h1 className={styles.userName}>{user.fullName || 'User'}</h1>
@@ -233,91 +183,36 @@ const Profile = () => {
 
           {/* Information Cards */}
           <div className={styles.profileGrid}>
-            {/* Personal Information */}
+            {/* Personal Information (full display) */}
             <div className={styles.profileCard}>
               <div className={styles.cardHeader}>
                 <FaUserCircle className={styles.cardHeaderIcon} />
                 <h3>Personal Information</h3>
               </div>
               <div className={styles.infoList}>
-                <div className={styles.infoItem}>
-                  <div className={styles.infoIcon}>
-                    <FaEnvelope />
+                {personalInfoFields.map(field => (
+                  <div className={styles.infoItem} key={field.label}>
+                    <div className={styles.infoIcon}>{React.createElement(field.icon)}</div>
+                    <div className={styles.infoDetails}>
+                      <span className={styles.infoLabel}>{field.label}</span>
+                      <p className={styles.infoValue}>{field.value}</p>
+                    </div>
                   </div>
-                  <div className={styles.infoDetails}>
-                    <span className={styles.infoLabel}>Email</span>
-                    <p className={styles.infoValue}>{user.email || 'Not specified'}</p>
-                  </div>
-                </div>
-                <div className={styles.infoItem}>
-                  <div className={styles.infoIcon}>
-                    <FaBirthdayCake />
-                  </div>
-                  <div className={styles.infoDetails}>
-                    <span className={styles.infoLabel}>Date of Birth</span>
-                    <p className={styles.infoValue}>{user.dob || 'Not specified'}</p>
-                  </div>
-                </div>
-                <div className={styles.infoItem}>
-                  <div className={styles.infoIcon}>
-                    <FaVenusMars />
-                  </div>
-                  <div className={styles.infoDetails}>
-                    <span className={styles.infoLabel}>Gender</span>
-                    <p className={styles.infoValue}>{user.gender || 'Not specified'}</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Address Card */}
+            {/* Address Card (display only) */}
             <div className={styles.profileCard}>
               <div className={styles.cardHeader}>
                 <FaMapMarkerAlt className={styles.cardHeaderIcon} />
                 <h3>Delivery Address</h3>
               </div>
-
-              {isEditingAddress ? (
-                <div className={styles.addressEditSection}>
-                  <textarea
-                    value={newAddress}
-                    onChange={(e) => setNewAddress(e.target.value)}
-                    placeholder="Enter your complete delivery address..."
-                    className={styles.addressInput}
-                    rows="4"
-                  />
-                  <div className={styles.btnGroup}>
-                    <button className={styles.btnPrimary} onClick={updateAddress}>
-                      Save Address
-                    </button>
-                    <button
-                      className={styles.btnSecondary}
-                      onClick={() => setIsEditingAddress(false)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className={styles.addressViewSection}>
-                  <p className={styles.addressContent}>
-                    {user.address || 'No delivery address added yet. Add one for faster checkout!'}
-                  </p>
-                  <div className={styles.btnGroup}>
-                    <button
-                      className={styles.btnPrimary}
-                      onClick={() => setIsEditingAddress(true)}
-                    >
-                      <FaEdit /> {user.address ? 'Update' : 'Add Address'}
-                    </button>
-                    {user.address && (
-                      <button className={styles.btnDanger} onClick={deleteAddress}>
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
+              <div className={styles.addressViewSection}>
+                <p className={styles.addressContent}>
+                  {user.address || 'No delivery address added yet.'}
+                </p>
+              </div>
             </div>
 
             {/* Activity Summary */}
@@ -337,6 +232,20 @@ const Profile = () => {
           </div>
         </div>
       </div>
+      {isImageViewerOpen && (
+        <div className={styles.imageViewerOverlay} role="dialog" aria-modal="true" aria-label="Profile image viewer" onClick={() => setIsImageViewerOpen(false)}>
+          <div className={styles.imageViewerContent} onClick={(e)=> e.stopPropagation()}>
+            <button className={styles.imageViewerClose} aria-label="Close image viewer" onClick={() => setIsImageViewerOpen(false)}>
+              <FaTimes />
+            </button>
+            <img
+              src={user.UserImage ? `http://localhost:5000${user.UserImage}` : profileImage}
+              alt={user.fullName ? `${user.fullName} profile` : 'Profile image'}
+              className={styles.imageViewerImg}
+            />
+          </div>
+        </div>
+      )}
       <AppointmentsSidebar />
       <CartSidebar />
       <RentalSidebar />

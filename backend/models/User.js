@@ -2,14 +2,17 @@ const mongoose = require('mongoose');
 
 
 const userSchema = new mongoose.Schema({
-  fullName: String,
+  fullName: { type: String, default: '' },
   email: { type: String, unique: true },
   phone: { type: String, default: '' },
-  dob: String,
-  gender: String,
+  alternatePhone: { type: String, default: '' },
+  dob: { type: String, default: '' },
+  gender: { type: String, default: '' },
   address: { type: String, default: '' },
+  city: { type: String, default: '' },
+  postalCode: { type: String, default: '' },
   password: String,
-  UserImage: { type: String, default: '/uploads/userProfileImages/profile.avif' }, 
+  UserImage: { type: String, default: '/uploads/userProfileImages/profile.avif' },
   // Vendors this user follows
   followedVendors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Vendor' }],
 }, { timestamps: true });

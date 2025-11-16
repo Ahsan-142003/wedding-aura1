@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiArrowLeft, FiUpload, FiEdit, FiCalendar, FiUser, FiMapPin } from 'react-icons/fi';
+import { FiArrowLeft, FiUpload, FiEdit, FiCalendar, FiUser, FiMapPin, FiMail, FiPhone, FiHash, FiMap } from 'react-icons/fi';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import styles from './UpdateProfile.module.css';
 import profileImage from '../../ParlorSide/assets/images/profile.avif';
@@ -11,6 +11,11 @@ export const UpdateProfile = () => {
     fullName: '',
     dob: '',
     gender: '',
+    email: '',
+    phone: '',
+    alternatePhone: '',
+    city: '',
+    postalCode: '',
     address: '',
     profileImage: null,
     previewImage: ''
@@ -25,11 +30,13 @@ export const UpdateProfile = () => {
         if (userData) {
           const parsedUser = JSON.parse(userData);
           setUser(parsedUser);
-          setForm({
+          setForm((prev) => ({
+            ...prev,
             ...parsedUser,
+            email: parsedUser.email || '',
             previewImage: parsedUser.profileImage || '',
             profileImage: null
-          });
+          }));
         }
       } catch (error) {
         console.error('Error loading user:', error);
@@ -57,6 +64,10 @@ export const UpdateProfile = () => {
     formData.append('fullName', form.fullName);
     formData.append('dob', form.dob);
     formData.append('gender', form.gender);
+    formData.append('phone', form.phone || '');
+    formData.append('alternatePhone', form.alternatePhone || '');
+    formData.append('city', form.city || '');
+    formData.append('postalCode', form.postalCode || '');
     formData.append('address', form.address);
     formData.append('email', user.email);
     if (form.profileImage) {
@@ -119,6 +130,16 @@ export const UpdateProfile = () => {
 
             <form onSubmit={handleSubmit}>
               <div className={styles.formGrid}>
+                <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                  <label><FiMail className={styles.inputIcon} /> Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={user.email}
+                    disabled
+                  />
+                </div>
+
                 <div className={styles.formGroup}>
                   <label><FiUser className={styles.inputIcon} /> Full Name</label>
                   <input
@@ -153,6 +174,46 @@ export const UpdateProfile = () => {
                     <option value="other">Other</option>
                     <option value="prefer-not-to-say">Prefer not to say</option>
                   </select>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiPhone className={styles.inputIcon} /> Phone</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={form.phone || ''}
+                    onChange={(e) => setForm({...form, phone: e.target.value})}
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiPhone className={styles.inputIcon} /> Alternate Phone</label>
+                  <input
+                    type="tel"
+                    name="alternatePhone"
+                    value={form.alternatePhone || ''}
+                    onChange={(e) => setForm({...form, alternatePhone: e.target.value})}
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiMap className={styles.inputIcon} /> City</label>
+                  <input
+                    type="text"
+                    name="city"
+                    value={form.city || ''}
+                    onChange={(e) => setForm({...form, city: e.target.value})}
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label><FiHash className={styles.inputIcon} /> Postal Code</label>
+                  <input
+                    type="text"
+                    name="postalCode"
+                    value={form.postalCode || ''}
+                    onChange={(e) => setForm({...form, postalCode: e.target.value})}
+                  />
                 </div>
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>

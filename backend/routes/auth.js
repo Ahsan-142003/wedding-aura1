@@ -103,26 +103,21 @@ app.use('/uploads', express.static('uploads'));
 
 router.put('/update', upload.single('profileImage'), async (req, res) => {
   try {
-    const { email, fullName, dob, gender, address } = req.body;
-
+    const { email } = req.body;
     if (!email) return res.status(400).json({ message: 'Email is required' });
 
-    const updatedFields = { fullName, dob, gender, address };
+    // Collect allowed fields dynamically to avoid overwriting with undefined
+    const allowed = ['fullName','dob','gender','address','phone','alternatePhone','city','postalCode'];
+    const updatedFields = {};
+    allowed.forEach(f => { if (typeof req.body[f] === 'string' && req.body[f].length >= 0) updatedFields[f] = req.body[f]; });
 
     if (req.file) {
       updatedFields.UserImage = `/uploads/userProfileImages/${req.file.filename}`;
     }
 
-    const updatedUser = await User.findOneAndUpdate(
-      { email },
-      updatedFields,
-      { new: true }
-    );
-
+    const updatedUser = await User.findOneAndUpdate({ email }, updatedFields, { new: true });
     if (!updatedUser) return res.status(404).json({ message: 'User not found' });
-
     res.status(200).json({ message: 'Profile updated', updatedUser });
-
   } catch (error) {
     console.error('Update error:', error);
     res.status(500).json({ message: 'Server error' });
