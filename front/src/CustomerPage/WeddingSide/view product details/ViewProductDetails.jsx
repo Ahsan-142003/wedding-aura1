@@ -29,6 +29,17 @@ const ViewProductDetails = () => {
   const isLoggedIn = Boolean(localStorage.getItem('token'));
   const navigate = useNavigate();
 
+  // Safely format currency values even if price is missing or a string
+  const formatPrice = (val) => {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return '0';
+    try {
+      return num.toLocaleString();
+    } catch (_) {
+      return String(num);
+    }
+  };
+
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -335,7 +346,7 @@ const ViewProductDetails = () => {
             </div>
 
             <div className={styles.priceSection}>
-              <div className={styles.currentPrice}>Rs. {product.price.toLocaleString()}</div>
+              <div className={styles.currentPrice}>Rs. {formatPrice(product.price)}</div>
               {product.deliveryFee && (
                 <div className={styles.deliveryFee}>+ Rs. {product.deliveryFee} delivery fee</div>
               )}
@@ -583,7 +594,7 @@ const ViewProductDetails = () => {
             </div>
 
             <div className={styles.priceSection}>
-              <div className={styles.currentPrice}>Rs. {product.price.toLocaleString()}</div>
+              <div className={styles.currentPrice}>Rs. {formatPrice(product.price)}</div>
               {product.deliveryFee && (
                 <div className={styles.deliveryFee}>+ Rs. {product.deliveryFee} delivery fee</div>
               )}

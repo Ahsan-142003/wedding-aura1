@@ -4,6 +4,7 @@ const router = express.Router();
 const Product = require('../models/Product');
 const Service = require('../models/Service');
 const Rental = require('../models/Rental');
+const Customize = require('../models/Customize');
 const Category = require('../models/Category');
 
 // Helper to build safe regex from user query (substring match)
@@ -35,8 +36,8 @@ const makePrefixRegex = (q) => {
   }
 };
 
-// Unified search across products, services, rentals, and categories
-// GET /api/search?q=bridal&limit=6&type=all|product|service|rental|category&mode=suggest|full
+// Unified search across products, services, rentals, customizations, and categories
+// GET /api/search?q=bridal&limit=6&type=all|product|service|rental|customize|category&mode=suggest|full
 router.get('/', async (req, res) => {
   const { q = '', limit = 6, type = 'all', mode = 'suggest' } = req.query;
   // Allow single character searches too
@@ -106,6 +107,26 @@ router.get('/', async (req, res) => {
             name: x.name,
             image: x.image,
             price: x.price,
+            category: x.category,
+            location: x.location
+          })))
+      );
+    }
+    if (type === 'all' || type === 'customize') {
+      const queryExpr = mode === 'suggest'
+        ? { $or: [ { name: rxPrefix }, { category: rxPrefix } ] }
+        : { $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] };
+      tasks.push(
+        Customize.find(queryExpr, projections)
+          .limit(max)
+          .lean()
+          .then(arr => arr.map(x => ({
+            type: 'customize',
+            id: String(x._id),
+            name: x.name,
+            image: x.image,
+            price: x.price || x.basePrice,
+            basePrice: x.basePrice,
             category: x.category,
             location: x.location
           })))

@@ -305,6 +305,8 @@ export const AppNavbar = () => {
       navigate(`/appointment/${item.id}`);
     } else if (item.type === 'rental') {
       navigate(`/rental/view-product/${item.id}`);
+    } else if (item.type === 'customize') {
+      navigate(`/customize-details/${item.id}`);
     } else if (item.type === 'category') {
       if (item.categoryType === 'service') {
         navigate(`/services/${encodeURIComponent(item.name)}`);

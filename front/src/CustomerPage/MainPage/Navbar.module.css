@@ -9,7 +9,9 @@
   --nav-accent-hover: #ff5c9b;
   --nav-secondary-bg: #16213e;
   --nav-search-bg: #0f3460;
-  --nav-dropdown-bg: #0f3460;
+  /* Subtle, on-brand surface for overlays */
+  --nav-dropdown-bg: #121a2b;
+  --nav-suggest-bg: rgba(18, 26, 43, 0.92);
   --nav-dropdown-text: #e6e6e6;
   --nav-dropdown-hover: #1a1a2e;
   --nav-categories-bg: #242c3a; /* medium grey for second navbar */
@@ -25,6 +27,7 @@
   --nav-secondary-bg: #f8f9fb;
   --nav-search-bg: #f5f7fa;
   --nav-dropdown-bg: #ffffff;
+  --nav-suggest-bg: rgba(255,255,255,0.96);
   --nav-dropdown-text: #222831;
   --nav-dropdown-hover: #f1f3f6;
   --nav-main-height: 80px;
@@ -172,7 +175,7 @@
   top: calc(100% + 10px);
   left: 0;
   right: 0;
-  background: var(--nav-dropdown-bg);
+  background: var(--nav-suggest-bg);
   border: 1px solid var(--nav-border-color);
   border-radius: 14px;
   box-shadow: 0 12px 26px rgba(0,0,0,0.12);
@@ -181,7 +184,28 @@
   max-height: 480px;
   overflow-y: auto;
   animation: slideDown 0.2s ease-out;
+  backdrop-filter: saturate(160%) blur(10px);
+  /* Pretty, theme-aware scrollbar */
+  --sb-thumb: linear-gradient(180deg, var(--nav-accent-color), var(--nav-accent-hover));
+  --sb-track: rgba(255,255,255,0.06);
+  scrollbar-width: thin;              /* Firefox */
+  scrollbar-color: var(--nav-accent-color) var(--sb-track);
 }
+
+.darkTheme .navSuggestPanel { --sb-track: rgba(255,255,255,0.05); }
+
+/* WebKit scrollbars (Chrome/Edge/Safari) */
+.navSuggestPanel::-webkit-scrollbar { width: 10px; height: 10px; }
+.navSuggestPanel::-webkit-scrollbar-track { background: var(--sb-track); margin: 6px; border-radius: 12px; }
+.navSuggestPanel::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border-radius: 12px;
+  border: 2px solid transparent;     /* creates gap to track */
+  background-clip: padding-box;       /* keep gradient crisp */
+  box-shadow: 0 1px 6px rgba(0,0,0,0.25) inset;
+}
+.navSuggestPanel::-webkit-scrollbar-thumb:hover { filter: brightness(1.08); }
+.navSuggestPanel::-webkit-scrollbar-corner { background: transparent; }
 
 @keyframes slideDown {
   from {
