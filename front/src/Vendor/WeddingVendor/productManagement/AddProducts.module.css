@@ -173,6 +173,35 @@ input[type=number] {
   color: #374151;
 }
 
+/* Select dropdown with visible scrollbar */
+.select {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+  max-height: 150px;
+}
+
+.select option {
+  padding: 0.5rem 1rem;
+}
+
+.select::-webkit-scrollbar {
+  width: 8px;
+}
+
+.select::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 4px;
+}
+
+.select::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.select::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
   border-color: #6c5ce7;
@@ -410,11 +439,11 @@ input[type=number] {
   transform: scale(1.05);
 }
 
-.addItemBtn, .addColorBtn, .addSizeBtn {
+.addItemBtn, .addColorBtn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #10b981;
+  background: #6c5ce7;
   color: white;
   border: none;
   padding: 0.75rem 1rem;
@@ -427,28 +456,31 @@ input[type=number] {
 }
 
 .addItemBtn:hover, .addColorBtn:hover {
-  background: #059669;
+  background: #5649c0;
   transform: translateY(-1px);
 }
 
 .addSizeBtn {
-  background: #6c5ce7;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ff4d7a;
+  color: white;
+  border: none;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  justify-content: center;
   width: 100%;
   margin-top: 0.5rem;
 }
 
 .addSizeBtn:hover {
-  background: #5649c0;
+  background: #d51c5c;
   transform: translateY(-1px);
-}
-
-/* Override: make only Add Color button purple in light mode */
-.addColorBtn {
-  background: #6c5ce7;
-}
-
-.addColorBtn:hover {
-  background: #5649c0;
 }
 
 /* File Upload Styles */
@@ -753,8 +785,25 @@ input[type=number] {
 :global(.vendorDarkMode) .imagePreview img { border-color:#4a4a4a; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
 
 :global(.vendorDarkMode) .addItemBtn,
-:global(.vendorDarkMode) .addColorBtn,
-:global(.vendorDarkMode) .addSizeBtn,
+:global(.vendorDarkMode) .addColorBtn {
+  background: linear-gradient(135deg, #6c5ce7, #8a6eff);
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+}
+
+:global(.vendorDarkMode) .addItemBtn:hover,
+:global(.vendorDarkMode) .addColorBtn:hover {
+  filter: brightness(1.06);
+}
+
+:global(.vendorDarkMode) .addSizeBtn {
+  background: linear-gradient(135deg, #ff4d7a, #d51c5c);
+  box-shadow: 0 4px 12px rgba(255, 77, 122, 0.25);
+}
+
+:global(.vendorDarkMode) .addSizeBtn:hover {
+  filter: brightness(1.06);
+}
+
 :global(.vendorDarkMode) .backButton {
   background: linear-gradient(135deg, #d51c5c, #ff4d7a);
   color: #ffffff;
@@ -762,21 +811,8 @@ input[type=number] {
   box-shadow: 0 4px 12px rgba(213, 28, 92, 0.25);
 }
 
-:global(.vendorDarkMode) .addItemBtn:hover,
-:global(.vendorDarkMode) .addColorBtn:hover,
-:global(.vendorDarkMode) .addSizeBtn:hover,
 :global(.vendorDarkMode) .backButton:hover {
   filter: brightness(1.05);
-}
-
-/* Override: purple theme for Add Color in dark mode */
-:global(.vendorDarkMode) .addColorBtn {
-  background: linear-gradient(135deg, #6c5ce7, #8a6eff);
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
-}
-
-:global(.vendorDarkMode) .addColorBtn:hover {
-  filter: brightness(1.06);
 }
 
 :global(.vendorDarkMode) .totalStock {
