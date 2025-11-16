@@ -339,6 +339,25 @@ input[type=number] {
   min-width: 100px;
 }
 
+.colorCodeInput.duplicate {
+  border-color: #ef4444;
+  background-color: #fee2e2;
+}
+
+.input.duplicate {
+  border-color: #ef4444;
+  background-color: #fee2e2;
+}
+
+.duplicateError {
+  color: #ef4444;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+  display: block;
+  width: 100%;
+}
+
 .colorPickerWrapper {
   position: relative;
   width: 36px;

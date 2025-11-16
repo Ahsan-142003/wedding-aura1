@@ -147,6 +147,42 @@ const EditProducts = () => {
     setProduct(prev => ({ ...prev, simpleColors: prev.simpleColors.filter((_, i) => i !== colorIndex) }));
   };
 
+  // Check for duplicate colors in simple stock
+  const hasDuplicateSimpleColor = (currentIndex) => {
+    const currentColor = product.simpleColors[currentIndex];
+    if (!currentColor.name.trim() && !currentColor.code.trim()) return false;
+    
+    return product.simpleColors.some((color, index) => {
+      if (index === currentIndex) return false;
+      
+      const nameMatch = currentColor.name.trim() && color.name.trim() && 
+        color.name.trim().toLowerCase() === currentColor.name.trim().toLowerCase();
+      
+      const codeMatch = currentColor.code.trim() && color.code.trim() && 
+        color.code.trim().toLowerCase() === currentColor.code.trim().toLowerCase();
+      
+      return nameMatch || codeMatch;
+    });
+  };
+
+  // Check for duplicate colors within a size variation
+  const hasDuplicateColorInSize = (sizeIndex, colorIndex) => {
+    const currentColor = product.variations[sizeIndex].colors[colorIndex];
+    if (!currentColor.name.trim() && !currentColor.code.trim()) return false;
+    
+    return product.variations[sizeIndex].colors.some((color, index) => {
+      if (index === colorIndex) return false;
+      
+      const nameMatch = currentColor.name.trim() && color.name.trim() && 
+        color.name.trim().toLowerCase() === currentColor.name.trim().toLowerCase();
+      
+      const codeMatch = currentColor.code.trim() && color.code.trim() && 
+        color.code.trim().toLowerCase() === currentColor.code.trim().toLowerCase();
+      
+      return nameMatch || codeMatch;
+    });
+  };
+
   // Variations handlers
   const handleSizeChange = (sizeIndex, value) => {
     setProduct(prev => ({
@@ -268,6 +304,25 @@ const EditProducts = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Check for duplicate colors before submitting
+    if (product.stockType === 'simple') {
+      const hasDuplicates = product.simpleColors.some((_, index) => hasDuplicateSimpleColor(index));
+      if (hasDuplicates) {
+        alert('Please remove duplicate color names and color codes before saving.');
+        return;
+      }
+    } else {
+      for (let sizeIndex = 0; sizeIndex < product.variations.length; sizeIndex++) {
+        for (let colorIndex = 0; colorIndex < product.variations[sizeIndex].colors.length; colorIndex++) {
+          if (hasDuplicateColorInSize(sizeIndex, colorIndex)) {
+            alert(`Duplicate color names or codes found in size "${product.variations[sizeIndex].size}". Please remove duplicates before saving.`);
+            return;
+          }
+        }
+      }
+    }
+    
     try {
       const formDataToSend = new FormData();
       // Basic fields (matching Add)
@@ -434,7 +489,7 @@ const EditProducts = () => {
                           <div className={style.colorInputGroup}>
                             <input type="text" className={style.input} placeholder="Color Name" value={color.name} onChange={(e) => handleSimpleColorChange(index, 'name', e.target.value)} />
                             <div className={style.colorPickerGroup}>
-                              <input type="text" className={style.colorCodeInput} placeholder="#000000" value={color.code} onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)} />
+                              <input type="text" className={`${style.colorCodeInput} ${hasDuplicateSimpleColor(index) ? style.duplicate : ''}`} placeholder="#000000" value={color.code} onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)} />
                               <div className={style.colorPickerWrapper}>
                                 <input type="color" value={color.code || '#000000'} onChange={(e) => handleSimpleColorChange(index, 'code', e.target.value)} className={style.colorPicker} />
                                 <FaEyeDropper className={style.colorPickerIcon} />
@@ -477,7 +532,7 @@ const EditProducts = () => {
                                 <div className={style.colorInputGroup}>
                                   <input type="text" className={style.input} placeholder="Color Name" value={color.name} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'name', e.target.value)} />
                                   <div className={style.colorPickerGroup}>
-                                    <input type="text" className={style.colorCodeInput} placeholder="#000000" value={color.code} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)} />
+                                    <input type="text" className={`${style.colorCodeInput} ${hasDuplicateColorInSize(sizeIndex, colorIndex) ? style.duplicate : ''}`} placeholder="#000000" value={color.code} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)} />
                                     <div className={style.colorPickerWrapper}>
                                       <input type="color" value={color.code || '#000000'} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'code', e.target.value)} className={style.colorPicker} />
                                       <FaEyeDropper className={style.colorPickerIcon} />
