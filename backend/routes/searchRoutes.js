@@ -6,7 +6,7 @@ const Service = require('../models/Service');
 const Rental = require('../models/Rental');
 const Category = require('../models/Category');
 
-// Helper to build safe regex from user query
+// Helper to build safe regex from user query (substring match)
 const makeRegex = (q) => {
   try {
     const cleaned = String(q || '')
@@ -20,6 +20,21 @@ const makeRegex = (q) => {
   }
 };
 
+// Helper for prefix-only regex (anchor at start)
+const makePrefixRegex = (q) => {
+  try {
+    const cleaned = String(q || '')
+      .trim()
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!cleaned) return null;
+    return new RegExp('^' + cleaned, 'i');
+  } catch (_) {
+    const s = String(q || '').trim();
+    if (!s) return null;
+    return new RegExp('^' + s, 'i');
+  }
+};
+
 // Unified search across products, services, rentals, and categories
 // GET /api/search?q=bridal&limit=6&type=all|product|service|rental|category&mode=suggest|full
 router.get('/', async (req, res) => {
@@ -30,6 +45,7 @@ router.get('/', async (req, res) => {
   }
 
   const rx = makeRegex(q);
+  const rxPrefix = makePrefixRegex(q);
   const max = Math.max(1, Math.min(50, Number(limit) || 6));
 
   const projections = mode === 'full'
@@ -39,8 +55,11 @@ router.get('/', async (req, res) => {
   try {
     const tasks = [];
     if (type === 'all' || type === 'product') {
+      const queryExpr = mode === 'suggest'
+        ? { $or: [ { name: rxPrefix }, { category: rxPrefix } ] }
+        : { $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] };
       tasks.push(
-        Product.find({ $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] }, projections)
+        Product.find(queryExpr, projections)
           .limit(max)
           .lean()
           .then(arr => arr.map(x => ({
@@ -55,8 +74,11 @@ router.get('/', async (req, res) => {
       );
     }
     if (type === 'all' || type === 'service') {
+      const queryExpr = mode === 'suggest'
+        ? { $or: [ { name: rxPrefix }, { category: rxPrefix } ] }
+        : { $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] };
       tasks.push(
-        Service.find({ $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] }, projections)
+        Service.find(queryExpr, projections)
           .limit(max)
           .lean()
           .then(arr => arr.map(x => ({
@@ -71,8 +93,11 @@ router.get('/', async (req, res) => {
       );
     }
     if (type === 'all' || type === 'rental') {
+      const queryExpr = mode === 'suggest'
+        ? { $or: [ { name: rxPrefix }, { category: rxPrefix } ] }
+        : { $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] };
       tasks.push(
-        Rental.find({ $or: [ { name: rx }, { category: rx }, { description: rx }, { location: rx } ] }, projections)
+        Rental.find(queryExpr, projections)
           .limit(max)
           .lean()
           .then(arr => arr.map(x => ({
@@ -87,8 +112,9 @@ router.get('/', async (req, res) => {
       );
     }
     if (type === 'all' || type === 'category') {
+      const qExpr = mode === 'suggest' ? { name: rxPrefix } : { name: rx };
       tasks.push(
-        Category.find({ name: rx }, { name: 1, imageUrl: 1, type: 1 })
+        Category.find(qExpr, { name: 1, imageUrl: 1, type: 1 })
           .limit(Math.min(20, max))
           .lean()
           .then(arr => arr.map(x => ({

@@ -284,7 +284,7 @@
   text-overflow: ellipsis; 
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0; /* avoid visual space between highlighted and normal parts */
 }
 
 .navSuggestHighlight {
