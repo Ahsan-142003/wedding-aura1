@@ -18,6 +18,15 @@ import {
   FaEdit,
   FaMapMarkerAlt,
   FaShoppingBag,
+  FaHeart,
+  FaTshirt,
+  FaPalette,
+  FaHistory,
+  FaUserCircle,
+  FaEnvelope,
+  FaBirthdayCake,
+  FaVenusMars,
+  FaCrown
 } from 'react-icons/fa';
 import { GiLipstick } from 'react-icons/gi';
 
@@ -28,7 +37,7 @@ const Profile = () => {
   const [newAddress, setNewAddress] = useState('');
 
   useEffect(() => {
-  const storedUser = localStorage.getItem('user');
+    const storedUser = localStorage.getItem('user');
     if (storedUser) {
       try {
         const parsedUser = JSON.parse(storedUser);
@@ -48,7 +57,7 @@ const Profile = () => {
       return;
     }
     try {
-  const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/auth/update', {
         method: 'PUT',
         headers: {
@@ -63,7 +72,7 @@ const Profile = () => {
       if (response.ok) {
         const updatedUser = { ...user, address: newAddress };
         setUser(updatedUser);
-  localStorage.setItem('user', JSON.stringify(updatedUser));
+      localStorage.setItem('user', JSON.stringify(updatedUser));
         setIsEditingAddress(false);
         alert('Address updated successfully!');
       } else {
@@ -79,7 +88,7 @@ const Profile = () => {
     if (!window.confirm('Are you sure you want to delete your address?')) return;
 
     try {
-  const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/auth/update', {
         method: 'PUT',
         headers: {
@@ -94,7 +103,7 @@ const Profile = () => {
       if (response.ok) {
         const updatedUser = { ...user, address: '' };
         setUser(updatedUser);
-  localStorage.setItem('user', JSON.stringify(updatedUser));
+      localStorage.setItem('user', JSON.stringify(updatedUser));
         setNewAddress('');
         alert('Address deleted successfully!');
       } else {
@@ -110,8 +119,9 @@ const Profile = () => {
 
   return (
     <>
-  <MainNavbar />
+      <MainNavbar />
       <div className={styles.profilePageContainer}>
+          {/* Decorative Background */}
         <div className={styles.profileCover}>
           <div className={styles.coverGradient}></div>
           <div className={styles.decorativeIcons}>
@@ -123,136 +133,217 @@ const Profile = () => {
         </div>
 
         <div className={styles.profileMainContent}>
+                    {/* Profile Header with Avatar */}
           <div className={styles.profileHeader}>
-            <div className={styles.profileAvatar}>
-              <img
-                src={user.UserImage ? `http://localhost:5000${user.UserImage}` : profileImage}
-                alt="Profile"
-              />
-              <h2>{user.fullName || 'User'}</h2>
-              <button className={styles.btnUpdateProfile} onClick={handleUpdateClick}>
-                <FaEdit /> Update Profile
+            <div className={styles.profileAvatarWrapper}>
+              <div className={styles.avatarRing}>
+                <img
+                  src={user.UserImage ? `http://localhost:5000${user.UserImage}` : profileImage}
+                  alt="Profile"
+                  className={styles.avatarImage}
+                />
+                <div className={styles.avatarBadge}>
+                  <FaCrown />
+                </div>
+              </div>
+              <div className={styles.profileHeaderInfo}>
+                <h1 className={styles.userName}>{user.fullName || 'User'}</h1>
+                <p className={styles.userEmail}>{user.email}</p>
+                <button className={styles.btnUpdateProfile} onClick={handleUpdateClick}>
+                  <FaEdit /> Edit Profile
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Stats Overview */}
+          <div className={styles.statsGrid}>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrapper}>
+                <FaShoppingBag className={styles.statIcon} />
+              </div>
+              <div className={styles.statContent}>
+                <p className={styles.statLabel}>Orders</p>
+                <h3 className={styles.statValue}>0</h3>
+              </div>
+            </div>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrapper}>
+                <FaHeart className={styles.statIcon} />
+              </div>
+              <div className={styles.statContent}>
+                <p className={styles.statLabel}>Wishlist</p>
+                <h3 className={styles.statValue}>0</h3>
+              </div>
+            </div>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrapper}>
+                <FaCalendarAlt className={styles.statIcon} />
+              </div>
+              <div className={styles.statContent}>
+                <p className={styles.statLabel}>Appointments</p>
+                <h3 className={styles.statValue}>0</h3>
+              </div>
+            </div>
+            <div className={styles.statCard}>
+              <div className={styles.statIconWrapper}>
+                <FaTshirt className={styles.statIcon} />
+              </div>
+              <div className={styles.statContent}>
+                <p className={styles.statLabel}>Rentals</p>
+                <h3 className={styles.statValue}>0</h3>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className={styles.quickActions}>
+            <h2 className={styles.sectionTitle}>Quick Actions</h2>
+            <div className={styles.actionsGrid}>
+              <button className={styles.actionCard} onClick={() => navigate('/orders')}>
+                <div className={styles.actionIcon}>
+                  <FaHistory />
+                </div>
+                <h3>Order History</h3>
+                <p>View all orders</p>
+              </button>
+              <button className={styles.actionCard} onClick={() => navigate('/wishlist')}>
+                <div className={styles.actionIcon}>
+                  <FaHeart />
+                </div>
+                <h3>Wishlist</h3>
+                <p>Your favorites</p>
+              </button>
+              <button className={styles.actionCard} onClick={() => navigate('/parlor/home')}>
+                <div className={styles.actionIcon}>
+                  <FaCalendarAlt />
+                </div>
+                <h3>Book Service</h3>
+                <p>Schedule appointment</p>
+              </button>
+              <button className={styles.actionCard} onClick={() => navigate('/rental/home')}>
+                <div className={styles.actionIcon}>
+                  <FaTshirt />
+                </div>
+                <h3>Browse Rentals</h3>
+                <p>Explore rentals</p>
               </button>
             </div>
           </div>
 
-          <div className={styles.profileStats}>
-            <div className={styles.statCard}>
-              <FaShoppingBag className={styles.statIcon} />
-              <div className={styles.statContent}>
-                <h3>Total Bookings</h3>
-                <p className={styles.count}>12</p>
-              </div>
-            </div>
-          </div>
-
+          {/* Information Cards */}
           <div className={styles.profileGrid}>
+            {/* Personal Information */}
             <div className={styles.profileCard}>
               <div className={styles.cardHeader}>
-                <FaPersonDress className={styles.cardIcon} />
+                <FaUserCircle className={styles.cardHeaderIcon} />
                 <h3>Personal Information</h3>
               </div>
-              <div className={styles.infoItem}>
-                <span>Email</span>
-                <p>{user.email || 'Not specified'}</p>
-              </div>
-              <div className={styles.infoItem}>
-                <span>Date of Birth</span>
-                <p>{user.dob || 'Not specified'}</p>
-              </div>
-              <div className={styles.infoItem}>
-                <span>Gender</span>
-                <p>{user.gender || 'Not specified'}</p>
+              <div className={styles.infoList}>
+                <div className={styles.infoItem}>
+                  <div className={styles.infoIcon}>
+                    <FaEnvelope />
+                  </div>
+                  <div className={styles.infoDetails}>
+                    <span className={styles.infoLabel}>Email</span>
+                    <p className={styles.infoValue}>{user.email || 'Not specified'}</p>
+                  </div>
+                </div>
+                <div className={styles.infoItem}>
+                  <div className={styles.infoIcon}>
+                    <FaBirthdayCake />
+                  </div>
+                  <div className={styles.infoDetails}>
+                    <span className={styles.infoLabel}>Date of Birth</span>
+                    <p className={styles.infoValue}>{user.dob || 'Not specified'}</p>
+                  </div>
+                </div>
+                <div className={styles.infoItem}>
+                  <div className={styles.infoIcon}>
+                    <FaVenusMars />
+                  </div>
+                  <div className={styles.infoDetails}>
+                    <span className={styles.infoLabel}>Gender</span>
+                    <p className={styles.infoValue}>{user.gender || 'Not specified'}</p>
+                  </div>
+                </div>
               </div>
             </div>
 
+            {/* Address Card */}
             <div className={styles.profileCard}>
               <div className={styles.cardHeader}>
-                <FaMapMarkerAlt className={styles.cardIcon} />
-                <h3>Address</h3>
+                <FaMapMarkerAlt className={styles.cardHeaderIcon} />
+                <h3>Delivery Address</h3>
               </div>
 
               {isEditingAddress ? (
-                <>
-                  <input
-                    type="text"
+                <div className={styles.addressEditSection}>
+                  <textarea
                     value={newAddress}
                     onChange={(e) => setNewAddress(e.target.value)}
-                    placeholder="Enter new address"
+                    placeholder="Enter your complete delivery address..."
                     className={styles.addressInput}
+                    rows="4"
                   />
                   <div className={styles.btnGroup}>
                     <button className={styles.btnPrimary} onClick={updateAddress}>
-                      Save
+                      Save Address
                     </button>
                     <button
-                      className={styles.btnGhost}
+                      className={styles.btnSecondary}
                       onClick={() => setIsEditingAddress(false)}
                     >
                       Cancel
                     </button>
                   </div>
-                </>
+                </div>
               ) : (
-                <>
-                  <p className={styles.addressContent}>{user.address || 'No address provided'}</p>
+                <div className={styles.addressViewSection}>
+                  <p className={styles.addressContent}>
+                    {user.address || 'No delivery address added yet. Add one for faster checkout!'}
+                  </p>
                   <div className={styles.btnGroup}>
                     <button
-                      className={styles.btnGhost}
+                      className={styles.btnPrimary}
                       onClick={() => setIsEditingAddress(true)}
                     >
-                      <FaEdit /> Update
+                      <FaEdit /> {user.address ? 'Update' : 'Add Address'}
                     </button>
                     {user.address && (
                       <button className={styles.btnDanger} onClick={deleteAddress}>
-                        🗑️ Delete
+                        Delete
                       </button>
                     )}
                   </div>
-                </>
+                </div>
               )}
             </div>
 
+            {/* Activity Summary */}
             <div className={styles.profileCard}>
               <div className={styles.cardHeader}>
-                <FaCalendarAlt className={styles.cardIcon} />
-                <h3>Recent Appointments</h3>
+                <FaPalette className={styles.cardHeaderIcon} />
+                <h3>Recent Activity</h3>
               </div>
               <div className={styles.emptyState}>
-                <p>No upcoming appointments</p>
-                <button 
-                  className={styles.btnPrimary} 
-                  onClick={() => navigate('/parlor/home')}
-                >
-                  Book New Service
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.profileCard}>
-              <div className={styles.cardHeader}>
-                <FaShoppingBag className={styles.cardIcon} />
-                <h3>Your Orders</h3>
-              </div>
-              <div className={styles.emptyState}>
-                <p>View all your past orders.</p>
-                <button
-                  className={styles.btnPrimary}
-                  onClick={() => navigate('/orders')}
-                >
-                  Go to Order History
-                </button>
+                <div className={styles.emptyIcon}>
+                  <FaHistory />
+                </div>
+                <p className={styles.emptyText}>No recent activities</p>
+                <p className={styles.emptySubtext}>Start shopping to see your activities here</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-  <AppointmentsSidebar />
-  <CartSidebar />
-  <RentalSidebar />
-  <CustomizeSidebar />
+      <AppointmentsSidebar />
+      <CartSidebar />
+      <RentalSidebar />
+      <CustomizeSidebar />
     </>
   );
 };
+
 export default Profile;
 
