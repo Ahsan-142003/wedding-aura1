@@ -443,6 +443,25 @@
 .navWishlistBtn:hover { transform: translateY(-2px); }
 .navWishlistBtn:active { transform: scale(.88); }
 
+/* Orders button (same base style as wishlist) */
+.navOrdersBtn {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .25s ease, filter .25s ease;
+  border-radius: 8px;
+}
+.navOrdersBtn:hover { transform: translateY(-2px); }
+.navOrdersBtn:active { transform: scale(.88); }
+.navOrdersBtn svg { color: var(--nav-accent-color); width:22px; height:22px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); transition: color .35s ease, filter .35s ease; }
+.darkTheme .navOrdersBtn svg { color:#ff4d7a; }
+.navOrdersBtn:focus-visible { outline:2px solid var(--nav-accent-color); outline-offset:2px; }
+
 .navWishlistBtn svg { color: var(--nav-accent-color); width: 22px; height: 22px; transition: color .35s ease, filter .35s ease; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); }
 
 /* Active - gradient fill only heart */

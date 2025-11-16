@@ -736,6 +736,18 @@ export const AppNavbar = () => {
                 )}
               </button>
 
+              {/* Orders Button */}
+              {isLoggedIn && (
+                <button
+                  type="button"
+                  className={navStyles.navOrdersBtn}
+                  aria-label="View order history"
+                  onClick={() => navigate('/orders')}
+                >
+                  <FaClock size={19} />
+                </button>
+              )}
+
               {/* Auth section */}
               <div className={navStyles.navAuthButtons}>
                 {!isLoggedIn ? (

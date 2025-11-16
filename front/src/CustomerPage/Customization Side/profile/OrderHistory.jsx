@@ -1,0 +1,386 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import styles from './OrderHistory.module.css';
+import axios from 'axios';
+import { Navbar } from '../../MainPage/Navbar';
+import { FaShoppingBag, FaCalendarAlt, FaTshirt, FaPalette } from 'react-icons/fa';
+
+const statusClassMap = {
+  Placed: styles.statusPlaced,
+  Processing: styles.statusProcessing,
+  Shipped: styles.statusShipped,
+  Delivered: styles.statusDelivered,
+  Cancelled: styles.statusCancelled,
+  Pending: styles.statusPending,
+  'Advance Requested': styles.statusAdvance,
+  'Advance Payment Requested': styles.statusAdvance,
+  Confirmed: styles.statusConfirmed,
+  Completed: styles.statusDelivered
+};
+
+const OrderHistory = () => {
+  const [orders, setOrders] = useState([]);
+  const [rentalBookings, setRentalBookings] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [customizations, setCustomizations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeSection, setActiveSection] = useState('products'); // products, rentals, appointments, customizations
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const fetchOrders = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const rawUser = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
+      if (!rawUser) { setError('Login required'); setLoading(false); return; }
+      let userId = '', userEmail = '';
+      try { 
+        const parsed = JSON.parse(rawUser); 
+        userId = parsed?._id || parsed.id || ''; 
+        userEmail = parsed?.email || '';
+      } catch { /* ignore */ }
+      if (!userId) { setError('User ID missing'); setLoading(false); return; }
+      
+      // Fetch product orders
+      try {
+        const ordersRes = await axios.get(`http://localhost:5000/api/orders/me?userId=${encodeURIComponent(userId)}`);
+        setOrders(Array.isArray(ordersRes.data.orders) ? ordersRes.data.orders : []);
+      } catch (e) {
+        console.warn('Failed to fetch product orders:', e);
+        setOrders([]);
+      }
+      
+      // Fetch rental bookings
+      if (token) {
+        try {
+          const rentalsRes = await axios.get('http://localhost:5000/api/bookings/rental/mine', { 
+            headers: { Authorization: `Bearer ${token}` } 
+          });
+          setRentalBookings(Array.isArray(rentalsRes.data) ? rentalsRes.data : []);
+        } catch (e) {
+          console.warn('Failed to fetch rentals:', e);
+          setRentalBookings([]);
+        }
+      }
+
+      // Fetch appointments (service bookings)
+      if (userEmail) {
+        try {
+          const appointmentsRes = await axios.get(`http://localhost:5000/api/bookings/user/${encodeURIComponent(userEmail)}`);
+          setAppointments(Array.isArray(appointmentsRes.data) ? appointmentsRes.data : []);
+        } catch (e) {
+          console.warn('Failed to fetch appointments:', e);
+          setAppointments([]);
+        }
+      }
+
+      // Fetch customization orders (from CustomizeCart with status 'Ordered')
+      try {
+        const customizeRes = await axios.get(`http://localhost:5000/api/cart/customize?userId=${encodeURIComponent(userId)}`);
+        const customizeData = Array.isArray(customizeRes.data?.cart) ? customizeRes.data.cart : [];
+        setCustomizations(customizeData.filter(item => item.status === 'Ordered'));
+      } catch (e) {
+        console.warn('Failed to fetch customizations:', e);
+        setCustomizations([]);
+      }
+
+    } catch (e) {
+      setError(e?.response?.data?.error || 'Failed to load orders');
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { fetchOrders(); }, [fetchOrders]);
+
+  // Get current section data
+  const getCurrentData = () => {
+    switch (activeSection) {
+      case 'products': return orders;
+      case 'rentals': return rentalBookings;
+      case 'appointments': return appointments;
+      case 'customizations': return customizations;
+      default: return [];
+    }
+  };
+
+  const currentData = getCurrentData();
+  const sortedData = [...currentData]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .filter(item => {
+      if (statusFilter && item.status !== statusFilter) return false;
+      if (!searchQuery) return true;
+      const q = searchQuery.toLowerCase();
+      const fields = [
+        item.name,
+        item.serviceName,
+        item.rentalName,
+        item.customerName,
+        item.rentalCategory,
+        item.serviceCategory
+      ].filter(Boolean).map(v => String(v).toLowerCase());
+      return fields.some(f => f.includes(q));
+    });
+
+  // Summary metrics removed (currency not needed)
+  // Default status sets per section (used if current data has no statuses yet)
+  const defaultStatuses = {
+    products: ['Placed','Processing','Shipped','Delivered','Cancelled'],
+    rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
+    appointments: ['Pending','Confirmed','Completed','Cancelled'],
+    customizations: ['Ordered','Completed','Cancelled']
+  };
+
+  // Dynamic status list for active section (data-derived or defaults)
+  const sectionStatuses = React.useMemo(() => {
+    const dataStatuses = Array.from(new Set(currentData.map(d => d.status).filter(Boolean)));
+    const base = dataStatuses.length ? dataStatuses : (defaultStatuses[activeSection] || []);
+    return [''].concat(base); // prepend empty for 'All'
+  }, [currentData, activeSection]);
+
+  return (
+    <>
+      <Navbar />
+      <div className={styles.ordersWrapper}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Order History</h1>
+          <button className={styles.refreshBtn} onClick={fetchOrders}>Refresh</button>
+        </div>
+
+        {/* Summary Bar */}
+        <div className={styles.summaryBar}>
+          <div className={styles.summaryCard} onClick={() => setActiveSection('products')} role="button" aria-label="Products summary">
+            <div className={styles.summaryLabel}>Products</div>
+            <div className={styles.summaryValue}>{orders.length}</div>
+          </div>
+          <div className={styles.summaryCard} onClick={() => setActiveSection('rentals')} role="button" aria-label="Rentals summary">
+            <div className={styles.summaryLabel}>Rentals</div>
+            <div className={styles.summaryValue}>{rentalBookings.length}</div>
+          </div>
+          <div className={styles.summaryCard} onClick={() => setActiveSection('appointments')} role="button" aria-label="Appointments summary">
+            <div className={styles.summaryLabel}>Appointments</div>
+            <div className={styles.summaryValue}>{appointments.length}</div>
+          </div>
+          <div className={styles.summaryCard} onClick={() => setActiveSection('customizations')} role="button" aria-label="Customizations summary">
+            <div className={styles.summaryLabel}>Customizations</div>
+            <div className={styles.summaryValue}>{customizations.length}</div>
+          </div>
+        </div>
+
+        {/* Section Tabs - Like Wishlist */}
+        <div className={styles.sectionTabs}>
+          <button 
+            className={`${styles.sectionTab} ${activeSection === 'products' ? styles.sectionTabActive : ''}`}
+            onClick={() => { setActiveSection('products'); setStatusFilter(''); }}
+          >
+            <FaShoppingBag /> Products ({orders.length})
+          </button>
+          <button 
+            className={`${styles.sectionTab} ${activeSection === 'rentals' ? styles.sectionTabActive : ''}`}
+            onClick={() => { setActiveSection('rentals'); setStatusFilter(''); }}
+          >
+            <FaTshirt /> Rentals ({rentalBookings.length})
+          </button>
+          <button 
+            className={`${styles.sectionTab} ${activeSection === 'appointments' ? styles.sectionTabActive : ''}`}
+            onClick={() => { setActiveSection('appointments'); setStatusFilter(''); }}
+          >
+            <FaCalendarAlt /> Appointments ({appointments.length})
+          </button>
+          <button 
+            className={`${styles.sectionTab} ${activeSection === 'customizations' ? styles.sectionTabActive : ''}`}
+            onClick={() => { setActiveSection('customizations'); setStatusFilter(''); }}
+          >
+            <FaPalette /> Customizations ({customizations.length})
+          </button>
+        </div>
+        {/* Filters */}
+        <div className={styles.filtersRow}>
+          <div className={styles.searchWrap}>
+            <input 
+              type="text" 
+              placeholder="Search name, category..." 
+              value={searchQuery} 
+              onChange={e => setSearchQuery(e.target.value)}
+              className={styles.searchInput}
+              aria-label="Search orders"
+            />
+          </div>
+          <div className={styles.statusChips}>
+            {sectionStatuses.map(st => {
+              // Display label (handle special casing)
+              const label = st || 'All';
+              return (
+                <button 
+                  key={label}
+                  onClick={() => setStatusFilter(prev => prev === st ? '' : st)}
+                  className={`${styles.statusChip} ${(statusFilter === st || (!statusFilter && st === '')) ? styles.statusChipActive : ''}`}
+                >{label}</button>
+              );
+            })}
+          </div>
+        </div>
+
+        {loading && (
+          <div className={styles.grid}>
+            {Array.from({ length: 6 }).map((_,i) => <div key={i} className={styles.skeletonCard} />)}
+          </div>
+        )}
+        {!loading && error && <div className={styles.empty}>{error}</div>}
+        {!loading && !error && sortedData.length === 0 && (
+          <div className={styles.emptyFancy}>
+            <div className={styles.emptyArt} aria-hidden="true">
+              <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="20" width="120" height="90" rx="18" fill="url(#grad)" stroke="rgba(255,255,255,0.2)" strokeWidth="2" />
+                <circle cx="45" cy="55" r="14" fill="#d51c5c" opacity="0.85" />
+                <rect x="70" y="45" width="40" height="8" rx="4" fill="#ff4d7a" opacity="0.7" />
+                <rect x="30" y="78" width="80" height="10" rx="5" fill="#ff5d84" opacity="0.35" />
+                <defs>
+                  <linearGradient id="grad" x1="10" y1="20" x2="130" y2="110" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#2d2d3d" />
+                    <stop offset="1" stopColor="#252533" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h2 className={styles.emptyTitle}>No records found</h2>
+            <p className={styles.emptyText}>
+              {activeSection === 'products' && 'No product orders yet. Start shopping!'}
+              {activeSection === 'rentals' && 'No rental bookings yet. Explore rentals!'}
+              {activeSection === 'appointments' && 'No appointments yet.'}
+              {activeSection === 'customizations' && 'No customization orders yet.'}
+            </p>
+            <div className={styles.emptyActions}>
+              <button className={styles.actionBtn} onClick={() => setActiveSection('products')}>Products</button>
+              <button className={styles.actionBtn} onClick={() => setActiveSection('rentals')}>Rentals</button>
+              <button className={styles.actionBtn} onClick={() => setActiveSection('appointments')}>Appointments</button>
+              <button className={styles.actionBtn} onClick={() => setActiveSection('customizations')}>Customizations</button>
+            </div>
+          </div>
+        )}
+        {!loading && !error && sortedData.length > 0 && (
+          <div className={styles.grid}>
+            {sortedData.map(item => {
+              const badgeClass = statusClassMap[item.status] || styles.statusPlaced;
+              const created = new Date(item.createdAt);
+              const dateStr = created.toLocaleDateString(undefined,{ year:'numeric', month:'short', day:'numeric' });
+              
+              // Product Orders
+              if (activeSection === 'products') {
+                return (
+                  <div key={item._id} className={styles.card}>
+                    <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
+                    <div className={styles.items}>
+                      {item.items && item.items.map((it, idx) => (
+                        <div key={idx} className={styles.itemRow}>
+                          {it.image ? (
+                            <img src={it.image.startsWith('/')? `http://localhost:5000${it.image}`: it.image} alt={it.name} className={styles.thumb} />
+                          ) : <div className={styles.thumb} />}
+                          <div className={styles.itemInfo}>
+                            <div className={styles.name}>{it.name}</div>
+                            <div className={styles.meta}>Qty: {it.quantity}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className={styles.footer}>
+                      <div className={styles.date}>{dateStr}</div>
+                    </div>
+                  </div>
+                );
+              }
+              
+              // Rental Bookings
+              if (activeSection === 'rentals') {
+                return (
+                  <div key={item._id} className={styles.card}>
+                    <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
+                    <div className={styles.rentalInfo}>
+                      <div className={styles.rentalTitle}>{item.rentalName || 'Rental Item'}</div>
+                      <div className={styles.rentalMeta}>{item.rentalCategory}</div>
+                      <div className={styles.rentalDates}>
+                        <strong>Duration:</strong> {item.startDate} to {item.endDate}
+                      </div>
+                      <div className={styles.rentalCustomer}>
+                        <strong>Name:</strong> {item.customerName}
+                      </div>
+                      {item.customerPhone && (
+                        <div className={styles.rentalCustomer}>
+                          <strong>Phone:</strong> {item.customerPhone}
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.footer}>
+                      <div className={styles.date}>{dateStr}</div>
+                    </div>
+                  </div>
+                );
+              }
+              
+              // Appointments
+              if (activeSection === 'appointments') {
+                return (
+                  <div key={item._id} className={styles.card}>
+                    <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
+                    <div className={styles.rentalInfo}>
+                      <div className={styles.rentalTitle}>{item.serviceName || 'Service'}</div>
+                      <div className={styles.rentalMeta}>{item.serviceCategory}</div>
+                      <div className={styles.rentalDates}>
+                        <strong>Date:</strong> {item.date}
+                      </div>
+                      <div className={styles.rentalDates}>
+                        <strong>Time:</strong> {item.timeSlot}
+                      </div>
+                      <div className={styles.rentalCustomer}>
+                        <strong>Name:</strong> {item.customerName}
+                      </div>
+                      <div className={styles.rentalCustomer}>
+                        <strong>Phone:</strong> {item.customerPhone}
+                      </div>
+                    </div>
+                    <div className={styles.footer}>
+                      <div className={styles.date}>{dateStr}</div>
+                    </div>
+                  </div>
+                );
+              }
+              
+              // Customizations
+              if (activeSection === 'customizations') {
+                return (
+                  <div key={item._id} className={styles.card}>
+                    <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
+                    <div className={styles.items}>
+                      <div className={styles.itemRow}>
+                        {item.image ? (
+                          <img src={item.image.startsWith('/')? `http://localhost:5000${item.image}`: item.image} alt={item.name} className={styles.thumb} />
+                        ) : <div className={styles.thumb} />}
+                        <div className={styles.itemInfo}>
+                          <div className={styles.name}>{item.name}</div>
+                          <div className={styles.meta}>Qty: {item.quantity}</div>
+                          {item.selectedColor && <div className={styles.meta}>Color: {item.selectedColor}</div>}
+                          {item.selectedSize && <div className={styles.meta}>Size: {item.selectedSize}</div>}
+                        </div>
+                      </div>
+                    </div>
+                    {item.customizationDetails && (
+                      <div className={styles.customDetails}>
+                        <strong>Details:</strong> {item.customizationDetails}
+                      </div>
+                    )}
+                    <div className={styles.footer}>
+                      <div className={styles.date}>{dateStr}</div>
+                    </div>
+                  </div>
+                );
+              }
+              
+              return null;
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default OrderHistory;

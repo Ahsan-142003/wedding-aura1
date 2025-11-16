@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiUpload, FiEdit, FiCalendar, FiUser, FiMapPin } from 'react-icons/fi';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import styles from './UpdateProfile.module.css';
-import profileImage from '../assets/images/profile.avif';
+import profileImage from '../../ParlorSide/assets/images/profile.avif';
 
 export const UpdateProfile = () => {
   const [user, setUser] = useState(null);

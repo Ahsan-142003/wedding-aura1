@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Profile.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
-import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
-import profileImage from '../assets/images/profile.avif';
+import profileImage from '../../ParlorSide/assets/images/profile.avif';
 
 import {
   FaPersonDress,
@@ -225,6 +225,22 @@ const Profile = () => {
                   onClick={() => navigate('/parlor/home')}
                 >
                   Book New Service
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.profileCard}>
+              <div className={styles.cardHeader}>
+                <FaShoppingBag className={styles.cardIcon} />
+                <h3>Your Orders</h3>
+              </div>
+              <div className={styles.emptyState}>
+                <p>View all your past orders.</p>
+                <button
+                  className={styles.btnPrimary}
+                  onClick={() => navigate('/orders')}
+                >
+                  Go to Order History
                 </button>
               </div>
             </div>
