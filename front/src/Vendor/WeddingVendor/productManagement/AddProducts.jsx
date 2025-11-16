@@ -92,6 +92,12 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     fetchCategories();
   }, []);
 
+  // Prevent mouse-wheel from changing number inputs when scrolling
+  const stopScrollChange = (e) => {
+    e.preventDefault();
+    e.currentTarget.blur();
+  };
+
   // Handle basic input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -423,6 +429,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                   name="basePrice" 
                   value={product.basePrice} 
                   onChange={handleChange} 
+                   onWheel={stopScrollChange}
                   min="1" 
                   required 
                   placeholder="2500"
@@ -608,6 +615,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                               placeholder="Stock"
                               value={color.stock}
                               onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)}
+                               onWheel={stopScrollChange}
                               min="0"
                             />
                             <input
@@ -616,6 +624,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                               placeholder="Price (optional)"
                               value={color.price}
                               onChange={(e) => handleSimpleColorChange(index, 'price', e.target.value)}
+                               onWheel={stopScrollChange}
                               min="0"
                             />
                             {product.simpleColors.length > 1 && (
@@ -721,6 +730,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                                     placeholder="Stock"
                                     value={color.stock}
                                     onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'stock', e.target.value)}
+                                     onWheel={stopScrollChange}
                                     min="0"
                                   />
                                   <input
@@ -729,6 +739,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                                     placeholder="Price (optional)"
                                     value={color.price}
                                     onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'price', e.target.value)}
+                                     onWheel={stopScrollChange}
                                     min="0"
                                   />
                                   {variation.colors.length > 1 && (

@@ -74,6 +74,12 @@ const EditProducts = () => {
     fetchCategories();
   }, []);
 
+  // Prevent mouse-wheel from changing number inputs when scrolling
+  const stopScrollChange = (e) => {
+    e.preventDefault();
+    e.currentTarget.blur();
+  };
+
   // Ensure vendor dark mode applies based on saved preference
   useEffect(() => {
     const saved = localStorage.getItem('vendorDarkMode');
@@ -358,7 +364,7 @@ const EditProducts = () => {
               </div>
               <div className={style.formGroup}>
                 <label className={style.label}>Base Price (Rs)*</label>
-                <input type="number" className={style.input} name="basePrice" value={product.basePrice} onChange={handleChange} min="1" required placeholder="2500" />
+                <input type="number" className={style.input} name="basePrice" value={product.basePrice} onChange={handleChange} onWheel={stopScrollChange} min="1" required placeholder="2500" />
               </div>
               <div className={style.formGroup}>
                 <label className={style.label}>Brand</label>
@@ -438,8 +444,8 @@ const EditProducts = () => {
                           </div>
                           <div className={style.stockInputGroup}>
                             <label className={style.stockLabel}>Stock</label>
-                            <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)} min="0" />
-                            <input type="number" className={style.input} placeholder="Price (optional)" value={color.price} onChange={(e) => handleSimpleColorChange(index, 'price', e.target.value)} min="0" />
+                            <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleSimpleColorChange(index, 'stock', e.target.value)} onWheel={stopScrollChange} min="0" />
+                            <input type="number" className={style.input} placeholder="Price (optional)" value={color.price} onChange={(e) => handleSimpleColorChange(index, 'price', e.target.value)} onWheel={stopScrollChange} min="0" />
                             {product.simpleColors.length > 1 && (
                               <button type="button" onClick={() => removeSimpleColor(index)} className={style.removeItemBtn}><FaTrash /></button>
                             )}
@@ -481,8 +487,8 @@ const EditProducts = () => {
                                 </div>
                                 <div className={style.stockInputGroup}>
                                   <label className={style.stockLabel}>Stock</label>
-                                  <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'stock', e.target.value)} min="0" />
-                                  <input type="number" className={style.input} placeholder="Price (optional)" value={color.price} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'price', e.target.value)} min="0" />
+                                  <input type="number" className={style.input} placeholder="Stock" value={color.stock} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'stock', e.target.value)} onWheel={stopScrollChange} min="0" />
+                                  <input type="number" className={style.input} placeholder="Price (optional)" value={color.price} onChange={(e) => handleColorChange(sizeIndex, colorIndex, 'price', e.target.value)} onWheel={stopScrollChange} min="0" />
                                   {variation.colors.length > 1 && (
                                     <button type="button" onClick={() => removeColorFromSize(sizeIndex, colorIndex)} className={style.removeItemBtn}><FaTrash /></button>
                                   )}
