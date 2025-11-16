@@ -65,7 +65,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     ],
     
     materials: [''],
-    stitchingType: 'Not Applicable',
+    productType: 'Not Applicable',
     brand: ''
   });
 
@@ -369,7 +369,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       formData.append('description', product.description);
       formData.append('careInstructions', product.careInstructions);
       formData.append('vendorId', vendorId);
-      formData.append('stitchingType', product.stitchingType);
+      formData.append('productType', product.productType);
       formData.append('stockType', product.stockType);
       
       // Stock management
@@ -539,12 +539,12 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
               <div className={style.formGroup}>
                 <label className={style.label}>
                   <FaCut className={style.labelIcon} />
-                  Stitching Type
+                  Product Type
                 </label>
                 <select 
                   className={style.select}
-                  name="stitchingType" 
-                  value={product.stitchingType} 
+                  name="productType" 
+                  value={product.productType} 
                   onChange={handleChange}
                 >
                   <option value="Not Applicable">Not Applicable</option>

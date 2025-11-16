@@ -41,6 +41,14 @@ const productSchema = new mongoose.Schema({
   brand: String,
   isAvailable: { type: Boolean, default: true },
   
-}, { timestamps: true });
+}, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
+
+productSchema.virtual('productType')
+  .get(function() {
+    return this.stitchingType;
+  })
+  .set(function(value) {
+    this.stitchingType = value;
+  });
 
 module.exports = mongoose.model('Product', productSchema);

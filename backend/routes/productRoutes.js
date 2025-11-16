@@ -98,6 +98,7 @@ router.post(
 			const materials = req.body.materials ? JSON.parse(req.body.materials) : [];
 
 			const stockType = req.body.stockType || 'simple';
+			const incomingProductType = req.body.productType || req.body.stitchingType || 'Not Applicable';
 
 			// Run uniqueness validation
 			const uniquenessError = validateStockUniqueness({ stockType, simpleColors, variations });
@@ -117,7 +118,8 @@ router.post(
 				gallery: galleryUrls,
 				stockType: stockType,
 				materials: materials,
-				stitchingType: req.body.stitchingType || 'Not Applicable',
+				productType: incomingProductType,
+				stitchingType: incomingProductType,
 				brand: req.body.brand || ''
 			};
 
@@ -174,6 +176,7 @@ router.post(
 				// tags removed from schema; ignore any incoming legacy field
 
 				const stockType = req.body.stockType || 'simple';
+				const incomingProductType = req.body.productType || req.body.stitchingType || 'Not Applicable';
 
 				// Run uniqueness validation BEFORE building data
 				const uniquenessError = validateStockUniqueness({ stockType, simpleColors, variations });
@@ -193,7 +196,8 @@ router.post(
 					gallery: galleryUrls,
 					stockType: stockType,
 					materials: materials,
-					stitchingType: req.body.stitchingType || 'Not Applicable',
+					productType: incomingProductType,
+					stitchingType: incomingProductType,
 					brand: req.body.brand || ''
 				};
 
@@ -279,7 +283,11 @@ router.put('/:id', upload.fields([
 		product.description = req.body.description || product.description;
 		product.careInstructions = req.body.careInstructions !== undefined ? req.body.careInstructions : product.careInstructions;
 		product.brand = req.body.brand !== undefined ? req.body.brand : product.brand;
-		product.stitchingType = req.body.stitchingType || product.stitchingType;
+		const incomingProductType = req.body.productType || req.body.stitchingType;
+		if (incomingProductType) {
+			product.productType = incomingProductType;
+			product.stitchingType = incomingProductType;
+		}
 
 		// Stock management
 		if (req.body.stockType) {
