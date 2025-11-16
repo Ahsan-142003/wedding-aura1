@@ -1,9 +1,9 @@
 /* New redesigned pink theme CSS */
 .profilePageContainer { min-height:100vh; background:linear-gradient(135deg,#faf5f9 0%,#fff 50%,#fef5fb 100%); position:relative; overflow:hidden; }
-.profileCover { height:300px; background:linear-gradient(135deg,#d51c5c 0%,#ff4d7a 50%,#ff5d84 100%); position:relative; overflow:hidden; }
+.profileCover { height:220px; background:linear-gradient(135deg,#d51c5c 0%,#ff4d7a 50%,#ff5d84 100%); position:relative; overflow:hidden; }
 .coverGradient { position:absolute; inset:0; background:linear-gradient(to bottom,transparent 60%,#faf5f9 100%); }
 .decorativeIcons { position:absolute; width:100%; height:100%; pointer-events:none; }
-.beautyIcon { position:absolute; opacity:.15; font-size:5rem; color:rgba(255,255,255,.95); filter:drop-shadow(0 2px 8px rgba(0,0,0,.1)); }
+.beautyIcon { position:absolute; opacity:.15; font-size:3.5rem; color:rgba(255,255,255,.95); filter:drop-shadow(0 2px 8px rgba(0,0,0,.1)); }
 .iconLipstick { top:15%; left:8%; animation:float 6s ease-in-out infinite; }
 .iconRing { top:35%; right:12%; animation:spin 15s linear infinite; }
 .iconShirt { top:60%; left:25%; animation:pulse 3s ease-in-out infinite; }
@@ -11,44 +11,44 @@
 @keyframes float { 0%,100%{transform:translateY(0) rotate(-5deg);} 50%{transform:translateY(-25px) rotate(5deg);} }
 @keyframes spin { from{transform:rotate(0);} to{transform:rotate(360deg);} }
 @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
-.profileMainContent { position:relative; max-width:1400px; margin:-140px auto 0; padding:0 2rem 4rem; }
-.profileHeader { text-align:center; margin-bottom:3rem; }
+.profileMainContent { position:relative; max-width:1400px; margin:-100px auto 0; padding:0 2rem 3rem; }
+.profileHeader { text-align:center; margin-bottom:2rem; }
 .profileAvatarWrapper { display:inline-block; }
-.avatarRing { position:relative; width:180px; height:180px; margin:0 auto; background:linear-gradient(135deg,#d51c5c,#ff4d7a,#ff5d84); border-radius:50%; padding:6px; box-shadow:0 15px 40px rgba(213,28,92,.35); transition:.3s; }
+.avatarRing { position:relative; width:130px; height:130px; margin:0 auto; background:linear-gradient(135deg,#d51c5c,#ff4d7a,#ff5d84); border-radius:50%; padding:5px; box-shadow:0 10px 30px rgba(213,28,92,.35); transition:.3s; }
 .avatarRing:hover { transform:translateY(-5px) scale(1.02); box-shadow:0 20px 50px rgba(213,28,92,.45); }
-.avatarImage { width:100%; height:100%; border-radius:50%; object-fit:cover; border:4px solid #fff; }
+.avatarImage { width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid #fff; }
 .avatarBadge { position:absolute; bottom:8px; right:8px; width:48px; height:48px; background:linear-gradient(135deg,#ffd700,#ffed4e); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#d51c5c; border:3px solid #fff; box-shadow:0 4px 15px rgba(0,0,0,.2); }
-.profileHeaderInfo { margin-top:1.5rem; }
-.userName { font-size:2.2rem; font-weight:800; background:linear-gradient(135deg,#d51c5c,#ff4d7a); -webkit-background-clip:text; background-clip:text; color:transparent; margin:0 0 .5rem; }
-.userEmail { color:#666; font-size:1rem; margin-bottom:1.2rem; }
-.btnUpdateProfile { background:linear-gradient(135deg,#d51c5c,#ff4d7a); color:#fff; padding:.9rem 2.5rem; border:none; border-radius:30px; font-weight:700; font-size:.95rem; cursor:pointer; transition:.3s; display:inline-flex; align-items:center; gap:.6rem; box-shadow:0 6px 20px rgba(213,28,92,.35); }
+.profileHeaderInfo { margin-top:1rem; }
+.userName { font-size:1.6rem; font-weight:800; background:linear-gradient(135deg,#d51c5c,#ff4d7a); -webkit-background-clip:text; background-clip:text; color:transparent; margin:0 0 .4rem; }
+.userEmail { color:#666; font-size:0.9rem; margin-bottom:1rem; }
+.btnUpdateProfile { background:linear-gradient(135deg,#d51c5c,#ff4d7a); color:#fff; padding:.7rem 2rem; border:none; border-radius:25px; font-weight:700; font-size:.9rem; cursor:pointer; transition:.3s; display:inline-flex; align-items:center; gap:.5rem; box-shadow:0 4px 15px rgba(213,28,92,.35); }
 .btnUpdateProfile:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(213,28,92,.45); }
 .headerEditForm { margin-top:1.5rem; background:linear-gradient(145deg,#fff,#fef8fc); padding:1.8rem 1.5rem 2.1rem; border-radius:24px; box-shadow:0 8px 25px rgba(0,0,0,.08); border:1px solid rgba(213,28,92,.12); animation:fadeSlide .4s ease; }
 .headerEditForm h4 { margin:0 0 1.2rem; font-size:1.05rem; font-weight:800; letter-spacing:.5px; color:#d51c5c; text-transform:uppercase; }
 .headerEditActions { display:flex; gap:.9rem; flex-wrap:wrap; margin-top:1.2rem; }
 @keyframes fadeSlide { 0%{opacity:0; transform:translateY(12px);} 100%{opacity:1; transform:translateY(0);} }
-.statsGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.5rem; margin-bottom:3rem; }
-.statCard { background:linear-gradient(145deg,#fff,#fef8fc); border-radius:20px; padding:1.8rem; display:flex; align-items:center; gap:1.2rem; box-shadow:0 6px 20px rgba(0,0,0,.08); border:1px solid rgba(213,28,92,.1); transition:.3s; position:relative; overflow:hidden; }
+.statsGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem; }
+.statCard { background:linear-gradient(145deg,#fff,#fef8fc); border-radius:16px; padding:1.2rem; display:flex; align-items:center; gap:1rem; box-shadow:0 4px 15px rgba(0,0,0,.08); border:1px solid rgba(213,28,92,.1); transition:.3s; position:relative; overflow:hidden; }
 .statCard:before { content:''; position:absolute; top:0; right:0; width:100px; height:100px; background:radial-gradient(circle,rgba(213,28,92,.08),transparent); border-radius:50%; transform:translate(30%,-30%); }
 .statCard:hover { transform:translateY(-5px); box-shadow:0 12px 30px rgba(213,28,92,.2); border-color:rgba(213,28,92,.3); }
-.statIconWrapper { width:60px; height:60px; background:linear-gradient(135deg,#d51c5c,#ff4d7a); border-radius:16px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(213,28,92,.3); flex-shrink:0; }
-.statIcon { font-size:1.5rem; color:#fff; }
+.statIconWrapper { width:45px; height:45px; background:linear-gradient(135deg,#d51c5c,#ff4d7a); border-radius:12px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 12px rgba(213,28,92,.3); flex-shrink:0; }
+.statIcon { font-size:1.1rem; color:#fff; }
 .statContent { flex:1; }
 .statLabel { font-size:.85rem; color:#666; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:.3rem; }
-.statValue { font-size:2rem; font-weight:800; background:linear-gradient(135deg,#d51c5c,#ff4d7a); -webkit-background-clip:text; background-clip:text; color:transparent; margin:0; }
-.quickActions { margin-bottom:3rem; }
-.sectionTitle { font-size:1.8rem; font-weight:800; color:#2d2d2d; margin-bottom:1.5rem; padding-bottom:.8rem; border-bottom:3px solid #d51c5c; display:inline-block; }
-.actionsGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.5rem; }
-.actionCard { background:linear-gradient(145deg,#fff,#fef8fc); border:2px solid rgba(213,28,92,.1); border-radius:20px; padding:2rem 1.5rem; text-align:center; cursor:pointer; transition:.3s; box-shadow:0 4px 15px rgba(0,0,0,.06); position:relative; overflow:hidden; }
+.statValue { font-size:1.5rem; font-weight:800; background:linear-gradient(135deg,#d51c5c,#ff4d7a); -webkit-background-clip:text; background-clip:text; color:transparent; margin:0; }
+.quickActions { margin-bottom:2rem; }
+.sectionTitle { font-size:1.4rem; font-weight:800; color:#2d2d2d; margin-bottom:1rem; padding-bottom:.6rem; border-bottom:2px solid #d51c5c; display:inline-block; }
+.actionsGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; }
+.actionCard { background:linear-gradient(145deg,#fff,#fef8fc); border:2px solid rgba(213,28,92,.1); border-radius:16px; padding:1.5rem 1.2rem; text-align:center; cursor:pointer; transition:.3s; box-shadow:0 3px 12px rgba(0,0,0,.06); position:relative; overflow:hidden; }
 .actionCard:before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(213,28,92,.03),transparent); opacity:0; transition:.3s; }
 .actionCard:hover { transform:translateY(-8px); box-shadow:0 15px 35px rgba(213,28,92,.25); border-color:rgba(213,28,92,.4); }
 .actionCard:hover:before { opacity:1; }
-.actionIcon { width:70px; height:70px; margin:0 auto 1.2rem; background:linear-gradient(135deg,#d51c5c,#ff4d7a); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.8rem; color:#fff; box-shadow:0 6px 20px rgba(213,28,92,.35); transition:.3s; }
+.actionIcon { width:50px; height:50px; margin:0 auto 1rem; background:linear-gradient(135deg,#d51c5c,#ff4d7a); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 15px rgba(213,28,92,.35); transition:.3s; }
 .actionCard:hover .actionIcon { transform:scale(1.1) rotate(5deg); }
-.actionCard h3 { font-size:1.1rem; font-weight:700; color:#2d2d2d; margin:0 0 .5rem; }
-.actionCard p { font-size:.85rem; color:#666; margin:0; }
-.profileGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(350px,1fr)); gap:2rem; }
-.profileCard { background:linear-gradient(145deg,#fff,#fef8fc); border-radius:24px; padding:2.5rem; box-shadow:0 8px 25px rgba(0,0,0,.08); border:1px solid rgba(213,28,92,.08); transition:.3s; }
+.actionCard h3 { font-size:0.95rem; font-weight:700; color:#2d2d2d; margin:0 0 .4rem; }
+.actionCard p { font-size:.8rem; color:#666; margin:0; }
+.profileGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1.5rem; }
+.profileCard { background:linear-gradient(145deg,#fff,#fef8fc); border-radius:18px; padding:1.8rem; box-shadow:0 6px 20px rgba(0,0,0,.08); border:1px solid rgba(213,28,92,.08); transition:.3s; }
 .profileCard:hover { transform:translateY(-5px); box-shadow:0 15px 40px rgba(213,28,92,.15); border-color:rgba(213,28,92,.2); }
 .cardHeader { display:flex; align-items:center; gap:1rem; margin-bottom:2rem; padding-bottom:1rem; border-bottom:2px solid rgba(213,28,92,.1); }
 .cardHeaderIcon { font-size:1.8rem; color:#d51c5c; width:50px; height:50px; background:linear-gradient(135deg,rgba(213,28,92,.1),rgba(255,77,122,.1)); border-radius:14px; display:flex; align-items:center; justify-content:center; }
