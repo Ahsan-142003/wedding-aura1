@@ -140,9 +140,9 @@ const AppContent = () => {
       // Dispatch event to clear all counts/sidebars in same tab
       window.dispatchEvent(new CustomEvent('auth:logout'));
       
-        // Redirect after a small delay to let event handlers execute
+        // Redirect to home page instead of login
         setTimeout(() => {
-          try { window.location.href = '/login'; } catch (e) { /* ignore */ }
+          try { window.location.href = '/'; } catch (e) { /* ignore */ }
         }, 50);
     };
 
