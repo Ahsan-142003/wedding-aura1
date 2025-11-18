@@ -68,30 +68,45 @@
   color: #6c5ce7;
 }
 
-/* Custom Scrollbar (global) - pink ↔ purple contrast */
-/* Firefox fallback (solid color only) */
-body, .container, .editForm { scrollbar-width: thin; scrollbar-color: #ff4d7a transparent; }
-/* WebKit */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { 
-  background: linear-gradient(180deg, #ff4d7a, #6c5ce7);
-  border-radius: 8px; 
+/* Custom Scrollbar (scoped to Add Products form) */
+.editForm {
+  scrollbar-width: thin;
+  scrollbar-color: #ff4d7a transparent;
 }
-::-webkit-scrollbar-thumb:hover { 
+
+.editForm::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.editForm::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editForm::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff4d7a, #6c5ce7);
+  border-radius: 8px;
+}
+
+.editForm::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #ff6a95, #7a6bf0);
 }
 
 /* Dark mode scrollbar overrides */
-:global(.vendorDarkMode) body,
-:global(.vendorDarkMode) .container,
-:global(.vendorDarkMode) .editForm { scrollbar-color: #ff4d7a transparent; }
-:global(.vendorDarkMode) ::-webkit-scrollbar-track { background: transparent; }
-:global(.vendorDarkMode) ::-webkit-scrollbar-thumb { 
+:global(.vendorDarkMode) .editForm {
+  scrollbar-color: #ff4d7a transparent;
+}
+
+:global(.vendorDarkMode) .editForm::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:global(.vendorDarkMode) .editForm::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #d51c5c, #8a6eff);
   border-radius: 8px;
 }
-:global(.vendorDarkMode) ::-webkit-scrollbar-thumb:hover { 
+
+:global(.vendorDarkMode) .editForm::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #ff4d7a, #9a7fff);
 }
 
