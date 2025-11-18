@@ -889,8 +889,8 @@
 :global(.vendorDarkMode) .select:focus,
 :global(.vendorDarkMode) .input:focus,
 :global(.vendorDarkMode) .searchInput:focus {
-  border-color: #d51c5c;
-  box-shadow: 0 0 0 3px rgba(213, 28, 92, 0.2);
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
 }
 
 :global(.vendorDarkMode) .viewToggleBtn:hover { 
@@ -899,15 +899,15 @@
 }
 
 :global(.vendorDarkMode) .viewToggleBtn.active { 
-  background: #d51c5c; 
-  border-color: #d51c5c; 
+  background: #6c5ce7; 
+  border-color: #6c5ce7; 
   color: #fff; 
 }
 
 :global(.vendorDarkMode) .addBtn,
 :global(.vendorDarkMode) .refreshBtn,
 :global(.vendorDarkMode) .retryBtn {
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
   color: #ffffff;
 }
 
@@ -1026,7 +1026,7 @@
 
 :global(.vendorDarkMode) .loadingSpinner {
   border-color: #2a2a2a;
-  border-top-color: #ff4d7a;
+  border-top-color: #6c5ce7;
 }
 
 
@@ -1960,8 +1960,8 @@
 :global(.vendorDarkMode) .select:focus,
 :global(.vendorDarkMode) .input:focus,
 :global(.vendorDarkMode) .searchInput:focus {
-  border-color: #d51c5c;
-  box-shadow: 0 0 0 3px rgba(213, 28, 92, 0.2);
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
 }
 
 :global(.vendorDarkMode) .select option {
@@ -2043,7 +2043,7 @@
 
 :global(.vendorDarkMode) .loadingSpinner {
   border-color: #2a2a2a;
-  border-top-color: #ff4d7a;
+  border-top-color: #6c5ce7;
 }
 
 /* Responsive Design */
