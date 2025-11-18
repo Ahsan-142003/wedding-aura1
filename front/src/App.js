@@ -53,6 +53,8 @@ import AppointmentPage from './Vendor/ParlorVendor/dashboard/appointments/Appoin
 import AddServices from './Vendor/ParlorVendor/serviceManagement/AddServices';
 import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
+import ParlorVendorProfile from './Vendor/ParlorVendor/dashboard/profile/ParlorVendorProfile';
+import ParlorVendorUpdateProfile from './Vendor/ParlorVendor/dashboard/profile/ParlorVendorUpdateProfile';
 
 
 
@@ -71,6 +73,8 @@ import AddRental from './Vendor/WeddingVendor/rentalProductManagement/AddRental'
 import EditRental from './Vendor/WeddingVendor/rentalProductManagement/EditRental';
 import ViewRental from './Vendor/WeddingVendor/rentalProductManagement/ViewRental';
 import RentalOrders from './Vendor/WeddingVendor/dashboard/orders/RentalOrders/RentalOrders';
+import VendorProfile from './Vendor/WeddingVendor/dashboard/profile/VendorProfile';
+import VendorUpdateProfile from './Vendor/WeddingVendor/dashboard/profile/VendorUpdateProfile';
 
 
 
@@ -270,6 +274,8 @@ const AppContent = () => {
 
           {/* parlor Dashboard Routes */}
           <Route path="/parlor/dashboard" element={<ParlorDashboard />} />
+          <Route path="/parlor/profile" element={<ParlorVendorProfile />} />
+          <Route path="/parlor/update-profile" element={<ParlorVendorUpdateProfile />} />
           <Route path="/parlor/appointments" element={<AppointmentPage />} />
           <Route path="/parlor/services" element={<MyService />} /> 
           <Route path="/add-service" element={<AddServices />} /> 
@@ -311,6 +317,10 @@ const AppContent = () => {
 
           {/* Vendor Detail Form */}
           <Route path="/vendor/details" element={<VendorDetailPage />} />
+
+          {/* Vendor Profile Routes */}
+          <Route path="/vendor/profile" element={<VendorProfile />} />
+          <Route path="/vendor/update-profile" element={<VendorUpdateProfile />} />
 
 
           { /* Admin Routes */}

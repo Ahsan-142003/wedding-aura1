@@ -1,0 +1,596 @@
+/* Premium Vendor Profile - Ultimate Business Theme */
+
+.vendorProfileContainer {
+  display: flex;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.mainContent {
+  flex: 1;
+  margin-left: 250px;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Premium Header Section */
+.premiumHeader {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 0 0 20px 20px;
+  padding: 2.5rem 2rem;
+  margin-bottom: 2rem;
+  color: white;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.profileImageSection {
+  flex-shrink: 0;
+}
+
+.imageContainer {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+
+.profileImage {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  object-fit: cover;
+  border: 3px solid white;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.verifiedBadge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #10b981;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  font-size: 18px;
+  color: white;
+}
+
+.businessInfo {
+  flex: 1;
+}
+
+.businessHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.businessName {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0;
+  color: white;
+}
+
+.businessTags {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.roleBadge, .ratingBadge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.ratingBadge {
+  background: rgba(255, 215, 0, 0.25);
+}
+
+.ownerName {
+  font-size: 1.2rem;
+  margin: 0 0 1.5rem;
+  opacity: 0.95;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.contactInfo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  font-size: 0.95rem;
+  opacity: 0.9;
+  margin-bottom: 2rem;
+}
+
+.contactInfo span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.editBtn {
+  border: none;
+  padding: 0.9rem 1.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+  background: white;
+  color: #667eea;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.editBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Premium Stats Section */
+.premiumStats {
+  padding: 0 2.5rem;
+  margin-bottom: 3rem;
+}
+
+.sectionTitle {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.sectionTitle svg {
+  color: #667eea;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.statCard {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+  border-left: 4px solid #667eea;
+}
+
+.statCard.primary { border-left-color: #667eea; }
+.statCard.secondary { border-left-color: #f093fb; }
+.statCard.success { border-left-color: #4facfe; }
+.statCard.warning { border-left-color: #43e97b; }
+.statCard.info { border-left-color: #fa709a; }
+.statCard.danger { border-left-color: #30cfd0; }
+
+.statCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+.statIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: white;
+  flex-shrink: 0;
+}
+
+.statCard.primary .statIcon { background: #667eea; }
+.statCard.secondary .statIcon { background: #f093fb; }
+.statCard.success .statIcon { background: #4facfe; }
+.statCard.warning .statIcon { background: #43e97b; }
+.statCard.info .statIcon { background: #fa709a; }
+.statCard.danger .statIcon { background: #30cfd0; }
+
+.statContent h3 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 0.3rem;
+  line-height: 1;
+}
+
+.statContent p {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Premium Info Grid */
+.premiumInfoGrid {
+  padding: 0 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.8rem;
+  margin-bottom: 3rem;
+}
+
+.infoCard {
+  background: white;
+  border-radius: 16px;
+  padding: 1.8rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+  border: 1px solid #e2e8f0;
+}
+
+.infoCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.infoCard.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 2px solid #f1f5f9;
+  position: relative;
+}
+
+.cardIconContainer {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: #667eea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: white;
+}
+
+.cardHeader h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+  flex: 1;
+}
+
+.cardActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cardActionBtn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+
+.cardActionBtn:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.9rem;
+  background: #f8fafc;
+  border-radius: 10px;
+  gap: 1rem;
+}
+
+.infoRow:hover {
+  background: #f1f5f9;
+}
+
+.infoRow .label {
+  font-weight: 600;
+  color: #475569;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 40%;
+}
+
+.infoRow .label svg {
+  color: #667eea;
+}
+
+.infoRow .value {
+  font-weight: 700;
+  color: #1e293b;
+  text-align: right;
+  word-break: break-word;
+  flex: 1;
+}
+
+/* Status Items */
+.statusItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f0fff4;
+  border-radius: 10px;
+  border-left: 3px solid #10b981;
+}
+
+.statusItem:hover {
+  background: #dcfce7;
+}
+
+.statusIcon {
+  font-size: 1.5rem;
+  color: #10b981;
+  flex-shrink: 0;
+}
+
+.statusContent {
+  flex: 1;
+}
+
+.statusTitle {
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+}
+
+.statusDesc {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.description {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #475569;
+  margin: 0;
+  padding: 1.5rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border-left: 4px solid #667eea;
+}
+
+/* Quick Actions */
+.quickActions {
+  padding: 0 2.5rem 3rem;
+}
+
+.actionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.actionCard {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.8rem 1.3rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.actionCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  border-color: #667eea;
+}
+
+.actionIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: #667eea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: white;
+}
+
+.actionCard h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+.actionCard p {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Loading State */
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  gap: 1.5rem;
+}
+
+.loadingSpinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-top: 4px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loadingContainer p {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .mainContent {
+    margin-left: 0;
+  }
+  
+  .headerContent {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .businessHeader {
+    justify-content: center;
+  }
+  
+  .contactInfo {
+    justify-content: center;
+  }
+  
+  .headerActions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .premiumHeader {
+    padding: 2rem 1.5rem;
+    border-radius: 0 0 20px 20px;
+  }
+  
+  .premiumStats, .premiumInfoGrid, .quickActions {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  
+  .businessName {
+    font-size: 2rem;
+  }
+  
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .premiumInfoGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .actionGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .businessName {
+    font-size: 1.7rem;
+  }
+  
+  .contactInfo {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  
+  .headerActions {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .editBtn, .premiumBtn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .actionGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .infoRow {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .infoRow .value {
+    text-align: left;
+  }
+}

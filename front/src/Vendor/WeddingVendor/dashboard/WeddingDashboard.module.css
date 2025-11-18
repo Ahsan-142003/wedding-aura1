@@ -201,3 +201,234 @@ color: #e6edf3;
 .cancelBtn:hover {
   background-color: #d11a2a;
 }
+
+/* Premium Stats Dashboard */
+.premiumStats {
+  margin-bottom: 40px;
+  background-color: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.3s ease;
+}
+
+.darkMode .premiumStats {
+  background-color: #3d3d3d;
+  box-shadow: none;
+  border: 1px solid #4a4a4a;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 25px;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.darkMode .sectionTitle {
+  color: #f1f1f1;
+}
+
+.sectionTitle svg {
+  font-size: 24px;
+  color: #d63384;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.statCard {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 15px;
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: white;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.statCard::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  transition: transform 0.5s ease;
+}
+
+.statCard:hover::before {
+  transform: scale(1.2);
+}
+
+.statCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.statCard.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.statCard.secondary {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.statCard.success {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.statCard.warning {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.statCard.info {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.statCard.danger {
+  background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+}
+
+.statIcon {
+  font-size: 48px;
+  opacity: 0.9;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 15px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.statContent {
+  z-index: 1;
+}
+
+.statContent h3 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 5px 0;
+}
+
+.statContent p {
+  font-size: 14px;
+  opacity: 0.9;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Quick Actions Section */
+.quickActions {
+  margin-bottom: 40px;
+  background-color: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.3s ease;
+}
+
+.darkMode .quickActions {
+  background-color: #3d3d3d;
+  box-shadow: none;
+  border: 1px solid #4a4a4a;
+}
+
+.actionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.actionCard {
+  background: white;
+  border: 2px solid #f0f0f0;
+  border-radius: 15px;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.darkMode .actionCard {
+  background: #2a2a2a;
+  border: 2px solid #4a4a4a;
+}
+
+.actionCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(214, 51, 132, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.actionCard:hover::before {
+  left: 100%;
+}
+
+.actionCard:hover {
+  border-color: #d63384;
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(214, 51, 132, 0.2);
+}
+
+.darkMode .actionCard:hover {
+  border-color: #d63384;
+  box-shadow: 0 10px 25px rgba(214, 51, 132, 0.3);
+}
+
+.actionIcon {
+  font-size: 48px;
+  color: #d63384;
+  margin-bottom: 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+  padding: 15px;
+  background: rgba(214, 51, 132, 0.1);
+  border-radius: 12px;
+}
+
+.actionCard h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 15px 0 10px 0;
+  color: #333;
+  transition: color 0.3s ease;
+}
+
+.darkMode .actionCard h4 {
+  color: #f1f1f1;
+}
+
+.actionCard p {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+.darkMode .actionCard p {
+  color: #cfcfcf;
+}

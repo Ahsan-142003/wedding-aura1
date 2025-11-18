@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import styles from './AppointmentPage.module.css';
 import Sidebar from '../../sidebar/Sidebar';
 import { 
@@ -35,6 +35,16 @@ const AppointmentPage = () => {
     'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
   ];
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Check URL parameter for initial filter
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const filterParam = params.get('filter');
+    if (filterParam) {
+      setFilter(filterParam);
+    }
+  }, [location]);
 
   useEffect(() => {
     const fetchData = async () => {

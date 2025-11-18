@@ -21,6 +21,7 @@ const Sidebar = () => {
 
       <nav className={styles.navLinks}>
         <Link to="/wedding/dashboard" className={styles.link}>Dashboard</Link>
+        <Link to="/vendor/profile" className={styles.link}>Profile</Link>
         <Link to="/wedding/products" className={styles.link}>Products</Link>
 
         
