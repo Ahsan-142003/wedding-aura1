@@ -1970,13 +1970,17 @@
 }
 
 :global(.vendorDarkMode) .select::-webkit-scrollbar-track {
-  background: #1e1e1e;
+  background: #3a3a3a;
   border-radius: 8px;
 }
 
 :global(.vendorDarkMode) .select::-webkit-scrollbar-thumb {
-  background: #ff4d7a;
+  background: #6b6b6b;
   border-radius: 8px;
+}
+
+:global(.vendorDarkMode) .select::-webkit-scrollbar-thumb:hover {
+  background: #888888;
 }
 
 :global(.vendorDarkMode) .viewToggleBtn:hover { 
