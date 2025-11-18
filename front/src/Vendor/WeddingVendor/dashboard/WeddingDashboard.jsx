@@ -23,6 +23,7 @@ const WeddingDashboard = () => {
   const [products, setProducts] = useState([]);
   const [rentals, setRentals] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [customizeOrders, setCustomizeOrders] = useState([]);
   const navigate = useNavigate();
   
   // State for counts
@@ -30,6 +31,7 @@ const WeddingDashboard = () => {
     products: 0,
     rentals: 0,
     orders: 0,
+    customizeOrders: 0,
     followers: 0,
     revenue: 125430
   });
@@ -92,6 +94,27 @@ const WeddingDashboard = () => {
         }));
       })
       .catch(() => setOrders([]));
+    
+    // Fetch customize orders - Count customize products for now
+    fetch(`http://localhost:5000/api/customize?vendorId=${vendorId}`)
+      .then(res => res.json())
+      .then(data => {
+        const customizeData = Array.isArray(data) ? data : [];
+        // For now, just count customize products as placeholder
+        // Later you can implement proper order tracking
+        setCustomizeOrders(customizeData);
+        setCounts(prevCounts => ({
+          ...prevCounts,
+          customizeOrders: customizeData.length
+        }));
+      })
+      .catch(() => {
+        setCustomizeOrders([]);
+        setCounts(prevCounts => ({
+          ...prevCounts,
+          customizeOrders: 0
+        }));
+      });
     
     // Load dark mode preference from localStorage
     const savedTheme = localStorage.getItem('vendorDarkMode');
@@ -189,8 +212,8 @@ const WeddingDashboard = () => {
                 <FaShoppingBag />
               </div>
               <div className={style.statContent}>
-                <h3>{counts.orders}</h3>
-                <p>Pending Orders</p>
+                <h3>{counts.customizeOrders}</h3>
+                <p>Customize Orders</p>
               </div>
             </div>
             <div className={`${style.statCard} ${style.warning}`}>
@@ -241,11 +264,11 @@ const WeddingDashboard = () => {
               <h4>View Orders</h4>
               <p>Process and track orders</p>
             </button>
-            <button className={style.actionCard} onClick={() => navigate('/wedding/dashboard')}>
+            <button className={style.actionCard} onClick={() => navigate('/wedding/customize')}>
               <div className={style.actionIcon}>
                 <MdDashboard />
               </div>
-              <h4>Analytics Dashboard</h4>
+              <h4>Manage Customize</h4>
               <p>View business insights</p>
             </button>
           </div>
