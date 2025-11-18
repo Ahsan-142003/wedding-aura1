@@ -2,14 +2,13 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Sidebar from '../../sidebar/Sidebar';
 import { useNavigate } from 'react-router-dom';
-import 
-{ 
+import { 
   FiRefreshCw, FiPlus, 
-  FiEye, FiEdit, FiTrash2, FiMapPin, 
-  FiGrid, FiList, FiInbox
+  FiEye, FiEdit, FiTrash2, 
+  FiGrid, FiList, FiInbox, FiFilter,
+  FiDollarSign, FiTag
 } from 'react-icons/fi';
 import { FaMoon, FaSun } from 'react-icons/fa';
-
 import styles from './MyProducts.module.css';
 
 const getImageUrl = (path) => {
@@ -17,6 +16,58 @@ const getImageUrl = (path) => {
   if (path.startsWith('http')) return path;
   return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
 };
+
+const toNumber = (value, fallback = 0) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const computeBasePrice = (product = {}) => {
+  const primary = toNumber(product.basePrice, NaN);
+  if (!Number.isNaN(primary)) {
+    return primary;
+  }
+
+  if (Array.isArray(product.simpleColors) && product.simpleColors.length) {
+    const pricedColor = product.simpleColors.find(color => Number.isFinite(Number(color?.price)));
+    if (pricedColor) {
+      return Number(pricedColor.price);
+    }
+  }
+
+  if (Array.isArray(product.variations)) {
+    for (const variation of product.variations) {
+      const pricedColor = (variation?.colors || []).find(color => Number.isFinite(Number(color?.price)));
+      if (pricedColor) {
+        return Number(pricedColor.price);
+      }
+    }
+  }
+
+  return toNumber(product.price, 0);
+};
+
+const computeTotalStock = (product = {}) => {
+  if (product.stockType === 'simple' && Array.isArray(product.simpleColors)) {
+    return product.simpleColors.reduce((sum, color) => sum + toNumber(color?.stock), 0);
+  }
+
+  if (product.stockType === 'variations' && Array.isArray(product.variations)) {
+    return product.variations.reduce((sum, variation) => {
+      const variationStock = (variation?.colors || []).reduce((colorSum, color) => colorSum + toNumber(color?.stock), 0);
+      return sum + variationStock;
+    }, 0);
+  }
+
+  return toNumber(product.stock, 0);
+};
+
+const enrichProducts = (rawProducts = []) =>
+  rawProducts.map(product => ({
+    ...product,
+    basePriceDisplay: computeBasePrice(product),
+    totalStock: computeTotalStock(product)
+  }));
 
 const MyProducts = () => {
   const [products, setProducts] = useState([]);
@@ -29,12 +80,13 @@ const MyProducts = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('card');
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
-  // Dynamic product categories from admin (type: product)
+  
   const [productCategories, setProductCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
-  // Ensure vendor dark theme is applied based on saved preference
+
   useEffect(() => {
     const saved = localStorage.getItem('vendorDarkMode');
     if (saved === 'true') {
@@ -61,9 +113,9 @@ const MyProducts = () => {
     try {
       setCatLoading(true);
       setCatError('');
-  const res = await axios.get('http://localhost:5000/api/category/categories/product');
-  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  setProductCategories(sorted);
+      const res = await axios.get('http://localhost:5000/api/category/categories/product');
+      const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      setProductCategories(sorted);
     } catch (err) {
       console.error('Failed to load product categories', err);
       setCatError('Failed to load categories');
@@ -85,8 +137,9 @@ const MyProducts = () => {
         return;
       }
       const response = await axios.get(`http://localhost:5000/api/products?vendorId=${vendorId}`);
-      setProducts(response.data);
-      setFilteredProducts(response.data);
+      const normalized = enrichProducts(response.data || []);
+      setProducts(normalized);
+      setFilteredProducts(normalized);
       setError(null);
     } catch (err) {
       setError('Failed to fetch products. Please try again.');
@@ -109,83 +162,72 @@ const MyProducts = () => {
     }
     fetchProducts();
     fetchProductCategories();
-    // eslint-disable-next-line
-  }, []);
+  }, [navigate]);
 
   const applyFilters = () => {
-  let filtered = [...products];
+    let filtered = [...products];
     
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(product =>
+        product.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.category?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    // Category filter
     if (categoryFilter) {
       filtered = filtered.filter(product =>
         product.category?.toLowerCase() === categoryFilter.toLowerCase()
       );
     }
     
+    // Price filters
     if (minPrice) {
       filtered = filtered.filter(product => 
-        parseFloat(product.price) >= parseFloat(minPrice))
+        parseFloat(product.basePriceDisplay) >= parseFloat(minPrice)
+      );
     }
     
     if (maxPrice) {
       filtered = filtered.filter(product => 
-        parseFloat(product.price) <= parseFloat(maxPrice))
+        parseFloat(product.basePriceDisplay) <= parseFloat(maxPrice)
+      );
     }
     
-  setFilteredProducts(filtered);
+    setFilteredProducts(filtered);
   };
 
   const resetFilters = () => {
     setCategoryFilter('');
     setMinPrice('');
     setMaxPrice('');
-  setFilteredProducts(products);
+    setSearchTerm('');
+    setFilteredProducts(products);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
       await axios.delete(`http://localhost:5000/api/products/${id}`);
-      fetchProducts(); // Refresh the list after deletion
+      fetchProducts();
     } catch (err) {
       alert('Failed to delete product. Please try again.');
     }
   };
 
-  // Format date for display
-  const formatDate = (dateString) => {
-    if (!dateString) return 'Not specified';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
-    });
-  };
+  // Auto apply filters when dependencies change
+  useEffect(() => {
+    applyFilters();
+  }, [searchTerm, categoryFilter, minPrice, maxPrice, products]);
 
-  // Count slots by type
-  const countSlots = (service) => {
-    let commonSlotsCount = 0;
-    let customSlotsCount = 0;
-    
-    // Count common slots
-    if (service.commonSlots?.length > 0) {
-      commonSlotsCount = service.commonSlots.length;
-    }
-    
-    // Count custom slots
-    if (service.customDaySlots) {
-      Object.values(service.customDaySlots).forEach(slots => {
-        if (slots?.length > 0) {
-          customSlotsCount += slots.length;
-        }
-      });
-    }
-    
-    return {
-      common: commonSlotsCount,
-      custom: customSlotsCount,
-      total: commonSlotsCount + customSlotsCount
-    };
+  const formatPrice = (price) => {
+    const numericPrice = Number(price) || 0;
+    return new Intl.NumberFormat('en-PK', {
+      style: 'currency',
+      currency: 'PKR',
+      minimumFractionDigits: 0
+    }).format(numericPrice);
   };
 
   return (
@@ -195,20 +237,13 @@ const MyProducts = () => {
       </div>
       
       <main className={styles.mainContent}>
-    <div className={styles.header}>
+        <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <h2>My Products</h2>
-            <button 
-              className={styles.refreshBtn}
-      onClick={fetchProducts}
-              disabled={isRefreshing}
-            >
-              <FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
-            </button>
+            <h1>My Products</h1>
+            <p className={styles.subtitle}>Manage your product inventory</p>
           </div>
           
-          <div className={styles.userInfo}>
+          <div className={styles.headerRight}>
             <button 
               className={styles.themeToggle}
               onClick={toggleDarkMode}
@@ -216,105 +251,175 @@ const MyProducts = () => {
             >
               {isDarkMode ? <FaSun /> : <FaMoon />}
             </button>
-            {(() => {
-              const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-              const profileUrl = vendorInfo.profilePicture
-                ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
-                : 'https://i.pravatar.cc/40';
-              const name = vendorInfo.firstName || vendorInfo.lastName
-                ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-                : 'Wedding Vendor';
-              return (
-                <>
-                  <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
-                  <span className={styles.userName}>{name}</span>
-                </>
-              );
-            })()}
+            
+            <button 
+              className={styles.refreshBtn}
+              onClick={fetchProducts}
+              disabled={isRefreshing}
+            >
+              <FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
+              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+            </button>
+
+            <div className={styles.userInfo}>
+              {(() => {
+                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+                const profileUrl = vendorInfo.profilePicture
+                  ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
+                  : 'https://i.pravatar.cc/40';
+                const name = vendorInfo.firstName || vendorInfo.lastName
+                  ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
+                  : 'Wedding Vendor';
+                return (
+                  <>
+                    <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
+                    <span className={styles.userName}>{name}</span>
+                  </>
+                );
+              })()}
+            </div>
           </div>
         </div>
 
-        <div className={styles.filters}>
-          <button 
-            className={styles.addBtn} 
-            onClick={() => navigate('/add-product')}
-          >
-            <FiPlus className={styles.btnIcon} />
-            Add Product
-          </button>
-          
-          <div className={styles.filterGroup}>
-            <select 
-              value={categoryFilter} 
-              onChange={(e) => setCategoryFilter(e.target.value)} 
-              className={styles.select}
-            >
-              <option value="">All Categories</option>
-              {catLoading && <option disabled>Loading...</option>}
-              {catError && !catLoading && <option disabled>{catError}</option>}
-              {!catLoading && !catError && productCategories.length === 0 && (
-                <option disabled>No categories</option>
-              )}
-              {!catLoading && !catError && productCategories.map(cat => (
-                <option key={cat._id} value={cat.name}>{cat.name}</option>
-              ))}
-            </select>
+        {/* Stats Cards */}
+        <div className={styles.statsContainer}>
+          <div className={styles.statCard}>
+            <div className={styles.statIcon}>
+              <FiInbox />
+            </div>
+            <div className={styles.statInfo}>
+              <h3>{products.length}</h3>
+              <p>Total Products</p>
+            </div>
           </div>
-          
-          <div className={styles.priceFilter}>
-            <input 
-              type="number" 
-              placeholder="Min Price" 
-              value={minPrice} 
-              onChange={(e) => setMinPrice(e.target.value)} 
-              className={styles.input} 
-            />
-            <span>-</span>
-            <input 
-              type="number" 
-              placeholder="Max Price" 
-              value={maxPrice} 
-              onChange={(e) => setMaxPrice(e.target.value)} 
-              className={styles.input} 
-            />
+          <div className={styles.statCard}>
+            <div className={styles.statIcon}>
+              <FiTag />
+            </div>
+            <div className={styles.statInfo}>
+              <h3>{new Set(products.map(p => p.category)).size}</h3>
+              <p>Categories</p>
+            </div>
           </div>
-          
-          <button className={styles.applyBtn} onClick={applyFilters}>
-            Apply Filters
-          </button>
-          
-          <button className={styles.resetBtn} onClick={resetFilters}>
-            Reset
-          </button>
-          
-          <div className={styles.viewToggle}>
-            <button
-              className={`${styles.viewToggleBtn} ${viewMode === 'card' ? styles.active : ''}`}
-              onClick={() => setViewMode('card')}
-              title="Card View"
-            >
-              <FiGrid />
-            </button>
-            <button
-              className={`${styles.viewToggleBtn} ${viewMode === 'table' ? styles.active : ''}`}
-              onClick={() => setViewMode('table')}
-              title="Table View"
-            >
-              <FiList />
-            </button>
+          <div className={styles.statCard}>
+            <div className={styles.statIcon}>
+              <FiDollarSign />
+            </div>
+            <div className={styles.statInfo}>
+              <h3>{formatPrice(products.reduce((sum, product) => sum + (parseFloat(product.basePriceDisplay) || 0), 0))}</h3>
+              <p>Total Value</p>
+            </div>
           </div>
         </div>
 
+        {/* Filters Section */}
+        <div className={styles.filtersSection}>
+          <div className={styles.filtersHeader}>
+            <h3>
+              <FiFilter className={styles.filterIcon} />
+              Filters & Search
+            </h3>
+            <div className={styles.viewToggle}>
+              <button
+                className={`${styles.viewToggleBtn} ${viewMode === 'card' ? styles.active : ''}`}
+                onClick={() => setViewMode('card')}
+                title="Card View"
+              >
+                <FiGrid />
+              </button>
+              <button
+                className={`${styles.viewToggleBtn} ${viewMode === 'table' ? styles.active : ''}`}
+                onClick={() => setViewMode('table')}
+                title="Table View"
+              >
+                <FiList />
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.filtersGrid}>
+            <div className={styles.searchBox}>
+              <input 
+                type="text" 
+                placeholder="Search products by name or category..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className={styles.searchInput}
+              />
+            </div>
+
+            <div className={styles.filterGroup}>
+              <label>Category</label>
+              <select 
+                value={categoryFilter} 
+                onChange={(e) => setCategoryFilter(e.target.value)} 
+                className={styles.select}
+              >
+                <option value="">All Categories</option>
+                {catLoading && <option disabled>Loading categories...</option>}
+                {catError && !catLoading && <option disabled>{catError}</option>}
+                {!catLoading && !catError && productCategories.length === 0 && (
+                  <option disabled>No categories available</option>
+                )}
+                {!catLoading && !catError && productCategories.map(cat => (
+                  <option key={cat._id} value={cat.name}>{cat.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.filterGroup}>
+              <label>Price Range</label>
+              <div className={styles.priceFilter}>
+                <input 
+                  type="number" 
+                  placeholder="Min" 
+                  value={minPrice} 
+                  onChange={(e) => setMinPrice(e.target.value)} 
+                  className={styles.input} 
+                />
+                <span className={styles.priceSeparator}>-</span>
+                <input 
+                  type="number" 
+                  placeholder="Max" 
+                  value={maxPrice} 
+                  onChange={(e) => setMaxPrice(e.target.value)} 
+                  className={styles.input} 
+                />
+              </div>
+            </div>
+
+            <div className={styles.filterActions}>
+              <button className={styles.resetBtn} onClick={resetFilters}>
+                Clear Filters
+              </button>
+              <button 
+                className={styles.addBtn} 
+                onClick={() => navigate('/add-product')}
+              >
+                <FiPlus className={styles.btnIcon} />
+                Add New Product
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Count */}
+        <div className={styles.resultsInfo}>
+          Showing {filteredProducts.length} of {products.length} products
+          {(categoryFilter || minPrice || maxPrice || searchTerm) && ' (filtered)'}
+        </div>
+
+        {/* Products Display */}
         {loading ? (
           <div className={styles.loadingContainer}>
             <div className={styles.loadingSpinner}></div>
-            <p>Loading products...</p>
+            <p>Loading your products...</p>
           </div>
         ) : error ? (
           <div className={styles.errorContainer}>
             <p className={styles.errorText}>{error}</p>
             <button className={styles.retryBtn} onClick={fetchProducts}>
-              Retry
+              Try Again
             </button>
           </div>
         ) : filteredProducts.length === 0 ? (
@@ -323,70 +428,99 @@ const MyProducts = () => {
               <FiInbox className={styles.emptyStateIcon} />
             </div>
             <h3>No products found</h3>
-            <p>Try adjusting your filters or add a new product</p>
+            <p>Try adjusting your search filters or add a new product to get started</p>
             <button 
               className={styles.addBtn} 
               onClick={() => navigate('/add-product')}
             >
               <FiPlus className={styles.btnIcon} />
-              Add Product
+              Add Your First Product
             </button>
           </div>
         ) : viewMode === 'card' ? (
           <div className={styles.cardGrid}>
             {filteredProducts.map(product => (
-              <div key={product._id} className={styles.serviceCard}>
+              <div key={product._id} className={styles.productCard}>
                 <div className={styles.cardImage}>
                   {product.image ? (
                     <img 
                       src={getImageUrl(product.image)} 
                       alt={product.name} 
-                      className={styles.serviceImage} 
+                      className={styles.productImage} 
                     />
                   ) : (
                     <div className={styles.imagePlaceholder}>
-                      <FiGrid className={styles.placeholderIcon} />
+                      <FiInbox className={styles.placeholderIcon} />
                     </div>
                   )}
+                  <div className={styles.cardBadges}>
+                    <span className={styles.priceBadge}>{formatPrice(product.basePriceDisplay)}</span>
+                    {product.totalStock <= 5 && product.totalStock > 0 && (
+                      <span className={styles.lowStockBadge}>Low Stock</span>
+                    )}
+                    {product.totalStock === 0 && (
+                      <span className={styles.outOfStockBadge}>Out of Stock</span>
+                    )}
+                  </div>
                 </div>
+                
                 <div className={styles.cardContent}>
-                  <div className={styles.cardHeader}>
-                    <h3 className={styles.serviceTitle}>{product.name}</h3>
-                    <span className={styles.servicePrice}>Rs. {product.price}</span>
-                  </div>
-                  <div className={styles.serviceMeta}>
-                    <span className={styles.serviceCategory}>{product.category}</span>
-                  </div>
-                  <div className={styles.serviceLocation}>
-                    <FiMapPin /> {product.location}
-                  </div>
-                  {product.stock !== undefined && (
-                    <div className={styles.slotInfo}>
-                      <div className={styles.slotRow}>
-                        <span>Stock:</span>
-                        <span>{product.stock}</span>
-                      </div>
+                  <h3 className={styles.productTitle}>{product.name}</h3>
+                  
+                  <div className={styles.productMeta}>
+                    <div className={styles.metaItem}>
+                      <FiTag className={styles.metaIcon} />
+                      <span>{product.category || 'Uncategorized'}</span>
                     </div>
+                  </div>
+
+                  <div className={styles.stockInfo}>
+                    <div className={styles.stockRow}>
+                      <span className={styles.stockLabel}>Base Price:</span>
+                      <span className={styles.priceValue}>{formatPrice(product.basePriceDisplay)}</span>
+                    </div>
+                    <div className={styles.stockRow}>
+                      <span className={styles.stockLabel}>Available Stock:</span>
+                      <span className={
+                        product.totalStock === 0 ? styles.stockZero :
+                        product.totalStock <= 5 ? styles.stockLow : styles.stockGood
+                      }>
+                        {product.totalStock} units
+                      </span>
+                    </div>
+                  </div>
+
+                  {product.description && (
+                    <p className={styles.productDescription}>
+                      {product.description.length > 100 
+                        ? `${product.description.substring(0, 100)}...` 
+                        : product.description
+                      }
+                    </p>
                   )}
                 </div>
+                
                 <div className={styles.cardActions}>
                   <button 
                     className={styles.viewBtn}
                     onClick={() => navigate(`/view-product/${product._id}`)}
+                    title="View Details"
                   >
-                    <FiEye /> View
+                    <FiEye />
                   </button>
                   <button 
                     className={styles.editBtn}
                     onClick={() => navigate(`/edit-product/${product._id}`)}
+                    title="Edit Product"
                   >
-                    <FiEdit /> Edit
+                    <FiEdit />
                   </button>
                   <button 
                     className={styles.deleteBtn}
                     onClick={() => handleDelete(product._id)}
+                    title="Delete Product"
                   >
-                    <FiTrash2 /> Delete
+                    <FiTrash2 />
                   </button>
                 </div>
               </div>
@@ -394,59 +528,89 @@ const MyProducts = () => {
           </div>
         ) : (
           <div className={styles.tableContainer}>
-            <table className={styles.serviceTable}>
+            <table className={styles.productsTable}>
               <thead>
                 <tr>
-                  <th>Image</th>
-                  <th>Name</th>
+                  <th>Product</th>
                   <th>Category</th>
                   <th>Price</th>
-                  <th>Location</th>
                   <th>Stock</th>
+                  <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredProducts.map(product => (
-                  <tr key={product._id}>
+                  <tr key={product._id} className={styles.tableRow}>
                     <td>
-                      {product.image ? (
-                        <img 
-                          src={getImageUrl(product.image)} 
-                          alt={product.name} 
-                          className={styles.tableImage} 
-                        />
-                      ) : (
-                        <div className={styles.tableImagePlaceholder}>
-                          <FiGrid />
+                      <div className={styles.productCell}>
+                        {product.image ? (
+                          <img 
+                            src={getImageUrl(product.image)} 
+                            alt={product.name} 
+                            className={styles.tableImage} 
+                          />
+                        ) : (
+                          <div className={styles.tableImagePlaceholder}>
+                            <FiInbox />
+                          </div>
+                        )}
+                        <div className={styles.productInfo}>
+                          <div className={styles.productName}>{product.name}</div>
+                          {product.description && (
+                            <div className={styles.productDesc}>
+                              {product.description.length > 50 
+                                ? `${product.description.substring(0, 50)}...` 
+                                : product.description
+                              }
+                            </div>
+                          )}
                         </div>
-                      )}
+                      </div>
                     </td>
-                    <td>{product.name}</td>
-                    <td>{product.category}</td>
-                    <td>Rs {product.price}</td>
-                    <td>{product.location}</td>
-                    <td>{product.stock}</td>
+                    <td>
+                      <span className={styles.categoryTag}>{product.category}</span>
+                    </td>
+                    <td className={styles.priceCell}>
+                      {formatPrice(product.basePriceDisplay)}
+                    </td>
+                    <td>
+                      <span className={
+                        product.totalStock === 0 ? styles.stockZero :
+                        product.totalStock <= 5 ? styles.stockLow : styles.stockGood
+                      }>
+                        {product.totalStock} units
+                      </span>
+                    </td>
+                    <td>
+                      <span className={
+                        product.totalStock === 0 ? styles.statusOutOfStock :
+                        product.totalStock <= 5 ? styles.statusLowStock : styles.statusInStock
+                      }>
+                        {product.totalStock === 0 ? 'Out of Stock' : 
+                         product.totalStock <= 5 ? 'Low Stock' : 'In Stock'}
+                      </span>
+                    </td>
                     <td>
                       <div className={styles.tableActions}>
                         <button 
                           className={styles.viewBtn}
                           onClick={() => navigate(`/view-product/${product._id}`)}
-                          title="View"
+                          title="View Details"
                         >
                           <FiEye />
                         </button>
                         <button 
                           className={styles.editBtn}
                           onClick={() => navigate(`/edit-product/${product._id}`)}
-                          title="Edit"
+                          title="Edit Product"
                         >
                           <FiEdit />
                         </button>
                         <button 
                           className={styles.deleteBtn}
                           onClick={() => handleDelete(product._id)}
-                          title="Delete"
+                          title="Delete Product"
                         >
                           <FiTrash2 />
                         </button>
