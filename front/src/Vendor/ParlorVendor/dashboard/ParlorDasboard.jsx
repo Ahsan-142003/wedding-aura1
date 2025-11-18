@@ -277,7 +277,7 @@ const ParlorDashboard = () => {
               <div className={style.actionIcon}>
                 <MdDashboard />
               </div>
-              <h4>Analytics Dashboard</h4>
+              <h4>Manage Customize</h4>
               <p>View business insights</p>
             </button>
           </div>
