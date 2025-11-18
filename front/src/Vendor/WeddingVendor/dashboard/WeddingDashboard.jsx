@@ -176,14 +176,7 @@ const WeddingDashboard = () => {
           </div>
         </div>
 
-        <div className={style.cards}>
-          <div className={style.card}><h3>Orders</h3><p>{counts.orders}</p></div>
-          <div className={style.card}><h3>Products </h3><p>{counts.products}</p></div>
-          <div className={style.card}><h3>Rentals</h3><p>{counts.rentals}</p></div>
-          <div className={style.card}><h3>Est. Revenue</h3><p>Rs. {counts.revenue.toLocaleString()}</p></div>
-        </div>
-
-        {/* Premium Stats Dashboard */}
+        {/* Premium Stats Dashboard */}}
         <div className={style.premiumStats}>
           <h2 className={style.sectionTitle}>
             <IoStatsChart /> Business Performance Dashboard

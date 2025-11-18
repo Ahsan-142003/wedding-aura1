@@ -185,13 +185,6 @@ const ParlorDashboard = () => {
           </div>
         </div>
 
-        <div className={style.cards}>
-          <div className={style.card}><h3>Appointments</h3><p>{bookings.length}</p></div>
-          <div className={style.card}><h3>Services Offered</h3><p>{serviceCount}</p></div>
-          <div className={style.card}><h3>Clients Served</h3><p>{uniqueClients}</p></div>
-          <div className={style.card}><h3>Total Revenue</h3><p>Rs {doneBookingsCount * 2000}</p></div>
-        </div>
-
         {/* Premium Stats Dashboard */}
         <div className={style.premiumStats}>
           <h2 className={style.sectionTitle}>
