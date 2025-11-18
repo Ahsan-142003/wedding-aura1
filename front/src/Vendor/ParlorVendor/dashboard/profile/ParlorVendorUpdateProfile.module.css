@@ -21,7 +21,7 @@
 .header h1 {
   font-size: 2rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  background: linear-gradient(135deg, #667eea, #764ba2);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -66,11 +66,11 @@
 }
 
 .form {
-  background: linear-gradient(145deg, #fff, #fef8fc);
+  background: linear-gradient(145deg, #fff, #f8f7fc);
   border-radius: 20px;
   padding: 2rem;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(213, 28, 92, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.1);
 }
 
 .imageSection {
@@ -78,10 +78,10 @@
   align-items: center;
   gap: 2rem;
   padding: 2rem;
-  background: linear-gradient(135deg, #fef8fc, #fff);
+  background: linear-gradient(135deg, #f8f7fc, #fff);
   border-radius: 16px;
   margin-bottom: 2rem;
-  border: 1px solid rgba(213, 28, 92, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.1);
 }
 
 .imagePreviewWrapper {
@@ -94,7 +94,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 5px solid #fff;
-  box-shadow: 0 10px 30px rgba(213, 28, 92, 0.3);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
 }
 
 .imageUploadInfo {
@@ -106,18 +106,18 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.8rem 1.5rem;
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  background: linear-gradient(135deg, #667eea, #764ba2);
   color: #fff;
   border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: 0.3s;
-  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.35);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
 }
 
 .imageUploadBtn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(213, 28, 92, 0.45);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.45);
 }
 
 .fileInput {
@@ -140,14 +140,14 @@
   color: #2d2d2d;
   margin-bottom: 1.5rem;
   padding-bottom: 0.8rem;
-  border-bottom: 2px solid rgba(213, 28, 92, 0.2);
+  border-bottom: 2px solid rgba(102, 126, 234, 0.2);
   display: flex;
   align-items: center;
   gap: 0.8rem;
 }
 
 .sectionTitle svg {
-  color: #d51c5c;
+  color: #667eea;
   font-size: 1.5rem;
 }
 
@@ -173,25 +173,25 @@
 }
 
 .formGroup label svg {
-  color: #d51c5c;
+  color: #667eea;
 }
 
 .input,
 .textarea {
   padding: 0.9rem 1rem;
-  border: 2px solid rgba(213, 28, 92, 0.2);
+  border: 2px solid rgba(102, 126, 234, 0.2);
   border-radius: 12px;
   font-size: 0.95rem;
   font-family: inherit;
   transition: 0.3s;
-  background: #fef8fc;
+  background: #f8f7fc;
 }
 
 .input:focus,
 .textarea:focus {
   outline: none;
-  border-color: #d51c5c;
-  box-shadow: 0 0 0 4px rgba(213, 28, 92, 0.1);
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
   background: #fff;
 }
 
@@ -212,7 +212,7 @@
   justify-content: center;
   margin-top: 2rem;
   padding-top: 2rem;
-  border-top: 2px solid rgba(213, 28, 92, 0.1);
+  border-top: 2px solid rgba(102, 126, 234, 0.1);
 }
 
 .btnSave,
@@ -230,14 +230,14 @@
 }
 
 .btnSave {
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  background: linear-gradient(135deg, #667eea, #764ba2);
   color: #fff;
-  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.35);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
 }
 
 .btnSave:hover:not(:disabled) {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(213, 28, 92, 0.45);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.45);
 }
 
 .btnSave:disabled {
@@ -247,12 +247,12 @@
 
 .btnCancel {
   background: transparent;
-  color: #d51c5c;
-  border: 2px solid #d51c5c;
+  color: #667eea;
+  border: 2px solid #667eea;
 }
 
 .btnCancel:hover {
-  background: rgba(213, 28, 92, 0.1);
+  background: rgba(102, 126, 234, 0.1);
   transform: translateY(-3px);
 }
 
@@ -263,7 +263,7 @@
   height: 100vh;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #d51c5c;
+  color: #667eea;
 }
 
 /* Responsive */

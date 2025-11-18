@@ -26,7 +26,6 @@ const Sidebar = () => {
         <Link to="/parlor/appointments" className={styles.link}>Appointments</Link>
         <Link to="/clients" className={styles.link}>Clients</Link>
         <Link to="/revenue" className={styles.link}>Revenue</Link>
-        <Link to="/settings" className={styles.link}>Settings</Link>
 
         <div>
           <button className={styles.logoutBtn} onClick={handleLogout}>Log Out</button>
