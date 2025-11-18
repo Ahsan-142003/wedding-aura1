@@ -139,11 +139,6 @@ const ParlorVendorProfile = () => {
                 <FaBuilding />
               </div>
               <h3>Business Information</h3>
-              <div className={styles.cardActions}>
-                <button className={styles.cardActionBtn}>
-                  <FaEdit />
-                </button>
-              </div>
             </div>
             <div className={styles.cardBody}>
               <div className={styles.infoRow}>
@@ -176,11 +171,6 @@ const ParlorVendorProfile = () => {
                 <FaUserCircle />
               </div>
               <h3>Owner Details</h3>
-              <div className={styles.cardActions}>
-                <button className={styles.cardActionBtn}>
-                  <FaEdit />
-                </button>
-              </div>
             </div>
             <div className={styles.cardBody}>
               <div className={styles.infoRow}>
@@ -254,11 +244,6 @@ const ParlorVendorProfile = () => {
                 <FaInfoCircle />
               </div>
               <h3>Business Description</h3>
-              <div className={styles.cardActions}>
-                <button className={styles.cardActionBtn}>
-                  <FaEdit />
-                </button>
-              </div>
             </div>
             <div className={styles.cardBody}>
               <p className={styles.description}>

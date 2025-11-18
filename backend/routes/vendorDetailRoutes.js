@@ -169,8 +169,13 @@ router.post('/details/upload', upload.fields([
 ]), async (req, res) => {
   try {
     const isDraft = req.body.draft === 'true';
-    // Validate required fields only if NOT draft
-    if (!isDraft) {
+    
+    // Check if this is a profile update (existing vendor details)
+    let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
+    const isProfileUpdate = vendorDetails && vendorDetails.isSubmitted;
+    
+    // Validate required fields only if NOT draft and NOT profile update
+    if (!isDraft && !isProfileUpdate) {
       const requiredFields = [
         'firstName','lastName', 'email', 'phone', 'role',
         'cnicNumber', 'cnicIssueDate', 'cnicExpiryDate',
@@ -186,8 +191,17 @@ router.post('/details/upload', upload.fields([
       }
     }
 
-    // Check if vendor details already exist for this email
-    let vendorDetails = await VendorDetails.findOne({ email: req.body.email });
+    // For profile update, only validate basic required fields
+    if (isProfileUpdate) {
+      const basicRequiredFields = ['firstName', 'lastName', 'email', 'phone', 'shopName', 'address', 'city'];
+      const missingBasicFields = basicRequiredFields.filter(field => !req.body[field]);
+      if (missingBasicFields.length > 0) {
+        return res.status(400).json({ 
+          error: 'Missing required fields',
+          missingFields: missingBasicFields 
+        });
+      }
+    }
 
     // For draft also enforce paymentProof presence (new requirement)
     if (isDraft) {
@@ -212,8 +226,8 @@ router.post('/details/upload', upload.fields([
       }
     }
 
-    // CNIC uniqueness check (must not match any other vendor's CNIC) -- always check, even for draft
-    if (req.body.cnicNumber) {
+    // CNIC uniqueness check - only if CNIC is being updated
+    if (req.body.cnicNumber && (!isProfileUpdate || vendorDetails.cnicNumber !== req.body.cnicNumber)) {
       const existingCnic = await VendorDetails.findOne({ cnicNumber: req.body.cnicNumber, email: { $ne: req.body.email } });
       if (existingCnic) {
         return res.status(400).json({
@@ -222,17 +236,19 @@ router.post('/details/upload', upload.fields([
       }
     }
 
-    // Transaction ID validation (always check, even for draft)
-    const trx = req.body.transactionId || '';
-    if (trx.length < 10 || trx.length > 20) {
-      return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
-    }
-    if (!/^[a-zA-Z0-9]+$/.test(trx)) {
-      return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
-    }
-    const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
-    if (existingTrx) {
-      return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
+    // Transaction ID validation - only if transaction ID is being updated
+    if (req.body.transactionId && (!isProfileUpdate || vendorDetails.transactionId !== req.body.transactionId)) {
+      const trx = req.body.transactionId;
+      if (trx.length < 10 || trx.length > 20) {
+        return res.status(400).json({ error: 'Transaction ID must be between 10 and 20 characters.' });
+      }
+      if (!/^[a-zA-Z0-9]+$/.test(trx)) {
+        return res.status(400).json({ error: 'Transaction ID must contain only letters and numbers.' });
+      }
+      const existingTrx = await VendorDetails.findOne({ transactionId: trx, email: { $ne: req.body.email } });
+      if (existingTrx) {
+        return res.status(400).json({ error: 'This Transaction ID is already in use by another vendor.' });
+      }
     }
 
     // Prepare vendor details object
@@ -241,23 +257,23 @@ router.post('/details/upload', upload.fields([
       lastName: req.body.lastName,
       email: req.body.email,
       phone: req.body.phone,
-      role: req.body.role,
-      cnicNumber: req.body.cnicNumber,
-      cnicIssueDate: req.body.cnicIssueDate,
-      cnicExpiryDate: req.body.cnicExpiryDate,
-      dob: req.body.dob,
-      gender: req.body.gender,
+      role: req.body.role || (vendorDetails ? vendorDetails.role : undefined),
+      cnicNumber: req.body.cnicNumber || (vendorDetails ? vendorDetails.cnicNumber : undefined),
+      cnicIssueDate: req.body.cnicIssueDate || (vendorDetails ? vendorDetails.cnicIssueDate : undefined),
+      cnicExpiryDate: req.body.cnicExpiryDate || (vendorDetails ? vendorDetails.cnicExpiryDate : undefined),
+      dob: req.body.dob || (vendorDetails ? vendorDetails.dob : undefined),
+      gender: req.body.gender || (vendorDetails ? vendorDetails.gender : undefined),
       shopName: req.body.shopName,
       address: req.body.address,
       city: req.body.city,
-      description: req.body.description || '',
+      description: req.body.description || (vendorDetails ? vendorDetails.description : ''),
       cnicFront: req.files?.cnicFront?.[0]?.filename || (vendorDetails ? vendorDetails.cnicFront : undefined),
       cnicBack: req.files?.cnicBack?.[0]?.filename || (vendorDetails ? vendorDetails.cnicBack : undefined),
       profilePicture: req.files?.profilePicture?.[0]?.filename || (vendorDetails ? vendorDetails.profilePicture : null),
       paymentProof: req.files?.paymentProof?.[0]?.filename || (vendorDetails ? vendorDetails.paymentProof : undefined),
-      transactionId: req.body.transactionId,
-      bankName: req.body.bankName,
-      accountOwner: req.body.accountOwner,
+      transactionId: req.body.transactionId || (vendorDetails ? vendorDetails.transactionId : undefined),
+      bankName: req.body.bankName || (vendorDetails ? vendorDetails.bankName : undefined),
+      accountOwner: req.body.accountOwner || (vendorDetails ? vendorDetails.accountOwner : undefined),
       // If not submitted, keep as false. If already submitted, preserve true.
       isSubmitted: vendorDetails ? vendorDetails.isSubmitted : false
     };
@@ -283,10 +299,10 @@ router.post('/details/upload', upload.fields([
       // Update existing record
       Object.assign(vendorDetails, vendorData);
       // Strict check: after merging, images must not be missing
-      if (!isDraft) {
-    if (!vendorDetails.cnicFront || !vendorDetails.cnicBack || !vendorDetails.paymentProof) {
+      if (!isDraft && !isProfileUpdate) {
+        if (!vendorDetails.cnicFront || !vendorDetails.cnicBack || !vendorDetails.paymentProof) {
           return res.status(400).json({
-      error: 'CNIC front, back, and payment proof images are required'
+            error: 'CNIC front, back, and payment proof images are required'
           });
         }
       }
@@ -338,8 +354,6 @@ router.post('/details/upload', upload.fields([
     });
   }
 });
-
-module.exports = router;
 
 // Follow/unfollow vendor
 // POST /api/vendor/follow/:vendorId
@@ -405,3 +419,5 @@ router.post('/follow/:vendorId', async (req, res) => {
     res.status(500).json({ error: 'Server error toggling follow' });
   }
 });
+
+module.exports = router;

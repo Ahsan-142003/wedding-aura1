@@ -243,15 +243,6 @@ const ParlorDashboard = () => {
                 <p>Followers</p>
               </div>
             </div>
-            <div className={`${style.statCard} ${style.danger}`}>
-              <div className={style.statIcon}>
-                <FaStar />
-              </div>
-              <div className={style.statContent}>
-                <h3>4.8/5</h3>
-                <p>Customer Rating</p>
-              </div>
-            </div>
           </div>
         </div>
 
