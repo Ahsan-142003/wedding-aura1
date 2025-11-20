@@ -2,7 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import styles from './ApprovalPage.module.css';
 
 const ApprovalPage = ({ vendor, savedImages }) => {
-  const status = vendor?.status || 'Pending';
+  const status = vendor?.isApproved
+    ? 'Approved'
+    : vendor?.isRejected
+      ? 'Rejected'
+      : vendor?.status || 'Pending';
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomSrc, setZoomSrc] = useState('');
   const [zoomAlt, setZoomAlt] = useState('');

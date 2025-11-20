@@ -7,6 +7,7 @@ const VendorDetails = require('../models/VendorDetails');
 const dayjs = require('dayjs');
 const jwt = require('jsonwebtoken');
 const { verifyAdmin, JWT_SECRET } = require('../middleware/auth');
+const { generateOTP, sendOTPEmail } = require('../utils/emailService');
 
 // Admin login route
 router.post('/login', async (req, res) => {
@@ -25,6 +26,106 @@ router.post('/login', async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Send OTP to admin's email
+router.post('/send-otp', async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required' });
+    }
+
+    // Check if admin exists
+    const admin = await Admin.findOne({ email });
+    if (!admin) {
+      return res.status(404).json({ error: 'Admin not found with this email' });
+    }
+
+    // Generate OTP
+    const otp = generateOTP();
+    
+    // Set OTP expiry to 10 minutes from now
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    
+    // Save OTP to database
+    admin.otp = otp;
+    admin.otpExpiry = otpExpiry;
+    await admin.save();
+
+    // Send OTP via email
+    const emailResult = await sendOTPEmail(email, otp, 'Admin');
+    
+    if (emailResult.success) {
+      res.status(200).json({ 
+        message: 'OTP sent successfully to your email',
+        email: email 
+      });
+    } else {
+      res.status(500).json({ error: 'Failed to send OTP email' });
+    }
+  } catch (error) {
+    console.error('Send OTP error:', error);
+    res.status(500).json({ error: 'Server error while sending OTP' });
+  }
+});
+
+// Verify OTP and login admin
+router.post('/verify-otp', async (req, res) => {
+  const { email, otp } = req.body;
+
+  try {
+    if (!email || !otp) {
+      return res.status(400).json({ error: 'Email and OTP are required' });
+    }
+
+    // Find admin
+    const admin = await Admin.findOne({ email });
+    if (!admin) {
+      return res.status(404).json({ error: 'Admin not found' });
+    }
+
+    // Check if OTP exists
+    if (!admin.otp || !admin.otpExpiry) {
+      return res.status(400).json({ error: 'No OTP request found. Please request a new OTP' });
+    }
+
+    // Check if OTP has expired
+    if (new Date() > admin.otpExpiry) {
+      // Clear expired OTP
+      admin.otp = null;
+      admin.otpExpiry = null;
+      await admin.save();
+      return res.status(400).json({ error: 'OTP has expired. Please request a new OTP' });
+    }
+
+    // Verify OTP
+    if (admin.otp !== otp) {
+      return res.status(401).json({ error: 'Invalid OTP' });
+    }
+
+    // OTP is valid - clear it and generate token
+    admin.otp = null;
+    admin.otpExpiry = null;
+    await admin.save();
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: admin._id, email: admin.email, role: 'admin' },
+      JWT_SECRET,
+      { expiresIn: '2h' }
+    );
+
+    res.status(200).json({ 
+      message: 'OTP verified successfully',
+      admin: { email: admin.email },
+      token: token
+    });
+  } catch (error) {
+    console.error('Verify OTP error:', error);
+    res.status(500).json({ error: 'Server error during OTP verification' });
   }
 });
 

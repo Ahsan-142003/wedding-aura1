@@ -51,6 +51,7 @@ router.get('/details/:email', async (req, res) => {
   try {
     const details = await VendorDetails.findOne({ email: req.params.email });
     if (!details) return res.status(404).json({ error: 'Vendor details not found' });
+    const vendorDoc = await Vendor.findOne({ email: req.params.email });
 
     // Build dynamic URLs for each stored image and intelligently detect paymentProof folder
     const baseUrl = `${req.protocol}://${req.get('host')}`; // e.g., http://localhost:5000
@@ -70,8 +71,19 @@ router.get('/details/:email', async (req, res) => {
       }
     }
 
+    const status = vendorDoc?.isApproved
+      ? 'Approved'
+      : vendorDoc?.isRejected
+        ? 'Rejected'
+        : 'Pending';
+
     const response = {
       ...details.toObject(),
+      isApproved: vendorDoc?.isApproved ?? details.isApproved,
+      isRejected: vendorDoc?.isRejected ?? details.isRejected,
+      status,
+      role: vendorDoc?.role || details.role,
+      phone: vendorDoc?.phone || details.phone,
       imageUrls: {
         cnicFront: toUrl('vendorProfiles', details.cnicFront),
         cnicBack: toUrl('vendorProfiles', details.cnicBack),
@@ -93,6 +105,7 @@ router.get('/details/id/:id', async (req, res) => {
   try {
     const details = await VendorDetails.findById(req.params.id);
     if (!details) return res.status(404).json({ error: 'Vendor details not found' });
+    const vendorDoc = await Vendor.findOne({ email: details.email });
 
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const uploadsRoot = path.join(__dirname, '../uploads');
@@ -109,8 +122,19 @@ router.get('/details/id/:id', async (req, res) => {
       }
     }
 
+    const status = vendorDoc?.isApproved
+      ? 'Approved'
+      : vendorDoc?.isRejected
+        ? 'Rejected'
+        : 'Pending';
+
     const response = {
       ...details.toObject(),
+      isApproved: vendorDoc?.isApproved ?? details.isApproved,
+      isRejected: vendorDoc?.isRejected ?? details.isRejected,
+      status,
+      role: vendorDoc?.role || details.role,
+      phone: vendorDoc?.phone || details.phone,
       imageUrls: {
         cnicFront: toUrl('vendorProfiles', details.cnicFront),
         cnicBack: toUrl('vendorProfiles', details.cnicBack),

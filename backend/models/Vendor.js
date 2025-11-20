@@ -15,8 +15,10 @@ const vendorSchema = new mongoose.Schema({
   isRejected: {
     type: Boolean,
     default: false
-  }
-  
+  },
+  // OTP fields for authentication
+  otp: { type: String, default: null },
+  otpExpiry: { type: Date, default: null }
 
 }, { timestamps: true });
 

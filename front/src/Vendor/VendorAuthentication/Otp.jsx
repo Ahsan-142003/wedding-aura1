@@ -6,6 +6,8 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 const Otp = () => {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
   const [activeInput, setActiveInput] = useState(0);
   const navigate = useNavigate();
   const inputRefs = useRef([]);
@@ -57,35 +59,108 @@ const Otp = () => {
     e.preventDefault();
     const enteredOtp = otp.join('');
 
-    if (enteredOtp === '123456') {
-      alert('OTP verified successfully!');
-      // Get email from localStorage
-      const email = localStorage.getItem('pendingVendorEmail');
-      if (email) {
-        try {
-          const res = await fetch(`http://localhost:5000/api/vendor/details/${email}`);
-          const data = await res.json();
-          if (res.ok && data.vendorDetails) {
-            localStorage.setItem('vendorInfo', JSON.stringify(data.vendorDetails));
-          } else {
-            // fallback: fetch basic vendor info by email if details not present
-            const res2 = await fetch(`http://localhost:5000/api/vendor/email/${email}`);
-            const data2 = await res2.json();
-            if (res2.ok && data2.vendor) {
-              localStorage.setItem('vendorInfo', JSON.stringify(data2.vendor));
-            }
-          }
-        } catch (err) {
-          // ignore fetch error, let page handle missing info
+    if (enteredOtp.length !== 6) {
+      setError('Please enter complete 6-digit OTP');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    const email = localStorage.getItem('pendingVendorEmail');
+    if (!email) {
+      setError('Email not found. Please signup again.');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch('http://localhost:5000/api/vendor/verify-otp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, otp: enteredOtp }),
+      });
+
+      const data = await res.json();
+      setLoading(false);
+
+      if (res.ok) {
+        alert('✅ OTP verified successfully!');
+
+        if (data.token) {
+          localStorage.setItem('vendorToken', data.token);
         }
+
+        const vendorPayload = data.vendor || null;
+        if (vendorPayload) {
+          localStorage.setItem('vendorInfo', JSON.stringify(vendorPayload));
+        }
+
+        localStorage.removeItem('pendingVendorEmail');
+
+        const role = vendorPayload?.role;
+        const isApproved = vendorPayload?.isApproved;
+
+        if (!isApproved) {
+          alert('Your account is still pending approval. Complete your profile or wait for admin review.');
+          navigate('/vendor/details');
+        } else if (role === 'Wedding Shop') {
+          window.location.href = '/wedding/dashboard';
+        } else if (role === 'Parlor') {
+          window.location.href = '/parlor/dashboard';
+        } else {
+          navigate('/vendor/details');
+        }
+      } else {
+        setError(data.error || 'Invalid OTP. Please try again.');
+        setOtp(['', '', '', '', '', '']);
+        setActiveInput(0);
       }
-      // Remove pending email from localStorage
-      localStorage.removeItem('pendingVendorEmail');
-      navigate('/vendor/details');
-    } else {
-      setError('Invalid OTP. Please enter 123456 to continue.');
+    } catch (err) {
+      setLoading(false);
+      console.error('OTP Verification Error:', err);
+      setError('Server error. Please try again later.');
       setOtp(['', '', '', '', '', '']);
       setActiveInput(0);
+    }
+  };
+
+  const handleResendOTP = async () => {
+    const email = localStorage.getItem('pendingVendorEmail');
+    if (!email) {
+      alert('Email not found. Please signup again.');
+      navigate('/vendor/signup');
+      return;
+    }
+
+    setResendLoading(true);
+    setError('');
+
+    try {
+      const res = await fetch('http://localhost:5000/api/vendor/send-otp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+      setResendLoading(false);
+
+      if (res.ok) {
+        alert('✅ OTP resent successfully to your email!');
+        setOtp(['', '', '', '', '', '']);
+        setActiveInput(0);
+      } else {
+        alert(`❌ Failed to resend OTP: ${data.error || 'Unknown error'}`);
+      }
+    } catch (err) {
+      setResendLoading(false);
+      console.error('Resend OTP Error:', err);
+      alert('❌ Server error. Please try again later.');
     }
   };
 
@@ -97,7 +172,7 @@ const Otp = () => {
             <div className="card-body p-5">
               <div className="text-center mb-4">
                 <h3 className="fw-bold">OTP Verification</h3>
-                <p className="text-muted">We've sent a 6-digit code to your phone</p>
+                <p className="text-muted">We've sent a 6-digit code to your email</p>
               </div>
 
               <form onSubmit={handleSubmit}>
@@ -139,15 +214,34 @@ const Otp = () => {
                   type="submit"
                   className="btn btn-primary w-100 py-3 fw-bold"
                   style={{ borderRadius: '10px' }}
+                  disabled={loading}
                 >
-                  Verify OTP
+                  {loading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" />
+                      Verifying...
+                    </>
+                  ) : (
+                    'Verify OTP'
+                  )}
                 </button>
               </form>
 
               <div className="text-center mt-4">
                 <p className="text-muted mb-2">Didn't receive code?</p>
-                <button className="btn btn-link text-decoration-none">
-                  Resend OTP
+                <button 
+                  className="btn btn-link text-decoration-none" 
+                  onClick={handleResendOTP}
+                  disabled={resendLoading}
+                >
+                  {resendLoading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" />
+                      Resending...
+                    </>
+                  ) : (
+                    'Resend OTP'
+                  )}
                 </button>
               </div>
             </div>

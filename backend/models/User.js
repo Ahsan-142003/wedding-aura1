@@ -15,6 +15,9 @@ const userSchema = new mongoose.Schema({
   UserImage: { type: String, default: '/uploads/userProfileImages/profile.avif' },
   // Vendors this user follows
   followedVendors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Vendor' }],
+  // OTP fields for authentication
+  otp: { type: String, default: null },
+  otpExpiry: { type: Date, default: null },
 }, { timestamps: true });
 
 

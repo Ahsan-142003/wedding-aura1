@@ -78,14 +78,38 @@ const Signup = () => {
     });
 
     const data = await res.json();
-    setLoading(false);
 
     if (res.status === 201) {
-      alert('✅ Account created successfully!');
-      // Store email in localStorage for OTP step
-      localStorage.setItem('pendingVendorEmail', email);
-      navigate('/vendor/VendorAuthentication/Otp');  // redirecting to Otp
+      // Account created successfully, now send OTP
+      try {
+        const otpRes = await fetch('http://localhost:5000/api/vendor/send-otp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email }),
+        });
+
+        const otpData = await otpRes.json();
+        setLoading(false);
+
+        if (otpRes.ok) {
+          alert('✅ Account created successfully! OTP has been sent to your email.');
+          // Store email in localStorage for OTP verification
+          localStorage.setItem('pendingVendorEmail', email);
+          navigate('/vendor/VendorAuthentication/Otp');  // redirecting to Otp
+        } else {
+          alert(`✅ Account created but failed to send OTP: ${otpData.error || 'Unknown error'}`);
+          navigate('/vendor/login');
+        }
+      } catch (otpErr) {
+        setLoading(false);
+        console.error('OTP Error:', otpErr);
+        alert('✅ Account created but failed to send OTP. Please login to continue.');
+        navigate('/vendor/login');
+      }
     } else {
+      setLoading(false);
       alert(`❌ ${data.message}`);
     }
   } catch (err) {

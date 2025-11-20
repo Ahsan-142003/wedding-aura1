@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
+const { generateOTP, sendOTPEmail } = require('../utils/emailService');
 
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
@@ -54,10 +55,108 @@ router.post('/signup', async (req, res) => {
 
 // Logout (stateless JWT) – client should clear local storage/cookies
 router.post('/logout', (req, res) => {
-  // With JWT (stateless), server can’t invalidate tokens without a blacklist.
+  // With JWT (stateless), server can't invalidate tokens without a blacklist.
   // The client must remove the stored token. This endpoint exists for symmetry.
   return res.status(200).json({ message: 'Logged out' });
 });
+
+
+// Send OTP to user's email
+router.post('/send-otp', async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required' });
+    }
+
+    // Check if user exists
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found with this email' });
+    }
+
+    // Generate OTP
+    const otp = generateOTP();
+    
+    // Set OTP expiry to 10 minutes from now
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    
+    // Save OTP to database
+    user.otp = otp;
+    user.otpExpiry = otpExpiry;
+    await user.save();
+
+    // Send OTP via email
+    const emailResult = await sendOTPEmail(email, otp, user.fullName || 'User');
+    
+    if (emailResult.success) {
+      res.status(200).json({ 
+        message: 'OTP sent successfully to your email',
+        email: email 
+      });
+    } else {
+      res.status(500).json({ error: 'Failed to send OTP email' });
+    }
+  } catch (error) {
+    console.error('Send OTP error:', error);
+    res.status(500).json({ error: 'Server error while sending OTP' });
+  }
+});
+
+// Verify OTP and login user
+router.post('/verify-otp', async (req, res) => {
+  const { email, otp } = req.body;
+
+  try {
+    if (!email || !otp) {
+      return res.status(400).json({ error: 'Email and OTP are required' });
+    }
+
+    // Find user
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Check if OTP exists
+    if (!user.otp || !user.otpExpiry) {
+      return res.status(400).json({ error: 'No OTP request found. Please request a new OTP' });
+    }
+
+    // Check if OTP has expired
+    if (new Date() > user.otpExpiry) {
+      // Clear expired OTP
+      user.otp = null;
+      user.otpExpiry = null;
+      await user.save();
+      return res.status(400).json({ error: 'OTP has expired. Please request a new OTP' });
+    }
+
+    // Verify OTP
+    if (user.otp !== otp) {
+      return res.status(401).json({ error: 'Invalid OTP' });
+    }
+
+    // OTP is valid - clear it and generate token
+    user.otp = null;
+    user.otpExpiry = null;
+    await user.save();
+
+    // Generate JWT token
+    const token = jwt.sign({ id: user._id }, SECRET_KEY, { expiresIn: '2h' });
+
+    res.status(200).json({ 
+      message: 'OTP verified successfully',
+      user: user,
+      token: token
+    });
+  } catch (error) {
+    console.error('Verify OTP error:', error);
+    res.status(500).json({ error: 'Server error during OTP verification' });
+  }
+});
+
 
 
 

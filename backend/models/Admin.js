@@ -11,7 +11,10 @@ const adminSchema = new mongoose.Schema({
   password: {
     type: String,
     required: true
-  }
+  },
+  // OTP fields for authentication
+  otp: { type: String, default: null },
+  otpExpiry: { type: Date, default: null }
 }, { timestamps: true });
 
 const Admin = mongoose.model('Admin', adminSchema);

@@ -10,6 +10,11 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState('');
+  const [otpMessage, setOtpMessage] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -47,6 +52,46 @@ const Login = () => {
       setError(err.response?.data?.error || 'Login failed');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenOtpModal = () => {
+    setOtpEmail('');
+    setOtpError('');
+    setOtpMessage('');
+    setShowOtpModal(true);
+  };
+
+  const handleCloseOtpModal = () => {
+    if (otpLoading) return;
+    setShowOtpModal(false);
+  };
+
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    setOtpError('');
+    setOtpMessage('');
+
+    const email = otpEmail.trim().toLowerCase();
+    if (!email) {
+      setOtpError('Please enter your registered email');
+      return;
+    }
+
+    setOtpLoading(true);
+    try {
+      const res = await axios.post('http://localhost:5000/api/vendor/send-otp', { email });
+      if (res.status === 200) {
+        localStorage.setItem('pendingVendorEmail', email);
+        setOtpMessage('OTP sent! Redirecting to verification page...');
+        setTimeout(() => {
+          window.location.href = '/vendor/VendorAuthentication/Otp';
+        }, 1000);
+      }
+    } catch (err) {
+      setOtpError(err.response?.data?.error || 'Failed to send OTP. Please try again.');
+    } finally {
+      setOtpLoading(false);
     }
   };
 
@@ -109,6 +154,16 @@ const Login = () => {
             )}
           </button>
 
+          <div className="text-center mb-3">
+            <button
+              type="button"
+              className={styles.forgotLink}
+              onClick={handleOpenOtpModal}
+            >
+              Forgot password? Login with OTP
+            </button>
+          </div>
+
           <div className="text-center">
             <p>
               Don't have an account?{' '}
@@ -129,6 +184,49 @@ const Login = () => {
           <p>We're glad to see you again</p>
         </div>
       </div>
+
+      {showOtpModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <div className={styles.modalHeader}>
+              <h5>Login with OTP</h5>
+              <button className={styles.modalClose} onClick={handleCloseOtpModal} aria-label="Close">
+                &times;
+              </button>
+            </div>
+            <form onSubmit={handleSendOtp}>
+              <label className="form-label fw-semibold">Registered Email</label>
+              <input
+                type="email"
+                className="form-control mb-3"
+                placeholder="vendor@example.com"
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                required
+                disabled={otpLoading}
+              />
+              {otpError && <div className="alert alert-danger py-2">{otpError}</div>}
+              {otpMessage && <div className="alert alert-success py-2">{otpMessage}</div>}
+              <div className={styles.modalActions}>
+                <button type="button" className="btn btn-outline-secondary" onClick={handleCloseOtpModal} disabled={otpLoading}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={otpLoading}>
+                  {otpLoading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" />
+                      Sending...
+                    </>
+                  ) : (
+                    'Send OTP'
+                  )}
+                </button>
+              </div>
+              <p className={styles.helperText}>We'll send OTP only if this email exists in our system.</p>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
