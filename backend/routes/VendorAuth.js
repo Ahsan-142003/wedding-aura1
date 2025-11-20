@@ -226,4 +226,88 @@ router.post('/verify-otp', async (req, res) => {
   }
 });
 
+// Request OTP for password change (requires existing password)
+router.post('/password/request-otp', async (req, res) => {
+  const { email, currentPassword } = req.body;
+
+  try {
+    if (!email || !currentPassword) {
+      return res.status(400).json({ error: 'Email and current password are required' });
+    }
+
+    const vendor = await Vendor.findOne({ email });
+    if (!vendor) {
+      return res.status(404).json({ error: 'Vendor not found with this email' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, vendor.password);
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+
+    const otp = generateOTP();
+    vendor.otp = otp;
+    vendor.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    await vendor.save();
+
+    const vendorName = `${vendor.firstName} ${vendor.lastName}`.trim() || 'Vendor';
+    const emailResult = await sendOTPEmail(email, otp, vendorName);
+
+    if (emailResult.success) {
+      return res.status(200).json({ message: 'OTP sent to your registered email' });
+    }
+
+    return res.status(500).json({ error: 'Unable to send OTP email. Please try again.' });
+  } catch (error) {
+    console.error('Password change OTP error:', error);
+    res.status(500).json({ error: 'Server error while sending OTP' });
+  }
+});
+
+// Confirm password change using OTP
+router.post('/password/confirm', async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+
+  try {
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({ error: 'Email, OTP, and new password are required' });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    }
+
+    const vendor = await Vendor.findOne({ email });
+    if (!vendor) {
+      return res.status(404).json({ error: 'Vendor not found' });
+    }
+
+    if (!vendor.otp || !vendor.otpExpiry) {
+      return res.status(400).json({ error: 'No OTP request found. Please request a new OTP.' });
+    }
+
+    if (new Date() > vendor.otpExpiry) {
+      vendor.otp = null;
+      vendor.otpExpiry = null;
+      await vendor.save();
+      return res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
+    }
+
+    if (vendor.otp !== otp) {
+      return res.status(401).json({ error: 'Invalid OTP' });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    vendor.password = hashedPassword;
+    vendor.otp = null;
+    vendor.otpExpiry = null;
+    await vendor.save();
+
+    res.status(200).json({ message: 'Password updated successfully' });
+  } catch (error) {
+    console.error('Password change confirm error:', error);
+    res.status(500).json({ error: 'Server error while updating password' });
+  }
+});
+
 module.exports = router;

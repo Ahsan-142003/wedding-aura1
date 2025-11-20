@@ -162,6 +162,27 @@
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
+.changePasswordBtn {
+  border: none;
+  padding: 0.9rem 1.6rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, #f2994a, #f2c94c);
+  color: #1f2933;
+  box-shadow: 0 8px 20px rgba(242, 153, 74, 0.35);
+}
+
+.changePasswordBtn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
 /* Premium Stats Section */
 .premiumStats {
   padding: 0 2.5rem;
@@ -506,6 +527,153 @@
 .loadingContainer p {
   font-size: 1.2rem;
   font-weight: 600;
+}
+
+/* Password Modal */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1.5rem;
+}
+
+.modalContent {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 25px 80px rgba(15, 23, 42, 0.2);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #0f172a;
+}
+
+.modalClose {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: #94a3b8;
+  line-height: 1;
+}
+
+.modalDescription {
+  margin: 0 0 1rem;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.modalField {
+  margin-bottom: 1rem;
+}
+
+.modalField label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: #0f172a;
+}
+
+.modalInput {
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease;
+}
+
+.modalInput:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.modalFieldInline {
+  margin-bottom: 1rem;
+}
+
+.otpButton {
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: #667eea;
+  color: white;
+  transition: opacity 0.2s ease;
+}
+
+.otpButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modalError,
+.modalSuccess {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.modalError {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.modalSuccess {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}
+
+.modalCancel,
+.modalSubmit {
+  border: none;
+  padding: 0.85rem 1.6rem;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modalCancel {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.modalSubmit {
+  background: #10b981;
+  color: white;
+}
+
+.modalSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Responsive Design */

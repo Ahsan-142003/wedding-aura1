@@ -934,6 +934,7 @@ const VendorDetailsForm = () => {
           <ApprovalPage vendor={vendor} savedImages={savedImages} />
         )}
       </div>
+
     </div>
   );
 };

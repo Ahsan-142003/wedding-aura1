@@ -18,13 +18,25 @@ import {
   FaBuilding,
   FaInfoCircle,
   FaAward,
-  FaShieldAlt
+  FaShieldAlt,
+  FaKey
 } from 'react-icons/fa';
 import { MdVerified, MdBusiness } from 'react-icons/md';
 
 const VendorProfile = () => {
   const [vendor, setVendor] = useState(null);
   const [vendorDetails, setVendorDetails] = useState(null);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+    otp: ''
+  });
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -58,6 +70,121 @@ const VendorProfile = () => {
   };
 
   const handleUpdateClick = () => navigate('/vendor/update-profile');
+
+  const getVendorEmail = () => {
+    if (vendorDetails?.email) return vendorDetails.email;
+    if (vendor?.email) return vendor.email;
+    try {
+      const stored = JSON.parse(localStorage.getItem('vendorInfo'));
+      return stored?.email || '';
+    } catch (error) {
+      return '';
+    }
+  };
+
+  const resetPasswordModalState = () => {
+    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '', otp: '' });
+    setPasswordError('');
+    setPasswordSuccess('');
+  };
+
+  const openPasswordModal = () => {
+    resetPasswordModalState();
+    setShowPasswordModal(true);
+  };
+
+  const closePasswordModal = () => {
+    if (passwordLoading || otpSending) return;
+    setShowPasswordModal(false);
+  };
+
+  const handlePasswordFieldChange = (e) => {
+    const { name, value } = e.target;
+    setPasswordForm((prev) => ({ ...prev, [name]: value }));
+    if (passwordError) setPasswordError('');
+    if (passwordSuccess) setPasswordSuccess('');
+  };
+
+  const handleSendPasswordOtp = async () => {
+    const email = getVendorEmail();
+    if (!email) {
+      setPasswordError('Vendor email not found. Please re-login.');
+      return;
+    }
+    if (!passwordForm.currentPassword) {
+      setPasswordError('Enter your current password first.');
+      return;
+    }
+
+    setOtpSending(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/vendor/password/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          currentPassword: passwordForm.currentPassword
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'Failed to send OTP.');
+      setPasswordSuccess(data?.message || 'OTP sent to your email.');
+      setPasswordError('');
+    } catch (err) {
+      setPasswordError(err.message || 'Failed to send OTP. Please try again.');
+      setPasswordSuccess('');
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const handlePasswordChangeSubmit = async (e) => {
+    e.preventDefault();
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < 6) {
+      setPasswordError('New password must be at least 6 characters long.');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError('New password and confirm password do not match.');
+      return;
+    }
+    if (!passwordForm.otp) {
+      setPasswordError('Enter the OTP sent to your email.');
+      return;
+    }
+
+    const email = getVendorEmail();
+    if (!email) {
+      setPasswordError('Vendor email not found. Please re-login.');
+      return;
+    }
+
+    setPasswordLoading(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/vendor/password/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          otp: passwordForm.otp,
+          newPassword: passwordForm.newPassword
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'Failed to update password.');
+      setPasswordSuccess(data?.message || 'Password updated successfully.');
+      setPasswordError('');
+      setTimeout(() => {
+        setShowPasswordModal(false);
+        resetPasswordModalState();
+      }, 1200);
+    } catch (err) {
+      setPasswordError(err.message || 'Failed to update password. Please try again.');
+      setPasswordSuccess('');
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
 
   if (!vendor || !vendorDetails) return (
     <div className={styles.loadingContainer}>
@@ -124,6 +251,9 @@ const VendorProfile = () => {
               <div className={styles.headerActions}>
                 <button className={styles.editBtn} onClick={handleUpdateClick}>
                   <FaEdit /> Edit Profile
+                </button>
+                <button className={styles.changePasswordBtn} onClick={openPasswordModal}>
+                  <FaKey /> Change Password
                 </button>
               </div>
             </div>
@@ -253,6 +383,95 @@ const VendorProfile = () => {
           </div>
         </div>
       </div>
+
+      {showPasswordModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <div className={styles.modalHeader}>
+              <h3>Change Password</h3>
+              <button type="button" className={styles.modalClose} onClick={closePasswordModal}>
+                &times;
+              </button>
+            </div>
+            <p className={styles.modalDescription}>
+              Enter your current password, request an OTP, then confirm the new password to keep your account secure.
+            </p>
+            <form onSubmit={handlePasswordChangeSubmit}>
+              <div className={styles.modalField}>
+                <label>Current Password</label>
+                <input
+                  type="password"
+                  name="currentPassword"
+                  className={styles.modalInput}
+                  value={passwordForm.currentPassword}
+                  onChange={handlePasswordFieldChange}
+                  required
+                />
+              </div>
+              <div className={styles.modalFieldInline}>
+                <button
+                  type="button"
+                  className={styles.otpButton}
+                  onClick={handleSendPasswordOtp}
+                  disabled={otpSending}
+                >
+                  {otpSending ? 'Sending OTP...' : 'Send OTP'}
+                </button>
+              </div>
+              <div className={styles.modalField}>
+                <label>New Password</label>
+                <input
+                  type="password"
+                  name="newPassword"
+                  className={styles.modalInput}
+                  value={passwordForm.newPassword}
+                  onChange={handlePasswordFieldChange}
+                  required
+                />
+              </div>
+              <div className={styles.modalField}>
+                <label>Confirm New Password</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  className={styles.modalInput}
+                  value={passwordForm.confirmPassword}
+                  onChange={handlePasswordFieldChange}
+                  required
+                />
+              </div>
+              <div className={styles.modalField}>
+                <label>OTP</label>
+                <input
+                  type="text"
+                  name="otp"
+                  className={styles.modalInput}
+                  value={passwordForm.otp}
+                  onChange={handlePasswordFieldChange}
+                  placeholder="Enter 6-digit OTP"
+                  maxLength={6}
+                  required
+                />
+              </div>
+              {passwordError && <div className={styles.modalError}>{passwordError}</div>}
+              {passwordSuccess && <div className={styles.modalSuccess}>{passwordSuccess}</div>}
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.modalCancel}
+                  onClick={closePasswordModal}
+                  disabled={passwordLoading || otpSending}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.modalSubmit} disabled={passwordLoading}>
+                  {passwordLoading ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
