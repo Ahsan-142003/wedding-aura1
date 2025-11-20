@@ -18,7 +18,10 @@ const VendorRequests = () => {
   const fetchVendors = async () => {
     try {
       setIsLoading(true);
-      const response = await axios.get('http://localhost:5000/api/admin/vendors');
+      const adminToken = localStorage.getItem('adminToken');
+      const response = await axios.get('http://localhost:5000/api/admin/vendors', {
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
       setVendors(response.data);
       // Fetch full VendorDetails for each vendor so we can check isSubmitted and show images
       const detailsMap = {};
@@ -47,7 +50,10 @@ const VendorRequests = () => {
       return;
     }
     try {
-      await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`);
+      const adminToken = localStorage.getItem('adminToken');
+      await axios.put(`http://localhost:5000/api/admin/approve/${vendorId}`, {}, {
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
       fetchVendors();
     } catch (error) {
       const msg = error?.response?.data?.message || 'Error approving vendor';
@@ -63,7 +69,10 @@ const VendorRequests = () => {
       return;
     }
     try {
-      await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`);
+      const adminToken = localStorage.getItem('adminToken');
+      await axios.put(`http://localhost:5000/api/admin/reject/${vendorId}`, {}, {
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
       fetchVendors();
     } catch (error) {
       const msg = error?.response?.data?.message || 'Error rejecting vendor';

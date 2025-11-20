@@ -1,10 +1,18 @@
 // src/components/AdminSidebar/AdminSidebar.jsx
 import React from 'react';
 import styles from './AdminSidebar.module.css';
-import { FaUserCheck, FaUsers, FaChartLine, FaBars, FaPlus } from 'react-icons/fa';
-import { NavLink } from 'react-router-dom';
+import { FaUserCheck, FaUsers, FaChartLine, FaBars, FaPlus, FaSignOutAlt } from 'react-icons/fa';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
+  const navigate = useNavigate();
+  const logout = () => {
+    try {
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminTokenExpiry');
+    } catch (_) {}
+    navigate('/admin/login', { replace: true });
+  };
   return (
     <aside className={`${styles.sidebar} ${sidebarOpen ? styles.open : styles.closed}`}>
       <div className={styles.sidebarHeader}>
@@ -59,6 +67,12 @@ const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
           <FaPlus className={styles.navIcon} />
           {sidebarOpen && <span>Add Category</span>}
         </NavLink>
+
+        {/* Logout styled exactly like other nav items */}
+        <button className={styles.navItem} onClick={logout}>
+          <FaSignOutAlt className={styles.navIcon} />
+          {sidebarOpen && <span>Logout</span>}
+        </button>
       </nav>
     </aside>
   );

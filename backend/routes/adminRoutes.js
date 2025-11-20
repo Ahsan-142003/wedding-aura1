@@ -5,6 +5,8 @@ const Vendor = require('../models/Vendor');
 const VendorDetails = require('../models/VendorDetails');
 // Category endpoints moved to routes/categoryRoutes.js
 const dayjs = require('dayjs');
+const jwt = require('jsonwebtoken');
+const { verifyAdmin, JWT_SECRET } = require('../middleware/auth');
 
 // Admin login route
 router.post('/login', async (req, res) => {
@@ -14,14 +16,20 @@ router.post('/login', async (req, res) => {
     if (!admin || admin.password !== password) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
-    res.json({ message: 'Login successful', admin: { email: admin.email } });
+    // Issue JWT for admin with 2h expiry
+    const token = jwt.sign({ id: admin._id, email: admin.email, role: 'admin' }, JWT_SECRET, { expiresIn: '2h' });
+    res.json({
+      message: 'Login successful',
+      admin: { email: admin.email },
+      token
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 });
 
 // Reject vendor (set isRejected in both Vendor and VendorDetails, and isApproved false)
-router.put('/reject/:id', async (req, res) => {
+router.put('/reject/:id', verifyAdmin, async (req, res) => {
   try {
     // Ensure vendor has submitted details before rejecting
     const vendorObj = await Vendor.findById(req.params.id);
@@ -46,7 +54,7 @@ router.put('/reject/:id', async (req, res) => {
 });
 
 // Get all vendors
-router.get('/vendors', async (req, res) => {
+router.get('/vendors', verifyAdmin, async (req, res) => {
   try {
     const vendors = await Vendor.find();
     res.json(vendors);
@@ -56,7 +64,7 @@ router.get('/vendors', async (req, res) => {
 });
 
 // Approve vendor (set isApproved in both Vendor and VendorDetails)
-router.put('/approve/:id', async (req, res) => {
+router.put('/approve/:id', verifyAdmin, async (req, res) => {
   try {
     // Ensure vendor has submitted details before approving
     const vendorObj = await Vendor.findById(req.params.id);
@@ -103,7 +111,7 @@ function aggregateByPeriod(vendors, period) {
 }
 
 // API: Get real revenue chart data
-router.get('/revenue-chart', async (req, res) => {
+router.get('/revenue-chart', verifyAdmin, async (req, res) => {
   try {
     const { type } = req.query; // type: weekly, monthly, yearly
     const vendors = await VendorDetails.find({ isApproved: true });

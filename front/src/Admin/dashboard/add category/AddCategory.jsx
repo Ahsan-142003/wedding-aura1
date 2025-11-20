@@ -130,8 +130,9 @@ const AddCategory = () => {
       formData.append('type', type);
       formData.append('image', newCategory.image);
 
+      const adminToken = localStorage.getItem('adminToken');
       await axios.post('http://localhost:5000/api/category/categories', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${adminToken}` }
       });
 
       showMessage('Category added successfully!', 'success');
@@ -162,8 +163,9 @@ const AddCategory = () => {
         formData.append('image', editingCategory.image);
       }
 
+      const adminToken = localStorage.getItem('adminToken');
       await axios.put(`http://localhost:5000/api/category/categories/${editingCategory._id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${adminToken}` }
       });
 
       showMessage('Category updated successfully!', 'success');
@@ -182,7 +184,10 @@ const AddCategory = () => {
 
     try {
       setLoading(true);
-      await axios.delete(`http://localhost:5000/api/category/categories/${id}`);
+      const adminToken = localStorage.getItem('adminToken');
+      await axios.delete(`http://localhost:5000/api/category/categories/${id}`, {
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
       showMessage('Category deleted successfully', 'success');
       fetchCategories();
     } catch (error) {

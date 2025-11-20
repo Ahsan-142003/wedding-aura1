@@ -24,6 +24,19 @@ const AdminLogin = () => {
       const data = await res.json();
       setLoading(false);
       if (res.status === 200) {
+        if (data && data.token) {
+          try {
+            localStorage.setItem('adminToken', data.token);
+            // Optionally persist expiry from JWT 'exp'
+            const parts = data.token.split('.');
+            if (parts.length >= 2) {
+              const payload = JSON.parse(atob(parts[1]));
+              if (payload && payload.exp) {
+                localStorage.setItem('adminTokenExpiry', String(payload.exp * 1000));
+              }
+            }
+          } catch (_) { /* ignore storage errors */ }
+        }
         navigate('/admin/dashboard');
       } else {
         setError(data.message || 'Invalid credentials');

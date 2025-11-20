@@ -15,7 +15,10 @@ export const AdminDashboard = () => {
   React.useEffect(() => {
     const fetchStats = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/admin/vendors');
+        const adminToken = localStorage.getItem('adminToken');
+        const response = await fetch('http://localhost:5000/api/admin/vendors', {
+          headers: { Authorization: `Bearer ${adminToken}` }
+        });
         const vendors = await response.json();
         const approved = vendors.filter(v => v.isApproved).length;
         setStats({

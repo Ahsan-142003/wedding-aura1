@@ -95,6 +95,7 @@ import AdminRevenue from './Admin/dashboard/revenue/AdminRevenue';
 import AddCategory from './Admin/dashboard/add category/AddCategory';
 
 import AdminLogin from './Admin/adminAuthentication/AdminLogin';
+import AdminPrivateRoute from './Admin/adminAuthentication/AdminPrivateRoute';
 
 // import RevenueReport from './Admin/RevenueReport';
 // abc
@@ -131,10 +132,31 @@ const AppContent = () => {
                                  currentPath.startsWith('/view-product') || currentPath.startsWith('/view-service') ||
                                  currentPath.startsWith('/view-customize');
     
-    // Skip all customer auth logic if we're on vendor/admin pages
-    if (isVendorOrAdminPage) {
-      return;
+    // If admin path, validate admin token expiry and redirect to login if invalid
+    if (currentPath.startsWith('/admin')) {
+      const adminToken = localStorage.getItem('adminToken');
+      if (!adminToken) {
+        if (!currentPath.startsWith('/admin/login')) {
+          window.location.replace('/admin/login');
+        }
+        return;
+      }
+      try {
+        const parts = adminToken.split('.');
+        if (parts.length >= 2) {
+          const payload = JSON.parse(atob(parts[1]));
+          if (payload && payload.exp && Date.now() > payload.exp * 1000) {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminTokenExpiry');
+            window.location.replace('/admin/login');
+            return;
+          }
+        }
+      } catch (_) {}
     }
+
+    // Skip all customer auth logic if we're on vendor/admin pages (non-customer)
+    if (isVendorOrAdminPage) return;
 
     const performLogout = () => {
       localStorage.removeItem('token');
@@ -325,7 +347,7 @@ const AppContent = () => {
 
           { /* Admin Routes */}
       {/* Admin Dashboard with Nested Routes */}
-      <Route path="/admin/" element={<AdminLayout />}>
+      <Route path="/admin/" element={<AdminPrivateRoute><AdminLayout /></AdminPrivateRoute>}>
         <Route index element={<AdminDashboard />} />
         {/* index ka mtlb k jab hum admin/layout bhi likhen toh woh dashboard kole gaa direct */}
         <Route path="dashboard" element={<AdminDashboard />} />

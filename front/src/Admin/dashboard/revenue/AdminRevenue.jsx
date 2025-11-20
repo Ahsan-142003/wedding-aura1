@@ -18,7 +18,10 @@ const AdminRevenue = () => {
     const fetchVendors = async () => {
       try {
         setIsLoading(true);
-        const response = await axios.get('http://localhost:5000/api/admin/vendors');
+        const adminToken = localStorage.getItem('adminToken');
+        const response = await axios.get('http://localhost:5000/api/admin/vendors', {
+          headers: { Authorization: `Bearer ${adminToken}` }
+        });
         const vendors = response.data;
         // Correct logic for counts
         const approved = vendors.filter(v => v.isApproved).length;
@@ -94,7 +97,10 @@ const AdminRevenue = () => {
     const fetchRevenueChart = async () => {
       try {
         const type = overviewType.toLowerCase();
-        const res = await axios.get(`http://localhost:5000/api/admin/revenue-chart?type=${type}`);
+        const adminToken = localStorage.getItem('adminToken');
+        const res = await axios.get(`http://localhost:5000/api/admin/revenue-chart?type=${type}`, {
+          headers: { Authorization: `Bearer ${adminToken}` }
+        });
         let data = res.data;
         if (type === 'weekly') {
           const weekOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

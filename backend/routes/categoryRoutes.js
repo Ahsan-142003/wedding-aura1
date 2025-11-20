@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs');
 
 const router = express.Router();
+const { verifyAdmin } = require('../middleware/auth');
 
 // GET /categories/random-mixed
 // Returns: [{ _id, name, imageUrl }], random mix of product & service categories (2-10)
@@ -37,7 +38,7 @@ const catFilter = (req, file, cb) => {
 const catUpload = multer({ storage: catStorage, fileFilter: catFilter });
 
 // Create category (all fields required)
-router.post('/categories', catUpload.single('image'), async (req, res) => {
+router.post('/categories', verifyAdmin, catUpload.single('image'), async (req, res) => {
   try {
     const name = (req.body.name || '').trim();
     const subtitle = (req.body.subtitle || '').trim();
@@ -69,7 +70,7 @@ router.post('/categories', catUpload.single('image'), async (req, res) => {
 // ...existing code...
 
 // Update category
-router.put('/categories/:id', catUpload.single('image'), async (req, res) => {
+router.put('/categories/:id', verifyAdmin, catUpload.single('image'), async (req, res) => {
   try {
     const name = (req.body.name || '').trim();
     const subtitle = (req.body.subtitle || '').trim();
@@ -99,7 +100,7 @@ router.put('/categories/:id', catUpload.single('image'), async (req, res) => {
 });
 
 // Delete category
-router.delete('/categories/:id', async (req, res) => {
+router.delete('/categories/:id', verifyAdmin, async (req, res) => {
   try {
     const deleted = await Category.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'Category not found' });
