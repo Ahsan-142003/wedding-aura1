@@ -64,7 +64,6 @@ const RentalHome = () => {
 	// Handle individual chip removal
 	const handleRemoveChip = (chipKey) => {
 		let updatedFilters = { ...currentFilters };
-		
 		if (chipKey.startsWith('type-')) {
 			const typeToRemove = chipKey.replace('type-', '');
 			updatedFilters.types = currentFilters.types.filter(t => t !== typeToRemove);
@@ -84,9 +83,7 @@ const RentalHome = () => {
 		} else if (chipKey === 'sort') {
 			updatedFilters.sortBy = 'relevance';
 		}
-		
 		setCurrentFilters(updatedFilters);
-		
 		// Regenerate chips
 		const newChips = generateChipsFromFilters(updatedFilters);
 		setActiveFilters(newChips);
@@ -95,47 +92,41 @@ const RentalHome = () => {
 	// Generate chips from filter values
 	const generateChipsFromFilters = (filters) => {
 		const chips = [];
-		
 		if (filters.category) {
-			chips.push({ 
-				key: 'category', 
-				label: filters.category, 
-				remove: () => handleRemoveChip('category') 
+			chips.push({
+				key: 'category',
+				label: filters.category,
+				remove: () => handleRemoveChip('category')
 			});
 		}
-		
 		if (filters.minPrice !== '' && filters.minPrice !== null) {
-			chips.push({ 
-				key: 'minPrice', 
-				label: `Min: Rs.${filters.minPrice}`, 
-				remove: () => handleRemoveChip('minPrice') 
+			chips.push({
+				key: 'minPrice',
+				label: `Min: Rs.${filters.minPrice}`,
+				remove: () => handleRemoveChip('minPrice')
 			});
 		}
-		
 		if (filters.maxPrice !== '' && filters.maxPrice !== null) {
-			chips.push({ 
-				key: 'maxPrice', 
-				label: `Max: Rs.${filters.maxPrice}`, 
-				remove: () => handleRemoveChip('maxPrice') 
+			chips.push({
+				key: 'maxPrice',
+				label: `Max: Rs.${filters.maxPrice}`,
+				remove: () => handleRemoveChip('maxPrice')
 			});
 		}
-		
 		if (filters.location && filters.location.trim()) {
-			chips.push({ 
-				key: 'location', 
-				label: filters.location, 
-				remove: () => handleRemoveChip('location') 
+			chips.push({
+				key: 'location',
+				label: filters.location,
+				remove: () => handleRemoveChip('location')
 			});
 		}
-		
 		if (filters.minRating > 0) {
-			chips.push({ 
-				key: 'rating', 
-				label: `${filters.minRating}⭐ & Up`, 
-				remove: () => handleRemoveChip('rating') 
+			chips.push({
+				key: 'rating',
+				label: `${filters.minRating}⭐ & Up`,
+				remove: () => handleRemoveChip('rating')
 			});
 		}
-		
 		if (filters.sortBy !== 'relevance') {
 			const sortLabels = {
 				price_low: 'Price: Low to High',
@@ -143,13 +134,12 @@ const RentalHome = () => {
 				rating: 'Top Rated',
 				newest: 'Newest'
 			};
-			chips.push({ 
-				key: 'sort', 
-				label: sortLabels[filters.sortBy] || filters.sortBy, 
-				remove: () => handleRemoveChip('sort') 
+			chips.push({
+				key: 'sort',
+				label: sortLabels[filters.sortBy] || filters.sortBy,
+				remove: () => handleRemoveChip('sort')
 			});
 		}
-		
 		return chips;
 	};
 
@@ -222,7 +212,7 @@ const RentalHome = () => {
 						</div>
 					</div>
 
-					{/* Filter Button and Active Filters */}
+					{/* Filter Button and Sort Dropdown */}
 					<div className={homeStyles.filterButtonWrapper}>
 						<button className={homeStyles.filterButton} onClick={() => setFilterOpen(true)}>
 							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -230,9 +220,7 @@ const RentalHome = () => {
 							</svg>
 							FILTER
 						</button>
-						
-						{/* Sort By Dropdown */}
-						<select 
+						<select
 							className={homeStyles.sortBySelect}
 							value={currentFilters.sortBy || 'relevance'}
 							onChange={(e) => {
@@ -258,9 +246,9 @@ const RentalHome = () => {
 								{activeFilters.map(filter => (
 									<div key={filter.key} className={homeStyles.filterChip}>
 										<span>{filter.label}</span>
-										<button 
-											type="button" 
-											className={homeStyles.chipRemove} 
+										<button
+											type="button"
+											className={homeStyles.chipRemove}
 											onClick={filter.remove}
 											aria-label="Remove filter"
 										>

@@ -11,7 +11,7 @@ const DEFAULT = {
   sortBy: 'relevance'
 };
 
-export default function Filter({ productCats = [], serviceCats = [], initialFilters, onApply, onReset }) {
+export default function Filter({ productCats = [], serviceCats = [], initialFilters, onApply, onReset, onClose }) {
   const [types, setTypes] = useState(initialFilters?.types || DEFAULT.types);
   const [category, setCategory] = useState(initialFilters?.category || DEFAULT.category);
   const [minPrice, setMinPrice] = useState(initialFilters?.minPrice || DEFAULT.minPrice);
@@ -140,6 +140,7 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
 
   return (
     <div className={styles.filterContainer}>
+      {/* Filter Header with Pink Background and White Text */}
       {/* Category */}
       <div className={styles.filterSection}>
         <button className={styles.sectionHeader} onClick={() => toggleSection('category')}>

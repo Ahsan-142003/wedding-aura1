@@ -1,9 +1,46 @@
+.filterHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: #D51C5C !important;
+  border-bottom: 1px solid #ffc8d4;
+}
+
+:global(.darkMode) .filterHeader {
+  background: #D51C5C !important;
+  border-bottom-color: #444;
+}
+
+.filterHeaderTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: #D51C5C !important;
+}
+
+.filterHeaderCloseBtn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: #D51C5C !important;
+  display: flex;
+  align-items: center;
+  font-size: 1.7rem;
+  transition: color 0.2s;
+}
+
+.filterHeaderCloseBtn:hover {
+  color: #a0123e !important;
+}
 .filterContainer {
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+  
 }
 
 /* Custom scrollbar for light mode */
@@ -58,10 +95,10 @@
   border: none;
   cursor: pointer;
   font-size: 0.875rem;
-  font-weight: 600;
-  color: #000;
-  letter-spacing: 0.5px;
-  transition: background 0.2s;
+  font-weight: 400;
+  color: #222 !important;
+  letter-spacing: 0.7px;
+  transition: background 0.2s, color 0.2s;
 }
 
 .sectionHeader:hover {
@@ -69,8 +106,10 @@
 }
 
 :global(.darkMode) .sectionHeader {
-  color: #f8f9fa;
+  color: #fff !important;
 }
+
+
 
 :global(.darkMode) .sectionHeader:hover {
   background: #2a2a2a;
@@ -93,6 +132,7 @@
 .sectionContent {
   padding: 0 20px 20px 20px;
   animation: slideDown 0.3s ease;
+  
 }
 
 @keyframes slideDown {
@@ -293,6 +333,7 @@
   border-top-color: #333;
 }
 
+
 .removeAllBtn,
 .applyBtn {
   flex: 1;
@@ -308,7 +349,7 @@
 .removeAllBtn {
   background: #fff;
   color: #000;
-  border: 2px solid #000;
+  border: 2px solid #D51C5C;
 }
 
 .removeAllBtn:hover {
@@ -318,7 +359,7 @@
 :global(.darkMode) .removeAllBtn {
   background: transparent;
   color: #e0e0e0;
-  border-color: #e0e0e0;
+  border-color: #D51C5C;
 }
 
 :global(.darkMode) .removeAllBtn:hover {
@@ -326,16 +367,16 @@
 }
 
 .applyBtn {
-  background: #000;
-  color: #fff;
+  background: #D51C5C;;
+  color: #ffffff;
 }
 
 .applyBtn:hover {
-  background: #333;
+  background: #D51C5C;
 }
 
 :global(.darkMode) .applyBtn {
-  background: #e0e0e0;
+  background: #D51C5C;
   color: #000;
 }
 
