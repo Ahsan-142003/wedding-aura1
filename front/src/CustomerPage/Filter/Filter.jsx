@@ -11,14 +11,14 @@ const DEFAULT = {
   sortBy: 'relevance'
 };
 
-export default function Filter({ productCats = [], serviceCats = [], onApply, onReset }) {
-  const [types, setTypes] = useState(DEFAULT.types);
-  const [category, setCategory] = useState(DEFAULT.category);
-  const [minPrice, setMinPrice] = useState(DEFAULT.minPrice);
-  const [maxPrice, setMaxPrice] = useState(DEFAULT.maxPrice);
-  const [location, setLocation] = useState(DEFAULT.location);
-  const [minRating, setMinRating] = useState(DEFAULT.minRating);
-  const [sortBy, setSortBy] = useState(DEFAULT.sortBy);
+export default function Filter({ productCats = [], serviceCats = [], initialFilters, onApply, onReset }) {
+  const [types, setTypes] = useState(initialFilters?.types || DEFAULT.types);
+  const [category, setCategory] = useState(initialFilters?.category || DEFAULT.category);
+  const [minPrice, setMinPrice] = useState(initialFilters?.minPrice || DEFAULT.minPrice);
+  const [maxPrice, setMaxPrice] = useState(initialFilters?.maxPrice || DEFAULT.maxPrice);
+  const [location, setLocation] = useState(initialFilters?.location || DEFAULT.location);
+  const [minRating, setMinRating] = useState(initialFilters?.minRating || DEFAULT.minRating);
+  const [sortBy, setSortBy] = useState(initialFilters?.sortBy || DEFAULT.sortBy);
   
   const [expandedSections, setExpandedSections] = useState({
     type: false,
@@ -32,6 +32,19 @@ export default function Filter({ productCats = [], serviceCats = [], onApply, on
   const toggleSection = (section) => {
     setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
+
+  // Sync with initialFilters when drawer reopens
+  useEffect(() => {
+    if (initialFilters) {
+      setTypes(initialFilters.types || DEFAULT.types);
+      setCategory(initialFilters.category || DEFAULT.category);
+      setMinPrice(initialFilters.minPrice || DEFAULT.minPrice);
+      setMaxPrice(initialFilters.maxPrice || DEFAULT.maxPrice);
+      setLocation(initialFilters.location || DEFAULT.location);
+      setMinRating(initialFilters.minRating || DEFAULT.minRating);
+      setSortBy(initialFilters.sortBy || DEFAULT.sortBy);
+    }
+  }, [initialFilters]);
 
   useEffect(() => {
     // keep category in sync (if category list changes)
@@ -66,7 +79,7 @@ export default function Filter({ productCats = [], serviceCats = [], onApply, on
       minRating: Number(minRating) || 0,
       sortBy
     };
-    if (onApply) onApply(filters, activeFilters);
+    if (onApply) onApply(filters);
   };
 
   const categoryOptions = [
@@ -125,29 +138,6 @@ export default function Filter({ productCats = [], serviceCats = [], onApply, on
 
   return (
     <div className={styles.filterContainer}>
-      {/* Type */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('type')}>
-          <span>TYPE</span>
-          <span className={expandedSections.type ? styles.arrowUp : styles.arrowDown}>›</span>
-        </button>
-        {expandedSections.type && (
-          <div className={styles.sectionContent}>
-            {['product','service','rental','customize'].map(t => (
-              <label key={t} className={styles.checkboxLabel}>
-                <input 
-                  type="checkbox" 
-                  className={styles.checkbox}
-                  checked={types.includes(t)}
-                  onChange={() => toggleType(t)}
-                />
-                <span>{t.charAt(0).toUpperCase() + t.slice(1)}</span>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Category */}
       <div className={styles.filterSection}>
         <button className={styles.sectionHeader} onClick={() => toggleSection('category')}>

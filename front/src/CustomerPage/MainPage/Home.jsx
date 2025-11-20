@@ -17,6 +17,148 @@ const Home = () => {
   const [darkMode, setDarkMode] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [activeFilters, setActiveFilters] = useState([]);
+  
+  // Persistent filter state - preserves values between drawer open/close
+  const [currentFilters, setCurrentFilters] = useState({
+    types: ['product','service','rental','customize'],
+    category: '',
+    minPrice: '',
+    maxPrice: '',
+    location: '',
+    minRating: 0,
+    sortBy: 'relevance'
+  });
+
+  // Handle individual chip removal
+  const handleRemoveChip = (chipKey) => {
+    let updatedFilters = { ...currentFilters };
+    
+    if (chipKey.startsWith('type-')) {
+      const typeToRemove = chipKey.replace('type-', '');
+      updatedFilters.types = currentFilters.types.filter(t => t !== typeToRemove);
+      if (updatedFilters.types.length === 0) {
+        updatedFilters.types = ['product','service','rental','customize'];
+      }
+    } else if (chipKey === 'category') {
+      updatedFilters.category = '';
+    } else if (chipKey === 'minPrice') {
+      updatedFilters.minPrice = '';
+    } else if (chipKey === 'maxPrice') {
+      updatedFilters.maxPrice = '';
+    } else if (chipKey === 'location') {
+      updatedFilters.location = '';
+    } else if (chipKey === 'rating') {
+      updatedFilters.minRating = 0;
+    } else if (chipKey === 'sort') {
+      updatedFilters.sortBy = 'relevance';
+    }
+    
+    setCurrentFilters(updatedFilters);
+    
+    // Re-apply filtering
+    let out = items.slice();
+    if (updatedFilters.types && updatedFilters.types.length > 0 && updatedFilters.types.length < 4) {
+      out = out.filter(i => updatedFilters.types.includes(i._type));
+    }
+    if (updatedFilters.category) {
+      out = out.filter(i => (i.category || i.name || '').toString().toLowerCase().includes(updatedFilters.category.toLowerCase()));
+    }
+    if (updatedFilters.minPrice !== null && updatedFilters.minPrice !== '') {
+      out = out.filter(i => Number(i.price || i.basePrice || 0) >= Number(updatedFilters.minPrice));
+    }
+    if (updatedFilters.maxPrice !== null && updatedFilters.maxPrice !== '') {
+      out = out.filter(i => Number(i.price || i.basePrice || 0) <= Number(updatedFilters.maxPrice));
+    }
+    if (updatedFilters.location) {
+      out = out.filter(i => (i.location || '').toString().toLowerCase().includes(updatedFilters.location.toLowerCase()));
+    }
+    if (updatedFilters.minRating > 0) {
+      out = out.filter(i => Number(i.rating || i.avgRating || 0) >= Number(updatedFilters.minRating));
+    }
+    
+    if (updatedFilters.sortBy === 'price_low') out.sort((a,b) => (Number(a.price||a.basePrice||0) - Number(b.price||b.basePrice||0)));
+    else if (updatedFilters.sortBy === 'price_high') out.sort((a,b) => (Number(b.price||b.basePrice||0) - Number(a.price||a.basePrice||0)));
+    else if (updatedFilters.sortBy === 'rating') out.sort((a,b) => (Number(b.rating||b.avgRating||0) - Number(a.rating||a.avgRating||0)));
+    else if (updatedFilters.sortBy === 'newest') out = out.reverse();
+    
+    setFilteredItems(out);
+    
+    // Regenerate chips
+    const newChips = generateChipsFromFilters(updatedFilters);
+    setActiveFilters(newChips);
+  };
+
+  // Generate chips from filter values
+  const generateChipsFromFilters = (filters) => {
+    const chips = [];
+    
+    const allTypes = ['product','service','rental','customize'];
+    if (filters.types.length < allTypes.length) {
+      filters.types.forEach(t => {
+        chips.push({ 
+          key: `type-${t}`, 
+          label: t.charAt(0).toUpperCase() + t.slice(1), 
+          remove: () => handleRemoveChip(`type-${t}`) 
+        });
+      });
+    }
+    
+    if (filters.category) {
+      chips.push({ 
+        key: 'category', 
+        label: filters.category, 
+        remove: () => handleRemoveChip('category') 
+      });
+    }
+    
+    if (filters.minPrice !== '' && filters.minPrice !== null) {
+      chips.push({ 
+        key: 'minPrice', 
+        label: `Min: Rs.${filters.minPrice}`, 
+        remove: () => handleRemoveChip('minPrice') 
+      });
+    }
+    
+    if (filters.maxPrice !== '' && filters.maxPrice !== null) {
+      chips.push({ 
+        key: 'maxPrice', 
+        label: `Max: Rs.${filters.maxPrice}`, 
+        remove: () => handleRemoveChip('maxPrice') 
+      });
+    }
+    
+    if (filters.location && filters.location.trim()) {
+      chips.push({ 
+        key: 'location', 
+        label: filters.location, 
+        remove: () => handleRemoveChip('location') 
+      });
+    }
+    
+    if (filters.minRating > 0) {
+      chips.push({ 
+        key: 'rating', 
+        label: `${filters.minRating}⭐ & Up`, 
+        remove: () => handleRemoveChip('rating') 
+      });
+    }
+    
+    if (filters.sortBy !== 'relevance') {
+      const sortLabels = {
+        price_low: 'Price: Low to High',
+        price_high: 'Price: High to Low',
+        rating: 'Top Rated',
+        newest: 'Newest'
+      };
+      chips.push({ 
+        key: 'sort', 
+        label: sortLabels[filters.sortBy] || filters.sortBy, 
+        remove: () => handleRemoveChip('sort') 
+      });
+    }
+    
+    return chips;
+  };
 
   // Sync with Navbar dark mode via custom event (no global index.css changes)
   useEffect(() => {
@@ -519,6 +661,36 @@ const Home = () => {
               </svg>
               FILTER
             </button>
+            
+            {/* Sort By Dropdown */}
+            <select 
+              className={styles.sortBySelect}
+              value={currentFilters.sortBy || 'relevance'}
+              onChange={(e) => {
+                const newSort = e.target.value;
+                const updatedFilters = { ...currentFilters, sortBy: newSort };
+                setCurrentFilters(updatedFilters);
+                
+                // Apply sorting
+                let out = filteredItems.slice();
+                if (newSort === 'price_low') out.sort((a,b) => (Number(a.price||a.basePrice||0) - Number(b.price||b.basePrice||0)));
+                else if (newSort === 'price_high') out.sort((a,b) => (Number(b.price||b.basePrice||0) - Number(a.price||a.basePrice||0)));
+                else if (newSort === 'rating') out.sort((a,b) => (Number(b.rating||b.avgRating||0) - Number(a.rating||a.avgRating||0)));
+                else if (newSort === 'newest') out = out.reverse();
+                setFilteredItems(out);
+                
+                // Update chips
+                const chips = generateChipsFromFilters(updatedFilters);
+                setActiveFilters(chips);
+              }}
+            >
+              <option value="relevance">Sort By: Relevance</option>
+              <option value="price_low">Price: Low to High</option>
+              <option value="price_high">Price: High to Low</option>
+              <option value="rating">Rating</option>
+              <option value="newest">Newest</option>
+            </select>
+            
             <span className={styles.resultCount}>{filteredItems.length} Products</span>
           </div>
 
@@ -544,6 +716,15 @@ const Home = () => {
                 // Reset all filters
                 setActiveFilters([]);
                 setFilteredItems(items);
+                setCurrentFilters({
+                  types: ['product','service','rental','customize'],
+                  category: '',
+                  minPrice: '',
+                  maxPrice: '',
+                  location: '',
+                  minRating: 0,
+                  sortBy: 'relevance'
+                });
               }}>
                 REMOVE ALL
               </button>
@@ -567,7 +748,8 @@ const Home = () => {
                   <Filter
                     productCats={productCats}
                     serviceCats={serviceCats}
-                    onApply={(filters, chips) => {
+                    initialFilters={currentFilters}
+                    onApply={(filters) => {
                       // Basic client-side filtering
                       let out = items.slice();
                       // types
@@ -591,12 +773,23 @@ const Home = () => {
                       else if (filters.sortBy === 'rating') out.sort((a,b) => (Number(b.rating||b.avgRating||0) - Number(a.rating||a.avgRating||0)));
                       else if (filters.sortBy === 'newest') out = out.reverse();
                       setFilteredItems(out);
-                      setActiveFilters(chips || []);
+                      setCurrentFilters(filters);
+                      const chips = generateChipsFromFilters(filters);
+                      setActiveFilters(chips);
                       setFilterOpen(false);
                     }}
                     onReset={() => {
                       setFilteredItems(items);
                       setActiveFilters([]);
+                      setCurrentFilters({
+                        types: ['product','service','rental','customize'],
+                        category: '',
+                        minPrice: '',
+                        maxPrice: '',
+                        location: '',
+                        minRating: 0,
+                        sortBy: 'relevance'
+                      });
                     }}
                   />
                 </div>

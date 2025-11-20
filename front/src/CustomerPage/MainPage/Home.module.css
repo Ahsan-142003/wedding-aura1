@@ -971,6 +971,42 @@
   margin: 24px 0 16px 0;
 }
 
+.sortBySelect {
+  padding: 10px 16px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #333;
+  min-width: 200px;
+}
+
+.sortBySelect:hover {
+  border-color: #000;
+}
+
+.sortBySelect:focus {
+  outline: none;
+  border-color: #000;
+}
+
+:global(.darkMode) .sortBySelect {
+  background: #2d2d2d;
+  border-color: #444;
+  color: #f8f9fa;
+}
+
+:global(.darkMode) .sortBySelect:hover {
+  border-color: #666;
+}
+
+:global(.darkMode) .sortBySelect:focus {
+  border-color: #666;
+}
+
 .activeFiltersSection {
   padding: 12px 0;
   margin-bottom: 20px;
