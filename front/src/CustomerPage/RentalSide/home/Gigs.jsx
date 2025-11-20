@@ -104,8 +104,7 @@ const Gigs = () => {
   if (error) return <div className={styles.error}>{error}</div>;
 
   return (
-    <div className="container">
-      <div className={styles.productsGrid}>
+    <div className={styles.productsGrid}>
         {rentals.map((item) => (
           <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
             <button type="button" className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`} onClick={() => toggleWishlist(item._id)}>
@@ -159,7 +158,6 @@ const Gigs = () => {
           getImageUrl={getImageUrl}
         />
       </div>
-    </div>
   );
 };
 

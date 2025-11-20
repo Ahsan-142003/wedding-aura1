@@ -148,9 +148,13 @@ export const ParlorHome = () => {
         </section>
 
         {/* Parlor Services */}
-        <ParlorServices 
+        <ParlorServices />
+
+        {/* Gigs Section with Filter Controls */}
+        <Gigs 
+          filters={currentFilters}
           filterButton={
-            <div className={homeStyles.filterButtonWrapper} style={{ paddingLeft: '50px', paddingRight: '20px' }}>
+            <div className={homeStyles.filterButtonWrapper}>
               <button className={homeStyles.filterButton} onClick={() => setFilterOpen(true)}>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
@@ -180,7 +184,7 @@ export const ParlorHome = () => {
           }
           activeFiltersSection={
             activeFilters.length > 0 && (
-              <div className={homeStyles.activeFiltersSection} style={{ paddingLeft: '50px', paddingRight: '20px' }}>
+              <div className={homeStyles.activeFiltersSection}>
                 <div className={homeStyles.activeFiltersChips}>
                   {activeFilters.map(filter => (
                     <div key={filter.key} className={homeStyles.filterChip}>
@@ -256,9 +260,6 @@ export const ParlorHome = () => {
             )
           }
         />
-
-        {/* Gigs Section */}
-        <Gigs filters={currentFilters} />
       </div>
 
   <Footer />

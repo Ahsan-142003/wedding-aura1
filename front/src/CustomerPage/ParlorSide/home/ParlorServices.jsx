@@ -6,7 +6,7 @@ import catStyles from '../../WeddingSide/home/WeddingHome.module.css';
 import homeStyles from '../../MainPage/Home.module.css';
 import Filter from '../../Filter/Filter';
 
-const ParlorServices = ({ filterButton, activeFiltersSection, filterDrawer }) => {
+const ParlorServices = () => {
 
   // Dynamic services categories & counts (from backend public endpoint)
   const [serviceCards, setServiceCards] = useState([]); // { title, subtitle, imageUrl, count }
@@ -66,10 +66,6 @@ const ParlorServices = ({ filterButton, activeFiltersSection, filterDrawer }) =>
         <div className={style.headerDivider}></div>
       </div>
       
-      {/* Filter Controls */}
-      {filterButton}
-      {activeFiltersSection}
-      
       <div className={style.carouselContainer}>
         <button className={`${style.scrollButton} ${style.left}`} onClick={scrollLeft}>&lt;</button>
         <div className={style.servicesScroll} ref={scrollRef}>
@@ -105,9 +101,6 @@ const ParlorServices = ({ filterButton, activeFiltersSection, filterDrawer }) =>
         </div>
         <button className={`${style.scrollButton} ${style.right}`} onClick={scrollRight}>&gt;</button>
       </div>
-      
-      {/* Filter Drawer */}
-      {filterDrawer}
     </div>
   );
 };

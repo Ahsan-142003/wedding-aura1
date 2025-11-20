@@ -7,7 +7,7 @@ import { faHeart, faEye } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-const Gigs = () => {
+const Gigs = ({ filters, filterButton, activeFiltersSection, filterDrawer }) => {
   const navigate = useNavigate();
   const [gigsData, setGigsData] = useState([]);
   const [wishlist, setWishlist] = useState([]);
@@ -104,6 +104,11 @@ const Gigs = () => {
         <h1 className={style.gigsMainTitle}>OUR LATEST SERVICES</h1>
         <h2 className={style.gigsSubTitle}>Check Our Premium Beauty</h2>
         <div className={style.headerDivider}></div>
+        
+        {/* Filter Controls */}
+        {filterButton}
+        {activeFiltersSection}
+        
         <div className={style.productsGrid}>
           {gigsData.map((gig) => (
             <div key={gig._id} className={style.productCard + ' ' + style.hoverEffect}>
@@ -172,6 +177,9 @@ const Gigs = () => {
           ))}
         </div>
       </Container>
+      
+      {/* Filter Drawer */}
+      {filterDrawer}
     </section>
   );
 };
