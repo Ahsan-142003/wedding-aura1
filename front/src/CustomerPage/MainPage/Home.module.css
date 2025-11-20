@@ -964,6 +964,164 @@
   gap: 20px;
 }
 
+.filterButtonWrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0 20px 0;
+}
+
+.filterButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #333;
+}
+
+.filterButton:hover {
+  border-color: #000;
+  background: #f9f9f9;
+}
+
+:global(.darkMode) .filterButton {
+  background: #2d2d2d;
+  border-color: #444;
+  color: #f8f9fa;
+}
+
+:global(.darkMode) .filterButton:hover {
+  border-color: #666;
+  background: #3d3d3d;
+}
+
+.filterButton svg {
+  color: #666;
+}
+
+.resultCount {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.filterOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+  animation: fadeIn 0.3s ease;
+}
+
+:global(.darkMode) .filterOverlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.filterDrawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 360px;
+  height: 100vh;
+  background: #fff;
+  z-index: 9999;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.3s ease;
+}
+
+:global(.darkMode) .filterDrawer {
+  background: #2d2d2d;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.filterDrawerHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+:global(.darkMode) .filterDrawerHeader {
+  border-bottom-color: #444;
+}
+
+.filterDrawerHeader h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: #000;
+}
+
+:global(.darkMode) .filterDrawerHeader h3 {
+  color: #f8f9fa;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: #666;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.closeBtn:hover {
+  color: #000;
+}
+
+:global(.darkMode) .closeBtn {
+  color: #aaa;
+}
+
+:global(.darkMode) .closeBtn:hover {
+  color: #fff;
+}
+
+.filterDrawerContent {
+  flex: 1;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .filterDrawer {
+    width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .filterDrawer {
+    width: 100%;
+  }
+}
+
 .productCard {
   position: relative;
   background: white;
@@ -1326,6 +1484,10 @@
     grid-template-columns: repeat(3, 1fr);
   }
   
+  .productsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
   .categoryCol {
     flex: 0 0 33.333333%;
     max-width: 33.333333%;
@@ -1429,6 +1591,8 @@
     display: none;
   }
 }
+
+
 
 /* Ultra-small devices: fall back to single column below ~340px */
 @media (max-width: 340px) {

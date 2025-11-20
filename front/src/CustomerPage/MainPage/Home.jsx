@@ -11,9 +11,11 @@ import axios from 'axios';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
 import { useNavigate } from 'react-router-dom';
 import styles from './Home.module.css';
+import Filter from '../Filter/Filter';
 
 const Home = () => {
   const [darkMode, setDarkMode] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   // Sync with Navbar dark mode via custom event (no global index.css changes)
   useEffect(() => {
@@ -34,6 +36,7 @@ const Home = () => {
   
   // All products, services, rentals, and customize (randomized)
   const [items, setItems] = useState([]);
+  const [filteredItems, setFilteredItems] = useState([]);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -63,6 +66,11 @@ const Home = () => {
     };
     fetchAll();
   }, []);
+
+  useEffect(() => {
+    // initialize filtered items when items load
+    setFilteredItems(items);
+  }, [items]);
 
   // Special sale products with bigger discounts
   const saleProducts = [
@@ -501,8 +509,73 @@ const Home = () => {
       <section className={styles.productsSection}>
         <Container>
           <h2 className={styles.sectionTitle}>Products & Services</h2>
+          
+          {/* Filter Button */}
+          <div className={styles.filterButtonWrapper}>
+            <button className={styles.filterButton} onClick={() => setFilterOpen(true)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+              FILTER
+            </button>
+            <span className={styles.resultCount}>{filteredItems.length} Products</span>
+          </div>
+
+          {/* Filter Drawer */}
+          {filterOpen && (
+            <>
+              <div className={styles.filterOverlay} onClick={() => setFilterOpen(false)} />
+              <div className={styles.filterDrawer}>
+                <div className={styles.filterDrawerHeader}>
+                  <h3>Filter</h3>
+                  <button className={styles.closeBtn} onClick={() => setFilterOpen(false)}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div className={styles.filterDrawerContent}>
+                  <Filter
+                    productCats={productCats}
+                    serviceCats={serviceCats}
+                    onApply={(filters) => {
+                      // Basic client-side filtering
+                      let out = items.slice();
+                      // types
+                      if (filters.types && filters.types.length) {
+                        out = out.filter(i => filters.types.includes(i._type));
+                      }
+                      // category
+                      if (filters.category) {
+                        out = out.filter(i => (i.category || i.name || '').toString().toLowerCase().includes(filters.category.toLowerCase()));
+                      }
+                      // price
+                      if (filters.minPrice != null) out = out.filter(i => Number(i.price || i.basePrice || 0) >= Number(filters.minPrice));
+                      if (filters.maxPrice != null) out = out.filter(i => Number(i.price || i.basePrice || 0) <= Number(filters.maxPrice));
+                      // location
+                      if (filters.location) out = out.filter(i => (i.location || '').toString().toLowerCase().includes(filters.location.toLowerCase()));
+                      // rating (if items have rating field)
+                      if (filters.minRating) out = out.filter(i => Number(i.rating || i.avgRating || 0) >= Number(filters.minRating));
+                      // sort
+                      if (filters.sortBy === 'price_low') out.sort((a,b) => (Number(a.price||a.basePrice||0) - Number(b.price||b.basePrice||0)));
+                      else if (filters.sortBy === 'price_high') out.sort((a,b) => (Number(b.price||b.basePrice||0) - Number(a.price||a.basePrice||0)));
+                      else if (filters.sortBy === 'rating') out.sort((a,b) => (Number(b.rating||b.avgRating||0) - Number(a.rating||a.avgRating||0)));
+                      else if (filters.sortBy === 'newest') out = out.reverse();
+                      setFilteredItems(out);
+                      setFilterOpen(false);
+                    }}
+                    onReset={() => {
+                      setFilteredItems(items);
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Products Grid */}
           <div className={styles.productsGrid}>
-            {items.map((item) => (
+            {filteredItems.map((item) => (
               <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
                 {/* Wishlist Button for products, services, rentals, customize */}
                 <button
