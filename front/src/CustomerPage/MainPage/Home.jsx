@@ -16,6 +16,7 @@ import Filter from '../Filter/Filter';
 const Home = () => {
   const [darkMode, setDarkMode] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [activeFilters, setActiveFilters] = useState([]);
 
   // Sync with Navbar dark mode via custom event (no global index.css changes)
   useEffect(() => {
@@ -510,7 +511,7 @@ const Home = () => {
         <Container>
           <h2 className={styles.sectionTitle}>Products & Services</h2>
           
-          {/* Filter Button */}
+          {/* Filter Button and Active Filters */}
           <div className={styles.filterButtonWrapper}>
             <button className={styles.filterButton} onClick={() => setFilterOpen(true)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -520,6 +521,34 @@ const Home = () => {
             </button>
             <span className={styles.resultCount}>{filteredItems.length} Products</span>
           </div>
+
+          {/* Active Filter Chips */}
+          {activeFilters.length > 0 && (
+            <div className={styles.activeFiltersSection}>
+              <div className={styles.activeFiltersChips}>
+                {activeFilters.map(filter => (
+                  <div key={filter.key} className={styles.filterChip}>
+                    <span>{filter.label}</span>
+                    <button 
+                      type="button" 
+                      className={styles.chipRemove} 
+                      onClick={filter.remove}
+                      aria-label="Remove filter"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className={styles.removeAllLink} onClick={() => {
+                // Reset all filters
+                setActiveFilters([]);
+                setFilteredItems(items);
+              }}>
+                REMOVE ALL
+              </button>
+            </div>
+          )}
 
           {/* Filter Drawer */}
           {filterOpen && (
@@ -538,7 +567,7 @@ const Home = () => {
                   <Filter
                     productCats={productCats}
                     serviceCats={serviceCats}
-                    onApply={(filters) => {
+                    onApply={(filters, chips) => {
                       // Basic client-side filtering
                       let out = items.slice();
                       // types
@@ -562,10 +591,12 @@ const Home = () => {
                       else if (filters.sortBy === 'rating') out.sort((a,b) => (Number(b.rating||b.avgRating||0) - Number(a.rating||a.avgRating||0)));
                       else if (filters.sortBy === 'newest') out = out.reverse();
                       setFilteredItems(out);
+                      setActiveFilters(chips || []);
                       setFilterOpen(false);
                     }}
                     onReset={() => {
                       setFilteredItems(items);
+                      setActiveFilters([]);
                     }}
                   />
                 </div>

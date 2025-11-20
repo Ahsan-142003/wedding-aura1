@@ -66,7 +66,7 @@ export default function Filter({ productCats = [], serviceCats = [], onApply, on
       minRating: Number(minRating) || 0,
       sortBy
     };
-    if (onApply) onApply(filters);
+    if (onApply) onApply(filters, activeFilters);
   };
 
   const categoryOptions = [
@@ -74,6 +74,54 @@ export default function Filter({ productCats = [], serviceCats = [], onApply, on
     ...((types.includes('product') && productCats && productCats.length) ? (productCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : []),
     ...((types.includes('service') && serviceCats && serviceCats.length) ? (serviceCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : [])
   ];
+
+  // Get active filters for chips display
+  const getActiveFilters = () => {
+    const active = [];
+    
+    // Types that are deselected
+    const allTypes = ['product','service','rental','customize'];
+    const deselectedTypes = allTypes.filter(t => !types.includes(t));
+    if (deselectedTypes.length > 0 && types.length < allTypes.length) {
+      types.forEach(t => {
+        active.push({ key: `type-${t}`, label: t.charAt(0).toUpperCase() + t.slice(1), remove: () => toggleType(t) });
+      });
+    }
+    
+    if (category) {
+      active.push({ key: 'category', label: category, remove: () => setCategory('') });
+    }
+    
+    if (minPrice !== '') {
+      active.push({ key: 'minPrice', label: `Min: Rs.${minPrice}`, remove: () => setMinPrice('') });
+    }
+    
+    if (maxPrice !== '') {
+      active.push({ key: 'maxPrice', label: `Max: Rs.${maxPrice}`, remove: () => setMaxPrice('') });
+    }
+    
+    if (location.trim()) {
+      active.push({ key: 'location', label: location, remove: () => setLocation('') });
+    }
+    
+    if (minRating > 0) {
+      active.push({ key: 'rating', label: `${minRating}⭐ & Up`, remove: () => setMinRating(0) });
+    }
+    
+    if (sortBy !== 'relevance') {
+      const sortLabels = {
+        price_low: 'Price: Low to High',
+        price_high: 'Price: High to Low',
+        rating: 'Top Rated',
+        newest: 'Newest'
+      };
+      active.push({ key: 'sort', label: sortLabels[sortBy] || sortBy, remove: () => setSortBy('relevance') });
+    }
+    
+    return active;
+  };
+
+  const activeFilters = getActiveFilters();
 
   return (
     <div className={styles.filterContainer}>
