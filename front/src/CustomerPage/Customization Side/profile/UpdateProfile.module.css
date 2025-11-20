@@ -109,7 +109,7 @@
 }
 
 .changePasswordButton {
-  background: linear-gradient(120deg, #D51C5C, #EE2B4C);
+  background: linear-gradient(120deg, #da2152, #db3a5b);
   color: #fff;
   border: none;
   padding: 0.85rem 1.6rem;
@@ -120,13 +120,13 @@
   align-items: center;
   gap: 0.4rem;
   cursor: pointer;
-  box-shadow: 0 10px 25px rgba(213, 28, 92, 0.35);
+  box-shadow: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.changePasswordButton:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(213,28,92,0.45); }
+.changePasswordButton:hover { transform: translateY(-2px); }
 .changePasswordButton:active { transform: scale(0.97); }
-.changePasswordButton:focus { outline: none; box-shadow: 0 0 0 3px rgba(213,28,92,0.25); }
+.changePasswordButton:focus { outline: none; box-shadow: 0 0 0 2px rgba(213,28,92,0.25); }
 
 .hiddenInput {
   display: none;
@@ -291,7 +291,7 @@
 }
 :global(.darkMode) .uploadLabel:hover { background: #EE2B4C; }
 
-:global(.darkMode) .changePasswordButton { box-shadow: 0 10px 25px rgba(238,43,76,0.45); }
+:global(.darkMode) .changePasswordButton { box-shadow: none; }
 
 :global(.darkMode) .formGroup label { color: #cfd6de; }
 
