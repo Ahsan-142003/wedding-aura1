@@ -11,8 +11,9 @@ import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 
 // Self-contained grid of product cards for Wedding home (DB-backed)
-const Gigs = () => {
+const Gigs = ({ filters }) => {
   const [products, setProducts] = React.useState([]);
+  const [filteredProducts, setFilteredProducts] = React.useState([]);
   const [wishlist, setWishlist] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -73,6 +74,66 @@ const Gigs = () => {
     };
   }, []);
 
+  // Apply filters
+  React.useEffect(() => {
+    if (!products || products.length === 0) {
+      setFilteredProducts([]);
+      return;
+    }
+
+    let filtered = [...products];
+
+    if (filters) {
+      // Category filter
+      if (filters.category && filters.category.trim()) {
+        filtered = filtered.filter(item => 
+          item.category && item.category.toLowerCase() === filters.category.toLowerCase()
+        );
+      }
+
+      // Price range
+      if (filters.minPrice !== null && filters.minPrice !== '') {
+        filtered = filtered.filter(item => Number(item.price) >= Number(filters.minPrice));
+      }
+      if (filters.maxPrice !== null && filters.maxPrice !== '') {
+        filtered = filtered.filter(item => Number(item.price) <= Number(filters.maxPrice));
+      }
+
+      // Location
+      if (filters.location && filters.location.trim()) {
+        const locationLower = filters.location.toLowerCase();
+        filtered = filtered.filter(item => 
+          item.location && item.location.toLowerCase().includes(locationLower)
+        );
+      }
+
+      // Rating
+      if (filters.minRating && filters.minRating > 0) {
+        filtered = filtered.filter(item => (item.rating || 0) >= filters.minRating);
+      }
+
+      // Sort
+      switch (filters.sortBy) {
+        case 'price_low':
+          filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+          break;
+        case 'price_high':
+          filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+          break;
+        case 'rating':
+          filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+          break;
+        case 'newest':
+          filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          break;
+        default:
+          break;
+      }
+    }
+
+    setFilteredProducts(filtered);
+  }, [products, filters]);
+
   const handleAddToCart = async (item) => {
     try {
       const token = localStorage.getItem('token');
@@ -126,7 +187,10 @@ const Gigs = () => {
 
   return (
   <div className={styles.productsGrid}>
-      {products.map((item) => (
+      {filteredProducts.length === 0 ? (
+        <div className={styles.noResults}>No products found matching your filters</div>
+      ) : (
+        filteredProducts.map((item) => (
         <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
           {/* Wishlist Button */}
           <button
@@ -206,7 +270,8 @@ const Gigs = () => {
             </div>
           </div>
         </div>
-      ))}
+      ))
+      )}
 
       {/* Cart Popup Modal */}
       <PopUpAddToCart

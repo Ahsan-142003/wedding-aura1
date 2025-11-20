@@ -12,10 +12,13 @@ import CustomizeSidebar from '../../Customization Side/customize sidebar/Customi
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
+import FilterNoCategory from '../../Filter/FilterNoCategory';
+import homeStyles from '../../MainPage/Home.module.css';
 
 const RentalProductPage = () => {
   const { category } = useParams();
   const [rentals, setRentals] = useState([]);
+  const [filteredRentals, setFilteredRentals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [image, setImage] = useState('');
@@ -25,6 +28,19 @@ const RentalProductPage = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [wishlist, setWishlist] = useState([]);
   const quantity = 1;
+  
+  // Filter state
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [activeFilters, setActiveFilters] = useState([]);
+  const [currentFilters, setCurrentFilters] = useState({
+    types: ['rental'],
+    category: decodeURIComponent(category),
+    minPrice: '',
+    maxPrice: '',
+    location: '',
+    minRating: 0,
+    sortBy: 'relevance'
+  });
 
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
@@ -81,6 +97,91 @@ const RentalProductPage = () => {
     window.addEventListener('wishlistUpdated', onUpdated);
     return () => window.removeEventListener('wishlistUpdated', onUpdated);
   }, [API_BASE]);
+
+  // Apply filters
+  useEffect(() => {
+    if (!rentals || rentals.length === 0) {
+      setFilteredRentals([]);
+      return;
+    }
+
+    let filtered = [...rentals];
+
+    if (currentFilters) {
+      // Price range
+      if (currentFilters.minPrice !== null && currentFilters.minPrice !== '') {
+        filtered = filtered.filter(item => Number(item.price) >= Number(currentFilters.minPrice));
+      }
+      if (currentFilters.maxPrice !== null && currentFilters.maxPrice !== '') {
+        filtered = filtered.filter(item => Number(item.price) <= Number(currentFilters.maxPrice));
+      }
+
+      // Location
+      if (currentFilters.location && currentFilters.location.trim()) {
+        const locationLower = currentFilters.location.toLowerCase();
+        filtered = filtered.filter(item => 
+          item.location && item.location.toLowerCase().includes(locationLower)
+        );
+      }
+
+      // Rating
+      if (currentFilters.minRating && currentFilters.minRating > 0) {
+        filtered = filtered.filter(item => (item.rating || 0) >= currentFilters.minRating);
+      }
+
+      // Sort
+      switch (currentFilters.sortBy) {
+        case 'price_low':
+          filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+          break;
+        case 'price_high':
+          filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+          break;
+        case 'rating':
+          filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+          break;
+        case 'newest':
+          filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          break;
+        default:
+          break;
+      }
+    }
+
+    setFilteredRentals(filtered);
+  }, [rentals, currentFilters]);
+
+  const handleRemoveChip = (chipKey) => {
+    let updatedFilters = { ...currentFilters };
+    if (chipKey === 'minPrice') updatedFilters.minPrice = '';
+    else if (chipKey === 'maxPrice') updatedFilters.maxPrice = '';
+    else if (chipKey === 'location') updatedFilters.location = '';
+    else if (chipKey === 'rating') updatedFilters.minRating = 0;
+    else if (chipKey === 'sort') updatedFilters.sortBy = 'relevance';
+    setCurrentFilters(updatedFilters);
+    setActiveFilters(generateChipsFromFilters(updatedFilters));
+  };
+
+  const generateChipsFromFilters = (filters) => {
+    const chips = [];
+    if (filters.minPrice !== '' && filters.minPrice !== null) {
+      chips.push({ key: 'minPrice', label: `Min: Rs.${filters.minPrice}`, remove: () => handleRemoveChip('minPrice') });
+    }
+    if (filters.maxPrice !== '' && filters.maxPrice !== null) {
+      chips.push({ key: 'maxPrice', label: `Max: Rs.${filters.maxPrice}`, remove: () => handleRemoveChip('maxPrice') });
+    }
+    if (filters.location && filters.location.trim()) {
+      chips.push({ key: 'location', label: filters.location, remove: () => handleRemoveChip('location') });
+    }
+    if (filters.minRating > 0) {
+      chips.push({ key: 'rating', label: `${filters.minRating}⭐ & Up`, remove: () => handleRemoveChip('rating') });
+    }
+    if (filters.sortBy !== 'relevance') {
+      const sortLabels = { price_low: 'Price: Low to High', price_high: 'Price: High to Low', rating: 'Top Rated', newest: 'Newest' };
+      chips.push({ key: 'sort', label: sortLabels[filters.sortBy] || filters.sortBy, remove: () => handleRemoveChip('sort') });
+    }
+    return chips;
+  };
 
   const handleAddToCart = async (item) => {
     try {
@@ -139,8 +240,86 @@ const RentalProductPage = () => {
 
       <main className={styles.main}>
         <div className={styles.containerGrid}>
+          {/* Filter Controls */}
+          <div className={homeStyles.filterButtonWrapper}>
+            <button className={homeStyles.filterButton} onClick={() => setFilterOpen(true)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+              FILTER
+            </button>
+            <select 
+              className={homeStyles.sortBySelect}
+              value={currentFilters.sortBy || 'relevance'}
+              onChange={(e) => {
+                const newSort = e.target.value;
+                const updatedFilters = { ...currentFilters, sortBy: newSort };
+                setCurrentFilters(updatedFilters);
+                setActiveFilters(generateChipsFromFilters(updatedFilters));
+              }}
+            >
+              <option value="relevance">Sort By: Relevance</option>
+              <option value="price_low">Price: Low to High</option>
+              <option value="price_high">Price: High to Low</option>
+              <option value="rating">Rating</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+
+          {/* Active Filters */}
+          {activeFilters.length > 0 && (
+            <div className={homeStyles.activeFiltersSection}>
+              <div className={homeStyles.activeFiltersChips}>
+                {activeFilters.map(filter => (
+                  <div key={filter.key} className={homeStyles.filterChip}>
+                    <span>{filter.label}</span>
+                    <button type="button" className={homeStyles.chipRemove} onClick={filter.remove}>×</button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className={homeStyles.removeAllLink} onClick={() => {
+                setActiveFilters([]);
+                setCurrentFilters({ types: ['rental'], category: decodeURIComponent(category), minPrice: '', maxPrice: '', location: '', minRating: 0, sortBy: 'relevance' });
+              }}>REMOVE ALL</button>
+            </div>
+          )}
+
+          {/* Filter Drawer */}
+          {filterOpen && (
+            <>
+              <div className={homeStyles.filterOverlay} onClick={() => setFilterOpen(false)} />
+              <div className={homeStyles.filterDrawer}>
+                <div className={homeStyles.filterDrawerHeader}>
+                  <h3>Filter</h3>
+                  <button className={homeStyles.closeBtn} onClick={() => setFilterOpen(false)}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div className={homeStyles.filterDrawerContent}>
+                  <FilterNoCategory
+                    initialFilters={currentFilters}
+                    onApply={(filters) => {
+                      setCurrentFilters(filters);
+                      setActiveFilters(generateChipsFromFilters(filters));
+                      setFilterOpen(false);
+                    }}
+                    onReset={() => {
+                      setActiveFilters([]);
+                      setCurrentFilters({ types: ['rental'], category: decodeURIComponent(category), minPrice: '', maxPrice: '', location: '', minRating: 0, sortBy: 'relevance' });
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
           <div className={styles.productsGrid}>
-          {rentals.map((item) => (
+          {filteredRentals.length === 0 ? (
+            <div className={styles.noResults}>No rentals found matching your filters</div>
+          ) : (
+            filteredRentals.map((item) => (
             <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
               <button
                 type="button"
@@ -184,7 +363,8 @@ const RentalProductPage = () => {
                 </div>
               </div>
             </div>
-          ))}
+          ))
+          )}
           </div>
         </div>
       </main>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import AppointmentsSidebar from '../appointment/AppointmentsSidebar';
 import styles from './ParlorHome.module.css';
 import homeStyles from '../../MainPage/Home.module.css';
@@ -14,6 +15,10 @@ import Filter from '../../Filter/Filter';
 
 export const ParlorHome = () => {
   const [darkMode, setDarkMode] = useState(false);
+
+  // Service categories for filter
+  const [serviceCats, setServiceCats] = useState([]);
+  const [catsLoading, setCatsLoading] = useState(true);
 
   // Filter state
   const [filterOpen, setFilterOpen] = useState(false);
@@ -39,6 +44,30 @@ export const ParlorHome = () => {
     };
     window.addEventListener('themeChange', handler);
     return () => window.removeEventListener('themeChange', handler);
+  }, []);
+
+  // Fetch service categories for filter dropdown
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setCatsLoading(true);
+        const res = await axios.get('http://localhost:5000/api/category/public/service-categories-with-count');
+        const list = res.data || [];
+        // Map to format expected by Filter component: { name, ... }
+        const formatted = list.map(c => ({ 
+          name: c.name, 
+          subtitle: c.subtitle,
+          count: c.count 
+        }));
+        setServiceCats(formatted);
+      } catch (err) {
+        console.error('Failed to load service categories for filter:', err);
+        setServiceCats([]);
+      } finally {
+        setCatsLoading(false);
+      }
+    };
+    fetchCategories();
   }, []);
 
   // Handle individual chip removal
@@ -233,7 +262,7 @@ export const ParlorHome = () => {
                   <div className={homeStyles.filterDrawerContent}>
                     <Filter
                       productCats={[]}
-                      serviceCats={[]}
+                      serviceCats={serviceCats}
                       initialFilters={currentFilters}
                       onApply={(filters) => {
                         setCurrentFilters(filters);

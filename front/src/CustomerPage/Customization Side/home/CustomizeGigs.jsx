@@ -7,8 +7,9 @@ import { FaMapMarkerAlt } from 'react-icons/fa';
 import axios from 'axios';
 import styles from './Gigs.module.css';
 
-const CustomizeGigs = () => {
+const CustomizeGigs = ({ filters }) => {
   const [items, setItems] = React.useState([]);
+  const [filteredItems, setFilteredItems] = React.useState([]);
   const [wishlist, setWishlist] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -59,6 +60,78 @@ const CustomizeGigs = () => {
     fetchItems();
     return () => { mounted = false; controller.abort(); };
   }, []);
+
+  // Apply filters to customization items
+  React.useEffect(() => {
+    if (!items || items.length === 0) {
+      setFilteredItems([]);
+      return;
+    }
+
+    let filtered = [...items];
+
+    // Apply filters
+    if (filters) {
+      // Category filter
+      if (filters.category && filters.category.trim()) {
+        filtered = filtered.filter(item => 
+          item.category && item.category.toLowerCase() === filters.category.toLowerCase()
+        );
+      }
+
+      // Price range filter
+      const getPrice = (item) => Number(item.price || item.basePrice) || 0;
+      if (filters.minPrice !== null && filters.minPrice !== '') {
+        filtered = filtered.filter(item => 
+          getPrice(item) >= Number(filters.minPrice)
+        );
+      }
+      if (filters.maxPrice !== null && filters.maxPrice !== '') {
+        filtered = filtered.filter(item => 
+          getPrice(item) <= Number(filters.maxPrice)
+        );
+      }
+
+      // Location filter
+      if (filters.location && filters.location.trim()) {
+        const locationLower = filters.location.toLowerCase();
+        filtered = filtered.filter(item => 
+          item.location && item.location.toLowerCase().includes(locationLower)
+        );
+      }
+
+      // Rating filter
+      if (filters.minRating && filters.minRating > 0) {
+        filtered = filtered.filter(item => 
+          (item.rating || 0) >= filters.minRating
+        );
+      }
+
+      // Sort
+      if (filters.sortBy) {
+        switch (filters.sortBy) {
+          case 'price_low':
+            filtered.sort((a, b) => getPrice(a) - getPrice(b));
+            break;
+          case 'price_high':
+            filtered.sort((a, b) => getPrice(b) - getPrice(a));
+            break;
+          case 'rating':
+            filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            break;
+          case 'newest':
+            filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            break;
+          default:
+            // relevance - keep original order
+            break;
+        }
+      }
+    }
+
+    setFilteredItems(filtered);
+  }, [items, filters]);
+
   // Removed legacy add-to-cart logic; direct navigation only
 
   const handleQuickView = (item) => {
@@ -87,7 +160,12 @@ const CustomizeGigs = () => {
 
   return (
     <div className={styles.productsGrid}>
-        {items.map((item) => (
+        {filteredItems.length === 0 ? (
+          <div className={styles.noResults}>
+            <p>No customizations found matching your filters</p>
+          </div>
+        ) : (
+          filteredItems.map((item) => (
           <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
             <button type="button" className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`} onClick={() => toggleWishlist(item._id)}>
               <FontAwesomeIcon icon={faHeart} />
@@ -139,7 +217,8 @@ const CustomizeGigs = () => {
               </div>
             </div>
           </div>
-        ))}
+        ))
+        )}
 
       </div>
   );

@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 const Gigs = ({ filters, filterButton, activeFiltersSection, filterDrawer }) => {
   const navigate = useNavigate();
   const [gigsData, setGigsData] = useState([]);
+  const [filteredGigs, setFilteredGigs] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [darkMode, setDarkMode] = useState(false);
 
@@ -98,6 +99,76 @@ const Gigs = ({ filters, filterButton, activeFiltersSection, filterDrawer }) => 
     return () => window.removeEventListener('themeChange', handler);
   }, []);
 
+  // Apply filters to gigs data
+  useEffect(() => {
+    if (!gigsData || gigsData.length === 0) {
+      setFilteredGigs([]);
+      return;
+    }
+
+    let filtered = [...gigsData];
+
+    // Apply filters
+    if (filters) {
+      // Category filter
+      if (filters.category && filters.category.trim()) {
+        filtered = filtered.filter(gig => 
+          gig.category && gig.category.toLowerCase() === filters.category.toLowerCase()
+        );
+      }
+
+      // Price range filter
+      if (filters.minPrice !== null && filters.minPrice !== '') {
+        filtered = filtered.filter(gig => 
+          Number(gig.price) >= Number(filters.minPrice)
+        );
+      }
+      if (filters.maxPrice !== null && filters.maxPrice !== '') {
+        filtered = filtered.filter(gig => 
+          Number(gig.price) <= Number(filters.maxPrice)
+        );
+      }
+
+      // Location filter
+      if (filters.location && filters.location.trim()) {
+        const locationLower = filters.location.toLowerCase();
+        filtered = filtered.filter(gig => 
+          gig.location && gig.location.toLowerCase().includes(locationLower)
+        );
+      }
+
+      // Rating filter
+      if (filters.minRating && filters.minRating > 0) {
+        filtered = filtered.filter(gig => 
+          (gig.rating || 0) >= filters.minRating
+        );
+      }
+
+      // Sort
+      if (filters.sortBy) {
+        switch (filters.sortBy) {
+          case 'price_low':
+            filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+            break;
+          case 'price_high':
+            filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+            break;
+          case 'rating':
+            filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            break;
+          case 'newest':
+            filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            break;
+          default:
+            // relevance - keep original order
+            break;
+        }
+      }
+    }
+
+    setFilteredGigs(filtered);
+  }, [gigsData, filters]);
+
   return (
     <section className={`${style.gigsSection} ${darkMode ? 'darkMode' : ''}`}>
       <Container>
@@ -110,7 +181,12 @@ const Gigs = ({ filters, filterButton, activeFiltersSection, filterDrawer }) => 
         {activeFiltersSection}
         
         <div className={style.productsGrid}>
-          {gigsData.map((gig) => (
+          {filteredGigs.length === 0 ? (
+            <div className={style.noResults}>
+              <p>No services found matching your filters</p>
+            </div>
+          ) : (
+            filteredGigs.map((gig) => (
             <div key={gig._id} className={style.productCard + ' ' + style.hoverEffect}>
               {/* Wishlist Button */}
               <button
@@ -174,7 +250,8 @@ const Gigs = ({ filters, filterButton, activeFiltersSection, filterDrawer }) => 
                 </div>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
       </Container>
       

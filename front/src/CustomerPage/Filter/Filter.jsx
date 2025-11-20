@@ -85,7 +85,9 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
   const categoryOptions = [
     { label: 'All Categories', value: '' },
     ...((types.includes('product') && productCats && productCats.length) ? (productCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : []),
-    ...((types.includes('service') && serviceCats && serviceCats.length) ? (serviceCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : [])
+    ...((types.includes('service') && serviceCats && serviceCats.length) ? (serviceCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : []),
+    ...((types.includes('rental') && productCats && productCats.length) ? (productCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : []),
+    ...((types.includes('customize') && productCats && productCats.length) ? (productCats.map(c => ({ label: c.name || c.title || 'Unknown', value: c.name || c.title })) ) : [])
   ];
 
   // Get active filters for chips display

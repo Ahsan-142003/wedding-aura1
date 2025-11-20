@@ -14,6 +14,8 @@ import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSideba
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import FilterNoCategory from '../../Filter/FilterNoCategory';
+import homeStyles from '../../MainPage/Home.module.css';
 
 const renderSimpleStars = (rating) => {
   const stars = [];
@@ -28,6 +30,7 @@ const renderSimpleStars = (rating) => {
 const ProductDetailsPage = () => {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [image, setImage] = useState('');
   const location = useLocation();
@@ -36,6 +39,19 @@ const ProductDetailsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const quantity = 1;
   const navigate = useNavigate();
+
+  // Filter state
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [activeFilters, setActiveFilters] = useState([]);
+  const [currentFilters, setCurrentFilters] = useState({
+    types: ['product'],
+    category: decodeURIComponent(category),
+    minPrice: '',
+    maxPrice: '',
+    location: '',
+    minRating: 0,
+    sortBy: 'relevance'
+  });
 
   // helper to normalize backend-relative paths into absolute URLs
   const getImageUrl = (path) => {
@@ -160,6 +176,91 @@ const ProductDetailsPage = () => {
     return () => window.removeEventListener('wishlistUpdated', onUpdated);
   }, [API_BASE]);
 
+  // Apply filters
+  useEffect(() => {
+    if (!products || products.length === 0) {
+      setFilteredProducts([]);
+      return;
+    }
+
+    let filtered = [...products];
+
+    if (currentFilters) {
+      // Price range
+      if (currentFilters.minPrice !== null && currentFilters.minPrice !== '') {
+        filtered = filtered.filter(item => Number(item.price) >= Number(currentFilters.minPrice));
+      }
+      if (currentFilters.maxPrice !== null && currentFilters.maxPrice !== '') {
+        filtered = filtered.filter(item => Number(item.price) <= Number(currentFilters.maxPrice));
+      }
+
+      // Location
+      if (currentFilters.location && currentFilters.location.trim()) {
+        const locationLower = currentFilters.location.toLowerCase();
+        filtered = filtered.filter(item => 
+          item.location && item.location.toLowerCase().includes(locationLower)
+        );
+      }
+
+      // Rating
+      if (currentFilters.minRating && currentFilters.minRating > 0) {
+        filtered = filtered.filter(item => (item.rating || 0) >= currentFilters.minRating);
+      }
+
+      // Sort
+      switch (currentFilters.sortBy) {
+        case 'price_low':
+          filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+          break;
+        case 'price_high':
+          filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+          break;
+        case 'rating':
+          filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+          break;
+        case 'newest':
+          filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          break;
+        default:
+          break;
+      }
+    }
+
+    setFilteredProducts(filtered);
+  }, [products, currentFilters]);
+
+  const handleRemoveChip = (chipKey) => {
+    let updatedFilters = { ...currentFilters };
+    if (chipKey === 'minPrice') updatedFilters.minPrice = '';
+    else if (chipKey === 'maxPrice') updatedFilters.maxPrice = '';
+    else if (chipKey === 'location') updatedFilters.location = '';
+    else if (chipKey === 'rating') updatedFilters.minRating = 0;
+    else if (chipKey === 'sort') updatedFilters.sortBy = 'relevance';
+    setCurrentFilters(updatedFilters);
+    setActiveFilters(generateChipsFromFilters(updatedFilters));
+  };
+
+  const generateChipsFromFilters = (filters) => {
+    const chips = [];
+    if (filters.minPrice !== '' && filters.minPrice !== null) {
+      chips.push({ key: 'minPrice', label: `Min: Rs.${filters.minPrice}`, remove: () => handleRemoveChip('minPrice') });
+    }
+    if (filters.maxPrice !== '' && filters.maxPrice !== null) {
+      chips.push({ key: 'maxPrice', label: `Max: Rs.${filters.maxPrice}`, remove: () => handleRemoveChip('maxPrice') });
+    }
+    if (filters.location && filters.location.trim()) {
+      chips.push({ key: 'location', label: filters.location, remove: () => handleRemoveChip('location') });
+    }
+    if (filters.minRating > 0) {
+      chips.push({ key: 'rating', label: `${filters.minRating}⭐ & Up`, remove: () => handleRemoveChip('rating') });
+    }
+    if (filters.sortBy !== 'relevance') {
+      const sortLabels = { price_low: 'Price: Low to High', price_high: 'Price: High to Low', rating: 'Top Rated', newest: 'Newest' };
+      chips.push({ key: 'sort', label: sortLabels[filters.sortBy] || filters.sortBy, remove: () => handleRemoveChip('sort') });
+    }
+    return chips;
+  };
+
   const handleQuickView = (product) => {
     if (!product?._id) return;
     navigate(`/wedding/view-product/${product._id}`);
@@ -223,8 +324,86 @@ const ProductDetailsPage = () => {
 
       <section className={styles.gigsSection}>
         <div className={styles.container}>
+          {/* Filter Controls */}
+          <div className={homeStyles.filterButtonWrapper}>
+            <button className={homeStyles.filterButton} onClick={() => setFilterOpen(true)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+              FILTER
+            </button>
+            <select 
+              className={homeStyles.sortBySelect}
+              value={currentFilters.sortBy || 'relevance'}
+              onChange={(e) => {
+                const newSort = e.target.value;
+                const updatedFilters = { ...currentFilters, sortBy: newSort };
+                setCurrentFilters(updatedFilters);
+                setActiveFilters(generateChipsFromFilters(updatedFilters));
+              }}
+            >
+              <option value="relevance">Sort By: Relevance</option>
+              <option value="price_low">Price: Low to High</option>
+              <option value="price_high">Price: High to Low</option>
+              <option value="rating">Rating</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+
+          {/* Active Filters */}
+          {activeFilters.length > 0 && (
+            <div className={homeStyles.activeFiltersSection}>
+              <div className={homeStyles.activeFiltersChips}>
+                {activeFilters.map(filter => (
+                  <div key={filter.key} className={homeStyles.filterChip}>
+                    <span>{filter.label}</span>
+                    <button type="button" className={homeStyles.chipRemove} onClick={filter.remove}>×</button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className={homeStyles.removeAllLink} onClick={() => {
+                setActiveFilters([]);
+                setCurrentFilters({ types: ['product'], category: decodeURIComponent(category), minPrice: '', maxPrice: '', location: '', minRating: 0, sortBy: 'relevance' });
+              }}>REMOVE ALL</button>
+            </div>
+          )}
+
+          {/* Filter Drawer */}
+          {filterOpen && (
+            <>
+              <div className={homeStyles.filterOverlay} onClick={() => setFilterOpen(false)} />
+              <div className={homeStyles.filterDrawer}>
+                <div className={homeStyles.filterDrawerHeader}>
+                  <h3>Filter</h3>
+                  <button className={homeStyles.closeBtn} onClick={() => setFilterOpen(false)}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div className={homeStyles.filterDrawerContent}>
+                  <FilterNoCategory
+                    initialFilters={currentFilters}
+                    onApply={(filters) => {
+                      setCurrentFilters(filters);
+                      setActiveFilters(generateChipsFromFilters(filters));
+                      setFilterOpen(false);
+                    }}
+                    onReset={() => {
+                      setActiveFilters([]);
+                      setCurrentFilters({ types: ['product'], category: decodeURIComponent(category), minPrice: '', maxPrice: '', location: '', minRating: 0, sortBy: 'relevance' });
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
           <div className={styles.productsGrid}>
-            {products.map((product) => (
+            {filteredProducts.length === 0 ? (
+              <div className={styles.noResults}>No products found matching your filters</div>
+            ) : (
+              filteredProducts.map((product) => (
               <div key={product._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
                 <button
                   type="button"
@@ -277,7 +456,8 @@ const ProductDetailsPage = () => {
                   </div>
                 </div>
               </div>
-            ))}
+            ))
+            )}
           </div>
         </div>
       </section>

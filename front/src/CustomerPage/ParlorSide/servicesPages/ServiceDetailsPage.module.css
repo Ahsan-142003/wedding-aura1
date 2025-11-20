@@ -84,6 +84,18 @@
 @media (max-width:768px){ .productsGrid{ grid-template-columns:repeat(2,1fr); gap:15px; } }
 @media (max-width:576px){ .productsGrid{ grid-template-columns:1fr; } }
 
+.noResults {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1rem;
+  font-size: 1.1rem;
+  color: #666;
+}
+
+:global(.darkMode) .noResults {
+  color: #aaa;
+}
+
 .productCard { position:relative; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 5px 15px rgba(0,0,0,.08); transition:.3s ease; border:1px solid #ffe6f2; display:flex; flex-direction:column; }
 .hoverEffect:hover { transform:translateY(-5px); box-shadow:0 15px 30px rgba(213,28,92,.15); }
 

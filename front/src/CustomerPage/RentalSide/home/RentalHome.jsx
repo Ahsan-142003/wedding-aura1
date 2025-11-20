@@ -301,7 +301,7 @@ const RentalHome = () => {
 								</div>
 								<div className={homeStyles.filterDrawerContent}>
 									<Filter
-										productCats={rentalCategories.map(c => ({ name: c.name, title: c.name }))} 
+										productCats={rentalCategories.map(c => ({ name: c.name, title: c.name }))}
 										serviceCats={[]}
 										initialFilters={currentFilters}
 										onApply={(filters) => {

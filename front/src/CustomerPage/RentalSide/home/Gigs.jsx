@@ -8,8 +8,9 @@ import axios from 'axios';
 import styles from './Gigs.module.css';
 import PopUpAddToCart from '../../WeddingSide/pop up add  to cart/PopUpAddToCart';
 
-const Gigs = () => {
+const Gigs = ({ filters }) => {
   const [rentals, setRentals] = React.useState([]);
+  const [filteredRentals, setFilteredRentals] = React.useState([]);
   const [wishlist, setWishlist] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState('');
@@ -63,6 +64,76 @@ const Gigs = () => {
     return () => { mounted = false; controller.abort(); };
   }, []);
 
+  // Apply filters to rental data
+  React.useEffect(() => {
+    if (!rentals || rentals.length === 0) {
+      setFilteredRentals([]);
+      return;
+    }
+
+    let filtered = [...rentals];
+
+    // Apply filters
+    if (filters) {
+      // Category filter
+      if (filters.category && filters.category.trim()) {
+        filtered = filtered.filter(rental => 
+          rental.category && rental.category.toLowerCase() === filters.category.toLowerCase()
+        );
+      }
+
+      // Price range filter
+      if (filters.minPrice !== null && filters.minPrice !== '') {
+        filtered = filtered.filter(rental => 
+          Number(rental.price) >= Number(filters.minPrice)
+        );
+      }
+      if (filters.maxPrice !== null && filters.maxPrice !== '') {
+        filtered = filtered.filter(rental => 
+          Number(rental.price) <= Number(filters.maxPrice)
+        );
+      }
+
+      // Location filter
+      if (filters.location && filters.location.trim()) {
+        const locationLower = filters.location.toLowerCase();
+        filtered = filtered.filter(rental => 
+          rental.location && rental.location.toLowerCase().includes(locationLower)
+        );
+      }
+
+      // Rating filter
+      if (filters.minRating && filters.minRating > 0) {
+        filtered = filtered.filter(rental => 
+          (rental.rating || 0) >= filters.minRating
+        );
+      }
+
+      // Sort
+      if (filters.sortBy) {
+        switch (filters.sortBy) {
+          case 'price_low':
+            filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+            break;
+          case 'price_high':
+            filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+            break;
+          case 'rating':
+            filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            break;
+          case 'newest':
+            filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            break;
+          default:
+            // relevance - keep original order
+            break;
+        }
+      }
+    }
+
+    setFilteredRentals(filtered);
+  }, [rentals, filters]);
+
   const handleAddToCart = async (item) => {
     try {
   const token = localStorage.getItem('token');
@@ -105,7 +176,12 @@ const Gigs = () => {
 
   return (
     <div className={styles.productsGrid}>
-        {rentals.map((item) => (
+        {filteredRentals.length === 0 ? (
+          <div className={styles.noResults}>
+            <p>No rentals found matching your filters</p>
+          </div>
+        ) : (
+          filteredRentals.map((item) => (
           <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
             <button type="button" className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`} onClick={() => toggleWishlist(item._id)}>
               <FontAwesomeIcon icon={faHeart} />
@@ -144,7 +220,8 @@ const Gigs = () => {
               </div>
             </div>
           </div>
-        ))}
+        ))
+        )}
 
         <PopUpAddToCart
           isOpen={showCartPopup}

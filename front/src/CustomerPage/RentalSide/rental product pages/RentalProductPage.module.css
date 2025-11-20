@@ -100,6 +100,17 @@
 
 /* Product card styles mirrored from Home.module.css */
 .productsGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+
+.noResults {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+  color: #666;
+}
+
+:global(.darkMode) .noResults { color: #999; }
+
 @media (max-width: 1200px) { .productsGrid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 992px) { .productsGrid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 768px) { .productsGrid { grid-template-columns: repeat(2, 1fr); gap: 15px; } }
