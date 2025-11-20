@@ -489,6 +489,10 @@ const VendorDetailsForm = () => {
   const handleLogout = () => {
     localStorage.removeItem('vendorToken');
     localStorage.removeItem('vendorInfo');
+    localStorage.removeItem('vendorDarkMode');
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('vendorDarkMode');
+    }
     navigate('/vendor/login');
   };
 

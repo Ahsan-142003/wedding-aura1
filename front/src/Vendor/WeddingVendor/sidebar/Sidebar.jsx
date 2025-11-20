@@ -12,6 +12,11 @@ const Sidebar = () => {
     // Only remove vendor-specific keys to avoid affecting customer session
     localStorage.removeItem('vendorInfo');
     localStorage.removeItem('vendorToken');
+    // Reset vendor dark mode so login page uses default theme
+    localStorage.removeItem('vendorDarkMode');
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('vendorDarkMode');
+    }
     navigate('/vendor/login'); 
   };
 
