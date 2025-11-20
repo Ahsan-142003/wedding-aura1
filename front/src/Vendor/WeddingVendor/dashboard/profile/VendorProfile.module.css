@@ -5,6 +5,11 @@
   min-height: 100vh;
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
   font-family: 'Inter', 'Segoe UI', sans-serif;
+  transition: background-color 0.3s ease;
+}
+
+.vendorProfileContainer.darkMode {
+  background: #1a1a1a;
 }
 
 .mainContent {
@@ -12,16 +17,104 @@
   margin-left: 250px;
   padding: 0;
   overflow-x: hidden;
+  transition: background-color 0.3s ease;
+}
+
+.darkMode .mainContent {
+  background-color: #1a1a1a;
 }
 
 /* Premium Header Section */
 .premiumHeader {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 0 0 20px 20px;
-  padding: 2.5rem 2rem;
+  padding: 1.5rem 2rem 2.5rem;
   margin-bottom: 2rem;
   color: white;
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  transition: background 0.3s ease;
+}
+
+.darkMode .premiumHeader {
+  background: linear-gradient(135deg, #4a4a6a 0%, #5a3a7a 100%);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* Header Top Bar */
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.pageTitle {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+  color: white;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+/* Theme Toggle Button */
+.themeToggle {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+
+.themeToggle:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.themeToggle:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.themeToggle:active {
+  transform: scale(0.97);
+}
+
+/* User Info in Header */
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.userAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+}
+
+.userInfo span {
+  font-weight: 600;
+  color: white;
+  font-size: 0.95rem;
 }
 
 .headerContent {
@@ -135,7 +228,7 @@
   border-radius: 8px;
 }
 
-.headerActions {
+.actionButtons {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
@@ -285,6 +378,12 @@
   border: 1px solid #e2e8f0;
 }
 
+.darkMode .infoCard {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
 .infoCard:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
@@ -302,6 +401,11 @@
   padding-bottom: 1.2rem;
   border-bottom: 2px solid #f1f5f9;
   position: relative;
+  transition: border-color 0.3s ease;
+}
+
+.darkMode .cardHeader {
+  border-bottom: 2px solid #4a4a4a;
 }
 
 .cardIconContainer {
@@ -322,6 +426,11 @@
   color: #1e293b;
   margin: 0;
   flex: 1;
+  transition: color 0.3s ease;
+}
+
+.darkMode .cardHeader h3 {
+  color: #f1f1f1;
 }
 
 .cardActions {
@@ -363,10 +472,19 @@
   background: #f8fafc;
   border-radius: 10px;
   gap: 1rem;
+  transition: background 0.2s ease;
 }
 
 .infoRow:hover {
   background: #f1f5f9;
+}
+
+.darkMode .infoRow {
+  background: #1f1f1f;
+}
+
+.darkMode .infoRow:hover {
+  background: #252525;
 }
 
 .infoRow .label {
@@ -377,6 +495,11 @@
   align-items: center;
   gap: 0.5rem;
   flex: 0 0 40%;
+  transition: color 0.3s ease;
+}
+
+.darkMode .infoRow .label {
+  color: #a0a0a0;
 }
 
 .infoRow .label svg {
@@ -389,6 +512,11 @@
   text-align: right;
   word-break: break-word;
   flex: 1;
+  transition: color 0.3s ease;
+}
+
+.darkMode .infoRow .value {
+  color: #cfcfcf;
 }
 
 /* Status Items */
@@ -400,10 +528,20 @@
   background: #f0fff4;
   border-radius: 10px;
   border-left: 3px solid #10b981;
+  transition: background 0.2s ease;
 }
 
 .statusItem:hover {
   background: #dcfce7;
+}
+
+.darkMode .statusItem {
+  background: #1a3a2a;
+  border-left: 3px solid #10b981;
+}
+
+.darkMode .statusItem:hover {
+  background: #1f4533;
 }
 
 .statusIcon {
@@ -421,6 +559,11 @@
   color: #1e293b;
   margin: 0 0 0.2rem;
   font-size: 0.95rem;
+  transition: color 0.3s ease;
+}
+
+.darkMode .statusTitle {
+  color: #e0e0e0;
 }
 
 .statusDesc {
@@ -428,6 +571,11 @@
   color: #64748b;
   margin: 0;
   line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.darkMode .statusDesc {
+  color: #a0a0a0;
 }
 
 .description {
@@ -438,6 +586,13 @@
   padding: 1.5rem;
   background: #f8fafc;
   border-radius: 12px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s ease;
+}
+
+.darkMode .description {
+  color: #b0b0b0;
+  background: #1f1f1f;
   border-left: 4px solid #667eea;
 }
 
@@ -544,6 +699,10 @@
   padding: 1.5rem;
 }
 
+.darkMode .modalOverlay {
+  background: rgba(0, 0, 0, 0.75);
+}
+
 .modalContent {
   background: #ffffff;
   border-radius: 20px;
@@ -551,6 +710,13 @@
   width: 100%;
   max-width: 480px;
   box-shadow: 0 25px 80px rgba(15, 23, 42, 0.2);
+  transition: background 0.3s ease;
+}
+
+.darkMode .modalContent {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
 }
 
 .modalHeader {
@@ -564,6 +730,11 @@
   margin: 0;
   font-size: 1.4rem;
   color: #0f172a;
+  transition: color 0.3s ease;
+}
+
+.darkMode .modalHeader h3 {
+  color: #f1f1f1;
 }
 
 .modalClose {
@@ -573,12 +744,22 @@
   cursor: pointer;
   color: #94a3b8;
   line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.darkMode .modalClose {
+  color: #cfcfcf;
 }
 
 .modalDescription {
   margin: 0 0 1rem;
   color: #475569;
   font-size: 0.95rem;
+  transition: color 0.3s ease;
+}
+
+.darkMode .modalDescription {
+  color: #a0a0a0;
 }
 
 .modalField {
@@ -590,6 +771,11 @@
   font-weight: 600;
   margin-bottom: 0.4rem;
   color: #0f172a;
+  transition: color 0.3s ease;
+}
+
+.darkMode .modalField label {
+  color: #e0e0e0;
 }
 
 .modalInput {
@@ -598,11 +784,23 @@
   border-radius: 10px;
   border: 1px solid #e2e8f0;
   font-size: 0.95rem;
-  transition: border-color 0.2s ease;
+  transition: all 0.2s ease;
+  background: white;
+  color: #1e293b;
 }
 
 .modalInput:focus {
   outline: none;
+  border-color: #667eea;
+}
+
+.darkMode .modalInput {
+  background: #1f1f1f;
+  border: 1px solid #4a4a4a;
+  color: #e0e0e0;
+}
+
+.darkMode .modalInput:focus {
   border-color: #667eea;
 }
 
@@ -640,9 +838,19 @@
   color: #b91c1c;
 }
 
+.darkMode .modalError {
+  background: #3a1a1a;
+  color: #ff6b6b;
+}
+
 .modalSuccess {
   background: #ecfdf5;
   color: #047857;
+}
+
+.darkMode .modalSuccess {
+  background: #1a3a2a;
+  color: #51cf66;
 }
 
 .modalActions {
@@ -659,11 +867,17 @@
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .modalCancel {
   background: #e2e8f0;
   color: #0f172a;
+}
+
+.darkMode .modalCancel {
+  background: #3d3d3d;
+  color: #e0e0e0;
 }
 
 .modalSubmit {
@@ -695,8 +909,19 @@
     justify-content: center;
   }
   
-  .headerActions {
+  .actionButtons {
     justify-content: center;
+  }
+
+  .headerTop {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .headerActions {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
@@ -739,14 +964,18 @@
     gap: 0.8rem;
   }
   
-  .headerActions {
+  .actionButtons {
     flex-direction: column;
     width: 100%;
   }
   
-  .editBtn, .premiumBtn {
+  .editBtn, .changePasswordBtn {
     width: 100%;
     justify-content: center;
+  }
+
+  .userInfo span {
+    display: none;
   }
   
   .actionGrid {

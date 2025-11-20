@@ -19,13 +19,16 @@ import {
   FaInfoCircle,
   FaAward,
   FaShieldAlt,
-  FaKey
+  FaKey,
+  FaMoon,
+  FaSun
 } from 'react-icons/fa';
 import { MdVerified, MdBusiness } from 'react-icons/md';
 
 const VendorProfile = () => {
   const [vendor, setVendor] = useState(null);
   const [vendorDetails, setVendorDetails] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -55,6 +58,13 @@ const VendorProfile = () => {
     } else {
       navigate('/vendor/login');
     }
+
+    // Load dark mode preference from localStorage
+    const savedTheme = localStorage.getItem('vendorDarkMode');
+    if (savedTheme === 'true') {
+      setIsDarkMode(true);
+      document.body.classList.add('vendorDarkMode');
+    }
   }, [navigate]);
 
   const fetchVendorDetails = async (email) => {
@@ -66,6 +76,17 @@ const VendorProfile = () => {
       }
     } catch (error) {
       console.error('Error fetching vendor details:', error);
+    }
+  };
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
     }
   };
 
@@ -204,12 +225,13 @@ const VendorProfile = () => {
   };
 
   return (
-    <div className={styles.vendorProfileContainer}>
+    <div className={`${styles.vendorProfileContainer} ${isDarkMode ? styles.darkMode : ''}`}>
       <Sidebar />
       
       <div className={styles.mainContent}>
         {/* Premium Header Section */}
         <div className={styles.premiumHeader}>
+
           <div className={styles.headerContent}>
             <div className={styles.profileImageSection}>
               <div className={styles.imageContainer}>
@@ -235,6 +257,13 @@ const VendorProfile = () => {
                   <span className={styles.ratingBadge}>
                     <FaStar /> 4.8
                   </span>
+                  <button
+                    className={styles.themeToggle}
+                    onClick={toggleDarkMode}
+                    title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  >
+                    {isDarkMode ? <FaSun /> : <FaMoon />}
+                  </button>
                 </div>
               </div>
               
@@ -248,7 +277,7 @@ const VendorProfile = () => {
                 <span><FaMapMarkerAlt /> {vendorDetails.city}</span>
               </div>
               
-              <div className={styles.headerActions}>
+              <div className={styles.actionButtons}>
                 <button className={styles.editBtn} onClick={handleUpdateClick}>
                   <FaEdit /> Edit Profile
                 </button>
