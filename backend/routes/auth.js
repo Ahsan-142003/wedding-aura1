@@ -7,6 +7,12 @@ const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const SECRET_KEY = 'weddingAura'; // Store this in .env
 const path = require('path');
+const crypto = require('crypto');
+// Using bcryptjs (already in package.json) for Windows compatibility.
+const bcrypt = require('bcryptjs');
+
+// Helper to detect if a password string is already hashed
+const isHashedPassword = (pwd) => typeof pwd === 'string' && pwd.startsWith('$2');
 
 
 
@@ -15,15 +21,17 @@ router.post('/signup', async (req, res) => {
   const { fullName, email, dob, gender, password } = req.body;
 
   try {
+    if (!password || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
     const existingUser = await User.findOne({ email });
     if (existingUser) return res.status(400).json({ error: 'Email already exists' });
 
-    const newUser = new User({ fullName, email, dob, gender, password });
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = new User({ fullName, email, dob, gender, password: hashedPassword });
     await newUser.save();
 
-      // Token valid for 2 hours
-      const token = jwt.sign({ id: newUser._id }, SECRET_KEY, { expiresIn: '2h' });
-
+    const token = jwt.sign({ id: newUser._id }, SECRET_KEY, { expiresIn: '2h' });
     res.status(201).json({ message: 'User created successfully', user: newUser, token });
   } catch (error) {
     console.error('Signup error:', error);
@@ -32,21 +40,31 @@ router.post('/signup', async (req, res) => {
 });
 
 // Login
- router.post('/login', async (req, res) => {
+router.post('/login', async (req, res) => {
   const { email, password } = req.body;
-
   try {
     const user = await User.findOne({ email });
+    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
 
-    if (!user || user.password !== password) {
+    let passwordMatches = false;
+    if (isHashedPassword(user.password)) {
+      passwordMatches = await bcrypt.compare(password, user.password);
+    } else {
+      // Plain text legacy password support with automatic migration
+      if (user.password === password) {
+        passwordMatches = true;
+        // Upgrade to hashed password
+        user.password = await bcrypt.hash(password, 10);
+        await user.save();
+      }
+    }
+
+    if (!passwordMatches) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-      // Token valid for 2 hours
-      const token = jwt.sign({ id: user._id }, SECRET_KEY, { expiresIn: '2h' });
-
-   res.status(201).json({ message: 'Login successful', user: user, token });
-
+    const token = jwt.sign({ id: user._id }, SECRET_KEY, { expiresIn: '2h' });
+    res.status(200).json({ message: 'Login successful', user, token });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Server error during login' });
@@ -154,6 +172,77 @@ router.post('/verify-otp', async (req, res) => {
   } catch (error) {
     console.error('Verify OTP error:', error);
     res.status(500).json({ error: 'Server error during OTP verification' });
+  }
+});
+
+// Request OTP for password change (user)
+router.post('/password/request-otp', async (req, res) => {
+  const { email, currentPassword } = req.body;
+  try {
+    if (!email || !currentPassword) {
+      return res.status(400).json({ error: 'Email and current password are required' });
+    }
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    // Verify current password (supports legacy plain or hashed)
+    const currentMatches = isHashedPassword(user.password)
+      ? await bcrypt.compare(currentPassword, user.password)
+      : user.password === currentPassword;
+    if (!currentMatches) {
+      return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+
+    const otp = generateOTP();
+    user.passwordResetOtp = otp;
+    user.passwordResetExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    await user.save();
+
+    const emailResult = await sendOTPEmail(email, otp, user.fullName || 'User');
+    if (!emailResult.success) {
+      return res.status(500).json({ error: 'Failed to send OTP email' });
+    }
+    res.json({ message: 'OTP sent to your email for password change.' });
+  } catch (err) {
+    console.error('Password request OTP error:', err);
+    res.status(500).json({ error: 'Server error requesting password OTP' });
+  }
+});
+
+// Confirm password change with OTP
+router.post('/password/confirm', async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+  try {
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({ error: 'Email, OTP and new password are required' });
+    }
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!user.passwordResetOtp || !user.passwordResetExpiry) {
+      return res.status(400).json({ error: 'No password reset request found' });
+    }
+    if (new Date() > user.passwordResetExpiry) {
+      user.passwordResetOtp = null;
+      user.passwordResetExpiry = null;
+      await user.save();
+      return res.status(400).json({ error: 'OTP expired. Request a new one.' });
+    }
+    if (user.passwordResetOtp !== otp) {
+      return res.status(401).json({ error: 'Invalid OTP' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    // Hash new password (upgrade even if legacy plain existed)
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordResetOtp = null;
+    user.passwordResetExpiry = null;
+    await user.save();
+    res.json({ message: 'Password updated successfully.' });
+  } catch (err) {
+    console.error('Password confirm error:', err);
+    res.status(500).json({ error: 'Server error confirming password change' });
   }
 });
 

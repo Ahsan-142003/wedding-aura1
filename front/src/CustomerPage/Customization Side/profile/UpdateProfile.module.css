@@ -58,7 +58,9 @@
 
 .avatarUploadSection {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
   margin-bottom: 2rem;
 }
 
@@ -99,6 +101,33 @@
   transform: scale(1.1);
 }
 
+.avatarActions {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -5.7rem;
+}
+
+.changePasswordButton {
+  background: linear-gradient(120deg, #D51C5C, #EE2B4C);
+  color: #fff;
+  border: none;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(213, 28, 92, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.changePasswordButton:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(213,28,92,0.45); }
+.changePasswordButton:active { transform: scale(0.97); }
+.changePasswordButton:focus { outline: none; box-shadow: 0 0 0 3px rgba(213,28,92,0.25); }
+
 .hiddenInput {
   display: none;
 }
@@ -122,6 +151,17 @@
   color: #555;
   margin-bottom: 0.5rem;
   font-weight: 500;
+}
+
+.lockedBadge {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(213, 28, 92, 0.12);
+  color: #D51C5C;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(213, 28, 92, 0.25);
 }
 
 .inputIcon {
@@ -155,6 +195,29 @@
   color: #888;
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+.readOnlyField {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #f3f4f6;
+  color: #2d2d2d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.readOnlyField span {
+  font-weight: 600;
+  color: #333;
+}
+
+.fieldNote {
+  font-size: 0.75rem;
+  color: #777;
 }
 
 .formGroup textarea {
@@ -228,6 +291,8 @@
 }
 :global(.darkMode) .uploadLabel:hover { background: #EE2B4C; }
 
+:global(.darkMode) .changePasswordButton { box-shadow: 0 10px 25px rgba(238,43,76,0.45); }
+
 :global(.darkMode) .formGroup label { color: #cfd6de; }
 
 :global(.darkMode) .formGroup input,
@@ -258,6 +323,20 @@
   opacity: 0.6;
 }
 
+:global(.darkMode) .readOnlyField {
+  border-color: #2f3a45;
+  background: #1d242b;
+  color: #f8f9fa;
+}
+
+:global(.darkMode) .readOnlyField span { color: #ffffff; }
+:global(.darkMode) .fieldNote { color: #a8b3c2; }
+:global(.darkMode) .lockedBadge {
+  background: rgba(238, 43, 76, 0.2);
+  border-color: rgba(238, 43, 76, 0.45);
+  color: #ff8fb0;
+}
+
 :global(.darkMode) .btnPrimary {
   box-shadow: 0 6px 20px rgba(213, 28, 92, 0.45);
 }
@@ -270,9 +349,195 @@
 .backButton,
 .btnPrimary,
 .avatarPreview img,
-.uploadLabel {
+.uploadLabel,
+.changePasswordButton {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
+
+/* === PASSWORD MODAL === */
+.passwordModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2500;
+  backdrop-filter: blur(2px);
+  padding: 2rem 1rem;
+  box-sizing: border-box;
+}
+
+.passwordModal {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 1.75rem 1.75rem 2rem;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+  position: relative;
+  animation: modalFade 0.25s ease;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.closeBtn {
+  border: none;
+  background: #f1f5f9;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.closeBtn:hover { background: #e2e8f0; }
+.closeBtn:active { transform: scale(0.9); }
+
+.modalBody { display: flex; flex-direction: column; gap: 0.9rem; }
+
+.inputGroup { display: flex; flex-direction: column; gap: 0.45rem; }
+.inputGroup label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.4px; color: #475569; }
+
+.inputGroup input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #d0d7de;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  background: #f8fafc;
+}
+
+.inputGroup input:focus {
+  outline: none;
+  border-color: #EE2B4C;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(238, 43, 76, 0.18);
+}
+
+.otpRow { display: flex; gap: 0.6rem; }
+.emailLock { flex: 1; display: flex; flex-direction: column; }
+.otpRow .emailLock label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.35rem;
+  display: inline-block;
+}
+.otpRow .emailLock .readOnlyField {
+  background: #f3f4f6;
+}
+
+:global(.darkMode) .otpRow .emailLock label {
+  color: #cfd6de;
+}
+
+:global(.darkMode) .otpRow .emailLock .readOnlyField {
+  background: #1f2630;
+  border-color: #2f3a45;
+  color: #f8f9fa;
+}
+
+.otpButton {
+  min-width: 140px;
+  padding: 0.65rem 0.9rem;
+  .otpInputGroup {
+    margin-top: 0.8rem;
+  }
+
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(to right, #D51C5C, #EE2B4C);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 18px rgba(213,28,92,0.35);
+}
+
+.otpButton:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(213,28,92,0.45); }
+.otpButton:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.submitButton {
+  margin-top: 0.4rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #D51C5C, #EE2B4C);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(213,28,92,0.38);
+  transition: all 0.2s ease;
+}
+
+.submitButton:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(213,28,92,0.48); }
+.submitButton:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.errorMessage, .successMessage {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  margin-top: 0.25rem;
+  animation: fadeMsg 0.25s ease;
+}
+
+@keyframes fadeMsg { from { opacity: 0; transform: translateY(6px);} to { opacity:1; transform: translateY(0);} }
+
+.errorMessage { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.successMessage { background: #dcfce7; color: #157f34; border: 1px solid #86efac; }
+
+/* Dark mode modal */
+:global(.darkMode) .passwordModal { background: #232a31; box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
+:global(.darkMode) .modalHeader h3 { background: linear-gradient(to right, #EE2B4C, #D51C5C); -webkit-background-clip: text; color: transparent; }
+:global(.darkMode) .closeBtn { background: #2f3842; color: #cfd6de; }
+:global(.darkMode) .closeBtn:hover { background: #3a4550; }
+:global(.darkMode) .inputGroup label { color: #cfd6de; }
+:global(.darkMode) .inputGroup input { background: #1d242b; border-color: #2f3a45; color: #f8f9fa; }
+:global(.darkMode) .inputGroup input:focus { background: #222b33; border-color: #EE2B4C; box-shadow: 0 0 0 2px rgba(213,28,92,0.35); }
+:global(.darkMode) .otpButton { box-shadow: 0 6px 18px rgba(238,43,76,0.35); }
+:global(.darkMode) .submitButton { box-shadow: 0 8px 24px rgba(238,43,76,0.42); }
+:global(.darkMode) .errorMessage { background: #4c1d1d; color: #fca5a5; border-color: #f87171; }
+:global(.darkMode) .successMessage { background: #052e16; color: #86efac; border-color: #4ade80; }
 
 @media (max-width: 768px) {
   .updateProfileContainer {
@@ -291,4 +556,6 @@
     width: 100px;
     height: 100px;
   }
+
+  .avatarActions { justify-content: center; }
 }

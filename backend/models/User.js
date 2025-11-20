@@ -18,6 +18,9 @@ const userSchema = new mongoose.Schema({
   // OTP fields for authentication
   otp: { type: String, default: null },
   otpExpiry: { type: Date, default: null },
+  // Password reset OTP flow
+  passwordResetOtp: { type: String, default: null },
+  passwordResetExpiry: { type: Date, default: null },
 }, { timestamps: true });
 
 
