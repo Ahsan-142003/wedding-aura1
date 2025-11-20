@@ -3,8 +3,10 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import style from './ParlorServices.module.css';
 import catStyles from '../../WeddingSide/home/WeddingHome.module.css';
+import homeStyles from '../../MainPage/Home.module.css';
+import Filter from '../../Filter/Filter';
 
-const ParlorServices = () => {
+const ParlorServices = ({ filterButton, activeFiltersSection, filterDrawer }) => {
 
   // Dynamic services categories & counts (from backend public endpoint)
   const [serviceCards, setServiceCards] = useState([]); // { title, subtitle, imageUrl, count }
@@ -63,6 +65,11 @@ const ParlorServices = () => {
         <h2 className={style.servicesSubTitle}>Premium Beauty Treatments</h2>
         <div className={style.headerDivider}></div>
       </div>
+      
+      {/* Filter Controls */}
+      {filterButton}
+      {activeFiltersSection}
+      
       <div className={style.carouselContainer}>
         <button className={`${style.scrollButton} ${style.left}`} onClick={scrollLeft}>&lt;</button>
         <div className={style.servicesScroll} ref={scrollRef}>
@@ -98,6 +105,9 @@ const ParlorServices = () => {
         </div>
         <button className={`${style.scrollButton} ${style.right}`} onClick={scrollRight}>&gt;</button>
       </div>
+      
+      {/* Filter Drawer */}
+      {filterDrawer}
     </div>
   );
 };

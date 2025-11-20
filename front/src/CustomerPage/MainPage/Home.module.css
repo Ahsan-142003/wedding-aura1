@@ -969,6 +969,9 @@
   align-items: center;
   gap: 16px;
   margin: 24px 0 16px 0;
+  padding: 0 20px;
+  position: relative;
+  z-index: 10;
 }
 
 .sortBySelect {
@@ -1008,13 +1011,15 @@
 }
 
 .activeFiltersSection {
-  padding: 12px 0;
+  padding: 12px 20px;
   margin-bottom: 20px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
+  position: relative;
+  z-index: 10;
 }
 
 .activeFiltersChips {
