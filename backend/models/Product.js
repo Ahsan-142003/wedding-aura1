@@ -42,6 +42,9 @@ const productSchema = new mongoose.Schema({
   },
   brand: String,
   isAvailable: { type: Boolean, default: true },
+  location: { type: String, default: 'Wah Cantt' },
+  rating: { type: Number, default: 4.5, min: 0, max: 5 },
+  ratedBy: { type: Number, default: 120 },
   
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
@@ -51,6 +54,11 @@ productSchema.virtual('productType')
   })
   .set(function(value) {
     this.productionType = value;
+  });
+
+productSchema.virtual('price')
+  .get(function() {
+    return this.basePrice;
   });
 
 function backfillAndStripLegacy(target) {

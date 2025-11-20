@@ -188,10 +188,10 @@ const ProductDetailsPage = () => {
     if (currentFilters) {
       // Price range
       if (currentFilters.minPrice !== null && currentFilters.minPrice !== '') {
-        filtered = filtered.filter(item => Number(item.price) >= Number(currentFilters.minPrice));
+        filtered = filtered.filter(item => Number(item.basePrice || item.price) >= Number(currentFilters.minPrice));
       }
       if (currentFilters.maxPrice !== null && currentFilters.maxPrice !== '') {
-        filtered = filtered.filter(item => Number(item.price) <= Number(currentFilters.maxPrice));
+        filtered = filtered.filter(item => Number(item.basePrice || item.price) <= Number(currentFilters.maxPrice));
       }
 
       // Location
@@ -210,10 +210,10 @@ const ProductDetailsPage = () => {
       // Sort
       switch (currentFilters.sortBy) {
         case 'price_low':
-          filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+          filtered.sort((a, b) => (Number(a.basePrice || a.price) || 0) - (Number(b.basePrice || b.price) || 0));
           break;
         case 'price_high':
-          filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+          filtered.sort((a, b) => (Number(b.basePrice || b.price) || 0) - (Number(a.basePrice || a.price) || 0));
           break;
         case 'rating':
           filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
@@ -242,10 +242,10 @@ const ProductDetailsPage = () => {
 
   const generateChipsFromFilters = (filters) => {
     const chips = [];
-    if (filters.minPrice !== '' && filters.minPrice !== null) {
+    if (filters.minPrice !== '' && filters.minPrice != null) {
       chips.push({ key: 'minPrice', label: `Min: Rs.${filters.minPrice}`, remove: () => handleRemoveChip('minPrice') });
     }
-    if (filters.maxPrice !== '' && filters.maxPrice !== null) {
+    if (filters.maxPrice !== '' && filters.maxPrice != null) {
       chips.push({ key: 'maxPrice', label: `Max: Rs.${filters.maxPrice}`, remove: () => handleRemoveChip('maxPrice') });
     }
     if (filters.location && filters.location.trim()) {
@@ -425,7 +425,7 @@ const ProductDetailsPage = () => {
                   <h4 className={styles.productTitle}>{product.name}</h4>
                   <div className={styles.priceWrapper}>
                     {(() => {
-                      const original = Number(product.price) || 0;
+                      const original = Number(product.basePrice || product.price) || 0;
                       const discountPercent = 20;
                       const discounted = Math.round(original * (1 - discountPercent / 100));
                       return (
@@ -438,14 +438,10 @@ const ProductDetailsPage = () => {
                     })()}
                   </div>
                   <div className={styles.ratingWrapper}>
-                    {product.location && (
-                      <>
-                        <span className={styles.locationInline}>
-                          <FaMapMarkerAlt className={styles.locationIcon} /> {product.location}
-                        </span>
-                        <span className={styles.inlineDivider}></span>
-                      </>
-                    )}
+                    <span className={styles.locationInline}>
+                      <FaMapMarkerAlt className={styles.locationIcon} /> {product.location || 'Wah Cantt'}
+                    </span>
+                    <span className={styles.inlineDivider}></span>
                     <div className={styles.starRating}>{renderSimpleStars(product.rating || 4.5)}</div>
                     <span className={styles.reviewCount}>({product.ratedBy || 120})</span>
                   </div>

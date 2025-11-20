@@ -73,9 +73,9 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
     const filters = {
       types,
       category,
-      minPrice: minPrice === '' ? null : Number(minPrice),
-      maxPrice: maxPrice === '' ? null : Number(maxPrice),
-      location: location.trim() || null,
+      minPrice: minPrice === '' ? '' : minPrice,
+      maxPrice: maxPrice === '' ? '' : maxPrice,
+      location: location.trim() || '',
       minRating: Number(minRating) || 0,
       sortBy
     };

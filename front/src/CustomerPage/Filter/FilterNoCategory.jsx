@@ -53,9 +53,9 @@ export default function FilterNoCategory({ initialFilters, onApply, onReset }) {
     const filters = {
       types,
       category: '', // No category filter in this version
-      minPrice: minPrice === '' ? null : Number(minPrice),
-      maxPrice: maxPrice === '' ? null : Number(maxPrice),
-      location: location.trim() || null,
+      minPrice: minPrice === '' ? '' : minPrice,
+      maxPrice: maxPrice === '' ? '' : maxPrice,
+      location: location.trim() || '',
       minRating: Number(minRating) || 0,
       sortBy
     };

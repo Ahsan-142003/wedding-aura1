@@ -134,7 +134,7 @@ export const WeddingHome = () => {
       });
     }
     
-    if (filters.minPrice !== '' && filters.minPrice !== null) {
+    if (filters.minPrice !== '' && filters.minPrice != null) {
       chips.push({ 
         key: 'minPrice', 
         label: `Min: Rs.${filters.minPrice}`, 
@@ -142,7 +142,7 @@ export const WeddingHome = () => {
       });
     }
     
-    if (filters.maxPrice !== '' && filters.maxPrice !== null) {
+    if (filters.maxPrice !== '' && filters.maxPrice != null) {
       chips.push({ 
         key: 'maxPrice', 
         label: `Max: Rs.${filters.maxPrice}`, 
@@ -278,8 +278,8 @@ export const WeddingHome = () => {
           </div>
 
           {/* Filter Button and Active Filters */}
-          <div className={homeStyles.filterButtonWrapper}>
-            <button className={homeStyles.filterButton} onClick={() => setFilterOpen(true)}>
+          <div className={styles.weddingFilterWrapper}>
+            <button className={styles.weddingFilterBtn} onClick={() => setFilterOpen(true)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
               </svg>
@@ -288,7 +288,7 @@ export const WeddingHome = () => {
             
             {/* Sort By Dropdown */}
             <select 
-              className={homeStyles.sortBySelect}
+              className={styles.weddingSortSelect}
               value={currentFilters.sortBy || 'relevance'}
               onChange={(e) => {
                 const newSort = e.target.value;
@@ -308,14 +308,14 @@ export const WeddingHome = () => {
 
           {/* Active Filter Chips */}
           {activeFilters.length > 0 && (
-            <div className={homeStyles.activeFiltersSection}>
-              <div className={homeStyles.activeFiltersChips}>
+            <div className={styles.weddingFiltersActive}>
+              <div className={styles.weddingChipsList}>
                 {activeFilters.map(filter => (
-                  <div key={filter.key} className={homeStyles.filterChip}>
+                  <div key={filter.key} className={styles.weddingChip}>
                     <span>{filter.label}</span>
                     <button 
                       type="button" 
-                      className={homeStyles.chipRemove} 
+                      className={styles.weddingChipClose} 
                       onClick={filter.remove}
                       aria-label="Remove filter"
                     >
@@ -324,7 +324,7 @@ export const WeddingHome = () => {
                   </div>
                 ))}
               </div>
-              <button type="button" className={homeStyles.removeAllLink} onClick={() => {
+              <button type="button" className={styles.weddingRemoveAll} onClick={() => {
                 setActiveFilters([]);
                 setCurrentFilters({
                   types: ['product'],
@@ -344,17 +344,17 @@ export const WeddingHome = () => {
           {/* Filter Drawer */}
           {filterOpen && (
             <>
-              <div className={homeStyles.filterOverlay} onClick={() => setFilterOpen(false)} />
-              <div className={homeStyles.filterDrawer}>
-                <div className={homeStyles.filterDrawerHeader}>
+              <div className={styles.weddingOverlay} onClick={() => setFilterOpen(false)} />
+              <div className={styles.weddingDrawer}>
+                <div className={styles.weddingDrawerHead}>
                   <h3>Filter</h3>
-                  <button className={homeStyles.closeBtn} onClick={() => setFilterOpen(false)}>
+                  <button className={styles.weddingCloseBtn} onClick={() => setFilterOpen(false)}>
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
                     </svg>
                   </button>
                 </div>
-                <div className={homeStyles.filterDrawerContent}>
+                <div className={styles.weddingDrawerBody}>
                   <Filter
                     productCats={weddingCategories.map(c => ({ name: c.name, title: c.name }))} 
                     serviceCats={[]}
