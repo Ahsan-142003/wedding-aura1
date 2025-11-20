@@ -11,6 +11,28 @@ const Signup = () => {
   const [passwordStrength, setPasswordStrength] = useState({ percentage: 0, label: 'Password strength' });
   const [loading, setLoading] = useState(false);
   const [role, setRole] = useState('');
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark';
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const body = document.body;
+    if (darkMode) {
+      body.classList.add('darkMode');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      body.classList.remove('darkMode');
+      localStorage.setItem('theme', 'light');
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('themeChange'));
+    }
+  }, [darkMode]);
+
+  const toggleTheme = () => setDarkMode(prev => !prev);
 
 
   // No flag or intl-tel-input needed
@@ -122,6 +144,9 @@ const Signup = () => {
 
   return (
     <div className={styles.authCard}>
+      <button type="button" onClick={toggleTheme} className={styles.themeToggle} aria-label="Toggle theme">
+        {darkMode ? '🌙' : '☀️'}
+      </button>
       <div className={styles.authFormContainer}>
         <h1 className={styles.authTitle}>Create Account</h1>
         <p className={styles.authSubtitle}>Join our premium community today</p>
@@ -130,13 +155,13 @@ const Signup = () => {
           <div className="row">
             <div className="col-md-6 mb-3">
               <div className="form-floating">
-                <input type="text" className="form-control" id="firstName" placeholder="John" required />
+                <input type="text" className="form-control" id="firstName" placeholder=" " required />
                 <label htmlFor="firstName"><i className="fas fa-user me-2"></i>First Name</label>
               </div>
             </div>
             <div className="col-md-6 mb-3">
               <div className="form-floating">
-                <input type="text" className="form-control" id="lastName" placeholder="Doe" required />
+                <input type="text" className="form-control" id="lastName" placeholder=" " required />
                 <label htmlFor="lastName"><i className="fas fa-user me-2"></i>Last Name</label>
               </div>
             </div>
@@ -144,14 +169,14 @@ const Signup = () => {
 
           <div className="mb-3">
             <div className="form-floating">
-              <input type="email" className="form-control" id="email" placeholder="name@example.com" required />
+              <input type="email" className="form-control" id="email" placeholder=" " required />
               <label htmlFor="email"><i className="fas fa-envelope me-2"></i>Email address</label>
             </div>
           </div>
 
           <div className="mb-3">
             <div className="form-floating">
-              <input type="text" className="form-control" id="phone" placeholder="Phone Number (e.g. 03XXXXXXXXX)" required maxLength={11} pattern="0[0-9]{10}" />
+              <input type="text" className="form-control" id="phone" placeholder=" " required maxLength={11} pattern="0[0-9]{10}" />
               <label htmlFor="phone"><i className="fas fa-phone me-2"></i>Phone Number</label>
             </div>
           </div>
@@ -176,7 +201,7 @@ const Signup = () => {
 
           <div className="mb-3">
             <div className="form-floating">
-              <input type="password" className="form-control" id="password" placeholder="Password" required onChange={handlePasswordChange} />
+              <input type="password" className="form-control" id="password" placeholder=" " required onChange={handlePasswordChange} />
               <label htmlFor="password"><i className="fas fa-lock me-2"></i>Password</label>
             </div>
             <div className="password-strength mt-2">
@@ -193,7 +218,7 @@ const Signup = () => {
 
           <div className="mb-4">
             <div className="form-floating">
-              <input type="password" className="form-control" id="confirmPassword" placeholder="Confirm Password" required />
+              <input type="password" className="form-control" id="confirmPassword" placeholder=" " required />
               <label htmlFor="confirmPassword"><i className="fas fa-lock me-2"></i>Confirm Password</label>
             </div>
           </div>

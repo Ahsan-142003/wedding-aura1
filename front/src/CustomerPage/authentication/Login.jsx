@@ -31,6 +31,15 @@ const Login = () => {
 
   const toggleTheme = () => setDarkMode(prev => !prev);
 
+  // OTP login via email state
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpEmail, setOtpEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpStep, setOtpStep] = useState(1); // 1: email, 2: otp
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
+
   // If already logged in, prevent access to Login page
   useEffect(() => {
     try {
@@ -101,9 +110,96 @@ const Login = () => {
     }
   };
 
+  const openOtpModal = () => {
+    setOtpEmail("");
+    setOtpCode("");
+    setOtpStep(1);
+    setOtpLoading(false);
+    setOtpError("");
+    setOtpMessage("");
+    setShowOtpModal(true);
+  };
+
+  const closeOtpModal = () => {
+    if (otpLoading) return;
+    setShowOtpModal(false);
+  };
+
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    setOtpError("");
+    setOtpMessage("");
+    const email = otpEmail.trim().toLowerCase();
+    if (!email) {
+      setOtpError('Please enter your registered email');
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to send OTP');
+      }
+      setOtpMessage('OTP sent to your email. Please check inbox.');
+      setOtpStep(2);
+    } catch (err) {
+      setOtpError(err.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setOtpError("");
+    setOtpMessage("");
+    const email = otpEmail.trim().toLowerCase();
+    const otp = otpCode.trim();
+    if (!email || !otp) {
+      setOtpError('Email and OTP are required');
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Invalid or expired OTP');
+      }
+      // Complete login like password login
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      const expiry = Date.now() + 2 * 60 * 60 * 1000;
+      localStorage.setItem('tokenExpiry', String(expiry));
+      setTimeout(() => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('tokenExpiry');
+        window.location.href = '/login';
+      }, 2 * 60 * 60 * 1000);
+      setShowOtpModal(false);
+      alert('Login successful via OTP!');
+      window.location.href = '/';
+    } catch (err) {
+      setOtpError(err.message || 'OTP verification failed');
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
 
   
   return (
+    <>
     <div className={style.loginPage}>
       <button type="button" onClick={toggleTheme} className={style.themeToggle} aria-label="Toggle theme">
         {darkMode ? '🌙' : '☀️'}
@@ -154,8 +250,8 @@ const Login = () => {
                 <input type="checkbox" id="remember" className={style.checkbox} />
                 <label htmlFor="remember">Remember me</label>
               </div>
-              <button type="button" className={style.forgotPassword}>
-                Forgot password?
+              <button type="button" className={style.forgotPassword} onClick={openOtpModal}>
+                Forgot password? Login with OTP
               </button>
             </div>
 
@@ -181,6 +277,69 @@ const Login = () => {
         </div>
       </div>
     </div>
+
+    {showOtpModal && (
+      <div className={style.modalOverlay} role="dialog" aria-modal="true">
+        <div className={style.modalContent}>
+          <div className={style.modalHeader}>
+            <h3>Login with OTP</h3>
+            <button className={style.modalClose} onClick={closeOtpModal} aria-label="Close">&times;</button>
+          </div>
+
+          {otpStep === 1 && (
+            <form onSubmit={handleSendOtp} className={style.modalBody}>
+              <label className={style.modalLabel}>Registered Email</label>
+              <input
+                type="email"
+                className={style.modalInput}
+                placeholder="you@example.com"
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                required
+                disabled={otpLoading}
+              />
+              {otpError && <div className={style.alertDanger}>{otpError}</div>}
+              {otpMessage && <div className={style.alertSuccess}>{otpMessage}</div>}
+              <div className={style.modalActions}>
+                <button type="button" className={style.btnSecondary} onClick={closeOtpModal} disabled={otpLoading}>Cancel</button>
+                <button type="submit" className={style.btnPrimary} disabled={otpLoading}>
+                  {otpLoading ? 'Sending...' : 'Send OTP'}
+                </button>
+              </div>
+              <p className={style.helperText}>We'll send an OTP if this email exists.</p>
+            </form>
+          )}
+
+          {otpStep === 2 && (
+            <form onSubmit={handleVerifyOtp} className={style.modalBody}>
+              <label className={style.modalLabel}>Enter OTP sent to {otpEmail}</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                className={style.modalInput}
+                placeholder="6-digit OTP"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                required
+                disabled={otpLoading}
+              />
+              {otpError && <div className={style.alertDanger}>{otpError}</div>}
+              {otpMessage && <div className={style.alertSuccess}>{otpMessage}</div>}
+              <div className={style.modalActions}>
+                <button type="button" className={style.btnSecondary} onClick={() => setOtpStep(1)} disabled={otpLoading}>Back</button>
+                <button type="submit" className={style.btnPrimary} disabled={otpLoading}>
+                  {otpLoading ? 'Verifying...' : 'Verify & Login'}
+                </button>
+              </div>
+              <p className={style.helperText}>OTP expires in 10 minutes.</p>
+            </form>
+          )}
+        </div>
+      </div>
+    )}
+    </>
   );
 };
 

@@ -36,6 +36,17 @@
   overflow: hidden;
 }
 
+.rightLogo {
+  width: 120px;
+  margin: 0 auto 14px auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)) brightness(1.05);
+}
+
+:global(.darkMode) .rightLogo {
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.55)) brightness(1.1);
+}
+
 .authTitle {
   color: var(--dark);
   font-weight: 700;
@@ -177,3 +188,86 @@
   font-size: 0.9rem;
   color: #6c757d;
 }
+
+/* ===================== THEME TOGGLE ===================== */
+.themeToggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  background: linear-gradient(135deg,#d51c5c,#ee2b4c);
+  color: #fff;
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(213,28,92,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .3s;
+}
+
+.themeToggle:hover { transform: translateY(-2px) scale(1.05); }
+.themeToggle:active { transform: scale(.95); }
+
+/* ===================== DARK MODE OVERRIDES ===================== */
+:global(.darkMode) .authCard {
+  background: linear-gradient(160deg,#2d2d2d 0%,#232b35 80%);
+  border: 1px solid #334150;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+:global(.darkMode) .authFormContainer { color: #d5dce4; }
+:global(.darkMode) .authTitle { color: #ff6a92; }
+:global(.darkMode) .authSubtitle { color: #b29fb0; }
+
+:global(.darkMode) .authIllustration {
+  background: radial-gradient(circle at 30% 30%,#2f3945,#212a33);
+}
+
+/* Bootstrap input/selects (text fields) in dark mode */
+:global(.darkMode) :global(.form-control),
+:global(.darkMode) :global(.form-select) {
+  background: linear-gradient(145deg,#2b3440,#232b35);
+  border: 1px solid #3a4653;
+  color: #e3eaf2;
+  caret-color: #e3eaf2;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.05);
+}
+
+:global(.darkMode) :global(.form-control)::placeholder { color: #8a97a5; opacity: 1; }
+
+:global(.darkMode) :global(.form-control:focus),
+:global(.darkMode) :global(.form-select:focus) {
+  background: linear-gradient(145deg,#303b47,#27313c);
+  border-color: #ff4d7a;
+  box-shadow: 0 0 0 2px rgba(255,77,122,0.35), 0 0 0 6px rgba(255,77,122,0.15), inset 0 1px 2px rgba(0,0,0,0.55);
+  color: #e3eaf2;
+}
+
+/* Modal dark */
+:global(.darkMode) .modalContent { background: #232b35; color: #e3eaf2; }
+:global(.darkMode) .modalHeader { border-bottom: 1px solid #334150; }
+:global(.darkMode) .helperText { color: #b6c2cf; }
+:global(.darkMode) :global(.form-check-input) { accent-color: #ff4d7a; }
+
+/* Floating label visibility in dark mode */
+:global(.darkMode) :global(.form-floating > label) {
+  color: #cbd5e1;
+}
+:global(.darkMode) :global(.form-floating > label > i) {
+  color: #ff6a92;
+}
+:global(.darkMode) :global(.form-floating > .form-control:focus ~ label),
+:global(.darkMode) :global(.form-floating > .form-control:not(:placeholder-shown) ~ label),
+:global(.darkMode) :global(.form-floating > .form-select ~ label) {
+  color: #ff85a6;
+  opacity: .95;
+}
+
+/* Link tweak */
+:global(.darkMode) .forgotLink { color: #ff6a92; }
+:global(.darkMode) .forgotLink:hover { color: #ff85a6; }

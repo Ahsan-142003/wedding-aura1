@@ -818,4 +818,140 @@
 :global(.darkMode) .loginContainer,
 :global(.darkMode) .signupContainer { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 
+/* ===================== OTP MODAL ===================== */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.modalContent {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  overflow: hidden;
+  border: 1px solid #ffe0eb;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #FCE5F1, #F9D0E5);
+  border-bottom: 1px solid #ffd6e7;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #D51C5C;
+}
+
+.modalClose {
+  background: none;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: #D51C5C;
+}
+
+.modalBody {
+  padding: 18px 20px 22px;
+}
+
+.modalLabel {
+  display: block;
+  font-size: 14px;
+  color: #D51C5C;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.modalInput {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ffd6e7;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: all .2s;
+  background-color: #fffbfd;
+}
+
+.modalInput:focus {
+  outline: none;
+  border-color: #D51C5C;
+  box-shadow: 0 0 0 3px rgba(213,28,92,.15);
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btnPrimary {
+  background: linear-gradient(135deg, #D51C5C, #EE2B4C);
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btnSecondary {
+  background: #fff;
+  color: #D51C5C;
+  border: 1px solid #ffd6e7;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.alertDanger {
+  margin-top: 10px;
+  color: #842029;
+  background: #f8d7da;
+  border: 1px solid #f5c2c7;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.alertSuccess {
+  margin-top: 10px;
+  color: #0f5132;
+  background: #d1e7dd;
+  border: 1px solid #badbcc;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.helperText {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #8a6c7c;
+}
+
+/* Dark mode for modal */
+:global(.darkMode) .modalContent { background: #232b35; border-color: #334150; }
+:global(.darkMode) .modalHeader { background: linear-gradient(135deg,#2f3945,#27313c); border-bottom-color: #334150; }
+:global(.darkMode) .modalHeader h3 { color: #ff6a92; }
+:global(.darkMode) .modalClose { color: #ff6a92; }
+:global(.darkMode) .modalInput { background: #2b3440; color: #e3eaf2; border-color: #3a4653; }
+:global(.darkMode) .modalLabel { color: #ff6a92; }
+:global(.darkMode) .btnSecondary { background: transparent; color: #ff6a92; border-color: #3a4653; }
+:global(.darkMode) .alertDanger { background: #3f2730; color: #f8d7da; border-color: #6b3644; }
+:global(.darkMode) .alertSuccess { background: #243a2f; color: #d1e7dd; border-color: #2f5a46; }
+
 

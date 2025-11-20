@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './VendorLogin.module.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
@@ -10,11 +10,33 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark';
+    }
+    return false;
+  });
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpEmail, setOtpEmail] = useState('');
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState('');
   const [otpMessage, setOtpMessage] = useState('');
+
+  useEffect(() => {
+    const body = document.body;
+    if (darkMode) {
+      body.classList.add('darkMode');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      body.classList.remove('darkMode');
+      localStorage.setItem('theme', 'light');
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('themeChange'));
+    }
+  }, [darkMode]);
+
+  const toggleTheme = () => setDarkMode(prev => !prev);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -97,8 +119,10 @@ const Login = () => {
 
   return (
     <div className={styles.authCard}>
+      <button type="button" onClick={toggleTheme} className={styles.themeToggle} aria-label="Toggle theme">
+        {darkMode ? '🌙' : '☀️'}
+      </button>
       <div className={styles.authFormContainer}>
-        <img src={logo} alt="Logo" style={{ width: '100px', float: 'right' }} />
 
         <h1 className={styles.authTitle}>Welcome Back!</h1>
         <p className={styles.authSubtitle}>Login to your premium account</p>
@@ -110,7 +134,7 @@ const Login = () => {
                 type="tel"
                 className="form-control"
                 id="loginPhone"
-                placeholder="03xx-xxxxxxx"
+                placeholder=" "
                 pattern="03[0-9]{2}-?[0-9]{7}"
                 required
                 value={phone}
@@ -128,7 +152,7 @@ const Login = () => {
                 type="password"
                 className="form-control"
                 id="loginPassword"
-                placeholder="Password"
+                placeholder=" "
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -180,6 +204,7 @@ const Login = () => {
         <div className={`${styles.bubble} ${styles.bubble2}`}></div>
         <div className={`${styles.bubble} ${styles.bubble3}`}></div>
         <div className="text-white text-center px-4">
+          <img src={logo} alt="Wedding Aura Logo" className={styles.rightLogo} />
           <h2 className="mb-3">Welcome Back!</h2>
           <p>We're glad to see you again</p>
         </div>

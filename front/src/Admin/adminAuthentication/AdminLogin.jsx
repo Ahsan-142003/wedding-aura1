@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './AdminLogin.module.css'; // Make sure to create this CSS file
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -9,7 +9,29 @@ const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark';
+    }
+    return false;
+  });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const body = document.body;
+    if (darkMode) {
+      body.classList.add('darkMode');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      body.classList.remove('darkMode');
+      localStorage.setItem('theme', 'light');
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('themeChange'));
+    }
+  }, [darkMode]);
+
+  const toggleTheme = () => setDarkMode(prev => !prev);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -49,6 +71,9 @@ const AdminLogin = () => {
 
   return (
     <div className={styles.loginWrapper}>
+      <button type="button" onClick={toggleTheme} className={styles.themeToggle} aria-label="Toggle theme">
+        {darkMode ? '🌙' : '☀️'}
+      </button>
       <div className={styles.loginCard}>
         <div className={styles.logoArea}>
           <i className="fas fa-user-shield fa-3x mb-3 text-primary"></i>
