@@ -205,4 +205,37 @@ router.get('/category/:category', async (req, res) => {
   }
 });
 
+// Apply sale to a service
+router.put('/sale/:id', async (req, res) => {
+  try {
+    const serviceId = req.params.id;
+    const { salePercentage, isOnSale } = req.body;
+    const updated = await Service.findByIdAndUpdate(serviceId, {
+      salePercentage: Number(salePercentage) || 0,
+      isOnSale: !!isOnSale
+    }, { new: true });
+    if (!updated) return res.status(404).json({ message: 'Service not found' });
+    res.json(updated);
+  } catch (err) {
+    console.error('Error applying sale to service:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// Remove sale from a service
+router.put('/remove-sale/:id', async (req, res) => {
+  try {
+    const serviceId = req.params.id;
+    const updated = await Service.findByIdAndUpdate(serviceId, {
+      salePercentage: 0,
+      isOnSale: false
+    }, { new: true });
+    if (!updated) return res.status(404).json({ message: 'Service not found' });
+    res.json({ message: 'Sale removed', service: updated });
+  } catch (err) {
+    console.error('Error removing sale from service:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
 module.exports = router;

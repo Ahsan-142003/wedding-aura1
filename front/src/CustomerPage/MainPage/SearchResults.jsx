@@ -172,22 +172,28 @@ const SearchResults = () => {
                           <h4 className={styles.productTitle}>{item.name}</h4>
                           <div className={styles.priceWrapper}>
                             {item.type === 'product' ? (
-                              (() => {
-                                const original = Number(item.price) || 0;
-                                const discounted = Math.round(original * 0.8);
-                                return (
-                                  <>
-                                    <span className={styles.currentPrice}>Rs.{discounted}</span>
-                                    {original > 0 && (
-                                      <span className={styles.originalPrice}>Rs.{original}</span>
-                                    )}
-                                    <span className={styles.discountBadge}>20% OFF</span>
-                                  </>
-                                );
-                              })()
-                            ) : (
-                              <span className={styles.currentPrice}>Rs.{item.price || item.basePrice}</span>
-                            )}
+                                (() => {
+                                  const original = Number(item.price) || 0;
+                                  const isOnSale = !!item.isOnSale;
+                                  const salePercent = Number(item.salePercentage) || 0;
+                                  const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : Math.round(original * 0.8);
+                                  return (
+                                    <>
+                                      <span className={styles.currentPrice}>Rs.{discounted}</span>
+                                      {original > 0 && discounted < original && (
+                                        <span className={styles.originalPrice}>Rs.{original}</span>
+                                      )}
+                                      {isOnSale && salePercent > 0 ? (
+                                        <span className={styles.discountBadge}>{salePercent}% OFF</span>
+                                      ) : (
+                                        <span className={styles.discountBadge}>20% OFF</span>
+                                      )}
+                                    </>
+                                  );
+                                })()
+                              ) : (
+                                <span className={styles.currentPrice}>Rs.{item.price || item.basePrice}</span>
+                              )}
                           </div>
                           <div className={styles.ratingWrapper}>
                             <span className={styles.locationInline}>

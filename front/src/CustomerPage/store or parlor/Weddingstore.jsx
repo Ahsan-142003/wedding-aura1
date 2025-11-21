@@ -605,51 +605,67 @@ const Weddingstore = ({ vendor = null, products = [], onViewProduct }) => {
                   <div className={styles.storeProductInfo}>
                     <h4 className={styles.storeProductTitle}>{product.name}</h4>
 
-                    {/* Price Section (handle Product vs Rental) */}
+                    {/* Price Section (handle Product / Rental / Customization) - use item sale fields when present */}
                     <div className={styles.storePriceWrapper}>
                       {product.__itemType === 'Rental' ? (
-                        <div className={styles.storePriceRow}>
-                          <span className={`${styles.storeCurrentPrice} ${String(product.price).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{product.price}</span>
-                        </div>
-                      ) : product.__itemType === 'Customization' ? (
                         (() => {
-                          const base = Number(product.price || product.basePrice) || 0;
-                          const discounted = Math.round(base * 0.85);
+                          const original = Number(product.price) || 0;
+                          const isOnSale = !!product.isOnSale;
+                          const salePercent = Number(product.salePercentage) || 0;
+                          const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
                           return (
                             <>
                               <div className={styles.storePriceRow}>
-                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
-                                  Rs.{discounted || base}
-                                </span>
-                                {base > 0 && discounted > 0 && discounted !== base && (
-                                  <span className={`${styles.storeOriginalPrice} ${String(base).length > 7 ? styles.storeLongPrice : ''}`}>
-                                    Rs.{base}
-                                  </span>
+                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{discounted}</span>
+                                {original > 0 && discounted < original && (
+                                  <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{original}</span>
                                 )}
                               </div>
-                              {base > 0 && discounted > 0 && discounted !== base && (
-                                <span className={styles.storeDiscountBadge}>15% OFF</span>
+                              {isOnSale && salePercent > 0 && (
+                                <span className={styles.storeDiscountBadge}>{salePercent}% OFF</span>
                               )}
+                            </>
+                          );
+                        })()
+                      ) : product.__itemType === 'Customization' ? (
+                        (() => {
+                          const base = Number(product.price || product.basePrice) || 0;
+                          const isOnSale = !!product.isOnSale;
+                          const salePercent = Number(product.salePercentage) || 0;
+                          const discounted = (isOnSale && salePercent > 0) ? Math.round(base * (1 - salePercent / 100)) : Math.round(base * 0.85);
+                          return (
+                            <>
+                              <div className={styles.storePriceRow}>
+                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{discounted || base}</span>
+                                {base > 0 && discounted < base && (
+                                  <span className={`${styles.storeOriginalPrice} ${String(base).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{base}</span>
+                                )}
+                              </div>
+                              {isOnSale && salePercent > 0 ? (
+                                <span className={styles.storeDiscountBadge}>{salePercent}% OFF</span>
+                              ) : (base > 0 && discounted !== base && (
+                                <span className={styles.storeDiscountBadge}>15% OFF</span>
+                              ))}
                             </>
                           );
                         })()
                       ) : (
                         (() => {
                           const original = Number(product.price) || 0;
-                          const discounted = calculateDiscountedPrice(original);
+                          const isOnSale = !!product.isOnSale;
+                          const salePercent = Number(product.salePercentage) || 0;
+                          const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
                           return (
                             <>
                               <div className={styles.storePriceRow}>
-                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
-                                  Rs.{discounted}
-                                </span>
-                                {original > 0 && (
-                                  <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>
-                                    Rs.{original}
-                                  </span>
+                                <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{discounted}</span>
+                                {original > 0 && discounted < original && (
+                                  <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>Rs.{original}</span>
                                 )}
                               </div>
-                              <span className={styles.storeDiscountBadge}>20% OFF</span>
+                              {isOnSale && salePercent > 0 && (
+                                <span className={styles.storeDiscountBadge}>{salePercent}% OFF</span>
+                              )}
                             </>
                           );
                         })()

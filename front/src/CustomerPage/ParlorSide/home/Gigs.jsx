@@ -215,14 +215,19 @@ const Gigs = ({ filters, filterButton, activeFiltersSection, filterDrawer }) => 
                 <h4 className={style.productTitle}>{gig.name}</h4>
                 <div className={style.priceWrapper}>
                   {(() => {
-                    const original = 3000;
-                    const discountPercent = 20;
-                    const discounted = Math.round(original * (1 - discountPercent / 100));
+                    const original = Number(gig.price || gig.basePrice) || 0;
+                    const isOnSale = !!gig.isOnSale;
+                    const salePercent = Number(gig.salePercentage) || 0;
+                    const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
                     return (
                       <>
                         <span className={style.currentPrice}>Rs.{discounted}</span>
-                        <span className={style.originalPrice}>Rs.{original}</span>
-                        <div className={style.discountBadge}>{discountPercent}% OFF</div>
+                        {original > 0 && discounted < original && (
+                          <span className={style.originalPrice}>Rs.{original}</span>
+                        )}
+                        {isOnSale && salePercent > 0 && (
+                          <div className={style.discountBadge}>{salePercent}% OFF</div>
+                        )}
                       </>
                     );
                   })()}

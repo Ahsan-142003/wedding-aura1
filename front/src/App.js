@@ -76,6 +76,7 @@ import RentalOrders from './Vendor/WeddingVendor/dashboard/orders/RentalOrders/R
 import VendorProfile from './Vendor/WeddingVendor/dashboard/profile/VendorProfile';
 import VendorUpdateProfile from './Vendor/WeddingVendor/dashboard/profile/VendorUpdateProfile';
 import ManageSales from './Vendor/WeddingVendor/saleManagement/ManageSales';
+import ParlorManageSales from './Vendor/ParlorVendor/saleManagement/ParlorManageSales';
 
 
 
@@ -307,6 +308,7 @@ const AppContent = () => {
           <Route path="/add-service" element={<AddServices />} /> 
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />
+          <Route path='/parlor/manage-sales' element={<ParlorManageSales />} />
 
           {/* Wedding Dashboard Routes */} 
           <Route path="/wedding/dashboard" element={<WeddingDashboard />} />

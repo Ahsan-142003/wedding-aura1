@@ -10,6 +10,8 @@ const serviceSchema = new mongoose.Schema({
   location: { type: String, required: true },
   image: { type: String, required: true },
   gallery: [{ type: String }],
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0 },
   startDate: { type: String, required: true },
   endDate: { type: String, required: true },
   commonDays: {

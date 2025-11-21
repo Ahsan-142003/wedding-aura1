@@ -887,6 +887,23 @@ const Home = () => {
                           </>
                         );
                       })()
+                    ) : item._type === 'service' && item.isOnSale && item.salePercentage > 0 ? (
+                      (() => {
+                        const original = Number(item.price || item.basePrice) || 0;
+                        const salePercent = Number(item.salePercentage) || 0;
+                        const discounted = Math.round(original * (1 - salePercent / 100));
+                        return (
+                          <>
+                            <span className={styles.currentPrice}>Rs.{discounted}</span>
+                            {original > 0 && discounted < original && (
+                              <span className={styles.originalPrice}>Rs.{original}</span>
+                            )}
+                            {salePercent > 0 && (
+                              <span className={styles.discountBadge}>{salePercent}% OFF</span>
+                            )}
+                          </>
+                        );
+                      })()
                     ) : (
                       <span className={styles.currentPrice}>Rs.{item.price || item.basePrice}</span>
                     )}

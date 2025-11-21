@@ -482,20 +482,24 @@ const ParlorStore = ({ vendor = null, services = [], onViewService }) => {
                     <div className={styles.storePriceWrapper}>
                       {(() => {
                         const original = Number(service.price) || 0;
-                        const discounted = calculateDiscountedPrice(original);
+                        const isOnSale = !!service.isOnSale;
+                        const salePercent = Number(service.salePercentage) || 0;
+                        const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
                         return (
                           <>
                             <div className={styles.storePriceRow}>
                               <span className={`${styles.storeCurrentPrice} ${String(discounted).length > 7 ? styles.storeLongPrice : ''}`}>
                                 Rs.{discounted}
                               </span>
-                              {original > 0 && (
+                              {original > 0 && discounted < original && (
                                 <span className={`${styles.storeOriginalPrice} ${String(original).length > 7 ? styles.storeLongPrice : ''}`}>
                                   Rs.{original}
                                 </span>
                               )}
                             </div>
-                            <span className={styles.storeDiscountBadge}>20% OFF</span>
+                            {isOnSale && salePercent > 0 && (
+                              <span className={styles.storeDiscountBadge}>{salePercent}% OFF</span>
+                            )}
                           </>
                         );
                       })()}
