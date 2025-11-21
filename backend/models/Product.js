@@ -45,6 +45,9 @@ const productSchema = new mongoose.Schema({
   location: { type: String, default: 'Wah Cantt' },
   rating: { type: Number, default: 4.5, min: 0, max: 5 },
   ratedBy: { type: Number, default: 120 },
+  // Sale fields (for vendor-managed discounts)
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0, min: 0, max: 100 },
   
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 

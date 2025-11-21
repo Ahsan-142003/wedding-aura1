@@ -367,7 +367,9 @@ const ViewCustomizeDetails = () => {
   ].filter(Boolean).map(img => getImageUrl(img));
 
   const originalPrice = Number(item.price || item.basePrice) || 0;
-  const discountedPrice = Math.round(originalPrice * 0.95);
+  const isOnSaleMain = !!item.isOnSale;
+  const salePercentMain = Number(item.salePercentage) || 0;
+  const discountedPrice = (isOnSaleMain && salePercentMain > 0) ? Math.round(originalPrice * (1 - salePercentMain / 100)) : originalPrice;
 
   return (
     <>
@@ -810,11 +812,21 @@ const ViewCustomizeDetails = () => {
                 <div className={prodStyle.productInfo}>
                   <h4 className={prodStyle.productTitle}>{product.name}</h4>
                   <div className={prodStyle.priceWrapper}>
-                    <div className={prodStyle.priceRow}>
-                      <span className={prodStyle.currentPrice}>Rs.{Math.round((Number(product.price) || 0) * 0.95)}</span>
-                      <span className={prodStyle.originalPrice}>Rs.{Number(product.price) || 0}</span>
-                    </div>
-                    <span className={prodStyle.discountBadge}>5% OFF</span>
+                    {(() => {
+                      const original = Number(product.price) || 0;
+                      const isOnSale = !!product.isOnSale;
+                      const salePercent = Number(product.salePercentage) || 0;
+                      const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
+                      return (
+                        <>
+                          <div className={prodStyle.priceRow}>
+                            <span className={prodStyle.currentPrice}>Rs.{discounted}</span>
+                            {original > 0 && discounted < original && <span className={prodStyle.originalPrice}>Rs.{original}</span>}
+                          </div>
+                          {isOnSale && salePercent > 0 && <span className={prodStyle.discountBadge}>{salePercent}% OFF</span>}
+                        </>
+                      );
+                    })()}
                   </div>
                   <div className={prodStyle.ratingWrapper}>
                     <span className={prodStyle.locationInline}>

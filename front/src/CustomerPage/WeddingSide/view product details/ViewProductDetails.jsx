@@ -397,9 +397,14 @@ const ViewProductDetails = () => {
     );
   }
 
-  const currentPrice = getCurrentPrice();
-  const originalPrice = product.basePrice || 0;
-  const discountPercent = originalPrice > 0 ? Math.round((1 - currentPrice / originalPrice) * 100) : 0;
+  // Pricing: respect per-color price, otherwise apply product-level sale if present
+  const baseOriginal = product.basePrice || product.price || 0;
+  const isOnSale = !!product.isOnSale;
+  const salePercent = Number(product.salePercentage) || 0;
+  const salePrice = (isOnSale && salePercent > 0) ? Math.round(baseOriginal * (1 - salePercent / 100)) : baseOriginal;
+  const currentPrice = selectedColor && selectedColor.price ? selectedColor.price : salePrice;
+  const originalPrice = baseOriginal;
+  const discountPercent = (originalPrice > 0 && currentPrice < originalPrice) ? Math.round((1 - currentPrice / originalPrice) * 100) : 0;
   const availableColors = getAvailableColors();
   const availableSizes = getAvailableSizes();
   const stockInfo = getStockInfo();
@@ -532,6 +537,9 @@ const ViewProductDetails = () => {
                       {discountPercent}% OFF
                     </span>
                   </div>
+                )}
+                {!originalPrice && isOnSale && salePercent > 0 && (
+                  <div className={styles.productSaleNotice}>{salePercent}% OFF</div>
                 )}
               </div>
 
@@ -669,7 +677,23 @@ const ViewProductDetails = () => {
                   <div className={styles.productRelatedInfo}>
                     <h4>{relatedProduct.name}</h4>
                     <div className={styles.productRelatedPrice}>
-                      Rs. {formatPrice(relatedProduct.basePrice || relatedProduct.price)}
+                      {(() => {
+                        const rOriginal = Number(relatedProduct.basePrice || relatedProduct.price) || 0;
+                        const rIsOnSale = !!relatedProduct.isOnSale;
+                        const rSalePercent = Number(relatedProduct.salePercentage) || 0;
+                        const rDiscounted = (rIsOnSale && rSalePercent > 0) ? Math.round(rOriginal * (1 - rSalePercent / 100)) : rOriginal;
+                        return (
+                          <>
+                            Rs. {formatPrice(rDiscounted)}
+                            {rOriginal > 0 && rDiscounted < rOriginal && (
+                              <span className={styles.productRelatedOriginal}>Rs. {formatPrice(rOriginal)}</span>
+                            )}
+                            {rIsOnSale && rSalePercent > 0 && (
+                              <span className={styles.productRelatedBadge}>{rSalePercent}% OFF</span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>

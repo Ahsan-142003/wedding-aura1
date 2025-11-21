@@ -426,13 +426,14 @@ const ProductDetailsPage = () => {
                   <div className={styles.priceWrapper}>
                     {(() => {
                       const original = Number(product.basePrice || product.price) || 0;
-                      const discountPercent = 20;
-                      const discounted = Math.round(original * (1 - discountPercent / 100));
+                      const isOnSale = !!product.isOnSale;
+                      const salePercent = Number(product.salePercentage) || 0;
+                      const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
                       return (
                         <>
                           <span className={styles.currentPrice}>Rs.{discounted}</span>
-                          {original > 0 && <span className={styles.originalPrice}>Rs.{original}</span>}
-                          <div className={styles.discountBadge}>{discountPercent}% OFF</div>
+                          {original > 0 && discounted < original && <span className={styles.originalPrice}>Rs.{original}</span>}
+                          {isOnSale && salePercent > 0 && <div className={styles.discountBadge}>{salePercent}% OFF</div>}
                         </>
                       );
                     })()}

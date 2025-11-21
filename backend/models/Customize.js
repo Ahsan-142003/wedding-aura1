@@ -42,6 +42,9 @@ const CustomizeSchema = new mongoose.Schema({
 
   // Soft-delete / status fields
   isActive: { type: Boolean, default: true },
+  // Sale fields for vendor-managed discounts
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0, min: 0, max: 100 },
 
 }, { timestamps: true });
 

@@ -847,21 +847,37 @@ const Home = () => {
                   <div className={styles.priceWrapper}>
                     {item._type === 'product' ? (
                       (() => {
-                        const original = Number(item.price) || 0;
-                        const discounted = Math.round(original * 0.8);
+                        const original = Number(item.price || item.basePrice) || 0;
+                        const isOnSale = !!item.isOnSale;
+                        const salePercent = Number(item.salePercentage) || 0;
+                        const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
                         return (
                           <>
                             <span className={styles.currentPrice}>Rs.{discounted}</span>
-                            {original > 0 && (
+                            {original > 0 && discounted < original && (
                               <span className={styles.originalPrice}>Rs.{original}</span>
                             )}
-                            <span className={styles.discountBadge}>20% OFF</span>
+                            {isOnSale && salePercent > 0 && (
+                              <span className={styles.discountBadge}>{salePercent}% OFF</span>
+                            )}
                           </>
                         );
                       })()
                     ) : item._type === 'rental' && item.isOnSale && item.salePercentage > 0 ? (
                       (() => {
                         const original = Number(item.price) || 0;
+                        const discounted = Math.round(original - (original * item.salePercentage / 100));
+                        return (
+                          <>
+                            <span className={styles.currentPrice}>Rs.{discounted}</span>
+                            <span className={styles.originalPrice}>Rs.{original}</span>
+                            <span className={styles.discountBadge}>{item.salePercentage}% OFF</span>
+                          </>
+                        );
+                      })()
+                    ) : item._type === 'customize' && item.isOnSale && item.salePercentage > 0 ? (
+                      (() => {
+                        const original = Number(item.price || item.basePrice) || 0;
                         const discounted = Math.round(original - (original * item.salePercentage / 100));
                         return (
                           <>

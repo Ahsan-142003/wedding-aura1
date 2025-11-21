@@ -553,4 +553,43 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// Apply sale to customization
+router.put('/sale/:id', async (req, res) => {
+  try {
+    const { salePercentage, isOnSale } = req.body;
+    if (salePercentage < 0 || salePercentage > 100) {
+      return res.status(400).json({ message: 'Sale percentage must be between 0 and 100' });
+    }
+
+    const item = await Customize.findById(req.params.id);
+    if (!item) return res.status(404).json({ message: 'Customization not found' });
+
+    item.salePercentage = Number(salePercentage);
+    item.isOnSale = isOnSale !== undefined ? isOnSale : salePercentage > 0;
+
+    await item.save();
+    res.json({ message: 'Sale applied successfully', item: sanitizeCustomize(item) });
+  } catch (error) {
+    console.error('Error applying sale to customization:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// Remove sale from customization
+router.put('/remove-sale/:id', async (req, res) => {
+  try {
+    const item = await Customize.findById(req.params.id);
+    if (!item) return res.status(404).json({ message: 'Customization not found' });
+
+    item.salePercentage = 0;
+    item.isOnSale = false;
+
+    await item.save();
+    res.json({ message: 'Sale removed successfully', item: sanitizeCustomize(item) });
+  } catch (error) {
+    console.error('Error removing sale from customization:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 module.exports = router;

@@ -184,19 +184,24 @@ const CustomizeGigs = ({ filters }) => {
               <h4 className={styles.productTitle}>{item.name}</h4>
               <div className={styles.priceWrapper}>
                 {(() => {
-                  const original = Number(item.price || item.basePrice) || 0;
-                  const discounted = Math.round(original * 0.95);
-                  return (
-                    <>
-                      <div className={styles.priceRow}>
-                        <span className={`${styles.currentPrice} ${String(discounted).length > 7 ? styles.longPrice : ''}`}>Rs.{discounted}</span>
-                        {original > 0 && (
-                          <span className={`${styles.originalPrice} ${String(original).length > 7 ? styles.longPrice : ''}`}>Rs.{original}</span>
+                    const original = Number(item.price || item.basePrice) || 0;
+                    const isOnSale = !!item.isOnSale;
+                    const salePercent = Number(item.salePercentage) || 0;
+                    const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
+                    return (
+                      <>
+                        <div className={styles.priceRow}>
+                          <span className={`${styles.currentPrice} ${String(discounted).length > 7 ? styles.longPrice : ''}`}>Rs.{discounted}</span>
+                          {original > 0 && discounted < original && (
+                            <span className={`${styles.originalPrice} ${String(original).length > 7 ? styles.longPrice : ''}`}>Rs.{original}</span>
+                          )}
+                        </div>
+                        {isOnSale && salePercent > 0 && (
+                          <span className={styles.discountBadge}>{salePercent}% OFF</span>
                         )}
-                      </div>
-                    </>
-                  );
-                })()}
+                      </>
+                    );
+                  })()}
               </div>
 
               <div className={styles.ratingWrapper}>

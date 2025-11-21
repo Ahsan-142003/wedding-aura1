@@ -1,0 +1,267 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import styles from './CustomizeSales.module.css';
+
+const CustomizeSales = ({ onBack }) => {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [editingSale, setEditingSale] = useState({});
+  const [selectedItems, setSelectedItems] = useState({});
+  const [bulkSaleValue, setBulkSaleValue] = useState('');
+  const [filterCategory, setFilterCategory] = useState("");
+  const [filterMinPrice, setFilterMinPrice] = useState("");
+  const [filterMaxPrice, setFilterMaxPrice] = useState("");
+  const [filteredItems, setFilteredItems] = useState([]);
+  const [viewMode, setViewMode] = useState('grid');
+
+  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+  const vendorId = vendorInfo ? vendorInfo._id : null;
+
+  useEffect(() => { fetchItems(); }, []);
+  useEffect(() => { setFilteredItems(items); }, [items]);
+
+  const fetchItems = async () => {
+    try {
+      const res = await axios.get(`http://localhost:5000/api/customize?vendorId=${vendorId}`);
+      setItems(res.data);
+      setLoading(false);
+    } catch (err) {
+      console.error(err);
+      setMessage('Failed to load customize items');
+      setLoading(false);
+    }
+  };
+
+  const bulkApply = async (salePercent) => {
+    const ids = Object.keys(selectedItems);
+    if (!salePercent || isNaN(Number(salePercent))) {
+      setMessage('Enter a valid sale percentage for bulk apply');
+      setTimeout(() => setMessage(''), 3000);
+      return;
+    }
+    for (const id of ids) {
+      try {
+        await axios.put(`http://localhost:5000/api/customize/sale/${id}`, {
+          salePercentage: Number(salePercent),
+          isOnSale: Number(salePercent) > 0
+        });
+      } catch (err) {
+        console.error('Bulk apply error for', id, err);
+      }
+    }
+    setMessage('Bulk sale applied');
+    fetchItems();
+    setSelectedItems({});
+    setBulkSaleValue('');
+    setTimeout(() => setMessage(''), 3000);
+  };
+
+  const handleSaleChange = (id, value) => setEditingSale(prev => ({ ...prev, [id]: value }));
+
+  const applySale = async (id) => {
+    const salePercentage = editingSale[id] || 0;
+    if (salePercentage < 0 || salePercentage > 100) {
+      setMessage('Sale percentage must be between 0 and 100');
+      return;
+    }
+    try {
+      await axios.put(`http://localhost:5000/api/customize/sale/${id}`, {
+        salePercentage: Number(salePercentage),
+        isOnSale: salePercentage > 0
+      });
+      setMessage('Sale applied successfully!');
+      fetchItems();
+      setEditingSale(prev => { const n = { ...prev }; delete n[id]; return n; });
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      console.error(err);
+      setMessage('Failed to apply sale');
+      setTimeout(() => setMessage(''), 3000);
+    }
+  };
+
+  const removeSale = async (id) => {
+    try {
+      await axios.put(`http://localhost:5000/api/customize/remove-sale/${id}`);
+      setMessage('Sale removed successfully!');
+      fetchItems();
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      console.error(err);
+      setMessage('Failed to remove sale');
+      setTimeout(() => setMessage(''), 3000);
+    }
+  };
+
+  const calculateDiscountedPrice = (price, salePercentage) => price - (price * salePercentage / 100);
+
+  const applyFilters = () => {
+    let filtered = items;
+    if (filterCategory) filtered = filtered.filter(p => p.category === filterCategory);
+    if (filterMinPrice) filtered = filtered.filter(p => Number(p.basePrice ?? p.price ?? 0) >= Number(filterMinPrice));
+    if (filterMaxPrice) filtered = filtered.filter(p => Number(p.basePrice ?? p.price ?? 0) <= Number(filterMaxPrice));
+    setFilteredItems(filtered);
+  };
+
+  const resetFilters = () => { setFilterCategory(""); setFilterMinPrice(""); setFilterMaxPrice(""); setFilteredItems(items); };
+
+  if (loading) return (
+    <div className={styles.loadingState}>
+      <div className={styles.loadingSpinner}></div>
+      <p>Loading customization items...</p>
+    </div>
+  );
+
+  return (
+    <div>
+      {message && <div className={styles.message}>{message}</div>}
+
+      <div className={styles.filterSection}>
+        <div className={styles.filterControls}>
+          <select className={styles.filterDropdown} value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+            <option value="">All Categories</option>
+            {[...new Set(items.map(p => p.category))].map(cat => <option key={cat} value={cat}>{cat}</option>)}
+          </select>
+          <div className={styles.priceFilter}>
+            <input type="number" className={styles.filterField} placeholder="Min Price" value={filterMinPrice} onChange={e => setFilterMinPrice(e.target.value)} />
+            <span className={styles.priceSeparator}>-</span>
+            <input type="number" className={styles.filterField} placeholder="Max Price" value={filterMaxPrice} onChange={e => setFilterMaxPrice(e.target.value)} />
+          </div>
+          <button className={styles.filterApply} onClick={applyFilters}>Apply</button>
+          <button className={styles.filterReset} onClick={resetFilters}>Reset</button>
+        </div>
+
+        <div className={styles.viewOptions}>
+          <div className={styles.viewToggle}>
+            <button className={`${styles.viewButton} ${viewMode === 'grid' ? styles.viewButtonActive : ''}`} onClick={() => setViewMode('grid')} title="Grid view" aria-label="Grid view">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor" />
+              </svg>
+            </button>
+            <button className={`${styles.viewButton} ${viewMode === 'table' ? styles.viewButtonActive : ''}`} onClick={() => setViewMode('table')} title="Table view" aria-label="Table view">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="4" width="18" height="2" rx="1" fill="currentColor" />
+                <rect x="3" y="10" width="18" height="2" rx="1" fill="currentColor" />
+                <rect x="3" y="16" width="18" height="2" rx="1" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          {viewMode === 'grid' && (
+            <label className={styles.selectAll}>
+              <input
+                type="checkbox"
+                checked={filteredItems.length > 0 && Object.keys(selectedItems).length === filteredItems.length}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    const all = {};
+                    filteredItems.forEach(p => all[p._id] = true);
+                    setSelectedItems(all);
+                  } else {
+                    setSelectedItems({});
+                  }
+                }}
+                className={styles.checkboxInput}
+              />
+              <span>Select all</span>
+            </label>
+          )}
+        </div>
+      </div>
+
+      {Object.keys(selectedItems).length > 0 && (
+        <div className={styles.bulkActionBar}>
+          <div className={styles.bulkInfo}>
+            <span className={styles.bulkCount}>{Object.keys(selectedItems).length} selected</span>
+            <button className={styles.bulkClear} onClick={() => { setSelectedItems({}); setBulkSaleValue(''); }}>Clear</button>
+          </div>
+          <div className={styles.bulkForm}>
+            <input type="number" min="0" max="100" placeholder="Discount %" value={bulkSaleValue} onChange={e => setBulkSaleValue(e.target.value)} className={styles.bulkInput} />
+            <button className={styles.bulkSubmit} onClick={() => bulkApply(bulkSaleValue)}>Apply</button>
+          </div>
+        </div>
+      )}
+
+      {viewMode === 'grid' ? (
+        <div className={styles.productsGrid}>
+          {filteredItems.length > 0 ? filteredItems.map(item => (
+            <div key={item._id} className={styles.productCard}>
+              <input type="checkbox" className={styles.cardCheckbox} checked={!!selectedItems[item._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[item._id] = true; else delete copy[item._id]; return copy; })} />
+              <div className={styles.cardImageContainer}>
+                <img src={`http://localhost:5000${item.image}`} alt={item.name} className={styles.cardImage} />
+                {item.isOnSale && <span className={styles.saleTag}>{item.salePercentage}% OFF</span>}
+              </div>
+              <div className={styles.cardContent}>
+                <h4 className={styles.cardTitle}>{item.name}</h4>
+                <div className={styles.priceContainer}>
+                  {item.isOnSale && item.salePercentage > 0 ? (
+                    <>
+                      <span className={styles.discountedPrice}>Rs.{Math.round(calculateDiscountedPrice(item.basePrice ?? item.price ?? 0, item.salePercentage))}</span>
+                      <span className={styles.originalPrice}>Rs.{item.basePrice ?? item.price ?? 0}</span>
+                      <span className={styles.discountLabel}>{item.salePercentage}% OFF</span>
+                    </>
+                  ) : (
+                    <span className={styles.currentPrice}>Rs.{item.basePrice ?? item.price ?? 0}</span>
+                  )}
+                </div>
+                <div className={styles.saleManagement}>
+                  <div className={styles.saleInputGroup}><label>Sale Percentage</label>
+                    <input type="number" min="0" max="100" placeholder="Enter % OFF" value={editingSale[item._id] !== undefined ? editingSale[item._id] : (item.isOnSale ? item.salePercentage : '')} onChange={e => handleSaleChange(item._id, e.target.value)} className={styles.percentageInput} />
+                  </div>
+                  <div className={styles.actionButtons}>
+                    <button onClick={() => applySale(item._id)} className={styles.applyButton}>Apply Sale</button>
+                    {item.isOnSale && <button onClick={() => removeSale(item._id)} className={styles.removeButton}>Remove Sale</button>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )) : (
+            <div className={styles.emptyResults}><div className={styles.emptyIcon}>🧵</div><h3>No customization items found</h3><p>Try adjusting filters or add customization items</p></div>
+          )}
+        </div>
+      ) : (
+        <div className={styles.productsTable}>
+          {filteredItems.length > 0 ? (
+            <table className={styles.dataTable}>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" onChange={e => { if (e.target.checked) { const all = {}; filteredItems.forEach(p => all[p._id] = true); setSelectedItems(all); } else { setSelectedItems({}); } }} checked={filteredItems.length > 0 && Object.keys(selectedItems).length === filteredItems.length} /></th>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Sale %</th>
+                  <th>Discounted</th>
+                  <th>Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredItems.map(item => (
+                  <tr key={item._id}>
+                    <td><input type="checkbox" checked={!!selectedItems[item._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[item._id] = true; else delete copy[item._id]; return copy; })} /></td>
+                    <td><img src={`http://localhost:5000${item.image}`} alt={item.name} className={styles.tableImage} /></td>
+                    <td>{item.name}</td>
+                    <td>{item.category}</td>
+                    <td>Rs.{item.basePrice ?? item.price ?? 0}</td>
+                    <td><input type="number" min="0" max="100" className={styles.tableInput} value={editingSale[item._id] !== undefined ? editingSale[item._id] : (item.isOnSale ? item.salePercentage : '')} onChange={e => handleSaleChange(item._id, e.target.value)} /></td>
+                    <td>Rs.{item.isOnSale ? Math.round(calculateDiscountedPrice(item.basePrice ?? item.price ?? 0, item.salePercentage)) : (item.basePrice ?? item.price ?? 0)}</td>
+                    <td>{(item.stock ?? '-')}</td>
+                    <td><button className={styles.tableApply} onClick={() => applySale(item._id)}>Apply</button>{item.isOnSale && <button className={styles.tableRemove} onClick={() => removeSale(item._id)}>Remove</button>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className={styles.emptyResults}><div className={styles.emptyIcon}>🧵</div><h3>No customization items found</h3><p>Try adjusting filters or add customization items</p></div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CustomizeSales;

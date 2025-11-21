@@ -441,4 +441,43 @@ router.get('/category/:category', async (req, res) => {
 	}
 });
 
+// Apply sale to product
+router.put('/sale/:id', async (req, res) => {
+	try {
+		const { salePercentage, isOnSale } = req.body;
+		if (salePercentage < 0 || salePercentage > 100) {
+			return res.status(400).json({ message: 'Sale percentage must be between 0 and 100' });
+		}
+
+		const product = await Product.findById(req.params.id);
+		if (!product) return res.status(404).json({ message: 'Product not found' });
+
+		product.salePercentage = Number(salePercentage);
+		product.isOnSale = isOnSale !== undefined ? isOnSale : salePercentage > 0;
+
+		await product.save();
+		res.json({ message: 'Sale applied successfully', product });
+	} catch (error) {
+		console.error('Error applying sale to product:', error);
+		res.status(500).json({ message: 'Server error', error: error.message });
+	}
+});
+
+// Remove sale from product
+router.put('/remove-sale/:id', async (req, res) => {
+	try {
+		const product = await Product.findById(req.params.id);
+		if (!product) return res.status(404).json({ message: 'Product not found' });
+
+		product.salePercentage = 0;
+		product.isOnSale = false;
+
+		await product.save();
+		res.json({ message: 'Sale removed successfully', product });
+	} catch (error) {
+		console.error('Error removing sale from product:', error);
+		res.status(500).json({ message: 'Server error', error: error.message });
+	}
+});
+
 module.exports = router;
