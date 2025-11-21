@@ -306,7 +306,7 @@ const ViewProductDetails = () => {
 
   // Scroll thumbnails
   const scrollThumbs = (direction) => {
-    const container = document.querySelector(`.${styles.thumbnailRow}`);
+    const container = document.querySelector(`.${styles.productThumbnailRow}`);
     if (!container) return;
     
     const scrollAmount = 100;
@@ -351,10 +351,10 @@ const ViewProductDetails = () => {
 
   if (loading) {
     return (
-      <div className={`${styles.container} ${isDarkTheme ? styles.darkTheme : ''}`}>
+      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.productDetailsContainerDark : ''}`}>
         <Navbar />
-        <div className={styles.loadingContainer}>
-          <div className={styles.loadingSpinner}></div>
+        <div className={styles.productLoadingContainer}>
+          <div className={styles.productLoadingSpinner}></div>
           <p>Loading product details...</p>
         </div>
         <Footer />
@@ -364,14 +364,14 @@ const ViewProductDetails = () => {
 
   if (!product) {
     return (
-      <div className={`${styles.container} ${isDarkTheme ? styles.darkTheme : ''}`}>
+      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.productDetailsContainerDark : ''}`}>
         <Navbar />
-        <div className={styles.errorContainer}>
-          <h2>Product Not Found</h2>
-          <p>The product you're looking for doesn't exist.</p>
+        <div className={styles.productErrorContainer}>
+          <h2 className={styles.productErrorTitle}>Product Not Found</h2>
+          <p className={styles.productErrorMessage}>The product you're looking for doesn't exist.</p>
           <button 
             onClick={() => navigate('/')}
-            className={styles.backButton}
+            className={styles.productBackButton}
           >
             Back to Home
           </button>
@@ -389,286 +389,290 @@ const ViewProductDetails = () => {
   const stockInfo = getStockInfo();
 
   return (
-    <div className={`${styles.container} ${isDarkTheme ? styles.darkTheme : ''}`}>
-      <Navbar />
+    <>
+      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.productDetailsContainerDark : ''}`}>
+        <Navbar />
 
-      <div className={styles.layout}>
-        {/* Image Gallery */}
-        <div className={styles.imageSection}>
-          <div className={styles.mainImageContainer}>
-            {images[selectedImage] ? (
-              <img 
-                src={getImageUrl(images[selectedImage])} 
-                alt={product.name}
-                className={styles.mainImage}
-              />
-            ) : (
-              <div className={styles.noImage}>No Image Available</div>
-            )}
-          </div>
-          
-          {images.length > 0 && (
-            <div className={styles.thumbnailContainer}>
-              {images.length > 4 && (
-                <button 
-                  className={styles.thumbnailArrow}
-                  onClick={() => scrollThumbs('left')}
-                >
-                  <FiChevronLeft />
-                </button>
-              )}
-              
-              <div className={styles.thumbnailRow}>
-                {images.map((img, index) => (
-                  <div 
-                    key={index}
-                    className={`${styles.thumbnail} ${
-                      selectedImage === index ? styles.thumbnailActive : ''
-                    }`}
-                    onClick={() => setSelectedImage(index)}
-                  >
-                    <img src={getImageUrl(img)} alt={`Thumbnail ${index + 1}`} />
-                  </div>
-                ))}
+        <div className={styles.productDetailsLayout}>
+          {/* Left Column - Images */}
+          <div className={styles.productLeftColumn}>
+            <div className={styles.productImageSection}>
+              <div className={styles.productMainImageContainer}>
+                {images[selectedImage] ? (
+                  <img 
+                    src={getImageUrl(images[selectedImage])} 
+                    alt={product.name}
+                    className={styles.productMainImage}
+                  />
+                ) : (
+                  <div className={styles.productNoImage}>No Image Available</div>
+                )}
               </div>
               
-              {images.length > 4 && (
-                <button 
-                  className={styles.thumbnailArrow}
-                  onClick={() => scrollThumbs('right')}
-                >
-                  <FiChevronRight />
-                </button>
+              {images.length > 0 && (
+                <div className={styles.productThumbnailContainer}>
+                  {images.length > 4 && (
+                    <button 
+                      className={styles.productThumbnailArrow}
+                      onClick={() => scrollThumbs('left')}
+                    >
+                      <FiChevronLeft />
+                    </button>
+                  )}
+                  
+                  <div className={styles.productThumbnailRow}>
+                    {images.map((img, index) => (
+                      <div 
+                        key={index}
+                        className={`${styles.productThumbnail} ${
+                          selectedImage === index ? styles.productThumbnailActive : ''
+                        }`}
+                        onClick={() => setSelectedImage(index)}
+                      >
+                        <img src={getImageUrl(img)} alt={`Thumbnail ${index + 1}`} />
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {images.length > 4 && (
+                    <button 
+                      className={styles.productThumbnailArrow}
+                      onClick={() => scrollThumbs('right')}
+                    >
+                      <FiChevronRight />
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
+
+            {/* Description Section */}
+            <div className={styles.productDescriptionSection}>
+              <h3 className={styles.productSectionTitle}>Description</h3>
+              <p className={styles.productDescriptionText}>{product.description}</p>
+
+              {product.materials && product.materials.length > 0 && (
+                <div className={styles.productAdditionalInfo}>
+                  <strong>Materials:</strong> {product.materials.join(', ')}
+                </div>
+              )}
+
+              {product.careInstructions && (
+                <div className={styles.productAdditionalInfo}>
+                  <strong>Care Instructions:</strong> {product.careInstructions}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Column - Product Info */}
+          <div className={styles.productRightColumn}>
+            <div className={styles.productInfoContainer}>
+              <h1 className={styles.productTitle}>{product.name}</h1>
+              
+              <div className={styles.productRatingSection}>
+                <div className={styles.productStars}>
+                  {[...Array(5)].map((_, i) => (
+                    <FiStar key={i} className={styles.productStar} />
+                  ))}
+                </div>
+                <span className={styles.productReviewCount}>
+                  ({product.ratedBy || 120} reviews)
+                </span>
+                <div className={styles.productLocation}>
+                  <FaMapMarkerAlt className={styles.productLocationIcon} />
+                  {product.location || 'Wah Cantt'}
+                </div>
+              </div>
+
+              {/* Store Information */}
+              {product.vendorId && (
+                <div className={styles.productStoreSection}>
+                  <div className={styles.productStoreHeader}>
+                    <FaStore className={styles.productStoreIcon} />
+                    <span className={styles.productStoreLabel}>Sold by:</span>
+                  </div>
+                  <Link 
+                    to={`/wedding/store/${typeof product.vendorId === 'object' ? product.vendorId._id : product.vendorId}`} 
+                    className={styles.productStoreLink}
+                  >
+                    {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Our Store'}
+                  </Link>
+                </div>
+              )}
+
+              {/* Price Section */}
+              <div className={styles.productPriceSection}>
+                <div className={styles.productCurrentPrice}>
+                  Rs. {formatPrice(currentPrice)}
+                </div>
+                {originalPrice > currentPrice && (
+                  <div className={styles.productPriceComparison}>
+                    <span className={styles.productOriginalPrice}>
+                      Rs. {formatPrice(originalPrice)}
+                    </span>
+                    <span className={styles.productDiscountBadge}>
+                      {discountPercent}% OFF
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Size Selection */}
+              {product.stockType === 'variations' && availableSizes.length > 0 && (
+                <div className={styles.productSizeSection}>
+                  <h3 className={styles.productSectionTitle}>
+                    Size <span className={styles.productRequired}>*</span>
+                  </h3>
+                  <div className={styles.productSizesContainer}>
+                    {availableSizes.map((variation) => (
+                      <button
+                        key={variation.size}
+                        className={`${styles.productSizeOption} ${
+                          selectedSize === variation.size ? styles.productSizeSelected : ''
+                        }`}
+                        onClick={() => handleSizeSelect(variation.size)}
+                      >
+                        {variation.size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Color Selection */}
+              {availableColors.length > 0 && (
+                <div className={styles.productColorSection}>
+                  <h3 className={styles.productSectionTitle}>
+                    Color <span className={styles.productRequired}>*</span>
+                  </h3>
+                  <div className={styles.productColorsContainer}>
+                    {availableColors.map((color, index) => (
+                      <div
+                        key={index}
+                        className={`${styles.productColorOption} ${
+                          selectedColor?.code === color.code ? styles.productColorSelected : ''
+                        }`}
+                        onClick={() => handleColorSelect(color)}
+                      >
+                        <div 
+                          className={styles.productColorSwatch}
+                          style={{ backgroundColor: color.code }}
+                        />
+                        <span className={styles.productColorName}>{color.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Quantity Selection */}
+              <div className={styles.productQuantitySection}>
+                <h3 className={styles.productSectionTitle}>Quantity</h3>
+                <div className={styles.productQuantityControls}>
+                  <div className={styles.productQuantitySelector}>
+                    <button
+                      className={styles.productQuantityBtn}
+                      onClick={() => handleQuantityChange(-1)}
+                      disabled={quantity <= 1}
+                    >
+                      -
+                    </button>
+                    <input
+                      type="text"
+                      className={styles.productQuantityInput}
+                      value={quantity}
+                      readOnly
+                    />
+                    <button
+                      className={styles.productQuantityBtn}
+                      onClick={() => handleQuantityChange(1)}
+                      disabled={quantity >= stockInfo.stock}
+                    >
+                      +
+                    </button>
+                  </div>
+                  {stockInfo.showStock && (
+                    <div className={styles.productStockInfo}>
+                      {stockInfo.status === 'in-stock' && (
+                        <span className={styles.productInStock}>
+                          {stockInfo.stock} items available
+                        </span>
+                      )}
+                      {stockInfo.status === 'low-stock' && (
+                        <span className={styles.productLowStock}>
+                          Only {stockInfo.stock} left in stock!
+                        </span>
+                      )}
+                      {stockInfo.status === 'out-of-stock' && (
+                        <span className={styles.productOutOfStock}>
+                          Out of stock
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className={styles.productActionButtons}>
+                <motion.button 
+                  className={styles.productAddToCartBtn}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleAddToCart}
+                  disabled={!selectedColor || stockInfo.stock === 0}
+                >
+                  <FiShoppingCart /> Add to Cart
+                </motion.button>
+                
+                <button 
+                  className={`${styles.productWishlistBtn} ${
+                    isWishlisted ? styles.productWishlistActive : ''
+                  }`}
+                  onClick={toggleWishlist}
+                >
+                  <FiHeart /> {isWishlisted ? 'In Wishlist' : 'Wishlist'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Product Info */}
-        <div className={styles.infoSection}>
-          <h1 className={styles.title}>{product.name}</h1>
-          
-          <div className={styles.ratingSection}>
-            <div className={styles.stars}>
-              {[...Array(5)].map((_, i) => (
-                <FiStar key={i} className={styles.star} />
+        {/* Related Products */}
+        {relatedProducts.length > 0 && (
+          <div className={styles.productRelatedSection}>
+            <h2 className={styles.productRelatedTitle}>You May Also Like</h2>
+            <div className={styles.productRelatedGrid}>
+              {relatedProducts.map((relatedProduct) => (
+                <div 
+                  key={relatedProduct._id}
+                  className={styles.productRelatedCard}
+                  onClick={() => navigate(`/wedding/view-product/${relatedProduct._id}`)}
+                >
+                  <div className={styles.productRelatedImage}>
+                    <img 
+                      src={relatedProduct.image} 
+                      alt={relatedProduct.name}
+                    />
+                  </div>
+                  <div className={styles.productRelatedInfo}>
+                    <h4>{relatedProduct.name}</h4>
+                    <div className={styles.productRelatedPrice}>
+                      Rs. {formatPrice(relatedProduct.basePrice || relatedProduct.price)}
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
-            <span className={styles.reviewCount}>
-              ({product.ratedBy || 120} reviews)
-            </span>
-            <div className={styles.location}>
-              <FaMapMarkerAlt className={styles.locationIcon} />
-              {product.location || 'Wah Cantt'}
-            </div>
           </div>
-
-          {/* Store Information */}
-          {product.vendorId && (
-            <div className={styles.storeSection}>
-              <div className={styles.storeHeader}>
-                <FaStore className={styles.storeIcon} />
-                <span className={styles.storeLabel}>Sold by:</span>
-              </div>
-              <Link 
-                to={`/wedding/store/${typeof product.vendorId === 'object' ? product.vendorId._id : product.vendorId}`} 
-                className={styles.storeLink}
-              >
-                {vendorInfo ? (vendorInfo.shopName || `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()) : 'Our Store'}
-              </Link>
-            </div>
-          )}
-
-          {/* Price Section */}
-          <div className={styles.priceSection}>
-            <div className={styles.currentPrice}>
-              Rs. {formatPrice(currentPrice)}
-            </div>
-            {originalPrice > currentPrice && (
-              <div className={styles.priceComparison}>
-                <span className={styles.originalPrice}>
-                  Rs. {formatPrice(originalPrice)}
-                </span>
-                <span className={styles.discountBadge}>
-                  {discountPercent}% OFF
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Size Selection */}
-          {product.stockType === 'variations' && availableSizes.length > 0 && (
-            <div className={styles.sizeSection}>
-              <h3 className={styles.sectionTitle}>
-                Size <span className={styles.required}>*</span>
-              </h3>
-              <div className={styles.sizes}>
-                {availableSizes.map((variation) => (
-                  <button
-                    key={variation.size}
-                    className={`${styles.sizeOption} ${
-                      selectedSize === variation.size ? styles.sizeSelected : ''
-                    }`}
-                    onClick={() => handleSizeSelect(variation.size)}
-                  >
-                    {variation.size}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Color Selection */}
-          {availableColors.length > 0 && (
-            <div className={styles.colorSection}>
-              <h3 className={styles.sectionTitle}>
-                Color <span className={styles.required}>*</span>
-              </h3>
-              <div className={styles.colors}>
-                {availableColors.map((color, index) => (
-                  <div
-                    key={index}
-                    className={`${styles.colorOption} ${
-                      selectedColor?.code === color.code ? styles.colorSelected : ''
-                    }`}
-                    onClick={() => handleColorSelect(color)}
-                  >
-                    <div 
-                      className={styles.colorSwatch}
-                      style={{ backgroundColor: color.code }}
-                    />
-                    <span className={styles.colorName}>{color.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Quantity Selection */}
-          <div className={styles.quantitySection}>
-            <h3 className={styles.sectionTitle}>Quantity</h3>
-            <div className={styles.quantityControls}>
-              <div className={styles.quantitySelector}>
-                <button
-                  className={styles.quantityBtn}
-                  onClick={() => handleQuantityChange(-1)}
-                  disabled={quantity <= 1}
-                >
-                  -
-                </button>
-                <input
-                  type="text"
-                  className={styles.quantityInput}
-                  value={quantity}
-                  readOnly
-                />
-                <button
-                  className={styles.quantityBtn}
-                  onClick={() => handleQuantityChange(1)}
-                  disabled={quantity >= stockInfo.stock}
-                >
-                  +
-                </button>
-              </div>
-              {stockInfo.showStock && (
-                <div className={styles.stockInfo}>
-                  {stockInfo.status === 'in-stock' && (
-                    <span className={styles.inStock}>
-                      {stockInfo.stock} items available
-                    </span>
-                  )}
-                  {stockInfo.status === 'low-stock' && (
-                    <span className={styles.lowStock}>
-                      Only {stockInfo.stock} left in stock!
-                    </span>
-                  )}
-                  {stockInfo.status === 'out-of-stock' && (
-                    <span className={styles.outOfStock}>
-                      Out of stock
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className={styles.actionButtons}>
-            <motion.button 
-              className={styles.addToCartBtn}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={handleAddToCart}
-              disabled={!selectedColor || stockInfo.stock === 0}
-            >
-              <FiShoppingCart /> Add to Cart
-            </motion.button>
-            
-            <button 
-              className={`${styles.wishlistBtn} ${
-                isWishlisted ? styles.wishlistActive : ''
-              }`}
-              onClick={toggleWishlist}
-            >
-              <FiHeart /> {isWishlisted ? 'In Wishlist' : 'Wishlist'}
-            </button>
-          </div>
-
-          {/* Product Description */}
-          <div className={styles.descriptionSection}>
-            <h3 className={styles.sectionTitle}>Description</h3>
-            <p className={styles.description}>{product.description}</p>
-            
-            {product.materials && product.materials.length > 0 && (
-              <div className={styles.additionalInfo}>
-                <strong>Materials:</strong> {product.materials.join(', ')}
-              </div>
-            )}
-            
-            {product.careInstructions && (
-              <div className={styles.additionalInfo}>
-                <strong>Care Instructions:</strong> {product.careInstructions}
-              </div>
-            )}
-          </div>
-        </div>
-
-        
+        )}
       </div>
 
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <div className={styles.relatedSection}>
-          <h2 className={styles.relatedTitle}>You May Also Like</h2>
-          <div className={styles.relatedGrid}>
-            {relatedProducts.map((relatedProduct) => (
-              <div 
-                key={relatedProduct._id}
-                className={styles.relatedCard}
-                onClick={() => navigate(`/wedding/view-product/${relatedProduct._id}`)}
-              >
-                <div className={styles.relatedImage}>
-                  <img 
-                    src={relatedProduct.image} 
-                    alt={relatedProduct.name}
-                  />
-                </div>
-                <div className={styles.relatedInfo}>
-                  <h4>{relatedProduct.name}</h4>
-                  <div className={styles.relatedPrice}>
-                    Rs. {formatPrice(relatedProduct.basePrice || relatedProduct.price)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-  <Footer />
-  <CartSidebar />
-
-  <PopUpAddToCart
+      <Footer />
+      <CartSidebar />
+      
+      <PopUpAddToCart
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}
         product={product}
@@ -680,7 +684,7 @@ const ViewProductDetails = () => {
         onContinueShopping={handleContinueShopping}
         getImageUrl={getImageUrl}
       />
-  </div>
+    </>
   );
 };
 

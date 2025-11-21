@@ -8,6 +8,16 @@ const CartSidebar = () => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
+
+  const getImageUrl = (path) => {
+    if (!path) return '';
+    const raw = String(path);
+    if (/^https?:\/\//i.test(raw)) return raw;
+    let normalized = raw.replace(/\\/g, '/').replace(/^backend\//i, '');
+    if (!normalized.startsWith('/')) normalized = '/' + normalized;
+    return `${API_BASE}${normalized}`;
+  };
 
   const fetchCartItems = useCallback(async () => {
     const token = localStorage.getItem('token');
@@ -17,7 +27,7 @@ const CartSidebar = () => {
     }
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5000/api/cart', {
+      const response = await fetch(`${API_BASE}/api/cart`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -76,7 +86,7 @@ const CartSidebar = () => {
     
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
+      const response = await fetch(`${API_BASE}/api/cart/item/${itemId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -104,7 +114,7 @@ const CartSidebar = () => {
   const removeItem = async (itemId) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
+      const response = await fetch(`${API_BASE}/api/cart/item/${itemId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -198,7 +208,7 @@ const CartSidebar = () => {
                         <div className={styles.productInfo}>
                           <div className={styles.productImage}>
                             <img 
-                              src={item.image} 
+                              src={getImageUrl(item.image)} 
                               alt={item.name}
                               onError={(e) => {
                                 e.target.src = '/api/placeholder/50/50';
