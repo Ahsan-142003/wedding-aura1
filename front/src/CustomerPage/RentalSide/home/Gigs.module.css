@@ -54,12 +54,36 @@
 .productCard:hover .productTitle { color:#D51C5C; }
 
 /* Price wrapper fixed height so rows align */
-.priceWrapper { margin-bottom:10px; position:relative; min-height:40px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; }
-.priceRow { display:flex; align-items:center; column-gap:6px; line-height:1; margin-bottom:6px; max-width:100%; overflow:hidden; flex-wrap:nowrap; }
-.currentPrice { font-size:16px; font-weight:700; color:#D51C5C; max-width:110px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.originalPrice { font-size:12px; color:#999; text-decoration:line-through; max-width:90px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.longPrice { font-size:12px; letter-spacing:0; }
-.discountBadge { background:#FFD700; color:#333; font-size:11px; font-weight:700; padding:4px 8px; border-radius:4px; line-height:1; }
+.priceWrapper { 
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 5px;
+  row-gap: 5px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.currentPrice { 
+  font-size: 16px;
+  font-weight: 700;
+  color: #D51C5C;
+  margin-right: 0;
+}
+.originalPrice { 
+  font-size: 12px;
+  color: #999;
+  text-decoration: line-through;
+}
+.discountBadge { 
+  background: #FFD700;
+  color: #333;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-left: 0;
+}
 
 /* Rating */
 .ratingWrapper { display:flex; align-items:center; margin-bottom:12px; flex-wrap:wrap; min-height:18px; }

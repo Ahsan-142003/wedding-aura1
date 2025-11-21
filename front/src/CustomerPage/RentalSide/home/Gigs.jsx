@@ -200,17 +200,17 @@ const Gigs = ({ filters }) => {
               <h4 className={styles.productTitle}>{item.name}</h4>
               <div className={styles.priceWrapper}>
                 {item.isOnSale && item.salePercentage > 0 ? (
-                  <>
-                    <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px'}}>
-                      Rs.{Number(item.price) || 0}
-                    </span>
-                    <span className={styles.currentPrice} style={{color: '#e63946', fontWeight: 'bold'}}>
-                      Rs.{Math.round(Number(item.price) - (Number(item.price) * item.salePercentage / 100))}
-                    </span>
-                    <span style={{marginLeft: '8px', background: '#e63946', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.85rem'}}>
-                      {item.salePercentage}% OFF
-                    </span>
-                  </>
+                  (() => {
+                    const original = Number(item.price) || 0;
+                    const discounted = Math.round(original - (original * item.salePercentage / 100));
+                    return (
+                      <>
+                        <span className={styles.currentPrice}>Rs.{discounted}</span>
+                        <span className={styles.originalPrice}>Rs.{original}</span>
+                        <span className={styles.discountBadge}>{item.salePercentage}% OFF</span>
+                      </>
+                    );
+                  })()
                 ) : (
                   <span className={styles.currentPrice}>Rs.{Number(item.price) || 0}</span>
                 )}
@@ -221,15 +221,15 @@ const Gigs = ({ filters }) => {
                 <span className={styles.inlineDivider}></span>
                 <div className={styles.starRating}>
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className={i < 4 ? styles.filledStar : styles.emptyStar}>★</span>
+                    <span key={i} className={styles.emptyStar}>★</span>
                   ))}
                 </div>
-                <span className={styles.reviewCount}>(120)</span>
+                <span className={styles.reviewCount}>(0)</span>
               </div>
 
               <div className={styles.cartBtnContainer}>
-                <Button variant="primary" className={styles.addToCartBtn} onClick={() => handleAddToCart(item)}>
-                  <FontAwesomeIcon icon={faShoppingCart} /> Book Now
+                <Button variant="warning" className={styles.addToCartBtn} onClick={() => handleQuickView(item)}>
+                  <i className="fas fa-briefcase"></i> Rent Now
                 </Button>
               </div>
             </div>
