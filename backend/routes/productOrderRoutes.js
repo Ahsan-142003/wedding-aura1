@@ -71,11 +71,10 @@ router.post('/create-from-cart', async (req, res) => {
   }
 });
 
-module.exports = router;
 
 
-const Cart = require('../models/Cart');
-const ProductOrder = require('../models/ProductOrders');
+
+
 
 // Create a ProductOrder from the current user's active cart items
 router.post('/create-from-cart', async (req, res) => {
