@@ -67,9 +67,16 @@ const ProductOrders = () => {
   });
 
   const getTotalRevenue = () => {
-    return filteredOrders.reduce((total, order) => {
-      return total + (order.totalPrice || order.grandTotal || 0);
-    }, 0);
+    // Only sum prices of items accepted for this vendor
+    let total = 0;
+    filteredOrders.forEach(order => {
+      order.items.forEach(item => {
+        if (item.vendorStatus === 'Accepted') {
+          total += (item.lineTotal || (item.price * item.quantity) || 0);
+        }
+      });
+    });
+    return total;
   };
 
   const getOrderStats = () => {
@@ -94,6 +101,9 @@ const ProductOrders = () => {
   };
 
   const stats = getOrderStats();
+
+  // Toggle for view mode
+  const [viewMode, setViewMode] = useState('card'); // 'card' or 'table'
 
   return (
     <div className={styles.dashboardContainer}>
@@ -120,6 +130,8 @@ const ProductOrders = () => {
             </button>
           </div>
         </div>
+
+
 
         {/* Stats Overview */}
         <div className={styles.statsGrid}>
@@ -164,7 +176,7 @@ const ProductOrders = () => {
           </div>
         </div>
 
-        {/* Filter Section */}
+        {/* Filter Section with View Toggle */}
         <div className={styles.filterSection}>
           <div className={styles.filterGroup}>
             <label className={styles.filterLabel}>Filter by Status:</label>
@@ -180,8 +192,24 @@ const ProductOrders = () => {
               <option value="Fulfilled">Fulfilled</option>
             </select>
           </div>
-          <div className={styles.resultsCount}>
-            Showing {filteredOrders.length} of {orders.length} orders
+          <div className={styles.filterRightGroup}>
+            <div className={styles.resultsCount}>
+              Showing {filteredOrders.length} of {orders.length} orders
+            </div>
+            <div className={styles.viewToggle}>
+              <button
+                className={viewMode === 'card' ? styles.activeViewBtn : styles.viewBtn}
+                onClick={() => setViewMode('card')}
+              >
+                Card View
+              </button>
+              <button
+                className={viewMode === 'table' ? styles.activeViewBtn : styles.viewBtn}
+                onClick={() => setViewMode('table')}
+              >
+                Table View
+              </button>
+            </div>
           </div>
         </div>
 
@@ -207,10 +235,12 @@ const ProductOrders = () => {
           </div>
         )}
 
-        {!loading && filteredOrders.length > 0 && (
+        {!loading && filteredOrders.length > 0 && viewMode === 'card' && (
           <div className={styles.ordersGrid}>
             {filteredOrders.map(order => (
+              // ...existing card view code...
               <div className={styles.orderCard} key={order._id}>
+                {/* ...existing card content... */}
                 {/* Order Header */}
                 <div className={styles.orderHeader}>
                   <div className={styles.orderInfo}>
@@ -232,7 +262,6 @@ const ProductOrders = () => {
                     {order.totalPrice || order.grandTotal || 0}
                   </div>
                 </div>
-
                 {/* Customer Info */}
                 <div className={styles.customerSection}>
                   <FaUserCircle className={styles.customerAvatar} />
@@ -245,7 +274,6 @@ const ProductOrders = () => {
                     </div>
                   </div>
                 </div>
-
                 {/* Order Items */}
                 <div className={styles.itemsSection}>
                   <h4 className={styles.itemsTitle}>Order Items</h4>
@@ -264,7 +292,6 @@ const ProductOrders = () => {
                             {statusIcon(item.vendorStatus)}
                           </div>
                         </div>
-                        
                         <div className={styles.itemDetails}>
                           <h5 className={styles.itemName}>{item.name}</h5>
                           <div className={styles.itemMeta}>
@@ -276,7 +303,6 @@ const ProductOrders = () => {
                           <div className={styles.itemStatus}>
                             Status: <span className={statusClass(item.vendorStatus)}>{item.vendorStatus}</span>
                           </div>
-                          
                           <div className={styles.itemActions}>
                             {item.vendorStatus === 'Pending' && (
                               <div className={styles.actionButtons}>
@@ -313,6 +339,55 @@ const ProductOrders = () => {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Table View */}
+        {!loading && filteredOrders.length > 0 && viewMode === 'table' && (
+          <div className={styles.ordersTableWrapper}>
+            <table className={styles.ordersTable}>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Revenue (Accepted)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredOrders.map(order => (
+                  order.items.map(item => (
+                    <tr key={order._id + '-' + item._id}>
+                      <td>#{order._id.slice(-8).toUpperCase()}</td>
+                      <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+                      <td>
+                        <div>{order.userId?.fullName || 'Unknown'}</div>
+                        <div className={styles.tableEmail}>{order.userId?.email || ''}</div>
+                      </td>
+                      <td>{item.name}</td>
+                      <td>{item.quantity}</td>
+                      <td>Rs {item.price}</td>
+                      <td><span className={statusClass(item.vendorStatus)}>{item.vendorStatus}</span></td>
+                      <td>{item.vendorStatus === 'Accepted' ? `Rs ${item.lineTotal || (item.price * item.quantity)}` : '-'}</td>
+                      <td>
+                        {item.vendorStatus === 'Pending' && (
+                          <>
+                            <button className={styles.acceptButton} onClick={() => updateItemStatus(order._id, item._id, 'Accepted')} disabled={actionLoading}><FaCheck /></button>
+                            <button className={styles.rejectButton} onClick={() => updateItemStatus(order._id, item._id, 'Rejected')} disabled={actionLoading}><FaTimes /></button>
+                          </>
+                        )}
+                        <button className={styles.detailsButton} onClick={() => setDetailsModal({ order, item })}><FaEye /></button>
+                      </td>
+                    </tr>
+                  ))
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 

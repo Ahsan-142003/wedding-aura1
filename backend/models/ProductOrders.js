@@ -34,7 +34,7 @@ const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   items: { type: [orderItemSchema], default: [] },
   totalPrice: { type: Number, default: 0 }, // sum of all item lineTotals
-  status: { type: String, enum: ['Pending', 'Confirmed'], default: 'Pending' },
+  status: { type: String, enum: ['Pending', 'Confirmed', 'Accepted', 'Rejected'], default: 'Pending' },
   notes: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

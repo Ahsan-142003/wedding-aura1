@@ -103,10 +103,10 @@ router.post('/create-from-cart', async (req, res) => {
 router.get('/vendor/:vendorId', async (req, res) => {
   try {
     const vendorId = req.params.vendorId;
-    // Find all orders where at least one item belongs to this vendor
+    // Find all orders where at least one item belongs to this vendor, and populate user info
     const orders = await ProductOrder.find({
       'items.vendorId': vendorId
-    });
+    }).populate('userId', 'fullName email');
     // Optionally, filter items to only those for this vendor
     const filteredOrders = orders.map(order => {
       const vendorItems = order.items.filter(item => String(item.vendorId) === String(vendorId));
@@ -135,8 +135,20 @@ router.put('/item/:orderId/:itemId/status', async (req, res) => {
     item.vendorStatus = vendorStatus;
     if (vendorMessage !== undefined) item.vendorMessage = vendorMessage;
     item.vendorRespondedAt = new Date();
+
+    // Check if all items are accepted or all rejected
+    const allAccepted = order.items.every(it => it.vendorStatus === 'Accepted');
+    const allRejected = order.items.every(it => it.vendorStatus === 'Rejected');
+    if (allAccepted) {
+      order.status = 'Accepted';
+    } else if (allRejected) {
+      order.status = 'Rejected';
+    } else {
+      order.status = 'Pending';
+    }
+
     await order.save();
-    res.json({ message: 'Vendor status updated', item });
+    res.json({ message: 'Vendor status updated', item, orderStatus: order.status });
   } catch (err) {
     console.error('Error updating vendor status:', err);
     res.status(500).json({ error: 'Server error updating vendor status' });
