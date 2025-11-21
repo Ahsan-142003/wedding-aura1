@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaMapMarkerAlt } from 'react-icons/fa';
@@ -28,6 +28,8 @@ const renderSimpleStars = (rating) => {
   return stars;
 };
 
+const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
+
 const ProductDetailsPage = () => {
   const { category } = useParams();
   const [products, setProducts] = useState([]);
@@ -35,7 +37,6 @@ const ProductDetailsPage = () => {
   const [wishlist, setWishlist] = useState([]);
   const [image, setImage] = useState('');
   const location = useLocation();
-  const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const quantity = 1;
@@ -54,12 +55,12 @@ const ProductDetailsPage = () => {
     sortBy: 'relevance'
   });
 
-  // helper to normalize backend-relative paths into absolute URLs
-  const getImageUrl = (path) => {
+  // helper to normalize backend-relative paths into absolute URLs (stable)
+  const getImageUrl = useCallback((path) => {
     if (!path) return '';
     if (path.startsWith('http')) return path;
     return `${API_BASE}${path.startsWith('/') ? path : '/' + path}`;
-  };
+  }, []);
 
   useEffect(() => {
     // Pehle check karo ki navigation state se image mil rahi hai ya nahi
@@ -156,7 +157,7 @@ const ProductDetailsPage = () => {
       mounted = false;
       controller.abort();
     };
-  }, [category, location.state]); // location.state ko dependency mein add karo
+  }, [category, location.state, getImageUrl]); // include getImageUrl so effect stays consistent
 
   // load wishlist from server if logged in
   useEffect(() => {
@@ -175,7 +176,7 @@ const ProductDetailsPage = () => {
     const onUpdated = () => loadWishlist();
     window.addEventListener('wishlistUpdated', onUpdated);
     return () => window.removeEventListener('wishlistUpdated', onUpdated);
-  }, [API_BASE]);
+  }, []);
 
   // Apply filters
   useEffect(() => {
