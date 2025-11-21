@@ -2,6 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CheckoutStyles from './CheckOut.module.css';
 
+// Site chrome
+import { Navbar } from '../../MainPage/Navbar';
+import { Footer } from '../../MainPage/Footer';
+
+// Sidebars
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import CartSidebar from '../cart sidebar/cartSidebar';
+
 export default function CheckOutPage() {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -10,6 +20,7 @@ export default function CheckOutPage() {
     contactPhone: '',
     addressLine1: '',
     addressLine2: '',
+    province: 'Punjab',
     city: '',
     postalCode: '',
     country: 'Pakistan',
@@ -38,9 +49,23 @@ export default function CheckOutPage() {
       
       if (response.ok) {
         const data = await response.json();
-        const activeItems = Array.isArray(data) 
-          ? data.filter(item => item.status === 'Active')
-          : [];
+        let activeItems = Array.isArray(data) ? data.filter(item => item.status === 'Active') : [];
+
+        // If a selection was set in cart sidebar, only show those items
+        try {
+          const sel = localStorage.getItem('checkoutSelection');
+          if (sel) {
+            const ids = JSON.parse(sel);
+            if (Array.isArray(ids) && ids.length > 0) {
+              activeItems = activeItems.filter(item => ids.includes(item._id));
+            }
+            // clear selection after applying it
+            localStorage.removeItem('checkoutSelection');
+          }
+        } catch (err) {
+          console.error('Error applying checkout selection:', err);
+        }
+
         setCartItems(activeItems);
       } else if (response.status === 401) {
         localStorage.removeItem('token');
@@ -64,8 +89,10 @@ export default function CheckOutPage() {
 
   const calculateTotals = () => {
     const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const deliveryTotal = cartItems.reduce((sum, item) => sum + (item.deliveryFee || 0), 0);
-    const tax = subtotal * 0.05; // 5% tax
+    // Flat delivery fee per order
+    const deliveryTotal = cartItems.length > 0 ? 200 : 0;
+    // Tax removed as requested
+    const tax = 0;
     const discount = 0; // Could be calculated based on coupons
     const grandTotal = subtotal + deliveryTotal + tax - discount;
 
@@ -81,8 +108,14 @@ export default function CheckOutPage() {
   };
 
   const handlePlaceOrder = async () => {
-    if (!formData.contactName || !formData.contactPhone || !formData.addressLine1 || !formData.city) {
+    const phoneRegex = /^\+92\s?\d{3}\s?\d{7}$/;
+    if (!formData.contactName || !formData.contactPhone || !formData.addressLine1 || !formData.city || !formData.province) {
       alert('Please fill in all required shipping information');
+      return;
+    }
+
+    if (!phoneRegex.test(String(formData.contactPhone).trim())) {
+      alert('Please enter phone in format: +92 300 1234567');
       return;
     }
 
@@ -99,6 +132,7 @@ export default function CheckOutPage() {
           contactPhone: formData.contactPhone,
           addressLine1: formData.addressLine1,
           addressLine2: formData.addressLine2,
+          province: formData.province,
           city: formData.city,
           postalCode: formData.postalCode,
           country: formData.country
@@ -176,23 +210,18 @@ export default function CheckOutPage() {
   }
 
   return (
-    <div className={CheckoutStyles.checkoutContainer}>
+    <>
+      <Navbar />
+
+      {/* Render sidebars so they are available on this page */}
+      <AppointmentsSidebar />
+      <RentalSidebar />
+      <CustomizeSidebar />
+      <CartSidebar />
+
+      <div className={CheckoutStyles.checkoutContainer}>
       <div className={CheckoutStyles.header}>
         <h1 className={CheckoutStyles.title}>Checkout</h1>
-        <div className={CheckoutStyles.steps}>
-          <div className={`${CheckoutStyles.step} ${CheckoutStyles.active}`}>
-            <span className={CheckoutStyles.stepNumber}>1</span>
-            <span className={CheckoutStyles.stepText}>Cart</span>
-          </div>
-          <div className={`${CheckoutStyles.step} ${CheckoutStyles.active}`}>
-            <span className={CheckoutStyles.stepNumber}>2</span>
-            <span className={CheckoutStyles.stepText}>Checkout</span>
-          </div>
-          <div className={CheckoutStyles.step}>
-            <span className={CheckoutStyles.stepNumber}>3</span>
-            <span className={CheckoutStyles.stepText}>Confirmation</span>
-          </div>
-        </div>
       </div>
 
       <div className={CheckoutStyles.content}>
@@ -245,14 +274,8 @@ export default function CheckOutPage() {
                     <span className={CheckoutStyles.price}>Rs. {item.price.toLocaleString()}</span>
                   </div>
                   
-                  {item.deliveryFee > 0 && (
-                    <div className={CheckoutStyles.deliveryFee}>
-                      + Rs. {item.deliveryFee.toLocaleString()} delivery
-                    </div>
-                  )}
-                  
                   <div className={CheckoutStyles.itemSubtotal}>
-                    Subtotal: Rs. {((item.price * item.quantity) + (item.deliveryFee || 0)).toLocaleString()}
+                    Subtotal: Rs. {(item.price * item.quantity).toLocaleString()}
                   </div>
                 </div>
               </div>
@@ -268,10 +291,6 @@ export default function CheckOutPage() {
             <div className={CheckoutStyles.totalRow}>
               <span>Delivery:</span>
               <span>Rs. {deliveryTotal.toLocaleString()}</span>
-            </div>
-            <div className={CheckoutStyles.totalRow}>
-              <span>Tax (5%):</span>
-              <span>Rs. {tax.toLocaleString()}</span>
             </div>
             {discount > 0 && (
               <div className={CheckoutStyles.totalRow}>
@@ -320,6 +339,9 @@ export default function CheckOutPage() {
                 onChange={handleInputChange}
                 className={CheckoutStyles.formInput}
                 placeholder="+92 300 1234567"
+                inputMode="tel"
+                pattern="^\+92\s?\d{3}\s?\d{7}$"
+                title="Enter phone as: +92 300 1234567"
                 required
               />
             </div>
@@ -353,6 +375,28 @@ export default function CheckOutPage() {
                 className={CheckoutStyles.formInput}
                 placeholder="Apartment, Suite, etc. (optional)"
               />
+            </div>
+
+            <div className={CheckoutStyles.formGroup}>
+              <label htmlFor="province" className={CheckoutStyles.formLabel}>
+                Province *
+              </label>
+              <select
+                id="province"
+                name="province"
+                value={formData.province}
+                onChange={handleInputChange}
+                className={CheckoutStyles.formSelect}
+                required
+              >
+                <option value="Punjab">Punjab</option>
+                <option value="Sindh">Sindh</option>
+                <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+                <option value="Balochistan">Balochistan</option>
+                <option value="Islamabad">Islamabad Capital Territory</option>
+                <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+                <option value="Azad Kashmir">Azad Kashmir</option>
+              </select>
             </div>
 
             <div className={CheckoutStyles.formRow}>
@@ -400,7 +444,6 @@ export default function CheckOutPage() {
                 className={CheckoutStyles.formSelect}
               >
                 <option value="Pakistan">Pakistan</option>
-                <option value="Other">Other</option>
               </select>
             </div>
           </div>
@@ -409,58 +452,24 @@ export default function CheckOutPage() {
           <div className={CheckoutStyles.paymentSection}>
             <h2 className={CheckoutStyles.sectionTitle}>Payment Method</h2>
             
-            <div className={CheckoutStyles.paymentMethods}>
-              <label className={CheckoutStyles.paymentMethod}>
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="cash_on_delivery"
-                  checked={formData.paymentMethod === 'cash_on_delivery'}
-                  onChange={handleInputChange}
-                  className={CheckoutStyles.paymentRadio}
-                />
-                <div className={CheckoutStyles.paymentContent}>
-                  <span className={CheckoutStyles.paymentTitle}>Cash on Delivery</span>
-                  <span className={CheckoutStyles.paymentDescription}>
-                    Pay when you receive your order
-                  </span>
-                </div>
-              </label>
-
-              <label className={CheckoutStyles.paymentMethod}>
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="credit_card"
-                  checked={formData.paymentMethod === 'credit_card'}
-                  onChange={handleInputChange}
-                  className={CheckoutStyles.paymentRadio}
-                />
-                <div className={CheckoutStyles.paymentContent}>
-                  <span className={CheckoutStyles.paymentTitle}>Credit/Debit Card</span>
-                  <span className={CheckoutStyles.paymentDescription}>
-                    Pay securely with your card
-                  </span>
-                </div>
-              </label>
-
-              <label className={CheckoutStyles.paymentMethod}>
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="bank_transfer"
-                  checked={formData.paymentMethod === 'bank_transfer'}
-                  onChange={handleInputChange}
-                  className={CheckoutStyles.paymentRadio}
-                />
-                <div className={CheckoutStyles.paymentContent}>
-                  <span className={CheckoutStyles.paymentTitle}>Bank Transfer</span>
-                  <span className={CheckoutStyles.paymentDescription}>
-                    Transfer amount to our bank account
-                  </span>
-                </div>
-              </label>
-            </div>
+              <div className={CheckoutStyles.paymentMethods}>
+                <label className={CheckoutStyles.paymentMethod}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cash_on_delivery"
+                    checked={formData.paymentMethod === 'cash_on_delivery'}
+                    onChange={handleInputChange}
+                    className={CheckoutStyles.paymentRadio}
+                  />
+                  <div className={CheckoutStyles.paymentContent}>
+                    <span className={CheckoutStyles.paymentTitle}>Cash on Delivery</span>
+                    <span className={CheckoutStyles.paymentDescription}>
+                      Pay when you receive your order
+                    </span>
+                  </div>
+                </label>
+              </div>
           </div>
 
           {/* Order Notes */}
@@ -488,15 +497,12 @@ export default function CheckOutPage() {
               Place Order - Rs. {grandTotal.toLocaleString()}
             </button>
             
-            <button 
-              className={CheckoutStyles.backToCartBtn}
-              onClick={() => navigate(-1)}
-            >
-              Back to Cart
-            </button>
+            
           </div>
         </div>
       </div>
     </div>
+      <Footer />
+    </>
   );
 }

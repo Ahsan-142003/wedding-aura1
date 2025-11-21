@@ -7,7 +7,7 @@ const CartSidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedItems, setSelectedItems] = useState(new Set());
+  // selection removed: simplified flow uses Remove All
   const navigate = useNavigate();
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
@@ -123,12 +123,7 @@ const CartSidebar = () => {
       });
       if (response.ok) {
         setCartItems(prevItems => prevItems.filter(item => item._id !== itemId));
-        // Remove from selected items if present
-        setSelectedItems(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(itemId);
-          return newSet;
-        });
+          // removed selection handling
       } else if (response.status === 401) {
         localStorage.removeItem('token');
         navigate('/login');
@@ -140,56 +135,31 @@ const CartSidebar = () => {
     }
   };
 
-  const removeSelectedItems = async () => {
-    if (selectedItems.size === 0) return;
-    
+  // Remove all items from cart (hard delete via API)
+  const clearAll = async () => {
+    if (!window.confirm('Remove all items from your cart?')) return;
     try {
       const token = localStorage.getItem('token');
-      const deletePromises = Array.from(selectedItems).map(itemId => 
-        fetch(`${API_BASE}/api/cart/item/${itemId}`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-      );
-      
-      const results = await Promise.all(deletePromises);
-      const allSuccessful = results.every(response => response.ok);
-      
-      if (allSuccessful) {
-        setCartItems(prevItems => prevItems.filter(item => !selectedItems.has(item._id)));
-        setSelectedItems(new Set());
-      } else if (results.some(response => response.status === 401)) {
+      const response = await fetch(`${API_BASE}/api/cart/clear`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (response.ok) {
+        setCartItems([]);
+      } else if (response.status === 401) {
         localStorage.removeItem('token');
         navigate('/login');
       } else {
-        console.error('Some items failed to delete');
+        console.error('Clear all failed:', response.status);
       }
     } catch (error) {
-      console.error('Error removing selected items:', error);
+      console.error('Error clearing cart:', error);
     }
   };
 
-  const toggleItemSelection = (itemId) => {
-    setSelectedItems(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(itemId)) {
-        newSet.delete(itemId);
-      } else {
-        newSet.add(itemId);
-      }
-      return newSet;
-    });
-  };
-
-  const selectAllItems = () => {
-    if (selectedItems.size === cartItems.length) {
-      setSelectedItems(new Set());
-    } else {
-      setSelectedItems(new Set(cartItems.map(item => item._id)));
-    }
-  };
+  // selection logic removed
 
   const calculateTotal = () => {
     return cartItems.reduce((total, item) => {
@@ -197,15 +167,9 @@ const CartSidebar = () => {
     }, 0);
   };
 
-  const calculateSelectedTotal = () => {
-    return cartItems
-      .filter(item => selectedItems.has(item._id))
-      .reduce((total, item) => {
-        return total + (item.price * item.quantity) + (item.deliveryFee || 0);
-      }, 0);
-  };
-
   const handleCheckout = () => {
+    // Proceed to checkout with entire cart
+    localStorage.removeItem('checkoutSelection');
     setIsOpen(false);
     navigate('/wedding/checkout');
   };
@@ -273,44 +237,20 @@ const CartSidebar = () => {
             <>
               <div className={styles.cartControls}>
                 <div className={styles.selectAllContainer}>
-                  <input
-                    type="checkbox"
-                    id="select-all"
-                    checked={selectedItems.size === cartItems.length && cartItems.length > 0}
-                    onChange={selectAllItems}
-                    className={styles.checkbox}
-                  />
-                  <label htmlFor="select-all" className={styles.selectAllLabel}>
-                    Select all ({selectedItems.size})
-                  </label>
-                </div>
-                {selectedItems.size > 0 && (
-                  <button 
+                  <button
                     className={styles.deleteSelectedBtn}
-                    onClick={removeSelectedItems}
+                    onClick={clearAll}
                   >
                     <FiTrash2 />
-                    Delete Selected
+                    Remove All
                   </button>
-                )}
+                </div>
               </div>
 
               <div className={styles.bookingsContainer}>
                 <div className={styles.bookingsList}>
                   {cartItems.map((item) => (
                     <div key={item._id} className={styles.bookingCard}>
-                      <div className={styles.itemSelection}>
-                        <input
-                          type="checkbox"
-                          id={`item-${item._id}`}
-                          checked={selectedItems.has(item._id)}
-                          onChange={() => toggleItemSelection(item._id)}
-                          className={styles.checkbox}
-                        />
-                        <label htmlFor={`item-${item._id}`} className={styles.srOnly}>
-                          Select {item.name}
-                        </label>
-                      </div>
                       
                       <div className={styles.bookingContent}>
                         <div className={styles.bookingHeader}>
@@ -416,12 +356,7 @@ const CartSidebar = () => {
                     <span>Total ({cartItems.length} items):</span>
                     <span>Rs. {calculateTotal().toLocaleString()}</span>
                   </div>
-                  {selectedItems.size > 0 && (
-                    <div className={styles.selectedTotal}>
-                      <span>Selected ({selectedItems.size} items):</span>
-                      <span>Rs. {calculateSelectedTotal().toLocaleString()}</span>
-                    </div>
-                  )}
+                  {/* selection removed; display only full cart totals */}
                 </div>
 
                 <div className={styles.actionButtons}>

@@ -129,21 +129,25 @@
   margin-bottom: 2rem;
 }
 
-.orderItem {
+
+:where(.orderItem) {
   display: flex;
   gap: 1rem;
-  padding: 1rem;
-  background: #f7fafc;
+  padding: 1.25rem;
+  background: #f1f5f9;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
+  border: 1px solid rgba(226,232,240,0.6);
+  align-items: center;
 }
 
-.orderItem:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+:global(.darkMode) .orderItem {
+  background: #3b4752;
+  border-color: rgba(113,128,150,0.25);
+  box-shadow: none;
 }
 
+/* Remove hover lift for a stable, professional appearance */
+.orderItem:hover { transform: none; box-shadow: none; }
 :global(.darkMode) .orderItem {
   background: #4a5568;
   border-color: #718096;
@@ -151,12 +155,12 @@
 
 .itemImage {
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
+  width: 82px;
+  height: 82px;
+  border-radius: 10px;
   overflow: hidden;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(226,232,240,0.7);
 }
 
 .itemImage img {
@@ -166,8 +170,8 @@
 }
 
 :global(.darkMode) .itemImage {
-  background: #718096;
-  border-color: #a0aec0;
+  background: #2f3a43;
+  border-color: rgba(160,174,192,0.12);
 }
 
 .itemDetails {
@@ -177,30 +181,30 @@
 .itemName {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #2d3748;
+  color: #1f2937;
   margin: 0 0 0.25rem 0;
 }
 
 :global(.darkMode) .itemName {
-  color: #f7fafc;
+  color: #ffffff;
 }
 
 .itemCategory {
   font-size: 0.8rem;
-  color: #D51C5C;
+  color: #9b2a52;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  font-weight: 600;
-  background: rgba(213, 28, 92, 0.1);
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
+  font-weight: 700;
+  background: rgba(213,28,92,0.08);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
   display: inline-block;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 :global(.darkMode) .itemCategory {
-  background: rgba(255, 107, 158, 0.2);
-  color: #FF6B9E;
+  background: rgba(255,107,158,0.09);
+  color: #ff9ab3;
 }
 
 .itemAttributes {
@@ -215,7 +219,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.85rem;
-  color: #718096;
+  color: #64748b;
 }
 
 .attribute strong {
@@ -223,7 +227,7 @@
 }
 
 :global(.darkMode) .attribute {
-  color: #a0aec0;
+  color: #cbd5e1;
 }
 
 :global(.darkMode) .attribute strong {
@@ -249,25 +253,29 @@
 
 .quantity {
   font-size: 0.9rem;
-  color: #718096;
-  font-weight: 500;
+  color: #6b7280;
+  font-weight: 600;
 }
 
 .price {
   font-size: 1rem;
   font-weight: 600;
-  color: #2d3748;
+  color: #111827;
 }
 
 :global(.darkMode) .price {
   color: #f7fafc;
 }
 
+/* Improve visibility of muted/secondary text (quantity, attributes) in dark mode */
+:global(.darkMode) .quantity,
+:global(.darkMode) .itemDetails .attribute {
+  color: #e2e8f0;
+  opacity: 1;
+}
+
 .deliveryFee {
-  font-size: 0.8rem;
-  color: #38a169;
-  font-weight: 500;
-  margin-bottom: 0.5rem;
+  display: none; /* delivery shown at order level */
 }
 
 .itemSubtotal {
@@ -275,10 +283,31 @@
   font-weight: 600;
   color: #D51C5C;
   text-align: right;
+  font-size: 0.95rem;
 }
 
 :global(.darkMode) .itemSubtotal {
   color: #FF6B9E;
+}
+
+/* Make the left content and right price block layout */
+.orderItem .itemDetails {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  align-items: start;
+}
+
+.orderItem .itemDetails .itemPricing,
+.orderItem .itemDetails .itemSubtotal {
+  grid-column: 2;
+  text-align: right;
+}
+
+/* Muted secondary text */
+.orderItem .itemDetails .attribute,
+.orderItem .itemDetails .quantity {
+  opacity: 0.9;
 }
 
 /* Order Totals */
@@ -382,6 +411,11 @@
   color: #2d3748;
 }
 
+.formInput::placeholder,
+.notesTextarea::placeholder {
+  color: #94a3b8; /* slightly muted on light mode */
+}
+
 .formInput:focus,
 .formSelect:focus,
 .notesTextarea:focus {
@@ -396,6 +430,11 @@
   background: #4a5568;
   border-color: #718096;
   color: #f7fafc;
+}
+
+:global(.darkMode) .formInput::placeholder,
+:global(.darkMode) .notesTextarea::placeholder {
+  color: rgba(247, 247, 247, 0.55); /* lighter placeholder in dark mode */
 }
 
 :global(.darkMode) .formInput:focus,
@@ -493,12 +532,12 @@
 }
 
 :global(.darkMode) .placeOrderBtn {
-  background: linear-gradient(135deg, #FF6B9E, #FF8CB3);
+  background: #D51C5C;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
 :global(.darkMode) .placeOrderBtn:hover {
-  background: linear-gradient(135deg, #FF8CB3, #FFA8C5);
+  background: linear-gradient(135deg, #EE2B4C, #FF3B5C);
   box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5);
 }
 
