@@ -33,7 +33,7 @@ import CustomizeSidebar from './CustomerPage/Customization Side/customize sideba
 import Weddingstore from './CustomerPage/store or parlor/Weddingstore';
 import Parlorstore from './CustomerPage/store or parlor/Parlorstore';
 import RentalBookingDetails from './CustomerPage/RentalSide/Confirmation/RentalBookingDetails';
-
+import CheckOutPage from './CustomerPage/WeddingSide/checkout/CheckOutPage';
 
 
 
@@ -267,6 +267,8 @@ const AppContent = () => {
           <Route path="/wedding/home" element={<WeddingHome />} />      
           <Route path="/products/:category" element={<ProductDetailsPage />} />
           <Route path='/wedding/view-product/:id' element={<ViewProductDetails />} />
+          <Route path='/wedding/checkout' element={<CheckOutPage />} />
+          
           {/* Customer-facing Customization page */}
           <Route path='/customization/home' element={<CustomizationHome />} />
           {/* Customization product details page */}
