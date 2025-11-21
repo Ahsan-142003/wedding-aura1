@@ -14,6 +14,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faShoppingCart, faHeart } from '@fortawesome/free-solid-svg-icons';
 import FilterNoCategory from '../../Filter/FilterNoCategory';
 import homeStyles from '../../MainPage/Home.module.css';
+import filterStyle from '../../Filter/Filter.module.css';
 
 const CustomizeProductPage = () => {
   const { category } = useParams();
@@ -251,7 +252,7 @@ const CustomizeProductPage = () => {
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
               </svg>
-              FILTER
+              FILTERS
             </button>
             <select 
               className={homeStyles.sortBySelect}
@@ -294,13 +295,9 @@ const CustomizeProductPage = () => {
             <>
               <div className={homeStyles.filterOverlay} onClick={() => setFilterOpen(false)} />
               <div className={homeStyles.filterDrawer}>
-                <div className={homeStyles.filterDrawerHeader}>
-                  <h3>Filter</h3>
-                  <button className={homeStyles.closeBtn} onClick={() => setFilterOpen(false)}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                  </button>
+                <div className={filterStyle.filterStyleHeader}>
+                  <h3 className={filterStyle.filterStyleHeaderTitle}>Filters</h3>
+                  <button className={filterStyle.filterStyleHeaderCloseBtn} onClick={() => setFilterOpen(false)}>×</button>
                 </div>
                 <div className={homeStyles.filterDrawerContent}>
                   <FilterNoCategory

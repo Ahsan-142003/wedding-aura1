@@ -283,7 +283,7 @@ export const WeddingHome = () => {
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
               </svg>
-              FILTER
+              FILTERS
             </button>
             
             {/* Sort By Dropdown */}
@@ -346,14 +346,6 @@ export const WeddingHome = () => {
             <>
               <div className={styles.weddingOverlay} onClick={() => setFilterOpen(false)} />
               <div className={styles.weddingDrawer}>
-                <div className={styles.weddingDrawerHead}>
-                  <h3>Filter</h3>
-                  <button className={styles.weddingCloseBtn} onClick={() => setFilterOpen(false)}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                  </button>
-                </div>
                 <div className={styles.weddingDrawerBody}>
                   <Filter
                     productCats={weddingCategories.map(c => ({ name: c.name, title: c.name }))} 
@@ -377,6 +369,7 @@ export const WeddingHome = () => {
                         sortBy: 'relevance'
                       });
                     }}
+                    onClose={() => setFilterOpen(false)}
                   />
                 </div>
               </div>

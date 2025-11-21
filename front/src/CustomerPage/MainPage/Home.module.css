@@ -28,56 +28,56 @@
 
 .logoSection {
   display: flex;
-  align-items: center;
-}
+  .filterDrawerFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 18px;
+    border-top: 1px solid #e9e9e9;
+    background: #fff;
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    gap: 12px;
+  }
+  .removeAllBtn {
+    flex: 1;
+    background: #fff;
+    color: #000;
+    border: 2px solid #D51C5C; /* pink outline */
+    border-radius: 8px;
+    padding: 12px 0;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    margin-right: 0;
+  }
+  .removeAllBtn:hover {
+    background: #fff5f8;
+    color: #D51C5C;
+    border-color: #D51C5C;
+  }
 
-.logo {
-  font-size: 24px;
-  font-weight: 700;
-  color: #D51C5C;
-}
-
-.searchSection {
-  display: flex;
-  justify-content: center;
-}
-
-.searchBar {
-  display: flex;
-  width: 100%;
-  max-width: 500px;
-}
-
-.searchBar input {
-  flex: 1;
-  padding: 10px 15px;
-  border: 1px solid #ddd;
-  border-radius: 30px 0 0 30px;
-  outline: none;
-}
-
-.darkMode .searchBar input {
-  background-color: #3d3d3d;
-  border-color: #555;
-  color: #fff;
-}
-
-.searchBtn {
-  padding: 10px 20px;
-  background: #D51C5C;
-  color: white;
-  border: none;
-  border-radius: 0 30px 30px 0;
-  cursor: pointer;
-}
-
-.authSection {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.authButtons {
+  .applyBtn {
+    flex: 1;
+    background: #D51C5C; /* pink apply button */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 0;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    margin-left: 0;
+  }
+  .applyBtn:hover {
+    background: #b3164a;
+    color: #fff;
+  }
   display: flex;
   align-items: center;
   gap: 15px;
@@ -1199,6 +1199,7 @@
   align-items: center;
   padding: 20px 24px;
   border-bottom: 1px solid #ffc8d4;
+  background: #D51C5C; /* make header pink to match Filter component */
 }
 
 :global(.darkMode) .filterDrawerHeader {
@@ -1210,7 +1211,7 @@
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
-  color: #D51C5C !important;
+  color: #ffffff !important; /* white title on pink background */
 }
 
 :global(.darkMode) .filterDrawerHeader h3 {
@@ -1227,7 +1228,7 @@
   border: none;
   padding: 4px;
   cursor: pointer;
-  color: #D51C5C !important;
+  color: #ffffff !important; /* white close icon */
   display: flex;
   align-items: center;
   transition: color 0.2s;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styles from './Filter.module.css';
+import filterNoCatStyle from './FilterNoCategory.module.css';
 
 const DEFAULT = {
   types: ['product','service','rental','customize'],
@@ -63,27 +63,27 @@ export default function FilterNoCategory({ initialFilters, onApply, onReset }) {
   };
 
   return (
-    <div className={styles.filterContainer}>
+    <div className={filterNoCatStyle.filterNoCatContainer}>
       {/* Price */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('price')}>
+      <div className={filterNoCatStyle.filterNoCatSection}>
+        <button className={filterNoCatStyle.filterNoCatSectionHeader} onClick={() => toggleSection('price')}>
           <span>PRICE</span>
-          <span className={expandedSections.price ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.price ? filterNoCatStyle.filterNoCatArrowUp : filterNoCatStyle.filterNoCatArrowDown}>›</span>
         </button>
         {expandedSections.price && (
-          <div className={styles.sectionContent}>
-            <div className={styles.priceRow}>
+          <div className={filterNoCatStyle.filterNoCatSectionContent}>
+            <div className={filterNoCatStyle.filterNoCatPriceRow}>
               <input 
-                className={styles.priceInput} 
+                className={filterNoCatStyle.filterNoCatPriceInput} 
                 type="number" 
                 min="0" 
                 value={minPrice} 
                 onChange={(e) => setMinPrice(e.target.value)} 
                 placeholder="Min" 
               />
-              <span className={styles.priceDash}>-</span>
+              <span className={filterNoCatStyle.filterNoCatPriceDash}>-</span>
               <input 
-                className={styles.priceInput} 
+                className={filterNoCatStyle.filterNoCatPriceInput} 
                 type="number" 
                 min="0" 
                 value={maxPrice} 
@@ -96,15 +96,15 @@ export default function FilterNoCategory({ initialFilters, onApply, onReset }) {
       </div>
 
       {/* Location */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('location')}>
+      <div className={filterNoCatStyle.filterNoCatSection}>
+        <button className={filterNoCatStyle.filterNoCatSectionHeader} onClick={() => toggleSection('location')}>
           <span>LOCATION</span>
-          <span className={expandedSections.location ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.location ? filterNoCatStyle.filterNoCatArrowUp : filterNoCatStyle.filterNoCatArrowDown}>›</span>
         </button>
         {expandedSections.location && (
-          <div className={styles.sectionContent}>
+          <div className={filterNoCatStyle.filterNoCatSectionContent}>
             <input 
-              className={styles.input} 
+              className={filterNoCatStyle.filterNoCatInput} 
               value={location} 
               onChange={(e) => setLocation(e.target.value)} 
               placeholder="City or area" 
@@ -114,34 +114,34 @@ export default function FilterNoCategory({ initialFilters, onApply, onReset }) {
       </div>
 
       {/* Rating */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('rating')}>
+      <div className={filterNoCatStyle.filterNoCatSection}>
+        <button className={filterNoCatStyle.filterNoCatSectionHeader} onClick={() => toggleSection('rating')}>
           <span>RATING</span>
-          <span className={expandedSections.rating ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.rating ? filterNoCatStyle.filterNoCatArrowUp : filterNoCatStyle.filterNoCatArrowDown}>›</span>
         </button>
         {expandedSections.rating && (
-          <div className={styles.sectionContent}>
-            <div className={styles.ratingGroup}>
+          <div className={filterNoCatStyle.filterNoCatSectionContent}>
+            <div className={filterNoCatStyle.filterNoCatRatingGroup}>
               {[5,4,3,2,1].map(stars => (
-                <label key={stars} className={styles.ratingLabel}>
+                <label key={stars} className={filterNoCatStyle.filterNoCatRatingLabel}>
                   <input 
                     type="radio" 
                     name="rating"
-                    className={styles.radio}
+                    className={filterNoCatStyle.filterNoCatRadio}
                     checked={minRating == stars}
                     onChange={() => setMinRating(stars)}
                   />
-                  <span className={styles.stars}>
+                  <span className={filterNoCatStyle.filterNoCatStars}>
                     {'⭐'.repeat(stars)}
-                    <span className={styles.andUp}> & Up</span>
+                    <span className={filterNoCatStyle.filterNoCatAndUp}> & Up</span>
                   </span>
                 </label>
               ))}
-              <label className={styles.ratingLabel}>
+              <label className={filterNoCatStyle.filterNoCatRatingLabel}>
                 <input 
                   type="radio" 
                   name="rating"
-                  className={styles.radio}
+                  className={filterNoCatStyle.filterNoCatRadio}
                   checked={minRating == 0}
                   onChange={() => setMinRating(0)}
                 />
@@ -153,14 +153,14 @@ export default function FilterNoCategory({ initialFilters, onApply, onReset }) {
       </div>
 
       {/* Sort */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('sort')}>
+      <div className={filterNoCatStyle.filterNoCatSection}>
+        <button className={filterNoCatStyle.filterNoCatSectionHeader} onClick={() => toggleSection('sort')}>
           <span>SORT BY</span>
-          <span className={expandedSections.sort ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.sort ? filterNoCatStyle.filterNoCatArrowUp : filterNoCatStyle.filterNoCatArrowDown}>›</span>
         </button>
         {expandedSections.sort && (
-          <div className={styles.sectionContent}>
-            <select className={styles.select} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <div className={filterNoCatStyle.filterNoCatSectionContent}>
+            <select className={filterNoCatStyle.filterNoCatSelect} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
               <option value="relevance">Relevance</option>
               <option value="price_low">Price: Low to High</option>
               <option value="price_high">Price: High to Low</option>
@@ -172,11 +172,11 @@ export default function FilterNoCategory({ initialFilters, onApply, onReset }) {
       </div>
 
       {/* Actions */}
-      <div className={styles.drawerActions}>
-        <button type="button" className={styles.removeAllBtn} onClick={handleReset}>
+      <div className={filterNoCatStyle.filterNoCatDrawerActions}>
+        <button type="button" className={filterNoCatStyle.filterNoCatRemoveAllBtn} onClick={handleReset}>
           Remove all
         </button>
-        <button type="button" className={styles.applyBtn} onClick={handleApply}>
+        <button type="button" className={filterNoCatStyle.filterNoCatApplyBtn} onClick={handleApply}>
           Apply
         </button>
       </div>

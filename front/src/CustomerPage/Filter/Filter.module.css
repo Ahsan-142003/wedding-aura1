@@ -1,4 +1,48 @@
-.filterHeader {
+/* Filter Container */
+.filterStyleContainer {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar for light mode */
+.filterStyleContainer::-webkit-scrollbar {
+  width: 8px;
+}
+
+.filterStyleContainer::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 10px;
+}
+
+.filterStyleContainer::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #c0c0c0, #a0a0a0);
+  border-radius: 10px;
+  border: 2px solid #f5f5f5;
+}
+
+.filterStyleContainer::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #a0a0a0, #808080);
+}
+
+/* Custom scrollbar for dark mode */
+:global(.darkMode) .filterStyleContainer::-webkit-scrollbar-track {
+  background: #2a2a2a;
+}
+
+:global(.darkMode) .filterStyleContainer::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #555, #444);
+  border-color: #2a2a2a;
+}
+
+:global(.darkMode) .filterStyleContainer::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #666, #555);
+}
+
+/* Filter Header */
+.filterStyleHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -7,85 +51,44 @@
   border-bottom: 1px solid #ffc8d4;
 }
 
-:global(.darkMode) .filterHeader {
+:global(.darkMode) .filterStyleHeader {
   background: #D51C5C !important;
   border-bottom-color: #444;
 }
 
-.filterHeaderTitle {
+.filterStyleHeaderTitle {
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
-  color: #D51C5C !important;
+  color: #ffffff !important;
 }
 
-.filterHeaderCloseBtn {
+.filterStyleHeaderCloseBtn {
   background: none;
   border: none;
   padding: 4px;
   cursor: pointer;
-  color: #D51C5C !important;
+  color: #ffffff !important;
   display: flex;
   align-items: center;
   font-size: 1.7rem;
   transition: color 0.2s;
 }
 
-.filterHeaderCloseBtn:hover {
-  color: #a0123e !important;
-}
-.filterContainer {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  
+.filterStyleHeaderCloseBtn:hover {
+  color: #ffc8d4 !important;
 }
 
-/* Custom scrollbar for light mode */
-.filterContainer::-webkit-scrollbar {
-  width: 8px;
-}
-
-.filterContainer::-webkit-scrollbar-track {
-  background: #f5f5f5;
-  border-radius: 10px;
-}
-
-.filterContainer::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #c0c0c0, #a0a0a0);
-  border-radius: 10px;
-  border: 2px solid #f5f5f5;
-}
-
-.filterContainer::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #a0a0a0, #808080);
-}
-
-/* Custom scrollbar for dark mode */
-:global(.darkMode) .filterContainer::-webkit-scrollbar-track {
-  background: #2a2a2a;
-}
-
-:global(.darkMode) .filterContainer::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #555, #444);
-  border-color: #2a2a2a;
-}
-
-:global(.darkMode) .filterContainer::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #666, #555);
-}
-
-.filterSection {
+/* Filter Sections */
+.filterStyleSection {
   border-bottom: 1px solid #e5e5e5;
 }
 
-:global(.darkMode) .filterSection {
+:global(.darkMode) .filterStyleSection {
   border-bottom-color: #444;
 }
 
-.sectionHeader {
+.filterStyleSectionHeader {
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -101,41 +104,38 @@
   transition: background 0.2s, color 0.2s;
 }
 
-.sectionHeader:hover {
+.filterStyleSectionHeader:hover {
   background: #f9f9f9;
 }
 
-:global(.darkMode) .sectionHeader {
+:global(.darkMode) .filterStyleSectionHeader {
   color: #fff !important;
 }
 
-
-
-:global(.darkMode) .sectionHeader:hover {
+:global(.darkMode) .filterStyleSectionHeader:hover {
   background: #2a2a2a;
 }
 
-.arrowDown {
+.filterStyleArrowDown {
   transform: rotate(90deg);
   transition: transform 0.3s;
   font-size: 1.2rem;
   color: #666;
 }
 
-.arrowUp {
+.filterStyleArrowUp {
   transform: rotate(-90deg);
   transition: transform 0.3s;
   font-size: 1.2rem;
   color: #666;
 }
 
-.sectionContent {
+.filterStyleSectionContent {
   padding: 0 20px 20px 20px;
-  animation: slideDown 0.3s ease;
-  
+  animation: filterStyleSlideDown 0.3s ease;
 }
 
-@keyframes slideDown {
+@keyframes filterStyleSlideDown {
   from {
     opacity: 0;
     transform: translateY(-10px);
@@ -146,7 +146,7 @@
   }
 }
 
-.checkboxLabel {
+.filterStyleCheckboxLabel {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -156,26 +156,26 @@
   color: #333;
 }
 
-.checkboxLabel:hover {
+.filterStyleCheckboxLabel:hover {
   color: #000;
 }
 
-:global(.darkMode) .checkboxLabel {
+:global(.darkMode) .filterStyleCheckboxLabel {
   color: #ccc;
 }
 
-:global(.darkMode) .checkboxLabel:hover {
+:global(.darkMode) .filterStyleCheckboxLabel:hover {
   color: #fff;
 }
 
-.checkbox {
+.filterStyleCheckbox {
   width: 18px;
   height: 18px;
   cursor: pointer;
   accent-color: #000;
 }
 
-.select {
+.filterStyleSelect {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid #ddd;
@@ -187,29 +187,29 @@
   box-sizing: border-box;
 }
 
-.select:focus {
+.filterStyleSelect:focus {
   outline: none;
   border-color: #000;
 }
 
-:global(.darkMode) .select {
+:global(.darkMode) .filterStyleSelect {
   background: #1a1a1a;
   border-color: #444;
   color: #e0e0e0;
 }
 
-:global(.darkMode) .select:focus {
+:global(.darkMode) .filterStyleSelect:focus {
   border-color: #777;
 }
 
-.priceInputs {
+.filterStylePriceRow {
   display: flex;
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
 }
 
-.priceInput {
+.filterStylePriceInput {
   flex: 1;
   padding: 10px 12px;
   border: 1px solid #ddd;
@@ -220,31 +220,31 @@
   min-width: 0;
 }
 
-.priceInput:focus {
+.filterStylePriceInput:focus {
   outline: none;
   border-color: #000;
 }
 
-:global(.darkMode) .priceInput {
+:global(.darkMode) .filterStylePriceInput {
   background: #1a1a1a;
   border-color: #444;
   color: #e0e0e0;
 }
 
-:global(.darkMode) .priceInput:focus {
+:global(.darkMode) .filterStylePriceInput:focus {
   border-color: #777;
 }
 
-.priceDash {
+.filterStylePriceDash {
   color: #999;
   font-weight: 500;
 }
 
-:global(.darkMode) .priceDash {
+:global(.darkMode) .filterStylePriceDash {
   color: #777;
 }
 
-.input {
+.filterStyleInput {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid #ddd;
@@ -254,32 +254,32 @@
   box-sizing: border-box;
 }
 
-.input:focus {
+.filterStyleInput:focus {
   outline: none;
   border-color: #000;
 }
 
-:global(.darkMode) .input {
+:global(.darkMode) .filterStyleInput {
   background: #1a1a1a;
   border-color: #444;
   color: #e0e0e0;
 }
 
-:global(.darkMode) .input:focus {
+:global(.darkMode) .filterStyleInput:focus {
   border-color: #777;
 }
 
-.input::placeholder {
+.filterStyleInput::placeholder {
   color: #aaa;
 }
 
-.ratingGroup {
+.filterStyleRatingGroup {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.ratingLabel {
+.filterStyleRatingLabel {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -288,38 +288,38 @@
   color: #333;
 }
 
-.ratingLabel:hover {
+.filterStyleRatingLabel:hover {
   color: #000;
 }
 
-:global(.darkMode) .ratingLabel {
+:global(.darkMode) .filterStyleRatingLabel {
   color: #ccc;
 }
 
-:global(.darkMode) .ratingLabel:hover {
+:global(.darkMode) .filterStyleRatingLabel:hover {
   color: #fff;
 }
 
-.radio {
+.filterStyleRadio {
   width: 18px;
   height: 18px;
   cursor: pointer;
   accent-color: #000;
 }
 
-.stars {
+.filterStyleStars {
   font-size: 0.75rem;
   display: flex;
   align-items: center;
 }
 
-.andUp {
+.filterStyleAndUp {
   margin-left: 4px;
   color: #666;
   font-size: 0.85rem;
 }
 
-.drawerActions {
+.filterStyleDrawerActions {
   margin-top: auto;
   padding: 20px;
   display: flex;
@@ -328,14 +328,13 @@
   border-top: 1px solid #e5e5e5;
 }
 
-:global(.darkMode) .drawerActions {
+:global(.darkMode) .filterStyleDrawerActions {
   background: #1f1f1f;
   border-top-color: #333;
 }
 
-
-.removeAllBtn,
-.applyBtn {
+.filterStyleRemoveAllBtn,
+.filterStyleApplyBtn {
   flex: 1;
   padding: 14px 20px;
   border-radius: 4px;
@@ -346,40 +345,40 @@
   border: none;
 }
 
-.removeAllBtn {
+.filterStyleRemoveAllBtn {
   background: #fff;
   color: #000;
   border: 2px solid #D51C5C;
 }
 
-.removeAllBtn:hover {
+.filterStyleRemoveAllBtn:hover {
   background: #f5f5f5;
 }
 
-:global(.darkMode) .removeAllBtn {
+:global(.darkMode) .filterStyleRemoveAllBtn {
   background: transparent;
   color: #e0e0e0;
   border-color: #D51C5C;
 }
 
-:global(.darkMode) .removeAllBtn:hover {
+:global(.darkMode) .filterStyleRemoveAllBtn:hover {
   background: #2a2a2a;
 }
 
-.applyBtn {
-  background: #D51C5C;;
+.filterStyleApplyBtn {
+  background: #D51C5C;
   color: #ffffff;
 }
 
-.applyBtn:hover {
-  background: #D51C5C;
+.filterStyleApplyBtn:hover {
+  background: #b3164a;
 }
 
-:global(.darkMode) .applyBtn {
+:global(.darkMode) .filterStyleApplyBtn {
   background: #D51C5C;
-  color: #000;
+  color: #ffffff;
 }
 
-:global(.darkMode) .applyBtn:hover {
-  background: #fff;
+:global(.darkMode) .filterStyleApplyBtn:hover {
+  background: #b3164a;
 }

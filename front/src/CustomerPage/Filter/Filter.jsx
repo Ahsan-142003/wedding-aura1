@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styles from './Filter.module.css';
+import filterStyle from './Filter.module.css';
 
 const DEFAULT = {
   types: ['product','service','rental','customize'],
@@ -139,17 +139,25 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
   const activeFilters = getActiveFilters();
 
   return (
-    <div className={styles.filterContainer}>
+    <>
+    <div className={filterStyle.filterStyleContainer}>
       {/* Filter Header with Pink Background and White Text */}
+      <div className={filterStyle.filterStyleHeader}>
+        <h3 className={filterStyle.filterStyleHeaderTitle}>Filters</h3>
+        <button className={filterStyle.filterStyleHeaderCloseBtn} onClick={onClose}>
+          ×
+        </button>
+      </div>
+
       {/* Category */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('category')}>
+      <div className={filterStyle.filterStyleSection}>
+        <button className={filterStyle.filterStyleSectionHeader} onClick={() => toggleSection('category')}>
           <span>CATEGORY</span>
-          <span className={expandedSections.category ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.category ? filterStyle.filterStyleArrowUp : filterStyle.filterStyleArrowDown}>›</span>
         </button>
         {expandedSections.category && (
-          <div className={styles.sectionContent}>
-            <select className={styles.select} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <div className={filterStyle.filterStyleSectionContent}>
+            <select className={filterStyle.filterStyleSelect} value={category} onChange={(e) => setCategory(e.target.value)}>
               {categoryOptions.map(opt => (
                 <option key={opt.value || 'all'} value={opt.value}>{opt.label}</option>
               ))}
@@ -159,25 +167,25 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
       </div>
 
       {/* Price */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('price')}>
+      <div className={filterStyle.filterStyleSection}>
+        <button className={filterStyle.filterStyleSectionHeader} onClick={() => toggleSection('price')}>
           <span>PRICE</span>
-          <span className={expandedSections.price ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.price ? filterStyle.filterStyleArrowUp : filterStyle.filterStyleArrowDown}>›</span>
         </button>
         {expandedSections.price && (
-          <div className={styles.sectionContent}>
-            <div className={styles.priceRow}>
+          <div className={filterStyle.filterStyleSectionContent}>
+            <div className={filterStyle.filterStylePriceRow}>
               <input 
-                className={styles.priceInput} 
+                className={filterStyle.filterStylePriceInput} 
                 type="number" 
                 min="0" 
                 value={minPrice} 
                 onChange={(e) => setMinPrice(e.target.value)} 
                 placeholder="Min" 
               />
-              <span className={styles.priceDash}>-</span>
+              <span className={filterStyle.filterStylePriceDash}>-</span>
               <input 
-                className={styles.priceInput} 
+                className={filterStyle.filterStylePriceInput} 
                 type="number" 
                 min="0" 
                 value={maxPrice} 
@@ -190,15 +198,15 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
       </div>
 
       {/* Location */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('location')}>
+      <div className={filterStyle.filterStyleSection}>
+        <button className={filterStyle.filterStyleSectionHeader} onClick={() => toggleSection('location')}>
           <span>LOCATION</span>
-          <span className={expandedSections.location ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.location ? filterStyle.filterStyleArrowUp : filterStyle.filterStyleArrowDown}>›</span>
         </button>
         {expandedSections.location && (
-          <div className={styles.sectionContent}>
+          <div className={filterStyle.filterStyleSectionContent}>
             <input 
-              className={styles.input} 
+              className={filterStyle.filterStyleInput} 
               value={location} 
               onChange={(e) => setLocation(e.target.value)} 
               placeholder="City or area" 
@@ -208,34 +216,34 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
       </div>
 
       {/* Rating */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('rating')}>
+      <div className={filterStyle.filterStyleSection}>
+        <button className={filterStyle.filterStyleSectionHeader} onClick={() => toggleSection('rating')}>
           <span>RATING</span>
-          <span className={expandedSections.rating ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.rating ? filterStyle.filterStyleArrowUp : filterStyle.filterStyleArrowDown}>›</span>
         </button>
         {expandedSections.rating && (
-          <div className={styles.sectionContent}>
-            <div className={styles.ratingGroup}>
+          <div className={filterStyle.filterStyleSectionContent}>
+            <div className={filterStyle.filterStyleRatingGroup}>
               {[5,4,3,2,1].map(stars => (
-                <label key={stars} className={styles.ratingLabel}>
+                <label key={stars} className={filterStyle.filterStyleRatingLabel}>
                   <input 
                     type="radio" 
                     name="rating"
-                    className={styles.radio}
+                    className={filterStyle.filterStyleRadio}
                     checked={minRating == stars}
                     onChange={() => setMinRating(stars)}
                   />
-                  <span className={styles.stars}>
+                  <span className={filterStyle.filterStyleStars}>
                     {'⭐'.repeat(stars)}
-                    <span className={styles.andUp}> & Up</span>
+                    <span className={filterStyle.filterStyleAndUp}> & Up</span>
                   </span>
                 </label>
               ))}
-              <label className={styles.ratingLabel}>
+              <label className={filterStyle.filterStyleRatingLabel}>
                 <input 
                   type="radio" 
                   name="rating"
-                  className={styles.radio}
+                  className={filterStyle.filterStyleRadio}
                   checked={minRating == 0}
                   onChange={() => setMinRating(0)}
                 />
@@ -247,14 +255,14 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
       </div>
 
       {/* Sort */}
-      <div className={styles.filterSection}>
-        <button className={styles.sectionHeader} onClick={() => toggleSection('sort')}>
+      <div className={filterStyle.filterStyleSection}>
+        <button className={filterStyle.filterStyleSectionHeader} onClick={() => toggleSection('sort')}>
           <span>SORT BY</span>
-          <span className={expandedSections.sort ? styles.arrowUp : styles.arrowDown}>›</span>
+          <span className={expandedSections.sort ? filterStyle.filterStyleArrowUp : filterStyle.filterStyleArrowDown}>›</span>
         </button>
         {expandedSections.sort && (
-          <div className={styles.sectionContent}>
-            <select className={styles.select} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <div className={filterStyle.filterStyleSectionContent}>
+            <select className={filterStyle.filterStyleSelect} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
               <option value="relevance">Relevance</option>
               <option value="price_low">Price: Low to High</option>
               <option value="price_high">Price: High to Low</option>
@@ -266,14 +274,17 @@ export default function Filter({ productCats = [], serviceCats = [], initialFilt
       </div>
 
       {/* Actions */}
-      <div className={styles.drawerActions}>
-        <button type="button" className={styles.removeAllBtn} onClick={handleReset}>
+      <div className={filterStyle.filterStyleDrawerActions}>
+        <button type="button" className={filterStyle.filterStyleRemoveAllBtn} onClick={handleReset}>
           Remove all
         </button>
-        <button type="button" className={styles.applyBtn} onClick={handleApply}>
+        <button type="button" className={filterStyle.filterStyleApplyBtn} onClick={handleApply}>
           Apply
         </button>
       </div>
     </div>
+    
+  
+    </>
   );
 }

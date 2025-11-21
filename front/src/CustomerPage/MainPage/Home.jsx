@@ -659,7 +659,7 @@ const Home = () => {
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
               </svg>
-              FILTER
+              FILTERS
             </button>
             
             {/* Sort By Dropdown */}
@@ -736,19 +736,13 @@ const Home = () => {
             <>
               <div className={styles.filterOverlay} onClick={() => setFilterOpen(false)} />
               <div className={styles.filterDrawer}>
-                <div className={styles.filterDrawerHeader}>
-                  <h3>Filter</h3>
-                  <button className={styles.closeBtn} onClick={() => setFilterOpen(false)}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                  </button>
-                </div>
+                
                 <div className={styles.filterDrawerContent}>
                   <Filter
                     productCats={productCats}
                     serviceCats={serviceCats}
                     initialFilters={currentFilters}
+                    onClose={() => setFilterOpen(false)}
                     onApply={(filters) => {
                       // Basic client-side filtering
                       let out = items.slice();
@@ -974,7 +968,7 @@ const Home = () => {
       {/* Footer */}
       <Footer />
     </div>
-    </>
+  </>
   );
 };
 

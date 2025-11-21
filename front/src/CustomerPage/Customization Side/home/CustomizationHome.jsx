@@ -13,6 +13,7 @@ import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSideba
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../customize sidebar/CustomizeSidebar';
 import Filter from '../../Filter/Filter';
+import filterStyle from '../../Filter/Filter.module.css';
 
 const CustomizationHome = () => {
   const scrollRef = useRef(null);
@@ -259,7 +260,7 @@ const CustomizationHome = () => {
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
               </svg>
-              FILTER
+              FILTERS
             </button>
             
             {/* Sort By Dropdown */}
@@ -322,19 +323,12 @@ const CustomizationHome = () => {
             <>
               <div className={homeStyles.filterOverlay} onClick={() => setFilterOpen(false)} />
               <div className={homeStyles.filterDrawer}>
-                <div className={homeStyles.filterDrawerHeader}>
-                  <h3>Filter</h3>
-                  <button className={homeStyles.closeBtn} onClick={() => setFilterOpen(false)}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                  </button>
-                </div>
                 <div className={homeStyles.filterDrawerContent}>
                   <Filter
                     productCats={customCategories.map(c => ({ name: c.name, title: c.name }))} 
                     serviceCats={[]}
                     initialFilters={currentFilters}
+                    onClose={() => setFilterOpen(false)}
                     onApply={(filters) => {
                       setCurrentFilters(filters);
                       const chips = generateChipsFromFilters(filters);
