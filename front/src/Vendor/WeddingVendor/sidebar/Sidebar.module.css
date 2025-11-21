@@ -19,7 +19,7 @@
 :global(.vendorDarkMode) .logoutBtn:hover { background: #2a2a2a; color: #ff4d7a; }
 
 .logo {
-  height: 150px;
+  height: 120px;
   width: auto;
   object-fit: contain;
   margin: 0 auto 20px auto;
