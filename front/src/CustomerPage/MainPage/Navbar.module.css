@@ -184,7 +184,7 @@
   max-height: 480px;
   overflow-y: auto;
   animation: slideDown 0.2s ease-out;
-  backdrop-filter: saturate(160%) blur(10px);
+  /* backdrop-filter: saturate(160%) blur(10px); */
   /* Pretty, theme-aware scrollbar */
   --sb-thumb: linear-gradient(180deg, var(--nav-accent-color), var(--nav-accent-hover));
   --sb-track: rgba(255,255,255,0.06);
@@ -581,13 +581,41 @@
 /* removed ::before seam overlay to avoid white line showing between navbars */
 
 .navCategoriesToggle {
-  border-color: var(--nav-accent-color) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--nav-categories-toggle-bg, #fff);
+  color: var(--nav-accent-color); /* make label use brand pink */
+  border: 1px solid #D51C5C; /* explicit pink border */
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
   margin: 0 auto;
 }
+.navCategoriesToggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.navCategoriesToggle svg {
+  color: var(--nav-accent-color);
+  font-size: 16px;
+}
 .navCategoriesToggleActive {
-  background: var(--nav-accent-color) !important;
+  background: #D51C5C !important;
   color: #fff !important;
-  border-color: var(--nav-accent-color) !important;
+  border-color: #D51C5C !important;
+}
+
+:global(.darkMode) .navCategoriesToggle {
+  background: #1a1a1a;
+  color: #ff6d91; /* pink label in dark mode */
+  border-color: #ff6d91; /* pink border in dark mode */
+}
+:global(.darkMode) .navCategoriesToggle svg {
+  color: #ff6d91; /* pink in dark mode */
 }
 
 .navCategoriesCollapse {
