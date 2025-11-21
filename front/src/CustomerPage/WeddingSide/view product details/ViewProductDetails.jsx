@@ -94,38 +94,47 @@ const ViewProductDetails = () => {
       try {
         const raw = product.vendorId;
         const vendorId = (typeof raw === 'object') ? (raw._id || raw) : raw;
-        
-        let vendorBasic = null;
+
+        // First try VendorDetails by id (route: /api/vendor/details/id/:id)
         try {
-          const res = await axios.get(`${API_BASE}/api/vendor/${vendorId}`);
-          vendorBasic = res.data?.vendor || res.data;
+          const dRes = await axios.get(`${API_BASE}/api/vendor/details/id/${vendorId}`);
+          const detailsDirect = dRes.data?.vendor || dRes.data;
+          setVendorInfo(detailsDirect);
+          return;
         } catch (err) {
-          if (err.response?.status === 404) {
-            try {
-              const dRes2 = await axios.get(`${API_BASE}/api/vendor/details/id/${vendorId}`);
-              const detailsDirect = dRes2.data?.vendor || dRes2.data;
-              setVendorInfo(detailsDirect);
-              return;
-            } catch (err2) {
-              console.warn('Vendor details fallback failed:', err2);
-            }
+          // If not found, continue to try Vendor basic route
+          if (err.response && err.response.status !== 404) {
+            console.warn('Error fetching vendor details by id, continuing to vendor/:id fallback', err);
           }
-          throw err;
         }
 
-        if (vendorBasic?.email) {
-          try {
-            const dRes = await axios.get(`${API_BASE}/api/vendor/details/${encodeURIComponent(vendorBasic.email)}`);
-            const details = dRes.data?.vendor || dRes.data;
-            setVendorInfo(details || vendorBasic);
-          } catch (err) {
+        // Fallback: try Vendor by id (route: /api/vendor/:id)
+        try {
+          const res = await axios.get(`${API_BASE}/api/vendor/${vendorId}`);
+          const vendorBasic = res.data?.vendor || res.data;
+
+          // If we have an email, fetch the full details by email
+          if (vendorBasic?.email) {
+            try {
+              const detRes = await axios.get(`${API_BASE}/api/vendor/details/${encodeURIComponent(vendorBasic.email)}`);
+              const details = detRes.data?.vendor || detRes.data;
+              setVendorInfo(details || vendorBasic);
+            } catch (err) {
+              setVendorInfo(vendorBasic);
+            }
+          } else {
             setVendorInfo(vendorBasic);
           }
-        } else {
-          setVendorInfo(vendorBasic);
+        } catch (err) {
+          if (err.response?.status === 404) {
+            // Nothing found for this id — keep vendorInfo null but avoid noisy console.error
+            console.debug(`Vendor not found for id ${vendorId}`);
+          } else {
+            console.error('Failed to fetch vendor info:', err);
+          }
         }
       } catch (err) {
-        console.error('Failed to fetch vendor info:', err);
+        console.error('Unexpected error while fetching vendor info:', err);
       }
     };
 
