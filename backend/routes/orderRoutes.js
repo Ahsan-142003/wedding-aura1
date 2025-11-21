@@ -26,33 +26,44 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // If items not provided, build from cart
+    // If items not provided, build from cart and always set vendorId from Product
     if (!Array.isArray(items) || items.length === 0) {
       if (!userId) return res.status(400).json({ error: 'User not identified and no items provided' });
       const cartLines = await Cart.find({ userId, status: 'Active' });
       if (!cartLines || cartLines.length === 0) return res.status(400).json({ error: 'Cart is empty' });
-      items = cartLines.map(c => ({
-        cartId: c._id,
-        productId: c.productId,
-        vendorId: c.vendorId,
-        name: c.name,
-        image: c.image,
-        category: c.category,
-        price: Number(c.price || 0),
-        deliveryFee: 200,
-        quantity: Number(c.quantity || 1),
-        size: c.size,
-        color: c.color,
-        description: c.description,
-        location: c.location
-      }));
+      const Product = require('../models/Product');
+      items = [];
+      for (const c of cartLines) {
+        let product = null;
+        try {
+          product = await Product.findById(c.productId);
+        } catch (e) {}
+        if (!product || !product.vendorId) continue;
+        items.push({
+          productId: c.productId,
+          vendorId: product.vendorId,
+          name: c.name,
+          image: c.image,
+          price: Number(c.price || 0),
+          quantity: Number(c.quantity || 1),
+          size: c.size,
+          color: c.color,
+          deliveryFee: c.deliveryFee || 0,
+          description: c.description,
+          location: c.location,
+          lineTotal: (Number(c.price || 0) * Number(c.quantity || 1)) + (c.deliveryFee || 0),
+          vendorStatus: 'Pending',
+        });
+      }
+      if (items.length === 0) return res.status(400).json({ error: 'No valid products in cart to create order.' });
     }
 
+    const totalPrice = items.reduce((sum, item) => sum + (item.lineTotal || 0), 0);
     const pOrder = new ProductOrder({
       userId,
       items,
-      payment: payment || { method: 'cash_on_delivery' },
-      shipping: shipping || {},
+      totalPrice,
+      status: 'Pending',
       notes
     });
 
