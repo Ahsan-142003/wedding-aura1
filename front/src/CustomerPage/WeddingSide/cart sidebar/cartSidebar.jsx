@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiShoppingCart } from 'react-icons/fi';
+import { FiShoppingCart, FiX, FiPlus, FiMinus, FiTrash2 } from 'react-icons/fi';
 import styles from './cartSidebar.module.css';
 
 const CartSidebar = () => {
@@ -10,7 +10,7 @@ const CartSidebar = () => {
   const navigate = useNavigate();
 
   const fetchCartItems = useCallback(async () => {
-  const token = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       setCartItems([]);
       return;
@@ -24,37 +24,22 @@ const CartSidebar = () => {
         const data = await response.json();
         setCartItems(Array.isArray(data) ? data : []);
       } else if (response.status === 401) {
-        // Token missing/invalid/expired — clear and avoid noisy retries
-        try {
-          const body = await response.json();
-          console.warn('Cart fetch unauthorized:', body);
-        } catch (e) {
-          console.warn('Cart fetch unauthorized (no json body)');
-        }
-  localStorage.removeItem('token');
+        localStorage.removeItem('token');
         setCartItems([]);
       } else {
-        // Log response body to get better diagnostics
-        try {
-          const errBody = await response.json();
-          console.error('Failed to fetch cart items:', response.status, errBody);
-        } catch (e) {
-          console.error('Failed to fetch cart items, status:', response.status);
-        }
+        console.error('Failed to fetch cart items:', response.status);
       }
     } catch (error) {
-      console.error('Error fetching cart items (network):', error);
+      console.error('Error fetching cart items:', error);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Refresh when panel opens
   useEffect(() => {
     if (isOpen) fetchCartItems();
   }, [isOpen, fetchCartItems]);
 
-  // Initial load and listen for global cart updates
   useEffect(() => {
     fetchCartItems();
     const handler = () => fetchCartItems();
@@ -62,77 +47,13 @@ const CartSidebar = () => {
     return () => window.removeEventListener('cart:updated', handler);
   }, [fetchCartItems]);
 
-  // Listen for cross-tab logout
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === 'token' || e.key === 'user') {
-        const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
-        if (!hasAuth) {
-          // Logged out - clear cart
-          setCartItems([]);
-        } else {
-          // Logged in - refetch cart
-          fetchCartItems();
-        }
-      }
-    };
-    
-    // Listen for same-tab logout event
-    const onLogout = () => {
-      setCartItems([]);
-    };
-    
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('auth:logout', onLogout);
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('auth:logout', onLogout);
-    };
-  }, [fetchCartItems]);
-
-  // Poll auth state every 1s as a safety net
-  useEffect(() => {
-    const id = setInterval(() => {
-      const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
-      if (!hasAuth) {
-        setCartItems([]);
-      }
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const toggleSidebar = () => {
-    setIsOpen(!isOpen);
-  };
-
-  // Open on global event (e.g., from Add to Cart popup)
-  useEffect(() => {
-    const openHandler = () => setIsOpen(true);
-    window.addEventListener('cart:open', openHandler);
-    return () => window.removeEventListener('cart:open', openHandler);
-  }, []);
-
-  // Listen for customize sidebar events - hide cart when customize opens
-  useEffect(() => {
-    const onCustomizeOpen = () => setIsOpen(false);
-    window.addEventListener('customize:open', onCustomizeOpen);
-    return () => window.removeEventListener('customize:open', onCustomizeOpen);
-  }, []);
-
-  // Broadcast cart open/close events
-  useEffect(() => {
-    if (isOpen) {
-      window.dispatchEvent(new Event('cartSidebar:open'));
-    } else {
-      window.dispatchEvent(new Event('cartSidebar:close'));
-    }
-  }, [isOpen]);
+  const toggleSidebar = () => setIsOpen(!isOpen);
 
   const updateQuantity = async (itemId, newQuantity) => {
     if (newQuantity < 1) return;
     
     try {
-  const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
         method: 'PATCH',
         headers: {
@@ -147,17 +68,10 @@ const CartSidebar = () => {
             item._id === itemId ? { ...item, quantity: newQuantity } : item
           )
         );
+        window.dispatchEvent(new Event('cart:updated'));
       } else if (response.status === 401) {
-        // Invalid token while performing protected action
-  localStorage.removeItem('token');
+        localStorage.removeItem('token');
         navigate('/login');
-      } else {
-        try {
-          const err = await response.json();
-          console.error('Update quantity failed:', err);
-        } catch (e) {
-          console.error('Update quantity failed, status:', response.status);
-        }
       }
     } catch (error) {
       console.error('Error updating quantity:', error);
@@ -166,25 +80,17 @@ const CartSidebar = () => {
 
   const removeItem = async (itemId) => {
     try {
-  const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/cart/item/${itemId}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
         setCartItems(prevItems => prevItems.filter(item => item._id !== itemId));
+        window.dispatchEvent(new Event('cart:updated'));
       } else if (response.status === 401) {
-  localStorage.removeItem('token');
+        localStorage.removeItem('token');
         navigate('/login');
-      } else {
-        try {
-          const err = await response.json();
-          console.error('Remove item failed:', err);
-        } catch (e) {
-          console.error('Remove item failed, status:', response.status);
-        }
       }
     } catch (error) {
       console.error('Error removing item:', error);
@@ -197,6 +103,10 @@ const CartSidebar = () => {
     }, 0);
   };
 
+  const getItemSubtotal = (item) => {
+    return (item.price * item.quantity) + (item.deliveryFee || 0);
+  };
+
   const handleCheckout = () => {
     setIsOpen(false);
     navigate('/checkout');
@@ -207,38 +117,71 @@ const CartSidebar = () => {
     navigate('/wedding/home');
   };
 
+  // Color display component
+  const ColorDisplay = ({ color }) => {
+    if (!color) return null;
+    
+    return (
+      <div className={styles.colorInfo}>
+        <span className={styles.colorLabel}>Color:</span>
+        <div className={styles.colorSample}>
+          <div 
+            className={styles.colorSwatch} 
+            style={{ backgroundColor: color.code || '#000000' }}
+            title={color.name}
+          ></div>
+          <span className={styles.colorName}>{color.name}</span>
+        </div>
+      </div>
+    );
+  };
+
+  // Size display component
+  const SizeDisplay = ({ size }) => {
+    if (!size) return null;
+    
+    return (
+      <div className={styles.sizeInfo}>
+        <span className={styles.sizeLabel}>Size:</span>
+        <span className={styles.sizeValue}>{size}</span>
+      </div>
+    );
+  };
+
   return (
     <>
-      {/* Vertical tab when closed */}
+      {/* Cart Trigger Button */}
       {!isOpen && (
         <button
           type="button"
-          className={styles.panelTrigger}
+          className={styles.cartTrigger}
           onClick={toggleSidebar}
           aria-label={`Open cart, ${cartItems.length} item${cartItems.length === 1 ? '' : 's'}`}
         >
-          <FiShoppingCart className={styles.panelIcon} />
-          <span className={styles.panelText}>Cart ({cartItems.length})</span>
+          <FiShoppingCart className={styles.cartIcon} />
+          <span className={styles.cartBadge}>{cartItems.length}</span>
         </button>
       )}
 
-
-
-      {/* Sidebar when open */}
-      {isOpen && (
-        <div className={`${styles.appointmentsPanel} ${isOpen ? styles.appointmentsPanelOpen : ''}`}>
+      {/* Cart Sidebar */}
+      <div className={`${styles.cartSidebar} ${isOpen ? styles.cartSidebarOpen : ''}`}>
+        {/* Header */}
+        <div className={styles.cartHeader}>
+          <h2 className={styles.cartTitle}>
+            <FiShoppingCart className={styles.titleIcon} />
+            Your Shopping Cart
+          </h2>
           <button 
-            className={styles.panelCloseBtn} 
+            className={styles.closeButton}
             onClick={toggleSidebar}
-            aria-label="Close cart panel"
+            aria-label="Close cart"
           >
-            ×
+            <FiX />
           </button>
+        </div>
 
-          <div className={styles.panelHeader}>
-            <h3 className={styles.panelTitle}>Your Cart</h3>
-          </div>
-
+        {/* Cart Content */}
+        <div className={styles.cartContent}>
           {loading ? (
             <div className={styles.loadingState}>
               <div className={styles.spinner}></div>
@@ -246,94 +189,137 @@ const CartSidebar = () => {
             </div>
           ) : cartItems.length === 0 ? (
             <div className={styles.emptyState}>
-              <div className={styles.calendarIcon}>🛒</div>
-              <p className={styles.emptyText}>Your cart is empty</p>
+              <div className={styles.emptyIcon}>🛒</div>
+              <h3 className={styles.emptyTitle}>Your cart is empty</h3>
+              <p className={styles.emptyText}>Add some products to get started</p>
               <button
-                className={styles.bookNowBtn}
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate('/wedding/home');
-                }}
+                className={styles.continueShoppingBtn}
+                onClick={handleContinueShopping}
               >
-                Continue Shopping
+                Start Shopping
               </button>
             </div>
           ) : (
             <>
-              <div className={styles.bookingsContainer}>
-                <div className={styles.bookingsList}>
-                  {cartItems.map((item) => (
-                    <div key={item._id} className={styles.bookingCard}>
-                      <div className={styles.bookingHeader}>
-                        <h4 className={styles.serviceName}>{item.name}</h4>
-                        <span className={`${styles.statusBadge} ${styles.active}`}>
-                          In Cart
-                        </span>
-                      </div>
-                      <div className={styles.bookingDetails}>
-                        <div className={styles.detailItem}>
-                          <span className={styles.detailLabel}>Price:</span>
-                          <span>Rs. {item.price}</span>
-                        </div>
-                        {item.deliveryFee > 0 && (
-                          <div className={styles.detailItem}>
-                            <span className={styles.detailLabel}>Delivery:</span>
-                            <span>Rs. {item.deliveryFee}</span>
-                          </div>
-                        )}
-                        <div className={styles.quantityControls}>
-                          <button 
-                            className={styles.quantityBtn}
-                            onClick={() => updateQuantity(item._id, item.quantity - 1)}
-                          >
-                            -
-                          </button>
-                          <span className={styles.quantityDisplay}>{item.quantity}</span>
-                          <button 
-                            className={styles.quantityBtn}
-                            onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                          >
-                            +
-                          </button>
-                        </div>
-                        <div className={styles.detailItem}>
-                          <span className={styles.detailLabel}>Subtotal:</span>
-                          <span>Rs. {(item.price * item.quantity) + (item.deliveryFee || 0)}</span>
-                        </div>
-                      </div>
-                      <button
-                        className={styles.removeBtn}
-                        onClick={() => removeItem(item._id)}
-                      >
-                        Remove
-                      </button>
+              {/* Cart Items List */}
+              <div className={styles.cartItems}>
+                {cartItems.map((item) => (
+                  <div key={item._id} className={styles.cartItem}>
+                    {/* Product Image */}
+                    <div className={styles.itemImage}>
+                      <img 
+                        src={item.image} 
+                        alt={item.name}
+                        onError={(e) => {
+                          e.target.src = '/api/placeholder/80/80';
+                        }}
+                      />
                     </div>
-                  ))}
-                </div>
+
+                    {/* Item Details */}
+                    <div className={styles.itemDetails}>
+                      <h4 className={styles.itemName}>{item.name}</h4>
+                      
+                      {/* Category */}
+                      <div className={styles.itemCategory}>
+                        {item.category}
+                      </div>
+
+                      {/* Color and Size Information */}
+                      <div className={styles.variantInfo}>
+                        <ColorDisplay color={item.selectedColor} />
+                        <SizeDisplay size={item.selectedSize} />
+                      </div>
+
+                      {/* Price and Quantity */}
+                      <div className={styles.priceQuantity}>
+                        <div className={styles.priceInfo}>
+                          <span className={styles.itemPrice}>Rs. {item.price}</span>
+                          {item.deliveryFee > 0 && (
+                            <span className={styles.deliveryFee}>
+                              + Rs. {item.deliveryFee} delivery
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Quantity Controls */}
+                        <div className={styles.quantitySection}>
+                          <div className={styles.quantityControls}>
+                            <button 
+                              className={styles.quantityBtn}
+                              onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                              disabled={item.quantity <= 1}
+                            >
+                              <FiMinus />
+                            </button>
+                            <span className={styles.quantityDisplay}>{item.quantity}</span>
+                            <button 
+                              className={styles.quantityBtn}
+                              onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                            >
+                              <FiPlus />
+                            </button>
+                          </div>
+                          
+                          {/* Remove Button */}
+                          <button
+                            className={styles.removeBtn}
+                            onClick={() => removeItem(item._id)}
+                            title="Remove item"
+                          >
+                            <FiTrash2 />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Item Subtotal */}
+                      <div className={styles.itemSubtotal}>
+                        Subtotal: <strong>Rs. {getItemSubtotal(item)}</strong>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
-              
-              <div className={styles.cartActions}>
-                <div className={styles.cartTotal}>
-                  <span>Total:</span>
-                  <span>Rs. {calculateTotal()}</span>
+
+              {/* Cart Summary */}
+              <div className={styles.cartSummary}>
+                <div className={styles.summaryRow}>
+                  <span>Items ({cartItems.length})</span>
+                  <span>Rs. {calculateTotal() - cartItems.reduce((sum, item) => sum + (item.deliveryFee || 0), 0)}</span>
                 </div>
-                <button
-                  className={styles.checkoutBtn}
-                  onClick={handleCheckout}
-                >
-                  Proceed to Checkout
-                </button>
-                <button
-                  className={styles.continueShoppingBtn}
-                  onClick={handleContinueShopping}
-                >
-                  Continue Shopping
-                </button>
+                <div className={styles.summaryRow}>
+                  <span>Delivery</span>
+                  <span>Rs. {cartItems.reduce((sum, item) => sum + (item.deliveryFee || 0), 0)}</span>
+                </div>
+                <div className={styles.summaryDivider}></div>
+                <div className={`${styles.summaryRow} ${styles.totalRow}`}>
+                  <span>Total Amount</span>
+                  <span className={styles.totalAmount}>Rs. {calculateTotal()}</span>
+                </div>
+
+                {/* Action Buttons */}
+                <div className={styles.cartActions}>
+                  <button
+                    className={styles.checkoutBtn}
+                    onClick={handleCheckout}
+                  >
+                    Proceed to Checkout
+                  </button>
+                  <button
+                    className={styles.continueShoppingBtn}
+                    onClick={handleContinueShopping}
+                  >
+                    Continue Shopping
+                  </button>
+                </div>
               </div>
             </>
           )}
         </div>
-      )}
+      </div>
+
+      {/* Backdrop */}
+      {isOpen && <div className={styles.backdrop} onClick={toggleSidebar}></div>}
     </>
   );
 };
