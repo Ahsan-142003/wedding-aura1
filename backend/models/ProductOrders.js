@@ -20,6 +20,9 @@ const orderItemSchema = new mongoose.Schema({
   description: { type: String },
   location: { type: String },
   lineTotal: { type: Number, default: 0 }, // price * quantity + deliveryFee
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0 },
+  basePrice: { type: Number, default: 0 },
   vendorStatus: {
     type: String,
     enum: ['Pending', 'Accepted', 'Cancelled'],

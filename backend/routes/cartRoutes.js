@@ -91,6 +91,13 @@ router.post('/add', verifyToken, async (req, res) => {
 			}
 		}
 
+		// Apply sale to selected price
+		const isOnSale = product.isOnSale || false;
+		const salePercentage = Number(product.salePercentage) || 0;
+		if (isOnSale && salePercentage > 0) {
+			selectedPrice = Math.round(selectedPrice * (1 - salePercentage / 100));
+		}
+
 		// If frontend did not provide any selection, auto-pick a sensible default
 		// so cart lines still capture the variant info (helps quick-add from listings)
 		if (!size && !color) {
@@ -144,6 +151,9 @@ router.post('/add', verifyToken, async (req, res) => {
 				description: product.description,
 				location: product.location,
 				quantity: Number(quantity) || 1,
+				isOnSale: product.isOnSale || false,
+				salePercentage: product.salePercentage || 0,
+				basePrice: product.basePrice || product.price || 0,
 			});
 
 			// attach selected options only if provided

@@ -291,9 +291,15 @@ router.get('/categories', async (req, res) => {
 // Get product by ID
 router.get('/:id', async (req, res) => {
 	try {
-		const product = await Product.findById(req.params.id);
-		if (!product) return res.status(404).json({ message: 'Product not found' });
-		res.json(product);
+			 const product = await Product.findById(req.params.id).lean();
+			 if (!product) return res.status(404).json({ message: 'Product not found' });
+			 // Always include sale info for frontend
+			 res.json({
+				 ...product,
+				 isOnSale: product.isOnSale || false,
+				 salePercentage: product.salePercentage || 0,
+				 price: product.basePrice // ensure price field is present for frontend
+			 });
 	} catch (err) {
 		console.error(err);
 		res.status(500).json({ message: 'Server error' });
@@ -433,8 +439,15 @@ router.delete('/:id', async (req, res) => {
 router.get('/category/:category', async (req, res) => {
 	try {
 		const category = decodeURIComponent(req.params.category);
-		const products = await Product.find({ category });
-		res.json(products);
+			 // Always include sale info for frontend
+			 const products = await Product.find({ category }).lean();
+			 const productsWithSale = products.map(p => ({
+				 ...p,
+				 isOnSale: p.isOnSale || false,
+				 salePercentage: p.salePercentage || 0,
+				 price: p.basePrice // ensure price field is present for frontend
+			 }));
+			 res.json(productsWithSale);
 	} catch (err) {
 		console.error('Error fetching products by category:', err);
 		res.status(500).json({ message: 'Server error', error: err.message });

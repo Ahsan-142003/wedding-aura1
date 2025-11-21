@@ -316,7 +316,26 @@ const CartSidebar = () => {
                         <div className={styles.bookingDetails}>
                           <div className={styles.priceRow}>
                             <span className={styles.priceLabel}>Price:</span>
-                            <span className={styles.priceValue}>Rs. {item.price.toLocaleString()}</span>
+                            {(() => {
+                              const baseOriginal = item.basePrice || item.price || 0;
+                              const colorOriginal = item.color && item.color.price ? item.color.price : baseOriginal;
+                              const isOnSale = !!item.isOnSale;
+                              const salePercent = Number(item.salePercentage) || 0;
+                              const salePrice = (isOnSale && salePercent > 0)
+                                ? Math.round(colorOriginal * (1 - salePercent / 100))
+                                : colorOriginal;
+                              return (
+                                <>
+                                  <span className={styles.priceValue}>Rs. {salePrice.toLocaleString()}</span>
+                                  {colorOriginal > salePrice && (
+                                    <span className={styles.originalPrice} style={{marginLeft:8, textDecoration:'line-through', color:'#888'}}>Rs. {colorOriginal.toLocaleString()}</span>
+                                  )}
+                                  {isOnSale && salePercent > 0 && (
+                                    <span className={styles.discountBadge} style={{marginLeft:8, background:'#FFD700', color:'#333', fontWeight:700, padding:'2px 6px', borderRadius:4}}>{salePercent}% OFF</span>
+                                  )}
+                                </>
+                              );
+                            })()}
                           </div>
                           
                           {item.deliveryFee > 0 && (
@@ -349,7 +368,17 @@ const CartSidebar = () => {
                           <div className={styles.subtotalRow}>
                             <span className={styles.subtotalLabel}>Subtotal:</span>
                             <span className={styles.subtotalValue}>
-                              Rs. {((item.price * item.quantity) + (item.deliveryFee || 0)).toLocaleString()}
+                              {(() => {
+                                const baseOriginal = item.basePrice || item.price || 0;
+                                const colorOriginal = item.color && item.color.price ? item.color.price : baseOriginal;
+                                const isOnSale = !!item.isOnSale;
+                                const salePercent = Number(item.salePercentage) || 0;
+                                const salePrice = (isOnSale && salePercent > 0)
+                                  ? Math.round(colorOriginal * (1 - salePercent / 100))
+                                  : colorOriginal;
+                                const subtotal = (salePrice * item.quantity) + (item.deliveryFee || 0);
+                                return `Rs. ${subtotal.toLocaleString()}`;
+                              })()}
                             </span>
                           </div>
                         </div>

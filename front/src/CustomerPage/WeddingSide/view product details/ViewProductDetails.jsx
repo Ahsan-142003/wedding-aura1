@@ -401,10 +401,15 @@ const ViewProductDetails = () => {
   const baseOriginal = product.basePrice || product.price || 0;
   const isOnSale = !!product.isOnSale;
   const salePercent = Number(product.salePercentage) || 0;
-  const salePrice = (isOnSale && salePercent > 0) ? Math.round(baseOriginal * (1 - salePercent / 100)) : baseOriginal;
-  const currentPrice = selectedColor && selectedColor.price ? selectedColor.price : salePrice;
-  const originalPrice = baseOriginal;
-  const discountPercent = (originalPrice > 0 && currentPrice < originalPrice) ? Math.round((1 - currentPrice / originalPrice) * 100) : 0;
+  // If color selected, apply sale to color price
+  const colorOriginal = selectedColor && selectedColor.price ? selectedColor.price : baseOriginal;
+  const currentPrice = (isOnSale && salePercent > 0)
+    ? Math.round(colorOriginal * (1 - salePercent / 100))
+    : colorOriginal;
+  const originalPrice = colorOriginal;
+  const discountPercent = (originalPrice > 0 && currentPrice < originalPrice)
+    ? Math.round((1 - currentPrice / originalPrice) * 100)
+    : 0;
   const availableColors = getAvailableColors();
   const availableSizes = getAvailableSizes();
   const stockInfo = getStockInfo();

@@ -9,6 +9,9 @@ const cartSchema = new mongoose.Schema({
   image: { type: String, required: true },       // from Product.image
   category: { type: String },                    // from Product.category
   price: { type: Number, required: true },       // from Product.price
+  isOnSale: { type: Boolean, default: false },   // from Product.isOnSale
+  salePercentage: { type: Number, default: 0 },  // from Product.salePercentage
+  basePrice: { type: Number, default: 0 },       // from Product.basePrice
   deliveryFee: { type: Number, default: 0 },     // from Product.deliveryFee
   // optional snapshots if needed later
   description: { type: String },                 // from Product.description

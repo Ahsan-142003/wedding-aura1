@@ -59,6 +59,9 @@ router.post('/create-from-cart', async (req, res) => {
         location: ci.location,
         lineTotal,
         vendorStatus: 'Pending',
+        isOnSale: ci.isOnSale || false,
+        salePercentage: ci.salePercentage || 0,
+        basePrice: ci.basePrice || ci.price || 0,
       });
     }
 

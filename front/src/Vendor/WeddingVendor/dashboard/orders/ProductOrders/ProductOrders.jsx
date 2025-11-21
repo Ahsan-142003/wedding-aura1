@@ -297,7 +297,25 @@ const ProductOrders = () => {
                           <div className={styles.itemMeta}>
                             <span className={styles.itemQuantity}>Qty: {item.quantity}</span>
                             <span className={styles.itemPrice}>
-                              Rs {item.price}
+                              {(() => {
+                                const baseOriginal = item.basePrice || item.price || 0;
+                                const isOnSale = !!item.isOnSale;
+                                const salePercent = Number(item.salePercentage) || 0;
+                                const salePrice = (isOnSale && salePercent > 0)
+                                  ? Math.round(baseOriginal * (1 - salePercent / 100))
+                                  : baseOriginal;
+                                return (
+                                  <>
+                                    Rs {salePrice}
+                                    {baseOriginal > salePrice && (
+                                      <span style={{marginLeft:8, textDecoration:'line-through', color:'#888'}}>Rs {baseOriginal}</span>
+                                    )}
+                                    {isOnSale && salePercent > 0 && (
+                                      <span style={{marginLeft:8, background:'#FFD700', color:'#333', fontWeight:700, padding:'2px 6px', borderRadius:4}}>{salePercent}% OFF</span>
+                                    )}
+                                  </>
+                                );
+                              })()}
                             </span>
                           </div>
                           <div className={styles.itemStatus}>
@@ -440,7 +458,25 @@ const ProductOrders = () => {
                       <div className={styles.modalInfoItem}>
                         <span className={styles.infoLabel}>Price:</span>
                         <span className={styles.infoValue}>
-                          Rs {detailsModal.item.price}
+                          {(() => {
+                            const baseOriginal = detailsModal.item.basePrice || detailsModal.item.price || 0;
+                            const isOnSale = !!detailsModal.item.isOnSale;
+                            const salePercent = Number(detailsModal.item.salePercentage) || 0;
+                            const salePrice = (isOnSale && salePercent > 0)
+                              ? Math.round(baseOriginal * (1 - salePercent / 100))
+                              : baseOriginal;
+                            return (
+                              <>
+                                Rs {salePrice}
+                                {baseOriginal > salePrice && (
+                                  <span style={{marginLeft:8, textDecoration:'line-through', color:'#888'}}>Rs {baseOriginal}</span>
+                                )}
+                                {isOnSale && salePercent > 0 && (
+                                  <span style={{marginLeft:8, background:'#FFD700', color:'#333', fontWeight:700, padding:'2px 6px', borderRadius:4}}>{salePercent}% OFF</span>
+                                )}
+                              </>
+                            );
+                          })()}
                         </span>
                       </div>
                       <div className={styles.modalInfoItem}>
@@ -452,7 +488,16 @@ const ProductOrders = () => {
                       <div className={styles.modalInfoItem}>
                         <span className={styles.infoLabel}>Total:</span>
                         <span className={styles.infoValue}>
-                          Rs {detailsModal.item.quantity * detailsModal.item.price}
+                          {(() => {
+                            const baseOriginal = detailsModal.item.basePrice || detailsModal.item.price || 0;
+                            const isOnSale = !!detailsModal.item.isOnSale;
+                            const salePercent = Number(detailsModal.item.salePercentage) || 0;
+                            const salePrice = (isOnSale && salePercent > 0)
+                              ? Math.round(baseOriginal * (1 - salePercent / 100))
+                              : baseOriginal;
+                            const total = salePrice * detailsModal.item.quantity;
+                            return `Rs ${total}`;
+                          })()}
                         </span>
                       </div>
                     </div>
