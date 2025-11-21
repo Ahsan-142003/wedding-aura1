@@ -217,4 +217,44 @@ router.get('/category/:category', async (req, res) => {
   }
 });
 
+// Apply sale to rental product
+router.put('/sale/:id', async (req, res) => {
+  try {
+    const { salePercentage, isOnSale } = req.body;
+    
+    if (salePercentage < 0 || salePercentage > 100) {
+      return res.status(400).json({ message: 'Sale percentage must be between 0 and 100' });
+    }
+
+    const rental = await Rental.findById(req.params.id);
+    if (!rental) return res.status(404).json({ message: 'Rental not found' });
+
+    rental.salePercentage = Number(salePercentage);
+    rental.isOnSale = isOnSale !== undefined ? isOnSale : salePercentage > 0;
+
+    await rental.save();
+    res.json({ message: 'Sale applied successfully', rental });
+  } catch (error) {
+    console.error('Error applying sale:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// Remove sale from rental product
+router.put('/remove-sale/:id', async (req, res) => {
+  try {
+    const rental = await Rental.findById(req.params.id);
+    if (!rental) return res.status(404).json({ message: 'Rental not found' });
+
+    rental.salePercentage = 0;
+    rental.isOnSale = false;
+
+    await rental.save();
+    res.json({ message: 'Sale removed successfully', rental });
+  } catch (error) {
+    console.error('Error removing sale:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 module.exports = router;

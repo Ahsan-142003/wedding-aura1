@@ -360,7 +360,23 @@ const ViewRentalProduct = () => {
                   </div>
 
                   <p className={styles.description}>{rental.description}</p>
-                  <div className={styles.price}>Rs {rental.price}</div>
+                  <div className={styles.price}>
+                    {rental.isOnSale && rental.salePercentage > 0 ? (
+                      <>
+                        <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px', fontSize: '1rem'}}>
+                          Rs {rental.price}
+                        </span>
+                        <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
+                          Rs {Math.round(Number(rental.price) - (Number(rental.price) * rental.salePercentage / 100))}
+                        </span>
+                        <span style={{marginLeft: '10px', background: '#e63946', color: 'white', padding: '4px 10px', borderRadius: '5px', fontSize: '0.9rem'}}>
+                          {rental.salePercentage}% OFF
+                        </span>
+                      </>
+                    ) : (
+                      `Rs ${rental.price}`
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -565,7 +581,15 @@ const ViewRentalProduct = () => {
                       <div className={gigStyle.productInfo}>
                         <h4 className={gigStyle.productTitle}>{gig.name}</h4>
                         <div className={gigStyle.priceWrapper}>
-                          <span className={gigStyle.currentPrice}>Rs.{gig.price ?? 'N/A'}</span>
+                          {gig.isOnSale && gig.salePercentage > 0 ? (
+                            <>
+                              <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px'}}>Rs.{gig.price ?? 'N/A'}</span>
+                              <span className={gigStyle.currentPrice} style={{color: '#e63946'}}>Rs.{Math.round(Number(gig.price) - (Number(gig.price) * gig.salePercentage / 100))}</span>
+                              <span style={{marginLeft: '8px', background: '#e63946', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.85rem'}}>{gig.salePercentage}% OFF</span>
+                            </>
+                          ) : (
+                            <span className={gigStyle.currentPrice}>Rs.{gig.price ?? 'N/A'}</span>
+                          )}
                         </div>
                         <div className={gigStyle.ratingWrapper}>
                           {gig.location && (

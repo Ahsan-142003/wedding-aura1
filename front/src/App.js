@@ -75,6 +75,8 @@ import ViewRental from './Vendor/WeddingVendor/rentalProductManagement/ViewRenta
 import RentalOrders from './Vendor/WeddingVendor/dashboard/orders/RentalOrders/RentalOrders';
 import VendorProfile from './Vendor/WeddingVendor/dashboard/profile/VendorProfile';
 import VendorUpdateProfile from './Vendor/WeddingVendor/dashboard/profile/VendorUpdateProfile';
+import ManageSales from './Vendor/WeddingVendor/saleManagement/ManageSales';
+
 
 
 
@@ -314,6 +316,7 @@ const AppContent = () => {
           <Route path='/edit-customize/:id' element={<EditCustomize />} />
           <Route path='/view-customize/:id' element={<ViewCustomize />} />
           <Route path='/wedding/add-rental' element={<RentalPage />} />
+          <Route path='/wedding/manage-sales' element={<ManageSales />} />
           <Route path='/add-product' element={<AddProducts />} />
           <Route path='/add-customize' element={<AddCustomize />} />
           <Route path='/add-rental' element={<AddRental />} />
