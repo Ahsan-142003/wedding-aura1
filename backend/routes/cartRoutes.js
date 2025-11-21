@@ -45,7 +45,11 @@ router.get('/', verifyToken, async (req, res) => {
 // body: { userId, productId, quantity }
 router.post('/add', verifyToken, async (req, res) => {
 	try {
-	const { productId, quantity = 1 } = req.body;
+	// Accept multiple frontend payload shapes: `size`/`color` or `selectedSize`/`selectedColor`.
+	const { productId, quantity = 1, price: requestedPrice } = req.body;
+	let size = req.body.size || req.body.selectedSize || req.body.selected_size || null;
+	// color may be passed as name or code; prefer explicit `color`, then `selectedColor`, then `selectedColorCode`.
+	let color = req.body.color || req.body.selectedColor || req.body.selectedColorCode || req.body.colorCode || null;
 	const userId = req.userId;
 	if (!userId) return res.status(401).json({ error: 'Login required' });
 	if (!productId) return res.status(400).json({ error: 'productId required' });
@@ -53,10 +57,78 @@ router.post('/add', verifyToken, async (req, res) => {
 		const product = await Product.findById(productId);
 		if (!product) return res.status(404).json({ error: 'Product not found' });
 
+		// Determine the correct price for the selected options (if provided)
+		let selectedPrice = undefined;
+		if (requestedPrice !== undefined && requestedPrice !== null) {
+			selectedPrice = Number(requestedPrice) || 0;
+		} else {
+			// default to product basePrice / virtual price
+			selectedPrice = product.basePrice || product.price || 0;
+			// If a size is selected, look into variations
+			if (size && Array.isArray(product.variations)) {
+				const variation = product.variations.find(v => String(v.size) === String(size));
+				if (variation) {
+					if (color && Array.isArray(variation.colors)) {
+						const colorEntry = variation.colors.find(c => String(c.name) === String(color) || String(c.code) === String(color));
+						if (colorEntry && (colorEntry.price !== undefined && colorEntry.price !== null)) {
+							selectedPrice = colorEntry.price;
+						}
+					} else if (variation.colors && variation.colors.length > 0) {
+						// no color specified; try to use first color price if present
+						const first = variation.colors.find(c => c.price !== undefined && c.price !== null) || variation.colors[0];
+						if (first && first.price) selectedPrice = first.price;
+					}
+					// variation-level price fallback
+					if ((variation.price || variation.price === 0) && selectedPrice === (product.basePrice || product.price || 0)) {
+						selectedPrice = variation.price;
+					}
+				}
+			} else if (color && Array.isArray(product.simpleColors)) {
+				const colorEntry = product.simpleColors.find(c => String(c.name) === String(color) || String(c.code) === String(color));
+				if (colorEntry && (colorEntry.price !== undefined && colorEntry.price !== null)) {
+					selectedPrice = colorEntry.price;
+				}
+			}
+		}
+
+		// If frontend did not provide any selection, auto-pick a sensible default
+		// so cart lines still capture the variant info (helps quick-add from listings)
+		if (!size && !color) {
+			if (product.stockType === 'variations' && Array.isArray(product.variations) && product.variations.length > 0) {
+				const firstVar = product.variations[0];
+				if (firstVar) {
+					size = firstVar.size || size;
+					if (Array.isArray(firstVar.colors) && firstVar.colors.length > 0) {
+						const fc = firstVar.colors[0];
+						color = fc.name || fc.code || color;
+						if ((fc.price !== undefined && fc.price !== null) && (selectedPrice === undefined || selectedPrice === (product.basePrice || product.price || 0))) {
+							selectedPrice = fc.price;
+						}
+					}
+					// variation-level price fallback
+					if ((firstVar.price || firstVar.price === 0) && (selectedPrice === undefined || selectedPrice === (product.basePrice || product.price || 0))) {
+						selectedPrice = firstVar.price;
+					}
+				}
+			} else if (product.stockType === 'simple' && Array.isArray(product.simpleColors) && product.simpleColors.length > 0) {
+				const sc = product.simpleColors[0];
+				color = sc.name || sc.code || color;
+				if ((sc.price !== undefined && sc.price !== null) && (selectedPrice === undefined || selectedPrice === (product.basePrice || product.price || 0))) {
+					selectedPrice = sc.price;
+				}
+			}
+		}
+
 		// Try to find existing active cart line for the user-product pair
-		let line = await Cart.findOne({ userId, productId, status: 'Active' });
+		// If size/color were provided, match by those selections as well so different variants become different cart lines
+		const criteria = { userId, productId, status: 'Active' };
+		if (size) criteria.size = size;
+		if (color) criteria.color = color;
+		let line = await Cart.findOne(criteria);
 		if (line) {
 			line.quantity += Number(quantity) || 1;
+			// update price to selectedPrice in case selection changed
+			if (selectedPrice !== undefined && selectedPrice !== null) line.price = selectedPrice;
 			await line.save();
 			return res.json({ message: 'Cart updated', item: line });
 		}
@@ -67,12 +139,16 @@ router.post('/add', verifyToken, async (req, res) => {
 				name: product.name,
 				image: product.image,
 				category: product.category,
-				price: product.price,
+				price: (selectedPrice !== undefined && selectedPrice !== null) ? selectedPrice : (product.price || product.basePrice || 0),
 				deliveryFee: product.deliveryFee || 0,
 				description: product.description,
 				location: product.location,
 				quantity: Number(quantity) || 1,
 			});
+
+			// attach selected options only if provided
+			if (size) line.size = size;
+			if (color) line.color = color;
 		await line.save();
 		res.status(201).json({ message: 'Added to cart', item: line });
 	} catch (err) {
@@ -98,15 +174,13 @@ router.patch('/item/:id', verifyToken, async (req, res) => {
 	}
 });
 
-// DELETE /api/cart/item/:id -> remove (soft delete)
+// DELETE /api/cart/item/:id -> hard delete the cart item from DB
 router.delete('/item/:id', verifyToken, async (req, res) => {
 	try {
 		const { id } = req.params;
-		const line = await Cart.findById(id);
+		const line = await Cart.findByIdAndDelete(id);
 		if (!line) return res.status(404).json({ error: 'Cart item not found' });
-		line.status = 'Removed';
-		await line.save();
-		res.json({ message: 'Cart item removed' });
+		res.json({ message: 'Cart item deleted', item: line });
 	} catch (err) {
 		console.error('Cart DELETE error:', err);
 		res.status(500).json({ error: 'Server error' });

@@ -13,6 +13,9 @@ const cartSchema = new mongoose.Schema({
   // optional snapshots if needed later
   description: { type: String },                 // from Product.description
   location: { type: String },                    // from Product.location
+  // Optional selected options captured at add-to-cart time
+  size: { type: String },                        // selected size (if product has sizes)
+  color: { type: String },                       // selected color name or code (if applicable)
   quantity: { type: Number, required: true, default: 1 },
   status: {
     type: String,
