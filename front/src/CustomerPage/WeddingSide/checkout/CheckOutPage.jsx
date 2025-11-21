@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react'
-import CheckoutStyles from './CheckOut.module.css'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import CheckoutStyles from './CheckOut.module.css';
 
 export default function CheckOutPage() {
-  const [cartItems, setCartItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [theme, setTheme] = useState('light')
+  const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     contactName: '',
     contactPhone: '',
@@ -13,218 +13,292 @@ export default function CheckOutPage() {
     city: '',
     postalCode: '',
     country: 'Pakistan',
-    paymentMethod: 'cash_on_delivery'
-  })
+    paymentMethod: 'cash_on_delivery',
+    notes: ''
+  });
+  const navigate = useNavigate();
+  const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
-  // Mock cart data - replace with actual API call
   useEffect(() => {
-    const fetchCartItems = async () => {
-      try {
-        // Simulate API call
-        setTimeout(() => {
-          const mockCartItems = [
-            {
-              _id: '1',
-              productId: 'prod1',
-              name: 'Designer Leather Handbag',
-              image: '/api/placeholder/300/300',
-              category: 'Fashion',
-              price: 4500,
-              deliveryFee: 200,
-              quantity: 1,
-              size: 'Medium',
-              color: 'Brown',
-              description: 'Premium genuine leather handbag with multiple compartments',
-              location: 'Lahore'
-            },
-            {
-              _id: '2',
-              productId: 'prod2',
-              name: 'Wireless Bluetooth Headphones',
-              image: '/api/placeholder/300/300',
-              category: 'Electronics',
-              price: 3200,
-              deliveryFee: 150,
-              quantity: 2,
-              size: 'One Size',
-              color: 'Black',
-              description: 'Noise cancelling wireless headphones with 30hr battery',
-              location: 'Karachi'
-            },
-            {
-              _id: '3',
-              productId: 'prod3',
-              name: 'Ceramic Dinner Set',
-              image: '/api/placeholder/300/300',
-              category: 'Home & Kitchen',
-              price: 6800,
-              deliveryFee: 300,
-              quantity: 1,
-              size: '12 Pieces',
-              color: 'White',
-              description: 'Elegant ceramic dinner set for 4 people',
-              location: 'Islamabad'
-            }
-          ]
-          setCartItems(mockCartItems)
-          setLoading(false)
-        }, 1000)
-      } catch (error) {
-        console.error('Error fetching cart items:', error)
-        setLoading(false)
-      }
+    fetchCartItems();
+  }, []);
+
+  const fetchCartItems = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
     }
 
-    fetchCartItems()
-  }, [])
+    try {
+      setLoading(true);
+      const response = await fetch(`${API_BASE}/api/cart`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const activeItems = Array.isArray(data) 
+          ? data.filter(item => item.status === 'Active')
+          : [];
+        setCartItems(activeItems);
+      } else if (response.status === 401) {
+        localStorage.removeItem('token');
+        navigate('/login');
+      }
+    } catch (error) {
+      console.error('Error fetching cart items:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  // Calculate totals
-  const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-  const deliveryTotal = cartItems.reduce((sum, item) => sum + item.deliveryFee, 0)
-  const tax = subtotal * 0.05 // 5% tax
-  const discount = subtotal * 0.1 // 10% discount
-  const grandTotal = subtotal + deliveryTotal + tax - discount
+  const getImageUrl = (path) => {
+    if (!path) return '';
+    const raw = String(path);
+    if (/^https?:\/\//i.test(raw)) return raw;
+    let normalized = raw.replace(/\\/g, '/').replace(/^backend\//i, '');
+    if (!normalized.startsWith('/')) normalized = '/' + normalized;
+    return `${API_BASE}${normalized}`;
+  };
 
-  // Handle form input changes
+  const calculateTotals = () => {
+    const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const deliveryTotal = cartItems.reduce((sum, item) => sum + (item.deliveryFee || 0), 0);
+    const tax = subtotal * 0.05; // 5% tax
+    const discount = 0; // Could be calculated based on coupons
+    const grandTotal = subtotal + deliveryTotal + tax - discount;
+
+    return { subtotal, deliveryTotal, tax, discount, grandTotal };
+  };
+
   const handleInputChange = (e) => {
-    const { name, value } = e.target
+    const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
-    }))
-  }
+    }));
+  };
 
-  // Handle place order
-  const handlePlaceOrder = async (e) => {
-    e.preventDefault()
-    // Here you would typically send the order to your backend
-    console.log('Placing order with:', { cartItems, formData, totals: { subtotal, deliveryTotal, tax, discount, grandTotal } })
-    
-    // Mock order placement
-    alert('Order placed successfully!')
-  }
+  const handlePlaceOrder = async () => {
+    if (!formData.contactName || !formData.contactPhone || !formData.addressLine1 || !formData.city) {
+      alert('Please fill in all required shipping information');
+      return;
+    }
 
-  // Toggle theme
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light'
-    setTheme(newTheme)
-    document.documentElement.setAttribute('data-theme', newTheme)
-  }
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+
+    try {
+      const orderData = {
+        shipping: {
+          contactName: formData.contactName,
+          contactPhone: formData.contactPhone,
+          addressLine1: formData.addressLine1,
+          addressLine2: formData.addressLine2,
+          city: formData.city,
+          postalCode: formData.postalCode,
+          country: formData.country
+        },
+        payment: {
+          method: formData.paymentMethod,
+          status: formData.paymentMethod === 'cash_on_delivery' ? 'Pending' : 'Pending'
+        },
+        notes: formData.notes,
+        ...calculateTotals()
+      };
+
+      const response = await fetch(`${API_BASE}/api/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(orderData)
+      });
+
+      if (response.ok) {
+        const order = await response.json();
+        // Clear cart after successful order
+        await clearCart();
+        navigate('/order-success', { state: { orderId: order._id } });
+      } else {
+        throw new Error('Failed to place order');
+      }
+    } catch (error) {
+      console.error('Error placing order:', error);
+      alert('Failed to place order. Please try again.');
+    }
+  };
+
+  const clearCart = async () => {
+    const token = localStorage.getItem('token');
+    try {
+      await fetch(`${API_BASE}/api/cart/clear`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+    } catch (error) {
+      console.error('Error clearing cart:', error);
+    }
+  };
+
+  const { subtotal, deliveryTotal, tax, discount, grandTotal } = calculateTotals();
 
   if (loading) {
     return (
-      <div className={CheckoutStyles.loading}>
-        <div className={CheckoutStyles.loadingSpinner}></div>
-        <p>Loading your cart items...</p>
+      <div className={CheckoutStyles.loadingContainer}>
+        <div className={CheckoutStyles.spinner}></div>
+        <p>Loading your cart...</p>
       </div>
-    )
+    );
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className={CheckoutStyles.checkoutContainer}>
-        <div className={CheckoutStyles.themeToggle} onClick={toggleTheme}>
-          <span className={CheckoutStyles.themeIcon}>
-            {theme === 'light' ? '🌙' : '☀️'}
-          </span>
-        </div>
-        
-        <div className={CheckoutStyles.emptyCart}>
-          <div className={CheckoutStyles.emptyCartIcon}>🛒</div>
-          <h2 className={CheckoutStyles.emptyCartTitle}>Your cart is empty</h2>
-          <p className={CheckoutStyles.emptyCartText}>
-            Add some amazing products to your cart and they will appear here!
-          </p>
-          <button className={CheckoutStyles.placeOrderBtn}>
-            Continue Shopping
-          </button>
-        </div>
+      <div className={CheckoutStyles.emptyContainer}>
+        <div className={CheckoutStyles.emptyIcon}>🛒</div>
+        <h2>Your cart is empty</h2>
+        <p>Add some products to your cart before checkout</p>
+        <button 
+          className={CheckoutStyles.continueShoppingBtn}
+          onClick={() => navigate('/wedding/home')}
+        >
+          Continue Shopping
+        </button>
       </div>
-    )
+    );
   }
 
   return (
     <div className={CheckoutStyles.checkoutContainer}>
-      {/* Theme Toggle */}
-      <div className={CheckoutStyles.themeToggle} onClick={toggleTheme}>
-        <span className={CheckoutStyles.themeIcon}>
-          {theme === 'light' ? '🌙' : '☀️'}
-        </span>
+      <div className={CheckoutStyles.header}>
+        <h1 className={CheckoutStyles.title}>Checkout</h1>
+        <div className={CheckoutStyles.steps}>
+          <div className={`${CheckoutStyles.step} ${CheckoutStyles.active}`}>
+            <span className={CheckoutStyles.stepNumber}>1</span>
+            <span className={CheckoutStyles.stepText}>Cart</span>
+          </div>
+          <div className={`${CheckoutStyles.step} ${CheckoutStyles.active}`}>
+            <span className={CheckoutStyles.stepNumber}>2</span>
+            <span className={CheckoutStyles.stepText}>Checkout</span>
+          </div>
+          <div className={CheckoutStyles.step}>
+            <span className={CheckoutStyles.stepNumber}>3</span>
+            <span className={CheckoutStyles.stepText}>Confirmation</span>
+          </div>
+        </div>
       </div>
 
-      {/* Header */}
-      <div className={CheckoutStyles.checkoutHeader}>
-        <h1 className={CheckoutStyles.checkoutTitle}>Checkout</h1>
-        <p className={CheckoutStyles.checkoutSubtitle}>
-          Review your items and complete your purchase
-        </p>
-      </div>
-
-      <div className={CheckoutStyles.checkoutLayout}>
+      <div className={CheckoutStyles.content}>
         {/* Left Column - Order Summary */}
         <div className={CheckoutStyles.orderSummary}>
           <h2 className={CheckoutStyles.sectionTitle}>Order Summary</h2>
           
-          <div className={CheckoutStyles.cartItems}>
+          <div className={CheckoutStyles.itemsList}>
             {cartItems.map((item) => (
-              <div key={item._id} className={CheckoutStyles.cartItem}>
-                <img 
-                  src={item.image} 
-                  alt={item.name}
-                  className={CheckoutStyles.itemImage}
-                />
+              <div key={item._id} className={CheckoutStyles.orderItem}>
+                <div className={CheckoutStyles.itemImage}>
+                  <img 
+                    src={getImageUrl(item.image)} 
+                    alt={item.name}
+                    onError={(e) => {
+                      e.target.src = '/api/placeholder/80/80';
+                    }}
+                  />
+                </div>
+                
                 <div className={CheckoutStyles.itemDetails}>
-                  <h3 className={CheckoutStyles.itemName}>{item.name}</h3>
-                  <p className={CheckoutStyles.itemDescription}>
-                    {item.description}
-                  </p>
+                  <h4 className={CheckoutStyles.itemName}>{item.name}</h4>
+                  <span className={CheckoutStyles.itemCategory}>{item.category}</span>
                   
-                  <div className={CheckoutStyles.itemMeta}>
-                    {item.size && item.size !== 'One Size' && (
-                      <div className={CheckoutStyles.metaItem}>
-                        <span className={CheckoutStyles.metaLabel}>Size:</span>
-                        {item.size}
+                  <div className={CheckoutStyles.itemAttributes}>
+                    {item.size && (
+                      <div className={CheckoutStyles.attribute}>
+                        <span>Size:</span>
+                        <strong>{item.size}</strong>
                       </div>
                     )}
                     {item.color && (
-                      <div className={CheckoutStyles.metaItem}>
-                        <span className={CheckoutStyles.metaLabel}>Color:</span>
-                        {item.color}
+                      <div className={CheckoutStyles.attribute}>
+                        <span>Color:</span>
+                        <strong>
+                          {/^#/.test(String(item.color)) ? (
+                            <span 
+                              className={CheckoutStyles.colorSwatch} 
+                              style={{ backgroundColor: item.color }}
+                            />
+                          ) : null}
+                          {item.color}
+                        </strong>
                       </div>
                     )}
-                    <div className={CheckoutStyles.metaItem}>
-                      <span className={CheckoutStyles.metaLabel}>Category:</span>
-                      {item.category}
-                    </div>
-                    <div className={CheckoutStyles.metaItem}>
-                      <span className={CheckoutStyles.metaLabel}>Location:</span>
-                      {item.location}
-                    </div>
                   </div>
                   
-                  <div className={CheckoutStyles.priceSection}>
-                    <div className={CheckoutStyles.quantity}>
-                      Qty: {item.quantity}
+                  <div className={CheckoutStyles.itemPricing}>
+                    <span className={CheckoutStyles.quantity}>Qty: {item.quantity}</span>
+                    <span className={CheckoutStyles.price}>Rs. {item.price.toLocaleString()}</span>
+                  </div>
+                  
+                  {item.deliveryFee > 0 && (
+                    <div className={CheckoutStyles.deliveryFee}>
+                      + Rs. {item.deliveryFee.toLocaleString()} delivery
                     </div>
-                    <div className={CheckoutStyles.itemPrice}>
-                      Rs. {(item.price * item.quantity).toLocaleString()}
-                    </div>
+                  )}
+                  
+                  <div className={CheckoutStyles.itemSubtotal}>
+                    Subtotal: Rs. {((item.price * item.quantity) + (item.deliveryFee || 0)).toLocaleString()}
                   </div>
                 </div>
               </div>
             ))}
           </div>
+
+          {/* Order Totals */}
+          <div className={CheckoutStyles.orderTotals}>
+            <div className={CheckoutStyles.totalRow}>
+              <span>Subtotal:</span>
+              <span>Rs. {subtotal.toLocaleString()}</span>
+            </div>
+            <div className={CheckoutStyles.totalRow}>
+              <span>Delivery:</span>
+              <span>Rs. {deliveryTotal.toLocaleString()}</span>
+            </div>
+            <div className={CheckoutStyles.totalRow}>
+              <span>Tax (5%):</span>
+              <span>Rs. {tax.toLocaleString()}</span>
+            </div>
+            {discount > 0 && (
+              <div className={CheckoutStyles.totalRow}>
+                <span>Discount:</span>
+                <span className={CheckoutStyles.discount}>- Rs. {discount.toLocaleString()}</span>
+              </div>
+            )}
+            <div className={`${CheckoutStyles.totalRow} ${CheckoutStyles.grandTotal}`}>
+              <span>Total:</span>
+              <span>Rs. {grandTotal.toLocaleString()}</span>
+            </div>
+          </div>
         </div>
 
-        {/* Right Column - Checkout Form */}
-        <div className={CheckoutStyles.checkoutForm}>
-          <h2 className={CheckoutStyles.sectionTitle}>Shipping Details</h2>
-          
-          <form onSubmit={handlePlaceOrder}>
+        {/* Right Column - Shipping & Payment */}
+        <div className={CheckoutStyles.shippingPayment}>
+          {/* Shipping Information */}
+          <div className={CheckoutStyles.shippingSection}>
+            <h2 className={CheckoutStyles.sectionTitle}>Shipping Information</h2>
+            
             <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>Full Name *</label>
+              <label htmlFor="contactName" className={CheckoutStyles.formLabel}>
+                Full Name *
+              </label>
               <input
                 type="text"
+                id="contactName"
                 name="contactName"
                 value={formData.contactName}
                 onChange={handleInputChange}
@@ -235,136 +309,194 @@ export default function CheckOutPage() {
             </div>
 
             <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>Phone Number *</label>
+              <label htmlFor="contactPhone" className={CheckoutStyles.formLabel}>
+                Phone Number *
+              </label>
               <input
                 type="tel"
+                id="contactPhone"
                 name="contactPhone"
                 value={formData.contactPhone}
                 onChange={handleInputChange}
                 className={CheckoutStyles.formInput}
-                placeholder="+92 XXX XXXXXXX"
+                placeholder="+92 300 1234567"
                 required
               />
             </div>
 
             <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>Address Line 1 *</label>
+              <label htmlFor="addressLine1" className={CheckoutStyles.formLabel}>
+                Address Line 1 *
+              </label>
               <input
                 type="text"
+                id="addressLine1"
                 name="addressLine1"
                 value={formData.addressLine1}
                 onChange={handleInputChange}
                 className={CheckoutStyles.formInput}
-                placeholder="House #, Street #, Area"
+                placeholder="House #, Street, Area"
                 required
               />
             </div>
 
             <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>Address Line 2</label>
+              <label htmlFor="addressLine2" className={CheckoutStyles.formLabel}>
+                Address Line 2
+              </label>
               <input
                 type="text"
+                id="addressLine2"
                 name="addressLine2"
                 value={formData.addressLine2}
                 onChange={handleInputChange}
                 className={CheckoutStyles.formInput}
-                placeholder="Landmark, Sector, etc."
+                placeholder="Apartment, Suite, etc. (optional)"
               />
             </div>
 
-            <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>City *</label>
-              <input
-                type="text"
-                name="city"
-                value={formData.city}
-                onChange={handleInputChange}
-                className={CheckoutStyles.formInput}
-                placeholder="Enter your city"
-                required
-              />
+            <div className={CheckoutStyles.formRow}>
+              <div className={CheckoutStyles.formGroup}>
+                <label htmlFor="city" className={CheckoutStyles.formLabel}>
+                  City *
+                </label>
+                <input
+                  type="text"
+                  id="city"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleInputChange}
+                  className={CheckoutStyles.formInput}
+                  placeholder="Enter your city"
+                  required
+                />
+              </div>
+
+              <div className={CheckoutStyles.formGroup}>
+                <label htmlFor="postalCode" className={CheckoutStyles.formLabel}>
+                  Postal Code
+                </label>
+                <input
+                  type="text"
+                  id="postalCode"
+                  name="postalCode"
+                  value={formData.postalCode}
+                  onChange={handleInputChange}
+                  className={CheckoutStyles.formInput}
+                  placeholder="54000"
+                />
+              </div>
             </div>
 
             <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>Postal Code</label>
-              <input
-                type="text"
-                name="postalCode"
-                value={formData.postalCode}
-                onChange={handleInputChange}
-                className={CheckoutStyles.formInput}
-                placeholder="XXXXX"
-              />
-            </div>
-
-            <div className={CheckoutStyles.formGroup}>
-              <label className={CheckoutStyles.formLabel}>Payment Method</label>
+              <label htmlFor="country" className={CheckoutStyles.formLabel}>
+                Country
+              </label>
               <select
-                name="paymentMethod"
-                value={formData.paymentMethod}
+                id="country"
+                name="country"
+                value={formData.country}
                 onChange={handleInputChange}
-                className={CheckoutStyles.formInput}
+                className={CheckoutStyles.formSelect}
               >
-                <option value="cash_on_delivery">Cash on Delivery</option>
-                <option value="credit_card">Credit Card</option>
-                <option value="debit_card">Debit Card</option>
-                <option value="jazzcash">JazzCash</option>
-                <option value="easypaisa">EasyPaisa</option>
+                <option value="Pakistan">Pakistan</option>
+                <option value="Other">Other</option>
               </select>
             </div>
+          </div>
 
-            {/* Order Total */}
-            <div className={CheckoutStyles.orderTotal}>
-              <h3 className={CheckoutStyles.sectionTitle}>Order Total</h3>
-              
-              <div className={CheckoutStyles.totalRow}>
-                <span className={CheckoutStyles.totalLabel}>Subtotal:</span>
-                <span className={CheckoutStyles.totalValue}>
-                  Rs. {subtotal.toLocaleString()}
-                </span>
-              </div>
-              
-              <div className={CheckoutStyles.totalRow}>
-                <span className={CheckoutStyles.totalLabel}>Delivery:</span>
-                <span className={CheckoutStyles.totalValue}>
-                  Rs. {deliveryTotal.toLocaleString()}
-                </span>
-              </div>
-              
-              <div className={CheckoutStyles.totalRow}>
-                <span className={CheckoutStyles.totalLabel}>Tax (5%):</span>
-                <span className={CheckoutStyles.totalValue}>
-                  Rs. {tax.toLocaleString()}
-                </span>
-              </div>
-              
-              <div className={CheckoutStyles.totalRow}>
-                <span className={CheckoutStyles.totalLabel}>Discount (10%):</span>
-                <span className={CheckoutStyles.totalValue}>
-                  - Rs. {discount.toLocaleString()}
-                </span>
-              </div>
-              
-              <div className={`${CheckoutStyles.totalRow} ${CheckoutStyles.grandTotal}`}>
-                <span className={CheckoutStyles.totalLabel}>Grand Total:</span>
-                <span className={CheckoutStyles.totalValue}>
-                  Rs. {grandTotal.toLocaleString()}
-                </span>
-              </div>
+          {/* Payment Method */}
+          <div className={CheckoutStyles.paymentSection}>
+            <h2 className={CheckoutStyles.sectionTitle}>Payment Method</h2>
+            
+            <div className={CheckoutStyles.paymentMethods}>
+              <label className={CheckoutStyles.paymentMethod}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cash_on_delivery"
+                  checked={formData.paymentMethod === 'cash_on_delivery'}
+                  onChange={handleInputChange}
+                  className={CheckoutStyles.paymentRadio}
+                />
+                <div className={CheckoutStyles.paymentContent}>
+                  <span className={CheckoutStyles.paymentTitle}>Cash on Delivery</span>
+                  <span className={CheckoutStyles.paymentDescription}>
+                    Pay when you receive your order
+                  </span>
+                </div>
+              </label>
+
+              <label className={CheckoutStyles.paymentMethod}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="credit_card"
+                  checked={formData.paymentMethod === 'credit_card'}
+                  onChange={handleInputChange}
+                  className={CheckoutStyles.paymentRadio}
+                />
+                <div className={CheckoutStyles.paymentContent}>
+                  <span className={CheckoutStyles.paymentTitle}>Credit/Debit Card</span>
+                  <span className={CheckoutStyles.paymentDescription}>
+                    Pay securely with your card
+                  </span>
+                </div>
+              </label>
+
+              <label className={CheckoutStyles.paymentMethod}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="bank_transfer"
+                  checked={formData.paymentMethod === 'bank_transfer'}
+                  onChange={handleInputChange}
+                  className={CheckoutStyles.paymentRadio}
+                />
+                <div className={CheckoutStyles.paymentContent}>
+                  <span className={CheckoutStyles.paymentTitle}>Bank Transfer</span>
+                  <span className={CheckoutStyles.paymentDescription}>
+                    Transfer amount to our bank account
+                  </span>
+                </div>
+              </label>
             </div>
+          </div>
 
-            <button type="submit" className={CheckoutStyles.placeOrderBtn}>
+          {/* Order Notes */}
+          <div className={CheckoutStyles.notesSection}>
+            <label htmlFor="notes" className={CheckoutStyles.formLabel}>
+              Order Notes (Optional)
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              value={formData.notes}
+              onChange={handleInputChange}
+              className={CheckoutStyles.notesTextarea}
+              placeholder="Any special instructions for your order..."
+              rows="3"
+            />
+          </div>
+
+          {/* Place Order Button */}
+          <div className={CheckoutStyles.placeOrderSection}>
+            <button 
+              className={CheckoutStyles.placeOrderBtn}
+              onClick={handlePlaceOrder}
+            >
               Place Order - Rs. {grandTotal.toLocaleString()}
             </button>
-          </form>
-
-          <div className={CheckoutStyles.continueShopping}>
-            <a href="/products" className={CheckoutStyles.continueLink}>
-              ← Continue Shopping
-            </a>
+            
+            <button 
+              className={CheckoutStyles.backToCartBtn}
+              onClick={() => navigate(-1)}
+            >
+              Back to Cart
+            </button>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
