@@ -843,7 +843,7 @@ const Home = () => {
                 <div className={styles.productInfo}>
                   <h4 className={styles.productTitle}>{item.name}</h4>
 
-                  {/* Price Section with 20% OFF for products, normal for services, rentals, customize */}
+                  {/* Price Section with 20% OFF for products, dynamic sale for rentals, normal for services, customize */}
                   <div className={styles.priceWrapper}>
                     {item._type === 'product' ? (
                       (() => {
@@ -856,6 +856,18 @@ const Home = () => {
                               <span className={styles.originalPrice}>Rs.{original}</span>
                             )}
                             <span className={styles.discountBadge}>20% OFF</span>
+                          </>
+                        );
+                      })()
+                    ) : item._type === 'rental' && item.isOnSale && item.salePercentage > 0 ? (
+                      (() => {
+                        const original = Number(item.price) || 0;
+                        const discounted = Math.round(original - (original * item.salePercentage / 100));
+                        return (
+                          <>
+                            <span className={styles.currentPrice}>Rs.{discounted}</span>
+                            <span className={styles.originalPrice}>Rs.{original}</span>
+                            <span className={styles.discountBadge}>{item.salePercentage}% OFF</span>
                           </>
                         );
                       })()

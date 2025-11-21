@@ -31,6 +31,7 @@ const Sidebar = () => {
 
         
         <Link to="/wedding/add-rental" className={styles.link}>Rental Products</Link>
+        <Link to="/wedding/manage-sales" className={styles.link}>Manage Sales</Link>
         <Link to="/wedding/customize" className={styles.link}>Customize Products</Link>
 
         <Link to="/wedding/orders" className={styles.link}>Orders</Link>

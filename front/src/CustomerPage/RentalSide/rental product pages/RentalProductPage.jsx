@@ -339,7 +339,21 @@ const RentalProductPage = () => {
               <div className={styles.productInfo}>
                 <h4 className={styles.productTitle}>{item.name}</h4>
                 <div className={styles.priceWrapper || ''}>
-                  <span className={styles.currentPrice || ''}>Rs.{Number(item.price) || 0}</span>
+                  {item.isOnSale && item.salePercentage > 0 ? (
+                    <>
+                      <span className={styles.originalPrice || ''} style={{textDecoration: 'line-through', color: '#999', marginRight: '8px'}}>
+                        Rs.{Number(item.price) || 0}
+                      </span>
+                      <span className={styles.currentPrice || ''} style={{color: '#e63946', fontWeight: 'bold'}}>
+                        Rs.{Math.round(Number(item.price) - (Number(item.price) * item.salePercentage / 100))}
+                      </span>
+                      <span className={styles.saleBadge || ''} style={{marginLeft: '8px', background: '#e63946', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.85rem'}}>
+                        {item.salePercentage}% OFF
+                      </span>
+                    </>
+                  ) : (
+                    <span className={styles.currentPrice || ''}>Rs.{Number(item.price) || 0}</span>
+                  )}
                 </div>
 
                 <div className={styles.ratingWrapper || ''}>
