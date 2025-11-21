@@ -137,25 +137,34 @@ const CartSidebar = () => {
 
   // Remove all items from cart (hard delete via API)
   const clearAll = async () => {
-    if (!window.confirm('Remove all items from your cart?')) return;
+    // On confirm, snapshot the cart into ProductOrders then clear cart
+    if (!window.confirm('Save current cart as an order and remove all items?')) return;
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/api/cart/clear`, {
-        method: 'DELETE',
+      const response = await fetch(`${API_BASE}/api/product-orders/create-from-cart`, {
+        method: 'POST',
         headers: {
+          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        }
+        },
+        body: JSON.stringify({ notes: 'Order created from cart sidebar' })
       });
       if (response.ok) {
+        const result = await response.json();
+        // Show basic confirmation and clear ui
+        alert('Cart saved as order. Order ID: ' + (result.order && result.order._id ? result.order._id : 'N/A'));
         setCartItems([]);
       } else if (response.status === 401) {
         localStorage.removeItem('token');
         navigate('/login');
       } else {
-        console.error('Clear all failed:', response.status);
+        const text = await response.text();
+        console.error('Snapshot failed:', response.status, text);
+        alert('Failed to save order from cart');
       }
     } catch (error) {
-      console.error('Error clearing cart:', error);
+      console.error('Error snapshotting cart:', error);
+      alert('Failed to save order from cart');
     }
   };
 
