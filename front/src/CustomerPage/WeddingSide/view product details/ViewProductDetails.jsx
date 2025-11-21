@@ -633,37 +633,7 @@ const ViewProductDetails = () => {
           </div>
         </div>
 
-        {/* Delivery Information */}
-        <div className={styles.deliverySection}>
-          <div className={styles.deliveryCard}>
-            <h3>Delivery Information</h3>
-            
-            <div className={styles.deliveryAddress}>
-              <span>Deliver to {product.location || 'your location'}</span>
-              <button className={styles.changeButton}>Change</button>
-            </div>
-            
-            <div className={styles.deliveryOption}>
-              <div><strong>Standard Delivery</strong></div>
-              <div>Estimated by {new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString()}</div>
-              <div>Rs. {product.deliveryFee || 150}</div>
-            </div>
-
-            <div className={styles.freeShipping}>
-              Free shipping on orders over Rs. 2000
-            </div>
-
-            <div className={styles.codBadge}>
-              Cash on Delivery Available
-            </div>
-          </div>
-
-          <div className={styles.policyCard}>
-            <h3>Return Policy</h3>
-            <p>14 days easy return policy</p>
-            <p>Warranty: {product.warranty || 'Not specified'}</p>
-          </div>
-        </div>
+        
       </div>
 
       {/* Related Products */}
@@ -695,10 +665,10 @@ const ViewProductDetails = () => {
         </div>
       )}
 
-      <Footer />
-      <CartSidebar />
-      
-      <PopUpAddToCart
+  <Footer />
+  <CartSidebar />
+
+  <PopUpAddToCart
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}
         product={product}
@@ -710,7 +680,7 @@ const ViewProductDetails = () => {
         onContinueShopping={handleContinueShopping}
         getImageUrl={getImageUrl}
       />
-    </div>
+  </div>
   );
 };
 
