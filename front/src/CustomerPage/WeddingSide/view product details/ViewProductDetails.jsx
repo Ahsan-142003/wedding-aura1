@@ -25,6 +25,27 @@ const ViewProductDetails = () => {
   const [vendorInfo, setVendorInfo] = useState(null);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
+
+  // Check for dark theme preference
+  useEffect(() => {
+    const checkTheme = () => {
+      const darkMode = document.body.classList.contains('dark-theme') || 
+                      window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setIsDarkTheme(darkMode);
+    };
+
+    checkTheme();
+    
+    // Listen for theme changes
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.body, { 
+      attributes: true, 
+      attributeFilter: ['class'] 
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const getImageUrl = (path) => {
     if (!path) return '';
@@ -330,7 +351,7 @@ const ViewProductDetails = () => {
 
   if (loading) {
     return (
-      <div className={styles.container}>
+      <div className={`${styles.container} ${isDarkTheme ? styles.darkTheme : ''}`}>
         <Navbar />
         <div className={styles.loadingContainer}>
           <div className={styles.loadingSpinner}></div>
@@ -343,7 +364,7 @@ const ViewProductDetails = () => {
 
   if (!product) {
     return (
-      <div className={styles.container}>
+      <div className={`${styles.container} ${isDarkTheme ? styles.darkTheme : ''}`}>
         <Navbar />
         <div className={styles.errorContainer}>
           <h2>Product Not Found</h2>
@@ -368,7 +389,7 @@ const ViewProductDetails = () => {
   const stockInfo = getStockInfo();
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkTheme ? styles.darkTheme : ''}`}>
       <Navbar />
 
       <div className={styles.layout}>

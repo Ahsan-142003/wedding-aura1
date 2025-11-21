@@ -139,40 +139,9 @@ const CartSidebar = () => {
     navigate('/wedding/home');
   };
 
-  // Color display component
-  const ColorDisplay = ({ color }) => {
-    if (!color) return null;
-    
-    return (
-      <div className={styles.colorInfo}>
-        <span className={styles.colorLabel}>Color:</span>
-        <div className={styles.colorSample}>
-          <div 
-            className={styles.colorSwatch} 
-            style={{ backgroundColor: color.code || '#000000' }}
-            title={color.name}
-          ></div>
-          <span className={styles.colorName}>{color.name}</span>
-        </div>
-      </div>
-    );
-  };
-
-  // Size display component
-  const SizeDisplay = ({ size }) => {
-    if (!size) return null;
-    
-    return (
-      <div className={styles.sizeInfo}>
-        <span className={styles.sizeLabel}>Size:</span>
-        <span className={styles.sizeValue}>{size}</span>
-      </div>
-    );
-  };
-
   return (
     <>
-      {/* Vertical tab when closed - ORIGINAL STYLING */}
+      {/* Vertical tab when closed */}
       {!isOpen && (
         <button
           type="button"
@@ -185,7 +154,7 @@ const CartSidebar = () => {
         </button>
       )}
 
-      {/* Sidebar when open - ORIGINAL STYLING with IMPROVED CONTENT */}
+      {/* Sidebar when open */}
       {isOpen && (
         <div className={`${styles.appointmentsPanel} ${isOpen ? styles.appointmentsPanelOpen : ''}`}>
           <button 
@@ -225,67 +194,74 @@ const CartSidebar = () => {
                 <div className={styles.bookingsList}>
                   {cartItems.map((item) => (
                     <div key={item._id} className={styles.bookingCard}>
-                      {/* NEW: Product Image and Details Row */}
-                      <div className={styles.productRow}>
-                        <div className={styles.productImage}>
-                          <img 
-                            src={item.image} 
-                            alt={item.name}
-                            onError={(e) => {
-                              e.target.src = '/api/placeholder/60/60';
-                            }}
-                          />
-                        </div>
-                        <div className={styles.productDetails}>
-                          <h4 className={styles.serviceName}>{item.name}</h4>
-                          <div className={styles.productMeta}>
+                      <div className={styles.bookingHeader}>
+                        <div className={styles.productInfo}>
+                          <div className={styles.productImage}>
+                            <img 
+                              src={item.image} 
+                              alt={item.name}
+                              onError={(e) => {
+                                e.target.src = '/api/placeholder/50/50';
+                              }}
+                            />
+                          </div>
+                          <div className={styles.productDetails}>
+                            <h4 className={styles.serviceName}>{item.name}</h4>
                             <span className={styles.productCategory}>{item.category}</span>
-                            {/* Color and Size Information */}
-                            <div className={styles.variantInfo}>
-                              <ColorDisplay color={item.selectedColor} />
-                              <SizeDisplay size={item.selectedSize} />
+                          </div>
+                        </div>
+                        <span className={`${styles.statusBadge} ${styles.active}`}>
+                          In Cart
+                        </span>
+                      </div>
+                      
+                      <div className={styles.bookingDetails}>
+                        <div className={styles.detailsGrid}>
+                          <div className={styles.detailRow}>
+                            <span className={styles.detailLabel}>Price:</span>
+                            <span className={styles.detailValue}>Rs. {item.price}</span>
+                          </div>
+                          {item.deliveryFee > 0 && (
+                            <div className={styles.detailRow}>
+                              <span className={styles.detailLabel}>Delivery:</span>
+                              <span className={styles.detailValue}>Rs. {item.deliveryFee}</span>
+                            </div>
+                          )}
+                          <div className={styles.quantityRow}>
+                            <span className={styles.detailLabel}>Quantity:</span>
+                            <div className={styles.quantityControls}>
+                              <button 
+                                className={styles.quantityBtn}
+                                onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                              >
+                                -
+                              </button>
+                              <span className={styles.quantityDisplay}>{item.quantity}</span>
+                              <button 
+                                className={styles.quantityBtn}
+                                onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                              >
+                                +
+                              </button>
                             </div>
                           </div>
-                        </div>
-                      </div>
-
-                      <div className={styles.bookingDetails}>
-                        <div className={styles.detailItem}>
-                          <span className={styles.detailLabel}>Price:</span>
-                          <span>Rs. {item.price}</span>
-                        </div>
-                        {item.deliveryFee > 0 && (
-                          <div className={styles.detailItem}>
-                            <span className={styles.detailLabel}>Delivery:</span>
-                            <span>Rs. {item.deliveryFee}</span>
+                          <div className={styles.detailRow}>
+                            <span className={styles.detailLabel}>Subtotal:</span>
+                            <span className={styles.detailValue}>
+                              Rs. {(item.price * item.quantity) + (item.deliveryFee || 0)}
+                            </span>
                           </div>
-                        )}
-                        <div className={styles.quantityControls}>
-                          <button 
-                            className={styles.quantityBtn}
-                            onClick={() => updateQuantity(item._id, item.quantity - 1)}
-                          >
-                            -
-                          </button>
-                          <span className={styles.quantityDisplay}>{item.quantity}</span>
-                          <button 
-                            className={styles.quantityBtn}
-                            onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                          >
-                            +
-                          </button>
-                        </div>
-                        <div className={styles.detailItem}>
-                          <span className={styles.detailLabel}>Subtotal:</span>
-                          <span>Rs. {(item.price * item.quantity) + (item.deliveryFee || 0)}</span>
                         </div>
                       </div>
-                      <button
-                        className={styles.removeBtn}
-                        onClick={() => removeItem(item._id)}
-                      >
-                        Remove
-                      </button>
+                      
+                      <div className={styles.actionRow}>
+                        <button
+                          className={styles.removeBtn}
+                          onClick={() => removeItem(item._id)}
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
