@@ -115,7 +115,7 @@ const Wishlist = () => {
             if (type === 'Product') {
               const r = await axios.get(`http://localhost:5000/api/products/${id}`);
               prods.push({ ...r.data, itemType: 'product' });
-     const onAuthChange = () => setIsAuth(Boolean(localStorage.getItem('token')));
+              continue;
             }
             if (type === 'Service') {
               const r = await axios.get(`http://localhost:5000/api/services/${id}`);
