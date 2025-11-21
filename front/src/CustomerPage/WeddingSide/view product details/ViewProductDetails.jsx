@@ -8,6 +8,9 @@ import styles from './ViewProductDetails.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../cart sidebar/cartSidebar';
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 const ViewProductDetails = () => {
@@ -640,7 +643,7 @@ const ViewProductDetails = () => {
                   <FiShoppingCart /> Add to Cart
                 </motion.button>
                 
-                {/* Wishlist button removed */}
+               
               </div>
             </div>
           </div>
@@ -677,8 +680,11 @@ const ViewProductDetails = () => {
       </div>
 
       <Footer />
+      <AppointmentsSidebar />
       <CartSidebar />
-      
+      <RentalSidebar />
+      <CustomizeSidebar />
+
       <PopUpAddToCart
         isOpen={showCartPopup}
         onClose={() => setShowCartPopup(false)}
