@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiHeart, FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { FaMapMarkerAlt, FaStore } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
@@ -21,30 +21,34 @@ const ViewProductDetails = () => {
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  
   const [vendorInfo, setVendorInfo] = useState(null);
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
-
-  // Check for dark theme preference
+  // Sync with global theme (Navbar dispatches a 'themeChange' event and adds 'darkMode' class)
   useEffect(() => {
-    const checkTheme = () => {
-      const darkMode = document.body.classList.contains('dark-theme') || 
-                      window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setIsDarkTheme(darkMode);
+    const read = () => {
+      const has = document.body.classList.contains('darkMode') || document.body.classList.contains('dark-theme');
+      setIsDarkTheme(has);
     };
 
-    checkTheme();
-    
-    // Listen for theme changes
-    const observer = new MutationObserver(checkTheme);
-    observer.observe(document.body, { 
-      attributes: true, 
-      attributeFilter: ['class'] 
-    });
+    // initial read
+    read();
 
-    return () => observer.disconnect();
+    // Listen for site-wide theme events
+    const onTheme = (e) => {
+      if (e?.detail && typeof e.detail.dark === 'boolean') setIsDarkTheme(Boolean(e.detail.dark));
+      else read();
+    };
+
+    window.addEventListener('themeChange', onTheme);
+    window.addEventListener('storage', read);
+
+    return () => {
+      window.removeEventListener('themeChange', onTheme);
+      window.removeEventListener('storage', read);
+    };
   }, []);
 
   const getImageUrl = (path) => {
@@ -54,6 +58,26 @@ const ViewProductDetails = () => {
     let normalized = raw.replace(/\\/g, '/').replace(/^backend\//i, '');
     if (!normalized.startsWith('/')) normalized = '/' + normalized;
     return `${API_BASE}${normalized}`;
+  };
+
+  const toggleTheme = () => {
+    setIsDarkTheme(prev => {
+      const next = !prev;
+      try {
+        if (next) {
+          document.body.classList.add('darkMode');
+        } else {
+          document.body.classList.remove('darkMode');
+          document.body.classList.remove('dark-theme');
+        }
+        // notify other components
+        window.dispatchEvent(new CustomEvent('themeChange', { detail: { dark: next } }));
+        try { localStorage.setItem('theme', next ? 'dark' : 'light'); } catch(e) {}
+      } catch (e) {
+        console.warn('Theme toggle failed', e);
+      }
+      return next;
+    });
   };
 
   // Fetch product details
@@ -291,27 +315,7 @@ const ViewProductDetails = () => {
     }
   };
 
-  // Toggle wishlist
-  const toggleWishlist = async () => {
-    if (!product) return;
-
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setIsWishlisted(!isWishlisted);
-      return;
-    }
-
-    try {
-      await axios.post(
-        `${API_BASE}/api/whishlist/toggle`,
-        { itemId: product._id, itemType: 'Product' },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setIsWishlisted(!isWishlisted);
-    } catch (err) {
-      console.warn('Wishlist toggle failed:', err);
-    }
-  };
+  
 
   // Scroll thumbnails
   const scrollThumbs = (direction) => {
@@ -360,7 +364,7 @@ const ViewProductDetails = () => {
 
   if (loading) {
     return (
-      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.productDetailsContainerDark : ''}`}>
+      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.dark : ''}`}>
         <Navbar />
         <div className={styles.productLoadingContainer}>
           <div className={styles.productLoadingSpinner}></div>
@@ -373,7 +377,7 @@ const ViewProductDetails = () => {
 
   if (!product) {
     return (
-      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.productDetailsContainerDark : ''}`}>
+      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.dark : ''}`}>
         <Navbar />
         <div className={styles.productErrorContainer}>
           <h2 className={styles.productErrorTitle}>Product Not Found</h2>
@@ -399,8 +403,9 @@ const ViewProductDetails = () => {
 
   return (
     <>
-      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.productDetailsContainerDark : ''}`}>
+      <div className={`${styles.productDetailsContainer} ${isDarkTheme ? styles.dark : ''}`}>
         <Navbar />
+        <button className={styles.themeToggle} onClick={toggleTheme}>{isDarkTheme ? 'Light' : 'Dark'} Mode</button>
 
         <div className={styles.productDetailsLayout}>
           {/* Left Column - Images */}
@@ -635,14 +640,7 @@ const ViewProductDetails = () => {
                   <FiShoppingCart /> Add to Cart
                 </motion.button>
                 
-                <button 
-                  className={`${styles.productWishlistBtn} ${
-                    isWishlisted ? styles.productWishlistActive : ''
-                  }`}
-                  onClick={toggleWishlist}
-                >
-                  <FiHeart /> {isWishlisted ? 'In Wishlist' : 'Wishlist'}
-                </button>
+                {/* Wishlist button removed */}
               </div>
             </div>
           </div>

@@ -7,6 +7,7 @@
   background: #ffffff;
   color: #1a1a1a;
   min-height: 100vh;
+  position: relative;
 }
 
 /* Layout */
@@ -686,177 +687,7 @@
   transform: translateY(-2px);
 }
 
-/* ================= DARK THEME ================= */
-.productDetailsContainerDark {
-  background: #121212;
-  color: #e0e0e0;
-}
-
-.productDetailsContainerDark .productMainImageContainer {
-  background: #1e1e1e;
-  border-color: #333;
-}
-
-.productDetailsContainerDark .productThumbnail {
-  background: #1e1e1e;
-  border-color: #333;
-}
-
-.productDetailsContainerDark .productThumbnail:hover {
-  border-color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productThumbnailActive {
-  border-color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productThumbnailArrow {
-  background: #1e1e1e;
-  border-color: #333;
-  color: #e0e0e0;
-}
-
-.productDetailsContainerDark .productThumbnailArrow:hover {
-  background: #ff4d8d;
-  border-color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productTitle {
-  color: #ffffff;
-}
-
-.productDetailsContainerDark .productReviewCount,
-.productDetailsContainerDark .productLocation {
-  color: #b0b0b0;
-}
-
-.productDetailsContainerDark .productStoreSection {
-  background: linear-gradient(135deg, #1a0f14 0%, #25131a 100%);
-  border-left-color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productStoreLabel {
-  color: #cccccc;
-}
-
-.productDetailsContainerDark .productStoreLink {
-  color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productStoreLink:hover {
-  color: #ff80ab;
-}
-
-.productDetailsContainerDark .productSectionTitle {
-  color: #ffffff;
-}
-
-.productDetailsContainerDark .productSizeOption {
-  background: #1e1e1e;
-  border-color: #333;
-  color: #e0e0e0;
-}
-
-.productDetailsContainerDark .productSizeOption:hover {
-  border-color: #ff4d8d;
-  color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productSizeSelected {
-  background: #ff4d8d;
-  border-color: #ff4d8d;
-  color: white;
-}
-
-.productDetailsContainerDark .productColorOption:hover {
-  background: #2a2a2a;
-}
-
-.productDetailsContainerDark .productColorSelected {
-  background: #2a1a22;
-}
-
-.productDetailsContainerDark .productColorSelected .productColorSwatch {
-  border-color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productColorName {
-  color: #b0b0b0;
-}
-
-.productDetailsContainerDark .productQuantitySelector {
-  border-color: #333;
-  background: #1e1e1e;
-}
-
-.productDetailsContainerDark .productQuantityBtn {
-  background: #2a2a2a;
-  color: #e0e0e0;
-}
-
-.productDetailsContainerDark .productQuantityBtn:hover:not(:disabled) {
-  background: #ff4d8d;
-}
-
-.productDetailsContainerDark .productQuantityBtn:disabled {
-  background: #2a2a2a;
-  color: #666;
-}
-
-.productDetailsContainerDark .productQuantityInput {
-  background: #1e1e1e;
-  color: #e0e0e0;
-}
-
-.productDetailsContainerDark .productWishlistBtn {
-  background: #1e1e1e;
-  border-color: #ff4d8d;
-  color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productWishlistBtn:hover,
-.productDetailsContainerDark .productWishlistActive {
-  background: #ff4d8d;
-  color: white;
-}
-
-.productDetailsContainerDark .productDescriptionSection {
-  background: #1e1e1e;
-  border-left-color: #ff4d8d;
-}
-
-.productDetailsContainerDark .productDescriptionText {
-  color: #cccccc;
-}
-
-.productDetailsContainerDark .productAdditionalInfo {
-  color: #b0b0b0;
-}
-
-.productDetailsContainerDark .productAdditionalInfo strong {
-  color: #ffffff;
-}
-
-.productDetailsContainerDark .productRelatedSection {
-  border-top-color: #333;
-}
-
-.productDetailsContainerDark .productRelatedTitle {
-  color: #ffffff;
-}
-
-.productDetailsContainerDark .productRelatedCard {
-  background: #1e1e1e;
-  border-color: #333;
-}
-
-.productDetailsContainerDark .productRelatedImage {
-  background: #2a2a2a;
-}
-
-.productDetailsContainerDark .productRelatedInfo h4 {
-  color: #ffffff;
-}
+/* Dark theme removed - default (white) styles used throughout */
 
 /* Responsive Design */
 @media (max-width: 768px) {
@@ -909,4 +740,175 @@
     align-items: flex-start;
     gap: 12px;
   }
+}
+
+/* Component-scoped dark theme */
+.dark {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+.dark .productMainImageContainer {
+  background: #1e1e1e;
+  border-color: #333;
+}
+
+.dark .productThumbnail {
+  background: #1e1e1e;
+  border-color: #333;
+}
+
+.dark .productThumbnail:hover {
+  border-color: #ff4d8d;
+}
+
+.dark .productThumbnailActive {
+  border-color: #ff4d8d;
+  box-shadow: 0 4px 12px rgba(255, 77, 141, 0.15);
+}
+
+.dark .productThumbnailArrow {
+  background: #1e1e1e;
+  border-color: #333;
+  color: #e0e0e0;
+}
+
+.dark .productThumbnailArrow:hover {
+  background: #ff4d8d;
+  border-color: #ff4d8d;
+}
+
+.dark .productTitle,
+.dark .productSectionTitle {
+  color: #ffffff;
+}
+
+.dark .productReviewCount,
+.dark .productLocation {
+  color: #b0b0b0;
+}
+
+.dark .productStoreSection {
+  background: linear-gradient(135deg, #1a0f14 0%, #25131a 100%);
+  border-left-color: #ff4d8d;
+}
+
+.dark .productStoreLink {
+  color: #ff4d8d;
+}
+
+.dark .productSizeOption {
+  background: #1e1e1e;
+  border-color: #333;
+  color: #e0e0e0;
+}
+
+.dark .productSizeOption:hover {
+  border-color: #ff4d8d;
+  color: #ff4d8d;
+}
+
+.dark .productSizeSelected {
+  background: #ff4d8d;
+  border-color: #ff4d8d;
+  color: white;
+}
+
+.dark .productQuantitySelector {
+  border-color: #333;
+  background: #1e1e1e;
+}
+
+.dark .productQuantityBtn {
+  background: #2a2a2a;
+  color: #e0e0e0;
+}
+
+.dark .productQuantityBtn:hover:not(:disabled) {
+  background: #ff4d8d;
+}
+
+.dark .productQuantityInput {
+  background: #1e1e1e;
+  color: #e0e0e0;
+}
+
+.dark .productWishlistBtn {
+  background: #1e1e1e;
+  border-color: #ff4d8d;
+  color: #ff4d8d;
+}
+
+.dark .productWishlistBtn:hover,
+.dark .productWishlistActive {
+  background: #ff4d8d;
+  color: white;
+}
+
+.dark .productDescriptionSection {
+  background: #1e1e1e;
+  border-left-color: #ff4d8d;
+}
+
+.dark .productDescriptionText {
+  color: #cccccc;
+}
+
+.dark .productRelatedCard {
+  background: #1e1e1e;
+  border-color: #333;
+}
+
+.dark .productAdditionalInfo {
+  color: #b0b0b0;
+}
+
+.dark .productAdditionalInfo strong {
+  color: #ffffff;
+}
+
+/* Dark-mode overrides for color swatches */
+.dark .productColorOption {
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.dark .productColorOption:hover {
+  background: rgba(255,255,255,0.03);
+}
+
+.dark .productColorSelected {
+  background: #2a1a22; /* subtle dark red/pink background */
+  border-radius: 8px;
+}
+
+.dark .productColorSelected .productColorSwatch {
+  border: 3px solid #ff4d8d; /* visible accent in dark mode */
+}
+
+.dark .productColorSwatch {
+  border: 2px solid #333;
+}
+
+.dark .productColorName {
+  color: #b0b0b0;
+}
+
+/* Theme toggle button */
+.themeToggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: transparent;
+  border: 1px solid #D51C5C;
+  color: #D51C5C;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.themeToggle:hover {
+  background: #D51C5C;
+  color: white;
 }
