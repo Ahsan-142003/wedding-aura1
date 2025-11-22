@@ -16,6 +16,9 @@ const bookingSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   serviceName: { type: String, required: true },
   serviceCategory: { type: String },
+  // Snapshot sale info at time of booking
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now }
 });
 

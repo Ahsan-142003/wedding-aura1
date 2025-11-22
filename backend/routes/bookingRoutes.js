@@ -38,6 +38,12 @@ router.post('/', async (req, res) => {
       return res.status(404).json({ message: 'Service not found' });
     }
 
+    // Determine effective price (respect sale if active) and snapshot sale fields
+    let effectivePrice = service.price;
+    if (service.isOnSale && Number(service.salePercentage) > 0) {
+      effectivePrice = Math.round(service.price * (1 - Number(service.salePercentage) / 100));
+    }
+
     const newBooking = new Booking({
       serviceId,
       customerName,
@@ -45,9 +51,11 @@ router.post('/', async (req, res) => {
       customerPhone,
       date,
       timeSlot,
-      price: service.price,
+      price: effectivePrice,
       serviceName: service.name,
-      serviceCategory: service.category
+      serviceCategory: service.category,
+      isOnSale: !!service.isOnSale,
+      salePercentage: Number(service.salePercentage) || 0
     });
 
     await newBooking.save();
@@ -163,9 +171,39 @@ function getDayName(dateString) {
 // Get bookings for a specific user by email
 router.get('/user/:email', async (req, res) => {
   try {
+    // Populate service image so frontend can display service picture in order history
     const bookings = await Booking.find({ customerEmail: req.params.email })
-      .sort({ createdAt: -1 });
-    res.json(bookings);
+      .sort({ createdAt: -1 })
+      .populate('serviceId', 'image price isOnSale salePercentage');
+
+    // Attach a top-level `image` field to each booking (with server prefix when needed)
+    const enhanced = bookings.map(b => {
+      const obj = b.toObject ? b.toObject() : b;
+      const svc = b.serviceId;
+      let imageUrl = null;
+      let serviceOriginalPrice = null;
+      let serviceIsOnSale = false;
+      let serviceSalePercentage = 0;
+      if (svc) {
+        if (svc.image) {
+          const raw = String(svc.image);
+          if (/^https?:\/\//i.test(raw)) imageUrl = raw;
+          else {
+            imageUrl = raw.startsWith('/') ? `http://localhost:5000${raw}` : `http://localhost:5000/${raw}`;
+          }
+        }
+        if (typeof svc.price !== 'undefined') serviceOriginalPrice = svc.price;
+        serviceIsOnSale = !!svc.isOnSale;
+        serviceSalePercentage = Number(svc.salePercentage) || 0;
+      }
+      obj.image = imageUrl;
+      obj.serviceOriginalPrice = serviceOriginalPrice;
+      obj.serviceIsOnSale = serviceIsOnSale;
+      obj.serviceSalePercentage = serviceSalePercentage;
+      return obj;
+    });
+
+    res.json(enhanced);
   } catch (err) {
     console.error('Error fetching user bookings:', err);
     res.status(500).json({ message: 'Server error' });

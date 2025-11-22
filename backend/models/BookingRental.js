@@ -15,6 +15,9 @@ const bookingRentalSchema = new mongoose.Schema({
   // Note: support both legacy 'Advance Requested' and new 'Advance Payment Requested'
   status: { type: String, enum: ['Pending', 'Advance Requested', 'Advance Payment Requested', 'Cancelled', 'Confirmed'], default: 'Pending' },
   price: { type: Number },
+  // Snapshot sale info at time of booking so history shows correct sale price/badge
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0 },
   // Customer-uploaded payment proof image (relative URL under /uploads)
   paymentProofImage: { type: String, default: null },
   paymentProofUploadedAt: { type: Date, default: null },

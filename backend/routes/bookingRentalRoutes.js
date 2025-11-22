@@ -75,6 +75,12 @@ router.post('/', verifyToken, async (req, res) => {
       });
     }
 
+    // Determine effective price (respect sale if active)
+    let effectivePrice = rental.price;
+    if (rental.isOnSale && Number(rental.salePercentage) > 0) {
+      effectivePrice = Math.round(rental.price * (1 - Number(rental.salePercentage) / 100));
+    }
+
     const booking = new BookingRental({
       userId,
       rentalId,
@@ -87,7 +93,10 @@ router.post('/', verifyToken, async (req, res) => {
       startDate,
       endDate,
       quantity: Number(quantity) || 1,
-      price: rental.price
+      price: effectivePrice,
+      // store snapshot of sale info so history can show badge if needed
+      isOnSale: !!rental.isOnSale,
+      salePercentage: Number(rental.salePercentage) || 0
     });
 
     await booking.save();
@@ -103,11 +112,24 @@ router.post('/', verifyToken, async (req, res) => {
 router.get('/mine', verifyToken, async (req, res) => {
   try {
     const userId = req.userId;
+    // Populate rental to get image
     const bookings = await BookingRental.find({ userId })
       .sort({ createdAt: -1 })
+      .populate({ path: 'rentalId', select: 'image price' })
       .lean();
 
-    res.json(bookings || []);
+    // Attach rental image to each booking for frontend
+    const bookingsWithImage = bookings.map(b => {
+      let rentalImg = '';
+      let rentalOriginalPrice = null;
+      if (b.rentalId) {
+        if (b.rentalId.image) rentalImg = b.rentalId.image;
+        if (typeof b.rentalId.price !== 'undefined') rentalOriginalPrice = b.rentalId.price;
+      }
+      return { ...b, image: rentalImg, rentalOriginalPrice };
+    });
+
+    res.json(bookingsWithImage || []);
   } catch (err) {
     console.error('BookingRental GET /mine error:', err);
     res.status(500).json({ error: 'Server error' });

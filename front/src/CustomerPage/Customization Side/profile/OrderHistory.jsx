@@ -269,17 +269,42 @@ const OrderHistory = () => {
                   <div key={item._id} className={styles.card}>
                     <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
                     <div className={styles.items}>
-                      {item.items && item.items.map((it, idx) => (
-                        <div key={idx} className={styles.itemRow}>
-                          {it.image ? (
-                            <img src={it.image.startsWith('/')? `http://localhost:5000${it.image}`: it.image} alt={it.name} className={styles.thumb} />
-                          ) : <div className={styles.thumb} />}
-                          <div className={styles.itemInfo}>
-                            <div className={styles.name}>{it.name}</div>
-                            <div className={styles.meta}>Qty: {it.quantity}</div>
+                      {item.items && item.items.map((it, idx) => {
+                        // Sale price logic
+                        const baseOriginal = it.basePrice || it.price || 0;
+                        const isOnSale = !!it.isOnSale;
+                        const salePercent = Number(it.salePercentage) || 0;
+                        const salePrice = (isOnSale && salePercent > 0)
+                          ? Math.round(baseOriginal * (1 - salePercent / 100))
+                          : baseOriginal;
+                        const subtotal = (salePrice * it.quantity) + (it.deliveryFee || 0);
+                        return (
+                          <div key={idx} className={styles.itemRow}>
+                            {it.image ? (
+                              <img src={it.image.startsWith('/')? `http://localhost:5000${it.image}`: it.image} alt={it.name} className={styles.thumb} />
+                            ) : <div className={styles.thumb} />}
+                            <div className={styles.itemInfo}>
+                              <div className={styles.name}>{it.name}</div>
+                              <div className={styles.meta}>Qty: {it.quantity}</div>
+                              {it.selectedColor && <div className={styles.meta}>Color: {it.selectedColor}</div>}
+                              {it.selectedSize && <div className={styles.meta}>Size: {it.selectedSize}</div>}
+                              <div className={styles.meta}>
+                                Price: <span style={{ color: '#28a745', fontWeight: 'bold' }}>Rs. {salePrice.toLocaleString()}</span>
+                                {baseOriginal > salePrice && (
+                                  <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: 8 }}>Rs. {baseOriginal.toLocaleString()}</span>
+                                )}
+                                {isOnSale && salePercent > 0 && (
+                                  <span style={{ background: '#FFD700', color: '#333', fontWeight: 700, padding: '2px 6px', borderRadius: 4, marginLeft: 8 }}>{salePercent}% OFF</span>
+                                )}
+                              </div>
+                              {it.deliveryFee > 0 && (
+                                <div className={styles.meta}>Delivery: Rs. {it.deliveryFee.toLocaleString()}</div>
+                              )}
+                              <div className={styles.meta}>Subtotal: Rs. {subtotal.toLocaleString()}</div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                     <div className={styles.footer}>
                       <div className={styles.date}>{dateStr}</div>
@@ -290,23 +315,67 @@ const OrderHistory = () => {
               
               // Rental Bookings
               if (activeSection === 'rentals') {
+                // Price logic (booking.price is the effective price saved at booking time)
+                const bookingPrice = Number(item.price) || 0;
+                const isOnSale = !!item.isOnSale;
+                const salePercent = Number(item.salePercentage) || 0;
+                // original price may be present from populated rental as rentalOriginalPrice
+                let originalPrice = item.rentalOriginalPrice || null;
+                if (!originalPrice && isOnSale && salePercent > 0) {
+                  // estimate original if not provided
+                  originalPrice = Math.round(bookingPrice / (1 - salePercent / 100));
+                }
+                const deliveryFee = item.deliveryFee || 0;
                 return (
                   <div key={item._id} className={styles.card}>
                     <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
                     <div className={styles.rentalInfo}>
-                      <div className={styles.rentalTitle}>{item.rentalName || 'Rental Item'}</div>
-                      <div className={styles.rentalMeta}>{item.rentalCategory}</div>
-                      <div className={styles.rentalDates}>
-                        <strong>Duration:</strong> {item.startDate} to {item.endDate}
-                      </div>
-                      <div className={styles.rentalCustomer}>
-                        <strong>Name:</strong> {item.customerName}
-                      </div>
-                      {item.customerPhone && (
-                        <div className={styles.rentalCustomer}>
-                          <strong>Phone:</strong> {item.customerPhone}
+                      <div className={styles.itemRow}>
+                        {item.image && typeof item.image === 'string' && item.image.trim() && item.image !== 'null' && item.image !== 'undefined' ? (
+                          <img 
+                            src={item.image.startsWith('/')? `http://localhost:5000${item.image}`: item.image} 
+                            alt={item.rentalName || 'Rental Item'} 
+                            className={styles.thumb} 
+                            onError={e => { e.target.src = '/api/placeholder/80/80'; }}
+                          />
+                        ) : (
+                          <img 
+                            src={'/api/placeholder/80/80'} 
+                            alt="No image" 
+                            className={styles.thumb}
+                          />
+                        )}
+                        <div className={styles.itemInfo}>
+                          <div className={styles.rentalTitle}>{item.rentalName || 'Rental Item'}</div>
+                          <div className={styles.rentalMeta}>{item.rentalCategory}</div>
+                          <div className={styles.rentalDates}>
+                            <strong>Duration:</strong> {item.startDate} to {item.endDate}
+                          </div>
+                          <div className={styles.rentalCustomer}>
+                            <strong>Name:</strong> {item.customerName}
+                          </div>
+                          {item.customerPhone && (
+                            <div className={styles.rentalCustomer}>
+                              <strong>Phone:</strong> {item.customerPhone}
+                            </div>
+                          )}
+                          <div className={styles.rentalCustomer}>
+                            <strong>Price:</strong>
+                            <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>Rs. {bookingPrice.toLocaleString()}</span>
+                            {originalPrice && originalPrice > bookingPrice && (
+                              <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: 8 }}>Rs. {originalPrice.toLocaleString()}</span>
+                            )}
+                            {isOnSale && salePercent > 0 && (
+                              <span style={{ background: '#FFD700', color: '#333', fontWeight: 700, padding: '2px 6px', borderRadius: 4, marginLeft: 8 }}>{salePercent}% OFF</span>
+                            )}
+                          </div>
+                          {deliveryFee > 0 && (
+                            <div className={styles.rentalCustomer}>
+                              <strong>Delivery:</strong> Rs. {deliveryFee.toLocaleString()}
+                            </div>
+                          )}
                         </div>
-                      )}
+                      </div>
                     </div>
                     <div className={styles.footer}>
                       <div className={styles.date}>{dateStr}</div>
@@ -317,23 +386,65 @@ const OrderHistory = () => {
               
               // Appointments
               if (activeSection === 'appointments') {
+                // Price logic: booking.price is the effective price saved at booking time
+                const bookingPrice = Number(item.price) || 0;
+                const bookingIsOnSale = !!item.isOnSale;
+                const bookingSalePercent = Number(item.salePercentage) || 0;
+                // serviceOriginalPrice was attached by backend when available
+                const serviceOriginalPrice = item.serviceOriginalPrice || null;
+                // Fallback: estimate original price if booking snapshot indicates sale but original not provided
+                let originalPrice = serviceOriginalPrice;
+                if (!originalPrice && bookingIsOnSale && bookingSalePercent > 0) {
+                  originalPrice = Math.round(bookingPrice / (1 - bookingSalePercent / 100));
+                }
+
                 return (
                   <div key={item._id} className={styles.card}>
                     <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
                     <div className={styles.rentalInfo}>
-                      <div className={styles.rentalTitle}>{item.serviceName || 'Service'}</div>
-                      <div className={styles.rentalMeta}>{item.serviceCategory}</div>
-                      <div className={styles.rentalDates}>
-                        <strong>Date:</strong> {item.date}
-                      </div>
-                      <div className={styles.rentalDates}>
-                        <strong>Time:</strong> {item.timeSlot}
-                      </div>
-                      <div className={styles.rentalCustomer}>
-                        <strong>Name:</strong> {item.customerName}
-                      </div>
-                      <div className={styles.rentalCustomer}>
-                        <strong>Phone:</strong> {item.customerPhone}
+                      <div className={styles.itemRow}>
+                        {item.image && typeof item.image === 'string' && item.image.trim() && item.image !== 'null' && item.image !== 'undefined' ? (
+                          <img 
+                            src={item.image.startsWith('/')? `http://localhost:5000${item.image}`: item.image} 
+                            alt={item.serviceName || 'Service'} 
+                            className={styles.thumb} 
+                            onError={e => { e.target.src = '/api/placeholder/80/80'; }}
+                          />
+                        ) : (
+                          <img 
+                            src={'/api/placeholder/80/80'} 
+                            alt="No image" 
+                            className={styles.thumb}
+                          />
+                        )}
+                        <div className={styles.itemInfo}>
+                          <div className={styles.rentalTitle}>{item.serviceName || 'Service'}</div>
+                          <div className={styles.rentalMeta}>{item.serviceCategory}</div>
+                          <div className={styles.rentalDates}>
+                            <strong>Date:</strong> {item.date}
+                          </div>
+                          <div className={styles.rentalDates}>
+                            <strong>Time:</strong> {item.timeSlot}
+                          </div>
+                          <div className={styles.rentalCustomer}>
+                            <strong>Name:</strong> {item.customerName}
+                          </div>
+                          <div className={styles.rentalCustomer}>
+                            <strong>Phone:</strong> {item.customerPhone}
+                          </div>
+                          {typeof bookingPrice !== 'undefined' && (
+                            <div className={styles.rentalCustomer}>
+                              <strong>Price:</strong>
+                              <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>Rs. {bookingPrice.toLocaleString()}</span>
+                              {originalPrice && originalPrice > bookingPrice && (
+                                <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: 8 }}>Rs. {Number(originalPrice).toLocaleString()}</span>
+                              )}
+                              {bookingIsOnSale && bookingSalePercent > 0 && (
+                                <span style={{ background: '#FFD700', color: '#333', fontWeight: 700, padding: '2px 6px', borderRadius: 4, marginLeft: 8 }}>{bookingSalePercent}% OFF</span>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className={styles.footer}>
