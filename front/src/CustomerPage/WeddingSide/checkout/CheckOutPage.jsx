@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import OrderPlacedPopup from './OrderPlacedPopup';
-import CheckoutStyles from './CheckOut.module.css';
+import CheckoutStyles from './CheckOutPage.module.css';
 
 // Site chrome
 import { Navbar } from '../../MainPage/Navbar';
