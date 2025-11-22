@@ -73,8 +73,8 @@ const whishlistRoutes = require('./routes/whishlist');
 app.use('/api/whishlist', whishlistRoutes);
 
 // Order routes (customer orders)
-const orderRoutes = require('./routes/orderRoutes');
-app.use('/api/orders', orderRoutes);
+const orderHistoryRoutes = require('./routes/orderHistoryRoutes');
+app.use('/api/orders', orderHistoryRoutes);
 
 // ProductOrder routes (snapshots of cart -> orders per vendor support)
 const productOrderRoutes = require('./routes/productOrderRoutes');

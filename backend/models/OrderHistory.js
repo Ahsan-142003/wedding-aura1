@@ -9,7 +9,7 @@ const orderItemSchema = new mongoose.Schema({
   quantity: { type: Number, required: true, default: 1 }
 }, { _id: false });
 
-const orderSchema = new mongoose.Schema({
+const orderHistorySchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   items: { type: [orderItemSchema], default: [] },
   totalAmount: { type: Number, required: true },
@@ -24,6 +24,6 @@ const orderSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-orderSchema.index({ userId: 1, createdAt: -1 });
+orderHistorySchema.index({ userId: 1, createdAt: -1 });
 
-module.exports = mongoose.model('Order', orderSchema);
+module.exports = mongoose.model('OrderHistory', orderHistorySchema);
