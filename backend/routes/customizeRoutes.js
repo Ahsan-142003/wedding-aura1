@@ -5,6 +5,7 @@ const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const Customize = require('../models/Customize');
 const CustomizeCart = require('../models/CustomizeCart');
+const CustomizeOrder = require('../models/CustomizeOrder');
 
 const router = express.Router();
 
@@ -432,6 +433,68 @@ router.delete('/cart/clear', verifyToken, async (req, res) => {
   } catch (err) {
     console.error('CustomizeCart CLEAR error:', err);
     res.status(500).json({ error: 'Server error' });
+  }
+});
+
+
+// POST /api/customize/create-order-from-cart -> create CustomizeOrder(s) from active customize cart items
+router.post('/create-order-from-cart', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+    if (!userId) return res.status(401).json({ error: 'Login required' });
+
+    const cartItems = await CustomizeCart.find({ userId, status: 'Active' });
+    if (!cartItems || cartItems.length === 0) {
+      return res.status(400).json({ error: 'No active customize cart items to create order from' });
+    }
+
+    const createdOrders = [];
+
+    for (const ci of cartItems) {
+      let customize = null;
+      try {
+        customize = await Customize.findById(ci.customizeId);
+      } catch (e) {}
+      const vendorId = (customize && customize.vendorId) ? customize.vendorId : null;
+      if (!vendorId) continue; // skip if no vendor
+
+      const details = {
+        title: ci.name,
+        description: ci.customizationDetails || ci.description || '',
+        quantity: ci.quantity || 1,
+        price: ci.price,
+        options: {
+          selectedColor: ci.selectedColor,
+          selectedSize: ci.selectedSize,
+          customMeasurements: ci.customMeasurements,
+          productionTime: ci.productionTime,
+          deliveryFee: ci.deliveryFee,
+          customizationDetails: ci.customizationDetails
+        }
+      };
+
+      const order = new CustomizeOrder({
+        userId,
+        vendorId,
+        details,
+        status: 'Pending'
+      });
+
+      await order.save();
+      createdOrders.push(order);
+    }
+
+    if (createdOrders.length === 0) {
+      return res.status(400).json({ error: 'No valid customize items found to create orders.' });
+    }
+
+    // Remove created cart items
+    await CustomizeCart.deleteMany({ userId, status: 'Active' });
+
+    res.json({ message: 'Customize orders created from cart', orders: createdOrders });
+  } catch (err) {
+    console.error('Error creating orders from customize cart:', err);
+    res.status(500).json({ error: 'Server error creating orders from customize cart' });
   }
 });
 

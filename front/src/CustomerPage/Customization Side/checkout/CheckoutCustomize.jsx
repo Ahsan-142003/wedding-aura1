@@ -44,7 +44,7 @@ export default function CheckoutCustomize() {
 
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE}/api/cart`, {
+      const response = await fetch(`${API_BASE}/api/customize/cart`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -89,8 +89,8 @@ export default function CheckoutCustomize() {
   };
 
   const calculateTotals = () => {
-    const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const deliveryTotal = cartItems.length > 0 ? 200 : 0;
+    const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+    const deliveryTotal = cartItems.reduce((s, it) => s + (Number(it.deliveryFee) || 0), 0);
     const tax = 0;
     const discount = 0;
     const grandTotal = subtotal + deliveryTotal + tax - discount;
@@ -169,7 +169,7 @@ export default function CheckoutCustomize() {
   const clearCart = async () => {
     const token = localStorage.getItem('token');
     try {
-      await fetch(`${API_BASE}/api/cart/clear`, {
+      await fetch(`${API_BASE}/api/customize/cart/clear`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -256,23 +256,23 @@ export default function CheckoutCustomize() {
                     <h4 className={CheckoutCustomizeStyles.customProductName}>{item.name}</h4>
                     <span className={CheckoutCustomizeStyles.customProductCat}>{item.category}</span>
                     <div className={CheckoutCustomizeStyles.customProductSpecs}>
-                      {item.size && (
+                      {(item.selectedSize || item.size) && (
                         <div className={CheckoutCustomizeStyles.customSpecItem}>
                           <span>Size:</span>
-                          <strong>{item.size}</strong>
+                          <strong>{item.selectedSize || item.size}</strong>
                         </div>
                       )}
-                      {item.color && (
+                      {(item.selectedColor || item.color) && (
                         <div className={CheckoutCustomizeStyles.customSpecItem}>
                           <span>Color:</span>
                           <strong>
-                            {/^#/.test(String(item.color)) ? (
+                            {/^#/.test(String(item.selectedColor || item.color)) ? (
                               <span 
                                 className={CheckoutCustomizeStyles.customColorBox} 
-                                style={{ backgroundColor: item.color }}
+                                style={{ backgroundColor: (item.selectedColor || item.color) }}
                               />
                             ) : null}
-                            {item.color}
+                            {item.selectedColor || item.color}
                           </strong>
                         </div>
                       )}
@@ -505,7 +505,7 @@ export default function CheckoutCustomize() {
       </div>
       <Footer />
       {showOrderPopup && (
-        <OrderPlacedPopup onClose={() => { setShowOrderPopup(false); navigate('/customize/home'); }} />
+        <OrderPlacedPopup onClose={() => { setShowOrderPopup(false); navigate('/customization/home'); }} />
       )}
     </>
   );

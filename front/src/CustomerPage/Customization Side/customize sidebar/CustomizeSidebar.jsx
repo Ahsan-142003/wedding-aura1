@@ -7,6 +7,7 @@ const CustomizeSidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [customizeItems, setCustomizeItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const navigate = useNavigate();
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
 
@@ -132,8 +133,9 @@ const CustomizeSidebar = () => {
   };
 
   const clearAll = async () => {
-    if (!window.confirm('Save current customize as an order and remove all items?')) return;
+    // Perform the snapshot + remove silently (no confirm and no alert)
     try {
+      setClearing(true);
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE}/api/customize/create-order-from-cart`, {
         method: 'POST',
@@ -141,19 +143,17 @@ const CustomizeSidebar = () => {
         body: JSON.stringify({ notes: 'Order created from customize panel' })
       });
       if (response.ok) {
-        const res = await response.json();
-        alert('Customize saved as order.');
         setCustomizeItems([]);
       } else if (response.status === 401) {
         localStorage.removeItem('token');
         navigate('/login');
       } else {
         console.error('Snapshot failed:', response.status);
-        alert('Failed to save customize as order');
       }
     } catch (error) {
       console.error('Error snapshotting customize cart:', error);
-      alert('Failed to save customize as order');
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -227,12 +227,13 @@ const CustomizeSidebar = () => {
               <div className={styles.cartControls}>
                 <div className={styles.selectAllContainer}>
                   <button
-                    className={styles.deleteSelectedBtn}
-                    onClick={clearAll}
-                  >
-                    <FiTrash2 />
-                    Remove All
-                  </button>
+                      className={styles.deleteSelectedBtn}
+                      onClick={clearAll}
+                      disabled={clearing}
+                    >
+                      <FiTrash2 />
+                      {clearing ? 'Removing...' : 'Remove All'}
+                    </button>
                 </div>
               </div>
 
