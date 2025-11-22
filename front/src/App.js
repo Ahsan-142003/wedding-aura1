@@ -101,6 +101,8 @@ import AddCategory from './Admin/dashboard/add category/AddCategory';
 import AdminLogin from './Admin/adminAuthentication/AdminLogin';
 import AdminPrivateRoute from './Admin/adminAuthentication/AdminPrivateRoute';
 
+import CustomizationOrders from './Vendor/WeddingVendor/dashboard/orders/CustomizationOrders/CustomizationOrders';
+
 // import RevenueReport from './Admin/RevenueReport';
 // abc
 
@@ -368,8 +370,7 @@ const AppContent = () => {
 
         {/* Admin auth routes */}
         <Route path="/admin/login" element={<AdminLogin />} />
-
-
+        <Route path='/customization-orders' element={<CustomizationOrders />} />
       </Routes>
     </div>
   );

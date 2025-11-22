@@ -60,6 +60,10 @@ app.use('/api/products', productRoutes);
 const customizeRoutes = require('./routes/customizeRoutes');
 app.use('/api/customize', customizeRoutes);
 
+// Customization Order routes (new)
+const customizeOrderRoutes = require('./routes/customizeOrderRoutes');
+app.use('/api/customize-orders', customizeOrderRoutes);
+
 // Rental routes
 const rentalRoutes = require('./routes/rentalRoutes');
 app.use('/api/rentals', rentalRoutes);

@@ -188,9 +188,20 @@ const CustomizeSidebar = () => {
     }
   };
 
+  // Calculate sale price for each item
+  const getSalePrice = (item) => {
+    const basePrice = item.basePrice || item.price || 0;
+    const isOnSale = !!item.isOnSale;
+    const salePercent = Number(item.salePercentage) || 0;
+    return (isOnSale && salePercent > 0)
+      ? Math.round(basePrice * (1 - salePercent / 100))
+      : basePrice;
+  };
+
   const calculateTotal = () => {
     return customizeItems.reduce((total, item) => {
-      return total + (item.price * item.quantity) + (item.deliveryFee || 0);
+      const salePrice = getSalePrice(item);
+      return total + (salePrice * item.quantity) + (item.deliveryFee || 0);
     }, 0);
   };
 
@@ -268,7 +279,25 @@ const CustomizeSidebar = () => {
                       <div className={styles.bookingDetails}>
                         <div className={styles.detailItem}>
                           <span className={styles.detailLabel}>Price:</span>
-                          <span>Rs. {item.price}</span>
+                          {(() => {
+                            const baseOriginal = item.basePrice || item.price || 0;
+                            const isOnSale = !!item.isOnSale;
+                            const salePercent = Number(item.salePercentage) || 0;
+                            const salePrice = (isOnSale && salePercent > 0)
+                              ? Math.round(baseOriginal * (1 - salePercent / 100))
+                              : baseOriginal;
+                            return (
+                              <>
+                                <span style={{ color: '#28a745', fontWeight: 'bold' }}>Rs. {salePrice.toLocaleString()}</span>
+                                {baseOriginal > salePrice && (
+                                  <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: 8 }}>Rs. {baseOriginal.toLocaleString()}</span>
+                                )}
+                                {isOnSale && salePercent > 0 && (
+                                  <span style={{ background: '#FFD700', color: '#333', fontWeight: 700, padding: '2px 6px', borderRadius: 4, marginLeft: 8 }}>{salePercent}% OFF</span>
+                                )}
+                              </>
+                            );
+                          })()}
                         </div>
                         {item.deliveryFee > 0 && (
                           <div className={styles.detailItem}>
@@ -293,7 +322,13 @@ const CustomizeSidebar = () => {
                         </div>
                         <div className={styles.detailItem}>
                           <span className={styles.detailLabel}>Subtotal:</span>
-                          <span>Rs. {(item.price * item.quantity) + (item.deliveryFee || 0)}</span>
+                          <span>
+                            {(() => {
+                              const salePrice = getSalePrice(item);
+                              const subtotal = (salePrice * item.quantity) + (item.deliveryFee || 0);
+                              return `Rs. ${subtotal.toLocaleString()}`;
+                            })()}
+                          </span>
                         </div>
                       </div>
                       <button
@@ -310,7 +345,7 @@ const CustomizeSidebar = () => {
               <div className={styles.cartActions}>
                 <div className={styles.cartTotal}>
                   <span>Total:</span>
-                  <span>Rs. {calculateTotal()}</span>
+                  <span>Rs. {calculateTotal().toLocaleString()}</span>
                 </div>
                 <button
                   className={styles.checkoutBtn}

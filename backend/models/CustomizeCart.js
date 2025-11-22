@@ -22,6 +22,9 @@ const customizeCartSchema = new mongoose.Schema({
   customMeasurements: { type: String },
   customizationDetails: { type: String }, // User's customization instructions
   productionTime: { type: Number, default: 7 },
+  // Sale info
+  isOnSale: { type: Boolean, default: false },
+  salePercentage: { type: Number, default: 0 },
   
   // Quantity and pricing
   quantity: { type: Number, required: true, default: 1, min: 1 },

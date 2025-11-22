@@ -363,7 +363,9 @@ router.post('/cart/add', verifyToken, userCustomizeUpload.any(), async (req, res
       selectedSize: selectedSize || '',
       customizationDetails: finalCustomizationDetails,
       productionTime: customize.productionTime || 7,
-      quantity: Number(quantity) || 1
+      quantity: Number(quantity) || 1,
+      isOnSale: customize.isOnSale || false,
+      salePercentage: customize.salePercentage || 0
     });
 
     await cartItem.save();
