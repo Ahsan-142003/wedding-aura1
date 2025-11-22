@@ -23,6 +23,7 @@ export const AppNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // for small screen categories bar toggle icon swap
   const [isMobile, setIsMobile] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
+  const [profileImg, setProfileImg] = useState('/profile.png');
   // Search state
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -97,6 +98,21 @@ export const AppNavbar = () => {
     const user = localStorage.getItem("user");
     const token = localStorage.getItem('token');
     setIsLoggedIn(!!user || !!token);
+    // Set profile image if user exists
+    if (user) {
+      try {
+        const userObj = JSON.parse(user);
+        if (userObj && userObj.UserImage) {
+          setProfileImg(userObj.UserImage.startsWith('/') ? `http://localhost:5000${userObj.UserImage}` : userObj.UserImage);
+        } else {
+          setProfileImg('/profile.png');
+        }
+      } catch {
+        setProfileImg('/profile.png');
+      }
+    } else {
+      setProfileImg('/profile.png');
+    }
 
     // Check for saved theme preference
     const savedTheme = localStorage.getItem("theme");
@@ -111,7 +127,22 @@ export const AppNavbar = () => {
       if (e.key === 'token' || e.key === 'user') {
         const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
         setIsLoggedIn(hasAuth);
-        
+        // Update profile image on user change
+        const user = localStorage.getItem('user');
+        if (user) {
+          try {
+            const userObj = JSON.parse(user);
+            if (userObj && userObj.UserImage) {
+              setProfileImg(userObj.UserImage.startsWith('/') ? `http://localhost:5000${userObj.UserImage}` : userObj.UserImage);
+            } else {
+              setProfileImg('/profile.png');
+            }
+          } catch {
+            setProfileImg('/profile.png');
+          }
+        } else {
+          setProfileImg('/profile.png');
+        }
         // If logged out (no auth), reset all counts
         if (!hasAuth) {
           setWishlistCount(0);
@@ -127,7 +158,6 @@ export const AppNavbar = () => {
           } catch { setWishlistCount(0); }
         }
       }
-      
       // Also listen for wishlist changes directly
       if (e.key === 'wishlist') {
         try {
@@ -140,26 +170,40 @@ export const AppNavbar = () => {
         } catch { setWishlistCount(0); }
       }
     };
-    
     // Listen for same-tab logout event
     const onLogout = () => {
       setIsLoggedIn(false);
       setWishlistCount(0);
+      setProfileImg('/profile.png');
     };
-    
-      // Polling as backup - check auth every second
-      const pollInterval = setInterval(() => {
-        const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
-        setIsLoggedIn(hasAuth);
-        if (!hasAuth) {
-          setWishlistCount(0);
+    // Polling as backup - check auth every second
+    const pollInterval = setInterval(() => {
+      const hasAuth = Boolean(localStorage.getItem('token') || localStorage.getItem('user'));
+      setIsLoggedIn(hasAuth);
+      // Update profile image on user change
+      const user = localStorage.getItem('user');
+      if (user) {
+        try {
+          const userObj = JSON.parse(user);
+          if (userObj && userObj.UserImage) {
+            setProfileImg(userObj.UserImage.startsWith('/') ? `http://localhost:5000${userObj.UserImage}` : userObj.UserImage);
+          } else {
+            setProfileImg('/profile.png');
+          }
+        } catch {
+          setProfileImg('/profile.png');
         }
-      }, 1000);
-    
+      } else {
+        setProfileImg('/profile.png');
+      }
+      if (!hasAuth) {
+        setWishlistCount(0);
+      }
+    }, 1000);
     window.addEventListener('storage', onStorage);
     window.addEventListener('auth:logout', onLogout);
     return () => {
-        clearInterval(pollInterval);
+      clearInterval(pollInterval);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('auth:logout', onLogout);
     };
@@ -771,7 +815,7 @@ export const AppNavbar = () => {
                   <Dropdown align="end">
                     <Dropdown.Toggle variant="link" className={navStyles.navProfileDropdown}>
                       <Image 
-                        src="/profile.png" 
+                        src={profileImg} 
                         roundedCircle 
                         className={navStyles.navProfileImg} 
                         alt="Profile" 
