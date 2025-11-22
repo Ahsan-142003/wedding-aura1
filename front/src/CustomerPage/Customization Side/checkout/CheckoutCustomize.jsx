@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-// import OrderPlacedPopup from './OrderPlacedPopup';
-import CustomizeStyles from './CheckoutCustomize.module.css';
-
+import CheckoutCustomizeStyles from './CheckoutCustomize.module.css';
+import OrderPlacedPopup from './OrderPlacedPopup';
 // Site chrome
 import { Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 
-// // Sidebars
+// Sidebars
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
@@ -185,21 +184,21 @@ export default function CheckoutCustomize() {
 
   if (loading) {
     return (
-      <div className={CustomizeStyles.customizeLoadingContainer}>
-        <div className={CustomizeStyles.customizeSpinner}></div>
-        <p>Loading your cart...</p>
+      <div className={CheckoutCustomizeStyles.customCheckoutLoader}>
+        <div className={CheckoutCustomizeStyles.customCheckoutSpinner}></div>
+        <p className={CheckoutCustomizeStyles.customCheckoutLoadingText}>Loading your cart...</p>
       </div>
     );
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className={CustomizeStyles.customizeEmptyContainer}>
-        <div className={CustomizeStyles.customizeEmptyIcon}>🛒</div>
-        <h2>Your cart is empty</h2>
-        <p>Add some products to your cart before checkout</p>
+      <div className={CheckoutCustomizeStyles.customCheckoutEmpty}>
+        <div className={CheckoutCustomizeStyles.customCheckoutEmptyCart}>🛒</div>
+        <h2 className={CheckoutCustomizeStyles.customCheckoutEmptyTitle}>Your cart is empty</h2>
+        <p className={CheckoutCustomizeStyles.customCheckoutEmptyDesc}>Add some products to your cart before checkout</p>
         <button 
-          className={CustomizeStyles.customizeContinueShoppingBtn}
+          className={CheckoutCustomizeStyles.customCheckoutShopBtn}
           onClick={() => navigate('/wedding/home')}
         >
           Continue Shopping
@@ -216,18 +215,35 @@ export default function CheckoutCustomize() {
       <CustomizeSidebar />
       <CartSidebar />
 
-      <div className={CustomizeStyles.customizeCheckoutContainer}>
-        <div className={CustomizeStyles.customizeHeader}>
-          <h1 className={CustomizeStyles.customizeTitle}>Checkout</h1>
+      <div className={CheckoutCustomizeStyles.customCheckoutWrapper}>
+        <div className={CheckoutCustomizeStyles.customCheckoutHeader}>
+          <h1 className={CheckoutCustomizeStyles.customCheckoutHeading}>Checkout</h1>
+          <div className={CheckoutCustomizeStyles.customCheckoutSteps}>
+            <div className={CheckoutCustomizeStyles.customCheckoutStep}>
+              <div className={CheckoutCustomizeStyles.customStepNumber}>1</div>
+              <span className={CheckoutCustomizeStyles.customStepText}>Cart</span>
+            </div>
+            <div className={CheckoutCustomizeStyles.customStepDivider}></div>
+            <div className={`${CheckoutCustomizeStyles.customCheckoutStep} ${CheckoutCustomizeStyles.customStepActive}`}>
+              <div className={CheckoutCustomizeStyles.customStepNumber}>2</div>
+              <span className={CheckoutCustomizeStyles.customStepText}>Information</span>
+            </div>
+            <div className={CheckoutCustomizeStyles.customStepDivider}></div>
+            <div className={CheckoutCustomizeStyles.customCheckoutStep}>
+              <div className={CheckoutCustomizeStyles.customStepNumber}>3</div>
+              <span className={CheckoutCustomizeStyles.customStepText}>Complete</span>
+            </div>
+          </div>
         </div>
 
-        <div className={CustomizeStyles.customizeContent}>
-          <div className={CustomizeStyles.customizeOrderSummary}>
-            <h2 className={CustomizeStyles.customizeSectionTitle}>Order Summary</h2>
-            <div className={CustomizeStyles.customizeItemsList}>
+        <div className={CheckoutCustomizeStyles.customCheckoutBody}>
+          {/* Left Column - Order Summary */}
+          <div className={CheckoutCustomizeStyles.customOrderPanel}>
+            <h2 className={CheckoutCustomizeStyles.customPanelTitle}>Order Summary</h2>
+            <div className={CheckoutCustomizeStyles.customItemsWrapper}>
               {cartItems.map((item) => (
-                <div key={item._id} className={CustomizeStyles.customizeOrderItem}>
-                  <div className={CustomizeStyles.customizeItemImage}>
+                <div key={item._id} className={CheckoutCustomizeStyles.customOrderCard}>
+                  <div className={CheckoutCustomizeStyles.customProductImg}>
                     <img 
                       src={getImageUrl(item.image)} 
                       alt={item.name}
@@ -236,23 +252,23 @@ export default function CheckoutCustomize() {
                       }}
                     />
                   </div>
-                  <div className={CustomizeStyles.customizeItemDetails}>
-                    <h4 className={CustomizeStyles.customizeItemName}>{item.name}</h4>
-                    <span className={CustomizeStyles.customizeItemCategory}>{item.category}</span>
-                    <div className={CustomizeStyles.customizeItemAttributes}>
+                  <div className={CheckoutCustomizeStyles.customProductInfo}>
+                    <h4 className={CheckoutCustomizeStyles.customProductName}>{item.name}</h4>
+                    <span className={CheckoutCustomizeStyles.customProductCat}>{item.category}</span>
+                    <div className={CheckoutCustomizeStyles.customProductSpecs}>
                       {item.size && (
-                        <div className={CustomizeStyles.customizeAttribute}>
+                        <div className={CheckoutCustomizeStyles.customSpecItem}>
                           <span>Size:</span>
                           <strong>{item.size}</strong>
                         </div>
                       )}
                       {item.color && (
-                        <div className={CustomizeStyles.customizeAttribute}>
+                        <div className={CheckoutCustomizeStyles.customSpecItem}>
                           <span>Color:</span>
                           <strong>
-                            {/^^#/.test(String(item.color)) ? (
+                            {/^#/.test(String(item.color)) ? (
                               <span 
-                                className={CustomizeStyles.customizeColorSwatch} 
+                                className={CheckoutCustomizeStyles.customColorBox} 
                                 style={{ backgroundColor: item.color }}
                               />
                             ) : null}
@@ -261,43 +277,47 @@ export default function CheckoutCustomize() {
                         </div>
                       )}
                     </div>
-                    <div className={CustomizeStyles.customizeItemPricing}>
-                      <span className={CustomizeStyles.customizeQuantity}>Qty: {item.quantity}</span>
-                      <span className={CustomizeStyles.customizePrice}>Rs. {item.price.toLocaleString()}</span>
+                    <div className={CheckoutCustomizeStyles.customPriceRow}>
+                      <span className={CheckoutCustomizeStyles.customItemQty}>Qty: {item.quantity}</span>
+                      <span className={CheckoutCustomizeStyles.customItemPrice}>Rs. {item.price.toLocaleString()}</span>
                     </div>
-                    <div className={CustomizeStyles.customizeItemSubtotal}>
+                    <div className={CheckoutCustomizeStyles.customLineTotal}>
                       Subtotal: Rs. {(item.price * item.quantity).toLocaleString()}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className={CustomizeStyles.customizeOrderTotals}>
-              <div className={CustomizeStyles.customizeTotalRow}>
+            {/* Order Totals */}
+            <div className={CheckoutCustomizeStyles.customTotalsBox}>
+              <div className={CheckoutCustomizeStyles.customTotalLine}>
                 <span>Subtotal:</span>
                 <span>Rs. {subtotal.toLocaleString()}</span>
               </div>
-              <div className={CustomizeStyles.customizeTotalRow}>
+              <div className={CheckoutCustomizeStyles.customTotalLine}>
                 <span>Delivery:</span>
                 <span>Rs. {deliveryTotal.toLocaleString()}</span>
               </div>
               {discount > 0 && (
-                <div className={CustomizeStyles.customizeTotalRow}>
+                <div className={CheckoutCustomizeStyles.customTotalLine}>
                   <span>Discount:</span>
-                  <span className={CustomizeStyles.customizeDiscount}>- Rs. {discount.toLocaleString()}</span>
+                  <span className={CheckoutCustomizeStyles.customDiscountText}>- Rs. {discount.toLocaleString()}</span>
                 </div>
               )}
-              <div className={`${CustomizeStyles.customizeTotalRow} ${CustomizeStyles.customizeGrandTotal}`}>
+              <div className={`${CheckoutCustomizeStyles.customTotalLine} ${CheckoutCustomizeStyles.customFinalTotal}`}>
                 <span>Total:</span>
                 <span>Rs. {grandTotal.toLocaleString()}</span>
               </div>
             </div>
           </div>
-          <div className={CustomizeStyles.customizeShippingPayment}>
-            <div className={CustomizeStyles.customizeShippingSection}>
-              <h2 className={CustomizeStyles.customizeSectionTitle}>Shipping Information</h2>
-              <div className={CustomizeStyles.customizeFormGroup}>
-                <label htmlFor="contactName" className={CustomizeStyles.customizeFormLabel}>
+          
+          {/* Right Column - Shipping & Payment */}
+          <div className={CheckoutCustomizeStyles.customFormPanel}>
+            {/* Shipping Information */}
+            <div className={CheckoutCustomizeStyles.customShippingBox}>
+              <h2 className={CheckoutCustomizeStyles.customPanelTitle}>Shipping Information</h2>
+              <div className={CheckoutCustomizeStyles.customInputGroup}>
+                <label htmlFor="contactName" className={CheckoutCustomizeStyles.customInputLabel}>
                   Full Name *
                 </label>
                 <input
@@ -306,13 +326,13 @@ export default function CheckoutCustomize() {
                   name="contactName"
                   value={formData.contactName}
                   onChange={handleInputChange}
-                  className={CustomizeStyles.customizeFormInput}
+                  className={CheckoutCustomizeStyles.customTextInput}
                   placeholder="Enter your full name"
                   required
                 />
               </div>
-              <div className={CustomizeStyles.customizeFormGroup}>
-                <label htmlFor="contactPhone" className={CustomizeStyles.customizeFormLabel}>
+              <div className={CheckoutCustomizeStyles.customInputGroup}>
+                <label htmlFor="contactPhone" className={CheckoutCustomizeStyles.customInputLabel}>
                   Phone Number *
                 </label>
                 <input
@@ -321,7 +341,7 @@ export default function CheckoutCustomize() {
                   name="contactPhone"
                   value={formData.contactPhone}
                   onChange={handleInputChange}
-                  className={CustomizeStyles.customizeFormInput}
+                  className={CheckoutCustomizeStyles.customTextInput}
                   placeholder="+92 300 1234567"
                   inputMode="tel"
                   pattern="^\+92\s?\d{3}\s?\d{7}$"
@@ -329,8 +349,8 @@ export default function CheckoutCustomize() {
                   required
                 />
               </div>
-              <div className={CustomizeStyles.customizeFormGroup}>
-                <label htmlFor="addressLine1" className={CustomizeStyles.customizeFormLabel}>
+              <div className={CheckoutCustomizeStyles.customInputGroup}>
+                <label htmlFor="addressLine1" className={CheckoutCustomizeStyles.customInputLabel}>
                   Address Line 1 *
                 </label>
                 <input
@@ -339,13 +359,13 @@ export default function CheckoutCustomize() {
                   name="addressLine1"
                   value={formData.addressLine1}
                   onChange={handleInputChange}
-                  className={CustomizeStyles.customizeFormInput}
+                  className={CheckoutCustomizeStyles.customTextInput}
                   placeholder="House #, Street, Area"
                   required
                 />
               </div>
-              <div className={CustomizeStyles.customizeFormGroup}>
-                <label htmlFor="addressLine2" className={CustomizeStyles.customizeFormLabel}>
+              <div className={CheckoutCustomizeStyles.customInputGroup}>
+                <label htmlFor="addressLine2" className={CheckoutCustomizeStyles.customInputLabel}>
                   Address Line 2
                 </label>
                 <input
@@ -354,12 +374,12 @@ export default function CheckoutCustomize() {
                   name="addressLine2"
                   value={formData.addressLine2}
                   onChange={handleInputChange}
-                  className={CustomizeStyles.customizeFormInput}
+                  className={CheckoutCustomizeStyles.customTextInput}
                   placeholder="Apartment, Suite, etc. (optional)"
                 />
               </div>
-              <div className={CustomizeStyles.customizeFormGroup}>
-                <label htmlFor="province" className={CustomizeStyles.customizeFormLabel}>
+              <div className={CheckoutCustomizeStyles.customInputGroup}>
+                <label htmlFor="province" className={CheckoutCustomizeStyles.customInputLabel}>
                   Province *
                 </label>
                 <select
@@ -367,7 +387,7 @@ export default function CheckoutCustomize() {
                   name="province"
                   value={formData.province}
                   onChange={handleInputChange}
-                  className={CustomizeStyles.customizeFormSelect}
+                  className={CheckoutCustomizeStyles.customSelectInput}
                   required
                 >
                   <option value="Punjab">Punjab</option>
@@ -379,9 +399,9 @@ export default function CheckoutCustomize() {
                   <option value="Azad Kashmir">Azad Kashmir</option>
                 </select>
               </div>
-              <div className={CustomizeStyles.customizeFormRow}>
-                <div className={CustomizeStyles.customizeFormGroup}>
-                  <label htmlFor="city" className={CustomizeStyles.customizeFormLabel}>
+              <div className={CheckoutCustomizeStyles.customFormColumns}>
+                <div className={CheckoutCustomizeStyles.customInputGroup}>
+                  <label htmlFor="city" className={CheckoutCustomizeStyles.customInputLabel}>
                     City *
                   </label>
                   <input
@@ -390,13 +410,13 @@ export default function CheckoutCustomize() {
                     name="city"
                     value={formData.city}
                     onChange={handleInputChange}
-                    className={CustomizeStyles.customizeFormInput}
+                    className={CheckoutCustomizeStyles.customTextInput}
                     placeholder="Enter your city"
                     required
                   />
                 </div>
-                <div className={CustomizeStyles.customizeFormGroup}>
-                  <label htmlFor="postalCode" className={CustomizeStyles.customizeFormLabel}>
+                <div className={CheckoutCustomizeStyles.customInputGroup}>
+                  <label htmlFor="postalCode" className={CheckoutCustomizeStyles.customInputLabel}>
                     Postal Code
                   </label>
                   <input
@@ -405,13 +425,13 @@ export default function CheckoutCustomize() {
                     name="postalCode"
                     value={formData.postalCode}
                     onChange={handleInputChange}
-                    className={CustomizeStyles.customizeFormInput}
+                    className={CheckoutCustomizeStyles.customTextInput}
                     placeholder="54000"
                   />
                 </div>
               </div>
-              <div className={CustomizeStyles.customizeFormGroup}>
-                <label htmlFor="country" className={CustomizeStyles.customizeFormLabel}>
+              <div className={CheckoutCustomizeStyles.customInputGroup}>
+                <label htmlFor="country" className={CheckoutCustomizeStyles.customInputLabel}>
                   Country
                 </label>
                 <select
@@ -419,35 +439,39 @@ export default function CheckoutCustomize() {
                   name="country"
                   value={formData.country}
                   onChange={handleInputChange}
-                  className={CustomizeStyles.customizeFormSelect}
+                  className={CheckoutCustomizeStyles.customSelectInput}
                 >
                   <option value="Pakistan">Pakistan</option>
                 </select>
               </div>
             </div>
-            <div className={CustomizeStyles.customizePaymentSection}>
-              <h2 className={CustomizeStyles.customizeSectionTitle}>Payment Method</h2>
-              <div className={CustomizeStyles.customizePaymentMethods}>
-                <label className={CustomizeStyles.customizePaymentMethod}>
+            
+            {/* Payment Method */}
+            <div className={CheckoutCustomizeStyles.customPaymentBox}>
+              <h2 className={CheckoutCustomizeStyles.customPanelTitle}>Payment Method</h2>
+              <div className={CheckoutCustomizeStyles.customPaymentOptions}>
+                <label className={CheckoutCustomizeStyles.customPaymentChoice}>
                   <input
                     type="radio"
                     name="paymentMethod"
                     value="cash_on_delivery"
                     checked={formData.paymentMethod === 'cash_on_delivery'}
                     onChange={handleInputChange}
-                    className={CustomizeStyles.customizePaymentRadio}
+                    className={CheckoutCustomizeStyles.customPaymentInput}
                   />
-                  <div className={CustomizeStyles.customizePaymentContent}>
-                    <span className={CustomizeStyles.customizePaymentTitle}>Cash on Delivery</span>
-                    <span className={CustomizeStyles.customizePaymentDescription}>
+                  <div className={CheckoutCustomizeStyles.customPaymentDetail}>
+                    <span className={CheckoutCustomizeStyles.customMethodName}>Cash on Delivery</span>
+                    <span className={CheckoutCustomizeStyles.customMethodDesc}>
                       Pay when you receive your order
                     </span>
                   </div>
                 </label>
               </div>
             </div>
-            <div className={CustomizeStyles.customizeNotesSection}>
-              <label htmlFor="notes" className={CustomizeStyles.customizeFormLabel}>
+            
+            {/* Order Notes */}
+            <div className={CheckoutCustomizeStyles.customNotesBox}>
+              <label htmlFor="notes" className={CheckoutCustomizeStyles.customInputLabel}>
                 Order Notes (Optional)
               </label>
               <textarea
@@ -455,26 +479,34 @@ export default function CheckoutCustomize() {
                 name="notes"
                 value={formData.notes}
                 onChange={handleInputChange}
-                className={CustomizeStyles.customizeNotesTextarea}
+                className={CheckoutCustomizeStyles.customNotesArea}
                 placeholder="Any special instructions for your order..."
                 rows="3"
               />
             </div>
-            <div className={CustomizeStyles.customizePlaceOrderSection}>
+            
+            {/* Place Order Button */}
+            <div className={CheckoutCustomizeStyles.customActionBox}>
               <button 
-                className={CustomizeStyles.customizePlaceOrderBtn}
+                className={CheckoutCustomizeStyles.customOrderBtn}
                 onClick={handlePlaceOrder}
               >
                 Place Order - Rs. {grandTotal.toLocaleString()}
+              </button>
+              <button 
+                className={CheckoutCustomizeStyles.customBackBtn}
+                onClick={() => navigate('/customize/home')}
+              >
+                Back to Customization Page
               </button>
             </div>
           </div>
         </div>
       </div>
       <Footer />
-      {/* {showOrderPopup && (
-        <OrderPlacedPopup onClose={() => { setShowOrderPopup(false); navigate('/wedding/home'); }} />
-      )} */}
+      {showOrderPopup && (
+        <OrderPlacedPopup onClose={() => { setShowOrderPopup(false); navigate('/customize/home'); }} />
+      )}
     </>
   );
 }
