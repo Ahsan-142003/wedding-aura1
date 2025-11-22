@@ -144,13 +144,19 @@ export default function CheckoutCustomize() {
         ...calculateTotals()
       };
 
-      const response = await fetch(`${API_BASE}/api/orders`, {
+      // This is a customize checkout — create orders from the customize cart
+      const response = await fetch(`${API_BASE}/api/customize/create-order-from-cart`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(orderData)
+        // send shipping/payment/notes so backend can store or use them later if needed
+        body: JSON.stringify({
+          notes: orderData.notes,
+          shipping: orderData.shipping,
+          payment: orderData.payment
+        })
       });
 
       if (response.ok) {
