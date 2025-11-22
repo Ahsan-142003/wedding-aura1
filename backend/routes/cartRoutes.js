@@ -202,10 +202,25 @@ router.delete('/clear', verifyToken, async (req, res) => {
 	try {
 	const userId = req.userId;
 	if (!userId) return res.status(401).json({ error: 'Login required' });
+		// Mark active items as Removed (soft-clear)
 		await Cart.updateMany({ userId, status: 'Active' }, { $set: { status: 'Removed' } });
 		res.json({ message: 'Cart cleared' });
 	} catch (err) {
 		console.error('Cart CLEAR error:', err);
+		res.status(500).json({ error: 'Server error' });
+	}
+});
+
+// DELETE /api/cart/purge-removed -> hard delete all items with status 'Removed' for the authenticated user
+router.delete('/purge-removed', verifyToken, async (req, res) => {
+	try {
+		const userId = req.userId;
+		if (!userId) return res.status(401).json({ error: 'Login required' });
+
+		const result = await Cart.deleteMany({ userId, status: 'Removed' });
+		res.json({ message: 'Removed items purged', deletedCount: result.deletedCount });
+	} catch (err) {
+		console.error('Purge removed items error:', err);
 		res.status(500).json({ error: 'Server error' });
 	}
 });

@@ -22,7 +22,7 @@ const cartSchema = new mongoose.Schema({
   quantity: { type: Number, required: true, default: 1 },
   status: {
     type: String,
-    enum: ['Active', 'Ordered', 'Removed'],
+    enum: ['Active', 'Removed'],
     default: 'Active'
   },
   createdAt: { type: Date, default: Date.now }
