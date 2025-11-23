@@ -632,35 +632,7 @@ const EditCustomize = () => {
             </div>
 
             {/* Size Options */}
-            <div className={styles.sizeOptions}>
-              <div className={styles.optionHeader}>
-                <h4 className={styles.optionTitle}>Available Sizes</h4>
-              </div>
-
-              <div className={styles.sizeList}>
-                {STANDARD_SIZES.map(sizeLabel => (
-                  <label key={sizeLabel} className={styles.sizeCheckbox}>
-                    <input
-                      type="checkbox"
-                      checked={formData.availableSizes.includes(sizeLabel)}
-                      onChange={() => toggleSizeSelection(sizeLabel)}
-                    />
-                    <span>{sizeLabel}</span>
-                  </label>
-                ))}
-              </div>
-
-              <div className={styles.customSizeGroup}>
-                <label className={styles.label}>Add Custom Size</label>
-                <input
-                  type="text"
-                  className={styles.input}
-                  placeholder="Enter additional sizes (comma separated)"
-                  value={formData.customSize}
-                  onChange={(e) => handleCustomSizeChange(e.target.value)}
-                />
-              </div>
-            </div>
+            {/* Size Options Removed */}
           </div>
 
           {/* Media Section */}

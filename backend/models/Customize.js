@@ -31,8 +31,7 @@ const CustomizeSchema = new mongoose.Schema({
   // Customization specific
   customizationOptions: { type: [CustomizationOptionSchema], default: [] },
   availableColors: { type: [String], default: [] },
-  availableSizes: { type: [String], default: [] },
-  customSize: { type: String, trim: true },
+  // availableSizes and customSize removed
   productionTime: { type: Number, default: 7, min: 0 },
   minOrderQuantity: { type: Number, default: 1, min: 1 },
   customizationInstructions: { type: String, trim: true },

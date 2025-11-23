@@ -89,7 +89,14 @@ export default function CheckoutCustomize() {
   };
 
   const calculateTotals = () => {
-    const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+    // Calculate subtotal using sale price if applicable
+    const subtotal = cartItems.reduce((sum, item) => {
+      let finalPrice = Number(item.price) || 0;
+      if (item.isOnSale && item.salePercentage > 0) {
+        finalPrice = Math.round(finalPrice - (finalPrice * item.salePercentage / 100));
+      }
+      return sum + (finalPrice * (Number(item.quantity) || 1));
+    }, 0);
     const deliveryTotal = cartItems.reduce((s, it) => s + (Number(it.deliveryFee) || 0), 0);
     const tax = 0;
     const discount = 0;
@@ -285,10 +292,25 @@ export default function CheckoutCustomize() {
                     </div>
                     <div className={CheckoutCustomizeStyles.customPriceRow}>
                       <span className={CheckoutCustomizeStyles.customItemQty}>Qty: {item.quantity}</span>
-                      <span className={CheckoutCustomizeStyles.customItemPrice}>Rs. {item.price.toLocaleString()}</span>
+                      {item.isOnSale && item.salePercentage > 0 ? (
+                        <>
+                          <span className={CheckoutCustomizeStyles.customItemPrice} style={{ textDecoration: 'line-through', color: '#f00' }}>
+                            Rs. {item.price.toLocaleString()}
+                          </span>
+                          <span className={CheckoutCustomizeStyles.customItemPrice} style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
+                            Sale: Rs. {Math.round(item.price - (item.price * item.salePercentage / 100)).toLocaleString()}
+                          </span>
+                        </>
+                      ) : (
+                        <span className={CheckoutCustomizeStyles.customItemPrice}>Rs. {item.price.toLocaleString()}</span>
+                      )}
                     </div>
                     <div className={CheckoutCustomizeStyles.customLineTotal}>
-                      Subtotal: Rs. {(item.price * item.quantity).toLocaleString()}
+                      Subtotal: Rs. {(
+                        (item.isOnSale && item.salePercentage > 0)
+                          ? Math.round(item.price - (item.price * item.salePercentage / 100)) * item.quantity
+                          : item.price * item.quantity
+                      ).toLocaleString()}
                     </div>
                   </div>
                 </div>

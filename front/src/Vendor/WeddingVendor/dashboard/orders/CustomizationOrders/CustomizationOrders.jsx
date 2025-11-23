@@ -297,7 +297,18 @@ const CustomizationOrders = () => {
                       </div>
                       <div className={styles.detailItem}>
                         <span className={styles.detailLabel}>Price:</span>
-                        <span className={styles.detailValue}>Rs {order.details?.price || '-'}</span>
+                        {order.details?.isOnSale && order.details?.salePercentage > 0 ? (
+                          <>
+                            <span className={styles.detailValue} style={{ textDecoration: 'line-through', color: '#f00' }}>
+                              Rs {order.details?.price}
+                            </span>
+                            <span className={styles.detailValue} style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
+                              Sale: Rs {Math.round(order.details?.price - (order.details?.price * order.details?.salePercentage / 100))}
+                            </span>
+                          </>
+                        ) : (
+                          <span className={styles.detailValue}>Rs {order.details?.price || '-'}</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -474,14 +485,66 @@ const CustomizationOrders = () => {
                         <div className={styles.customizationMeta}>
                           <span className={styles.customizationQuantity}>Quantity: {detailsModal.details?.quantity || 1}</span>
                           <span className={styles.customizationPrice}>Rs {detailsModal.details?.price || '-'}</span>
+                                                {detailsModal.details?.isOnSale && detailsModal.details?.salePercentage > 0 ? (
+                                                  <>
+                                                    <span className={styles.customizationPrice} style={{ textDecoration: 'line-through', color: '#f00' }}>
+                                                      Rs {detailsModal.details?.price}
+                                                    </span>
+                                                    <span className={styles.customizationPrice} style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
+                                                      Sale: Rs {Math.round(detailsModal.details?.price - (detailsModal.details?.price * detailsModal.details?.salePercentage / 100))}
+                                                    </span>
+                                                  </>
+                                                ) : (
+                                                  <span className={styles.customizationPrice}>Rs {detailsModal.details?.price || '-'}</span>
+                                                )}
                         </div>
                       </div>
                     </div>
+                    {/* Show all customization fields if present */}
                     {detailsModal.details?.description && (
                       <div className={styles.customizationDescription}>
                         <span className={styles.descriptionLabel}>Description:</span>
                         <p className={styles.descriptionText}>{detailsModal.details.description}</p>
                       </div>
+                    )}
+                    {detailsModal.details?.color && (
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Color:</span>
+                        <span className={styles.detailValue}>{detailsModal.details.color}</span>
+                      </div>
+                    )}
+                    {detailsModal.details?.selectedColor && (
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Selected Color:</span>
+                        <span className={styles.detailValue}>{detailsModal.details.selectedColor}</span>
+                      </div>
+                    )}
+                    {detailsModal.details?.selectedSize && (
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Selected Size:</span>
+                        <span className={styles.detailValue}>{detailsModal.details.selectedSize}</span>
+                      </div>
+                    )}
+                    {detailsModal.details?.customMeasurements && (
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Custom Measurements:</span>
+                        <span className={styles.detailValue}>{detailsModal.details.customMeasurements}</span>
+                      </div>
+                    )}
+                    {detailsModal.details?.customizationDetails && (
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Customer Instructions:</span>
+                        <span className={styles.detailValue}>{detailsModal.details.customizationDetails}</span>
+                      </div>
+                    )}
+                    {/* Show any other options if present */}
+                    {detailsModal.details?.options && typeof detailsModal.details.options === 'object' && (
+                      Object.entries(detailsModal.details.options).map(([key, value]) => (
+                        <div className={styles.detailItem} key={key}>
+                          <span className={styles.detailLabel}>{key}:</span>
+                          <span className={styles.detailValue}>{String(value)}</span>
+                        </div>
+                      ))
                     )}
                   </div>
                 </div>

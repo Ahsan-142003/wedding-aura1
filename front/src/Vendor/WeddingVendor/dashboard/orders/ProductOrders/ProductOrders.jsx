@@ -479,6 +479,27 @@ const ProductOrders = () => {
                           })()}
                         </span>
                       </div>
+                        {detailsModal.item.color && (
+                          <div className={styles.modalInfoItem}>
+                            <span className={styles.infoLabel}>Color:</span>
+                            <span className={styles.infoValue}>
+                              <span style={{display:'inline-block', width:18, height:18, borderRadius:'50%', background:detailsModal.item.color, border:'1px solid #ccc', marginRight:8, verticalAlign:'middle'}}></span>
+                              {detailsModal.item.color}
+                            </span>
+                          </div>
+                        )}
+                        {detailsModal.item.size && (
+                          <div className={styles.modalInfoItem}>
+                            <span className={styles.infoLabel}>Size:</span>
+                            <span className={styles.infoValue}>{detailsModal.item.size}</span>
+                          </div>
+                        )}
+                        {detailsModal.item.careInstructions && (
+                          <div className={styles.modalInfoItem}>
+                            <span className={styles.infoLabel}>Care Instructions:</span>
+                            <span className={styles.infoValue}>{detailsModal.item.careInstructions}</span>
+                          </div>
+                        )}
                       <div className={styles.modalInfoItem}>
                         <span className={styles.infoLabel}>Status:</span>
                         <span className={statusClass(detailsModal.item.vendorStatus)}>

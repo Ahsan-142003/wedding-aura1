@@ -458,11 +458,18 @@ router.post('/create-order-from-cart', verifyToken, async (req, res) => {
       const vendorId = (customize && customize.vendorId) ? customize.vendorId : null;
       if (!vendorId) continue; // skip if no vendor
 
+      const isOnSale = ci.isOnSale || false;
+      const salePercentage = ci.salePercentage || 0;
+      const finalPrice = (isOnSale && salePercentage > 0)
+        ? Math.round(ci.price - (ci.price * salePercentage / 100))
+        : ci.price;
       const details = {
         title: ci.name,
         description: ci.customizationDetails || ci.description || '',
         quantity: ci.quantity || 1,
-        price: ci.price,
+        price: finalPrice,
+        isOnSale,
+        salePercentage,
         options: {
           selectedColor: ci.selectedColor,
           selectedSize: ci.selectedSize,

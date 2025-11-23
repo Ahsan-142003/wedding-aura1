@@ -481,36 +481,7 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
               />
             </div>
           </div>
-            {/* Size Options */}
-            <div className={customizeStyles.sizeOptions}>
-              <div className={customizeStyles.optionHeader}>
-                <h4 className={customizeStyles.optionTitle}>Available Sizes</h4>
-              </div>
-
-              <div className={customizeStyles.sizeList}>
-                {STANDARD_SIZES.map(sizeLabel => (
-                  <label key={sizeLabel} className={customizeStyles.sizeCheckbox}>
-                    <input
-                      type="checkbox"
-                      checked={customization.availableSizes.includes(sizeLabel)}
-                      onChange={() => toggleSizeSelection(sizeLabel)}
-                    />
-                    <span>{sizeLabel}</span>
-                  </label>
-                ))}
-              </div>
-
-              <div className={customizeStyles.customSizeInputGroup}>
-                <label className={customizeStyles.inputLabel}>Add Custom Size</label>
-                <input
-                  type="text"
-                  className={customizeStyles.formInput}
-                  placeholder="Enter custom size (e.g., Custom Measurements)"
-                  value={customization.customSize}
-                  onChange={(e) => handleCustomSizeChange(e.target.value)}
-                />
-              </div>
-            </div>
+            {/* Size Options Removed */}
           {/* Customization Options Section */}
           <div className={customizeStyles.formSection}>
             <h3 className={customizeStyles.sectionHeading}>Customization Options</h3>

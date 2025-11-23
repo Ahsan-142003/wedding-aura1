@@ -90,7 +90,14 @@ export default function CheckOutPage() {
   };
 
   const calculateTotals = () => {
-    const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    // Calculate subtotal using sale price if applicable
+    const subtotal = cartItems.reduce((sum, item) => {
+      let finalPrice = item.price;
+      if (item.isOnSale && item.salePercentage > 0) {
+        finalPrice = Math.round(item.price - (item.price * item.salePercentage / 100));
+      }
+      return sum + (finalPrice * item.quantity);
+    }, 0);
     // Flat delivery fee per order
     const deliveryTotal = cartItems.length > 0 ? 200 : 0;
     // Tax removed as requested
@@ -283,10 +290,25 @@ export default function CheckOutPage() {
                     </div>
                     <div className={CheckoutStyles.customPriceRow}>
                       <span className={CheckoutStyles.customItemQty}>Qty: {item.quantity}</span>
-                      <span className={CheckoutStyles.customItemPrice}>Rs. {item.price.toLocaleString()}</span>
+                      {item.isOnSale && item.salePercentage > 0 ? (
+                        <>
+                          <span className={CheckoutStyles.customItemPrice} style={{ textDecoration: 'line-through', color: '#f00' }}>
+                            Rs. {item.price.toLocaleString()}
+                          </span>
+                          <span className={CheckoutStyles.customItemPrice} style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
+                            Sale: Rs. {Math.round(item.price - (item.price * item.salePercentage / 100)).toLocaleString()}
+                          </span>
+                        </>
+                      ) : (
+                        <span className={CheckoutStyles.customItemPrice}>Rs. {item.price.toLocaleString()}</span>
+                      )}
                     </div>
                     <div className={CheckoutStyles.customLineTotal}>
-                      Subtotal: Rs. {(item.price * item.quantity).toLocaleString()}
+                      Subtotal: Rs. {(
+                        (item.isOnSale && item.salePercentage > 0)
+                          ? Math.round(item.price - (item.price * item.salePercentage / 100)) * item.quantity
+                          : item.price * item.quantity
+                      ).toLocaleString()}
                     </div>
                   </div>
                 </div>
