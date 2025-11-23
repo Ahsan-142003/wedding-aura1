@@ -39,7 +39,8 @@ const CustomizationOrders = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`http://localhost:5000/api/vendor/customize-orders`, {
+      // Correct API route for vendor's customize orders
+      const res = await fetch(`http://localhost:5000/api/customize-orders/vendor/${vendorId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -57,7 +58,8 @@ const CustomizationOrders = () => {
     setActionLoading(true);
     try {
       const token = localStorage.getItem('token');
-      await fetch(`http://localhost:5000/api/vendor/customize-orders/${orderId}/${action}`, {
+      // Correct API route for Accept/Reject
+      await fetch(`http://localhost:5000/api/customize-orders/${orderId}/${action}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -295,7 +297,7 @@ const CustomizationOrders = () => {
                       </div>
                       <div className={styles.detailItem}>
                         <span className={styles.detailLabel}>Price:</span>
-                        <span className={styles.detailValue}>₹{order.details?.price || '-'}</span>
+                        <span className={styles.detailValue}>Rs {order.details?.price || '-'}</span>
                       </div>
                     </div>
                   </div>
@@ -361,7 +363,7 @@ const CustomizationOrders = () => {
                     </td>
                     <td>{order.details?.title || 'Customization'}</td>
                     <td>{order.details?.quantity || 1}</td>
-                    <td>₹{order.details?.price || '-'}</td>
+                    <td>Rs {order.details?.price || '-'}</td>
                     <td><span className={`${styles.statusBadge} ${statusClass(order.status)}`}>{order.status}</span></td>
                     <td>
                       <div className={styles.tableActions}>
@@ -471,7 +473,7 @@ const CustomizationOrders = () => {
                         <h5>{detailsModal.details?.title || 'Customization'}</h5>
                         <div className={styles.customizationMeta}>
                           <span className={styles.customizationQuantity}>Quantity: {detailsModal.details?.quantity || 1}</span>
-                          <span className={styles.customizationPrice}>₹{detailsModal.details?.price || '-'}</span>
+                          <span className={styles.customizationPrice}>Rs {detailsModal.details?.price || '-'}</span>
                         </div>
                       </div>
                     </div>
