@@ -88,6 +88,10 @@ app.use('/api/product-orders', productOrderRoutes);
 const searchRoutes = require('./routes/searchRoutes');
 app.use('/api/search', searchRoutes);
 
+// Sales routes
+const salesRoutes = require('./routes/salesRoutes');
+app.use('/api/sales', salesRoutes);
+
 
 
 

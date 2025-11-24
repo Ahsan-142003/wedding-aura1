@@ -1,408 +1,186 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import SalesStyle from './SalesPage.module.css';
 import { Navbar } from '../MainPage/Navbar';
 import { Footer } from '../MainPage/Footer';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHeart, faEye, faShoppingCart, faCalendarAlt } from '@fortawesome/free-solid-svg-icons';
+import { FaMapMarkerAlt } from 'react-icons/fa';
 
 export default function SalesPage() {
-  // Sample data based on your models
-  const categoryData = {
-    parlorAppointments: [
-      {
-        id: 1,
-        name: "Bridal Makeup Package",
-        price: 15000,
-        duration: "3 hours",
-        description: "Complete bridal makeup with trial session",
-        image: "/images/bridal-makeup.jpg",
-        isOnSale: true,
-        salePercentage: 15
-      },
-      {
-        id: 2,
-        name: "Hair Styling & Coloring",
-        price: 5000,
-        duration: "2 hours",
-        description: "Professional hair styling and coloring service",
-        image: "/images/hair-styling.jpg",
-        isOnSale: false,
-        salePercentage: 0
-      },
-      {
-        id: 3,
-        name: "Facial Treatment",
-        price: 3000,
-        duration: "1.5 hours",
-        description: "Luxury facial with skincare products",
-        image: "/images/facial.jpg",
-        isOnSale: true,
-        salePercentage: 20
-      }
-    ],
-    rentalProducts: [
-      {
-        id: 1,
-        name: "Designer Lehenga",
-        price: 8000,
-        category: "Traditional",
-        description: "Heavy embroidered lehenga for weddings",
-        image: "/images/lehenga.jpg",
-        stock: 5,
-        isOnSale: true,
-        salePercentage: 10
-      },
-      {
-        id: 2,
-        name: "Evening Gown",
-        price: 6000,
-        category: "Western",
-        description: "Elegant evening gown for special events",
-        image: "/images/gown.jpg",
-        stock: 3,
-        isOnSale: false,
-        salePercentage: 0
-      },
-      {
-        id: 3,
-        name: "Bridal Jewelry Set",
-        price: 12000,
-        category: "Accessories",
-        description: "Kundan jewelry set for bridal look",
-        image: "/images/jewelry.jpg",
-        stock: 2,
-        isOnSale: true,
-        salePercentage: 15
-      }
-    ],
-    customizeProducts: [
-      {
-        id: 1,
-        name: "Custom Makeup Palette",
-        price: 4500,
-        category: "Beauty",
-        description: "Create your own custom color palette",
-        image: "/images/palette.jpg",
-        productionTime: 7,
-        isOnSale: false,
-        salePercentage: 0
-      },
-      {
-        id: 2,
-        name: "Personalized Perfume",
-        price: 6800,
-        category: "Fragrance",
-        description: "Custom fragrance crafted for you",
-        image: "/images/perfume.jpg",
-        productionTime: 10,
-        isOnSale: true,
-        salePercentage: 12
-      },
-      {
-        id: 3,
-        name: "Bespoke Skincare",
-        price: 7500,
-        category: "Skincare",
-        description: "Skincare products tailored to your skin type",
-        image: "/images/skincare.jpg",
-        productionTime: 5,
-        isOnSale: true,
-        salePercentage: 18
-      }
-    ],
-    weddingProducts: [
-      {
-        id: 1,
-        name: "Complete Wedding Package",
-        price: 150000,
-        category: "Package",
-        description: "Full wedding services including makeup, hair, and styling",
-        image: "/images/wedding-package.jpg",
-        duration: "Full Day",
-        isOnSale: true,
-        salePercentage: 20
-      },
-      {
-        id: 2,
-        name: "Groom Styling",
-        price: 25000,
-        category: "Groom",
-        description: "Complete grooming package for the groom",
-        image: "/images/groom-styling.jpg",
-        duration: "3 hours",
-        isOnSale: false,
-        salePercentage: 0
-      },
-      {
-        id: 3,
-        name: "Bridal Party Package",
-        price: 45000,
-        category: "Group",
-        description: "Services for bridesmaids and family members",
-        image: "/images/bridal-party.jpg",
-        duration: "4 hours",
-        isOnSale: true,
-        salePercentage: 15
-      }
-    ]
-  };
+  const [salesData, setSalesData] = useState({
+    parlorAppointments: [],
+    rentalProducts: [],
+    customizeProducts: [],
+    weddingProducts: []
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [wishlist, setWishlist] = useState([]);
+
+  useEffect(() => {
+    // Simulating API call
+    const sampleData = {
+      parlorAppointments: [
+        { _id: 'pa1', name: "Bridal Makeup Package", price: 15000, description: "Complete bridal makeup with trial session.", image: "https://images.unsplash.com/photo-1596495577881-499b66a87d79?q=80&w=2070&auto=format&fit=crop", isOnSale: true, salePercentage: 15, location: 'Lahore' },
+        { _id: 'pa3', name: "Luxury Facial Treatment", price: 3000, description: "Rejuvenating facial with premium skincare products.", image: "https://images.unsplash.com/photo-1600804898289-198c58993a4a?q=80&w=2070&auto=format&fit=crop", isOnSale: true, salePercentage: 20, location: 'Karachi' },
+      ],
+      rentalProducts: [
+        { _id: 'rp1', name: "Designer Lehenga", price: 8000, description: "Heavy embroidered lehenga for weddings.", image: "https://images.unsplash.com/photo-1628178652288-1c4b1a457a4b?q=80&w=1974&auto=format&fit=crop", isOnSale: true, salePercentage: 10, location: 'Islamabad' },
+        { _id: 'rp3', name: "Bridal Jewelry Set", price: 12000, description: "Exquisite Kundan jewelry set.", image: "https://images.unsplash.com/photo-1611955379799-b14cf6eb7313?q=80&w=1974&auto=format&fit=crop", isOnSale: true, salePercentage: 15, location: 'Lahore' },
+      ],
+      customizeProducts: [
+        { _id: 'cp2', name: "Personalized Perfume", price: 6800, description: "A custom fragrance crafted for you.", image: "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=1904&auto=format&fit=crop", isOnSale: true, salePercentage: 12, location: 'Faisalabad' },
+        { _id: 'cp3', name: "Bespoke Skincare Kit", price: 7500, description: "Skincare products tailored to your skin type.", image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=1932&auto=format&fit=crop", isOnSale: true, salePercentage: 18, location: 'Karachi' },
+      ],
+      weddingProducts: [
+        { _id: 'wp1', name: "Complete Wedding Package", price: 150000, description: "Full wedding services from makeup to styling.", image: "https://images.unsplash.com/photo-1597157639257-76332bcb4035?q=80&w=1974&auto=format&fit=crop", isOnSale: true, salePercentage: 20, location: 'Lahore' },
+        { _id: 'wp3', name: "Bridal Party Package", price: 45000, description: "Beauty services for bridesmaids and family.", image: "https://images.unsplash.com/photo-1521571561633-5c33833b7a54?q=80&w=2070&auto=format&fit=crop", isOnSale: true, salePercentage: 15, location: 'Islamabad' },
+      ]
+    };
+    setSalesData(sampleData);
+    setLoading(false);
+  }, []);
 
   const calculateDiscountedPrice = (price, salePercentage) => {
-    return price - (price * salePercentage / 100);
+    return (price - (price * salePercentage / 100));
+  };
+  
+  const toggleWishlist = (id) => {
+    setWishlist(prev => 
+      prev.includes(id) 
+        ? prev.filter(itemId => itemId !== id)
+        : [...prev, id]
+    );
+  };
+
+  const renderProductCard = (item, type) => {
+    const discountedPrice = calculateDiscountedPrice(item.price, item.salePercentage);
+    let buttonText = 'Add to Cart';
+    let buttonIcon = faShoppingCart;
+
+    switch (type) {
+      case 'parlor':
+        buttonText = 'Book Appointment';
+        buttonIcon = faCalendarAlt;
+        break;
+      case 'rental':
+        buttonText = 'Add to Cart';
+        buttonIcon = faShoppingCart;
+        break;
+      case 'customize':
+        buttonText = 'Customize Now';
+        buttonIcon = faShoppingCart;
+        break;
+      case 'wedding':
+        buttonText = 'Add to Cart';
+        buttonIcon = faShoppingCart;
+        break;
+      default:
+        buttonText = 'View Item';
+        buttonIcon = faEye;
+    }
+
+    return (
+      <div key={item._id} className={SalesStyle.productCard}>
+        <button
+          type="button"
+          className={`${SalesStyle.wishlistBtn} ${wishlist.includes(item._id) ? SalesStyle.active : ''}`}
+          onClick={() => toggleWishlist(item._id)}
+        >
+          <FontAwesomeIcon icon={faHeart} />
+        </button>
+
+        <div className={SalesStyle.productImageWrapper}>
+          <img src={item.image} alt={item.name} className={SalesStyle.productImage} />
+          <div className={SalesStyle.quickViewOverlay}>
+            <button className={SalesStyle.quickViewBtn}>
+              <FontAwesomeIcon icon={faEye} /> Quick View
+            </button>
+          </div>
+        </div>
+
+        <div className={SalesStyle.productInfo}>
+          <h4 className={SalesStyle.productTitle}>{item.name}</h4>
+          
+          <div className={SalesStyle.priceWrapper}>
+            <span className={SalesStyle.currentPrice}>Rs.{discountedPrice.toFixed(0)}</span>
+            <span className={SalesStyle.originalPrice}>Rs.{item.price.toFixed(0)}</span>
+            <span className={SalesStyle.discountBadge}>{item.salePercentage}% OFF</span>
+          </div>
+
+          <div className={SalesStyle.ratingWrapper}>
+            <FaMapMarkerAlt className={SalesStyle.locationIcon} /> {item.location || 'N/A'}
+          </div>
+
+          <button className={SalesStyle.addToCartBtn}>
+            <FontAwesomeIcon icon={buttonIcon} /> {buttonText}
+          </button>
+        </div>
+      </div>
+    );
   };
 
   return (
     <>
       <Navbar />
       <div className={SalesStyle.salesContainer}>
-        <div className={SalesStyle.pageWrapper}>
         
-        {/* Header */}
-        <div className={SalesStyle.sectionHeader}>
-          <h1 className={SalesStyle.mainHeading}>Premium Beauty & Wedding Services</h1>
-          <p className={SalesStyle.subHeading}>Discover our exclusive range of services and products</p>
-        </div>
-
-        {/* Parlor Appointments Section */}
-        <section className={SalesStyle.categorySection}>
-          <div className={SalesStyle.categoryHeader}>
-            <div className={SalesStyle.categoryTitleWrapper}>
-              <span className={SalesStyle.categoryIcon}>💇‍♀️</span>
-              <h2 className={SalesStyle.categoryTitle}>Parlor Appointments</h2>
-            </div>
-            <p className={SalesStyle.categoryDescription}>Book professional beauty services with our expert stylists</p>
+        <header className={SalesStyle.grandBanner}>
+          <div className={SalesStyle.bannerContent}>
+            <h1>Grand Wedding Sale</h1>
+            <p>Exclusive deals on our finest products and services for your special day.</p>
           </div>
-          
-          <div className={SalesStyle.cardsGrid}>
-            {categoryData.parlorAppointments.map(service => (
-              <div key={service.id} className={SalesStyle.productCard}>
-                <div className={SalesStyle.cardImage}>
-                  <div className={SalesStyle.imagePlaceholder}>
-                    {service.name.split(' ').map(word => word[0]).join('')}
-                  </div>
-                  {service.isOnSale && (
-                    <div className={SalesStyle.saleBadge}>
-                      {service.salePercentage}% OFF
-                    </div>
-                  )}
-                </div>
-                
-                <div className={SalesStyle.cardContent}>
-                  <h3 className={SalesStyle.productName}>{service.name}</h3>
-                  <p className={SalesStyle.productDescription}>{service.description}</p>
-                  
-                  <div className={SalesStyle.productDetails}>
-                    <div className={SalesStyle.detailItem}>
-                      <span className={SalesStyle.detailLabel}>Duration:</span>
-                      <span>{service.duration}</span>
-                    </div>
-                  </div>
-                  
-                  <div className={SalesStyle.priceSection}>
-                    {service.isOnSale ? (
-                      <>
-                        <span className={SalesStyle.originalPrice}>₹{service.price}</span>
-                        <span className={SalesStyle.discountedPrice}>
-                          ₹{calculateDiscountedPrice(service.price, service.salePercentage)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className={SalesStyle.normalPrice}>₹{service.price}</span>
-                    )}
-                  </div>
-                  
-                  <button className={SalesStyle.bookButton}>
-                    Book Appointment
-                  </button>
-                </div>
+        </header>
+
+        {loading && <div className={SalesStyle.loading}>Loading...</div>}
+        {error && <div className={SalesStyle.error}>{error}</div>}
+
+        {!loading && !error && (
+          <>
+            <section className={SalesStyle.categorySection}>
+              <div className={SalesStyle.categoryHeader}>
+                <h2 className={SalesStyle.categoryTitle}>Parlor Appointments on Sale</h2>
+                <p className={SalesStyle.categoryDescription}>Book professional beauty services with our expert stylists at a discount.</p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Rental Products Section */}
-        <section className={SalesStyle.categorySection}>
-          <div className={SalesStyle.categoryHeader}>
-            <div className={SalesStyle.categoryTitleWrapper}>
-              <span className={SalesStyle.categoryIcon}>👗</span>
-              <h2 className={SalesStyle.categoryTitle}>Rental Products</h2>
-            </div>
-            <p className={SalesStyle.categoryDescription}>Rent premium outfits and accessories for special occasions</p>
-          </div>
-          
-          <div className={SalesStyle.cardsGrid}>
-            {categoryData.rentalProducts.map(product => (
-              <div key={product.id} className={SalesStyle.productCard}>
-                <div className={SalesStyle.cardImage}>
-                  <div className={SalesStyle.imagePlaceholder}>
-                    {product.name.split(' ').map(word => word[0]).join('')}
-                  </div>
-                  {product.isOnSale && (
-                    <div className={SalesStyle.saleBadge}>
-                      {product.salePercentage}% OFF
-                    </div>
-                  )}
-                  <div className={SalesStyle.stockBadge}>
-                    {product.stock} in stock
-                  </div>
-                </div>
-                
-                <div className={SalesStyle.cardContent}>
-                  <h3 className={SalesStyle.productName}>{product.name}</h3>
-                  <p className={SalesStyle.productDescription}>{product.description}</p>
-                  
-                  <div className={SalesStyle.productDetails}>
-                    <div className={SalesStyle.detailItem}>
-                      <span className={SalesStyle.detailLabel}>Category:</span>
-                      <span>{product.category}</span>
-                    </div>
-                  </div>
-                  
-                  <div className={SalesStyle.priceSection}>
-                    {product.isOnSale ? (
-                      <>
-                        <span className={SalesStyle.originalPrice}>₹{product.price}</span>
-                        <span className={SalesStyle.discountedPrice}>
-                          ₹{calculateDiscountedPrice(product.price, product.salePercentage)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className={SalesStyle.normalPrice}>₹{product.price}</span>
-                    )}
-                  </div>
-                  
-                  <button className={SalesStyle.rentButton}>
-                    Rent Now
-                  </button>
-                </div>
+              <div className={SalesStyle.productsGrid}>
+                {salesData.parlorAppointments.map(item => renderProductCard(item, 'parlor'))}
               </div>
-            ))}
-          </div>
-        </section>
+            </section>
 
-        {/* Customize Products Section */}
-        <section className={SalesStyle.categorySection}>
-          <div className={SalesStyle.categoryHeader}>
-            <div className={SalesStyle.categoryTitleWrapper}>
-              <span className={SalesStyle.categoryIcon}>🎨</span>
-              <h2 className={SalesStyle.categoryTitle}>Customize Products</h2>
-            </div>
-            <p className={SalesStyle.categoryDescription}>Personalized products crafted just for you</p>
-          </div>
-          
-          <div className={SalesStyle.cardsGrid}>
-            {categoryData.customizeProducts.map(product => (
-              <div key={product.id} className={SalesStyle.productCard}>
-                <div className={SalesStyle.cardImage}>
-                  <div className={SalesStyle.imagePlaceholder}>
-                    {product.name.split(' ').map(word => word[0]).join('')}
-                  </div>
-                  {product.isOnSale && (
-                    <div className={SalesStyle.saleBadge}>
-                      {product.salePercentage}% OFF
-                    </div>
-                  )}
-                </div>
-                
-                <div className={SalesStyle.cardContent}>
-                  <h3 className={SalesStyle.productName}>{product.name}</h3>
-                  <p className={SalesStyle.productDescription}>{product.description}</p>
-                  
-                  <div className={SalesStyle.productDetails}>
-                    <div className={SalesStyle.detailItem}>
-                      <span className={SalesStyle.detailLabel}>Production Time:</span>
-                      <span>{product.productionTime} days</span>
-                    </div>
-                    <div className={SalesStyle.detailItem}>
-                      <span className={SalesStyle.detailLabel}>Category:</span>
-                      <span>{product.category}</span>
-                    </div>
-                  </div>
-                  
-                  <div className={SalesStyle.priceSection}>
-                    {product.isOnSale ? (
-                      <>
-                        <span className={SalesStyle.originalPrice}>₹{product.price}</span>
-                        <span className={SalesStyle.discountedPrice}>
-                          ₹{calculateDiscountedPrice(product.price, product.salePercentage)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className={SalesStyle.normalPrice}>₹{product.price}</span>
-                    )}
-                  </div>
-                  
-                  <button className={SalesStyle.customizeButton}>
-                    Customize Now
-                  </button>
-                </div>
+            <section className={SalesStyle.categorySection}>
+              <div className={SalesStyle.categoryHeader}>
+                <h2 className={SalesStyle.categoryTitle}>Rental Products on Sale</h2>
+                <p className={SalesStyle.categoryDescription}>Rent premium outfits and accessories for your special occasions.</p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Wedding Products Section */}
-        <section className={SalesStyle.categorySection}>
-          <div className={SalesStyle.categoryHeader}>
-            <div className={SalesStyle.categoryTitleWrapper}>
-              <span className={SalesStyle.categoryIcon}>💒</span>
-              <h2 className={SalesStyle.categoryTitle}>Wedding Products</h2>
-            </div>
-            <p className={SalesStyle.categoryDescription}>Complete wedding solutions and packages</p>
-          </div>
-          
-          <div className={SalesStyle.cardsGrid}>
-            {categoryData.weddingProducts.map(product => (
-              <div key={product.id} className={SalesStyle.productCard}>
-                <div className={SalesStyle.cardImage}>
-                  <div className={SalesStyle.imagePlaceholder}>
-                    {product.name.split(' ').map(word => word[0]).join('')}
-                  </div>
-                  {product.isOnSale && (
-                    <div className={SalesStyle.saleBadge}>
-                      {product.salePercentage}% OFF
-                    </div>
-                  )}
-                </div>
-                
-                <div className={SalesStyle.cardContent}>
-                  <h3 className={SalesStyle.productName}>{product.name}</h3>
-                  <p className={SalesStyle.productDescription}>{product.description}</p>
-                  
-                  <div className={SalesStyle.productDetails}>
-                    <div className={SalesStyle.detailItem}>
-                      <span className={SalesStyle.detailLabel}>Duration:</span>
-                      <span>{product.duration}</span>
-                    </div>
-                    <div className={SalesStyle.detailItem}>
-                      <span className={SalesStyle.detailLabel}>Category:</span>
-                      <span>{product.category}</span>
-                    </div>
-                  </div>
-                  
-                  <div className={SalesStyle.priceSection}>
-                    {product.isOnSale ? (
-                      <>
-                        <span className={SalesStyle.originalPrice}>₹{product.price}</span>
-                        <span className={SalesStyle.discountedPrice}>
-                          ₹{calculateDiscountedPrice(product.price, product.salePercentage)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className={SalesStyle.normalPrice}>₹{product.price}</span>
-                    )}
-                  </div>
-                  
-                  <button className={SalesStyle.weddingButton}>
-                    View Package
-                  </button>
-                </div>
+              <div className={SalesStyle.productsGrid}>
+                {salesData.rentalProducts.map(item => renderProductCard(item, 'rental'))}
               </div>
-            ))}
-          </div>
-        </section>
+            </section>
 
-        </div>
+            <section className={SalesStyle.categorySection}>
+              <div className={SalesStyle.categoryHeader}>
+                <h2 className={SalesStyle.categoryTitle}>Custom Products on Sale</h2>
+                <p className={SalesStyle.categoryDescription}>Personalized products crafted just for you, now on sale.</p>
+              </div>
+              <div className={SalesStyle.productsGrid}>
+                {salesData.customizeProducts.map(item => renderProductCard(item, 'customize'))}
+              </div>
+            </section>
+
+            <section className={SalesStyle.categorySection}>
+              <div className={SalesStyle.categoryHeader}>
+                <h2 className={SalesStyle.categoryTitle}>Wedding Products on Sale</h2>
+                <p className={SalesStyle.categoryDescription}>Complete wedding solutions and packages at discounted prices.</p>
+              </div>
+              <div className={SalesStyle.productsGrid}>
+                {salesData.weddingProducts.map(item => renderProductCard(item, 'wedding'))}
+              </div>
+            </section>
+          </>
+        )}
       </div>
       <Footer />
     </>
   );
 }
+

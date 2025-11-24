@@ -1,296 +1,278 @@
 /* SalesPage.module.css */
 
 .salesContainer {
-  padding: 40px 20px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  min-height: 100vh;
+    background-color: #f8f9fa;
+    padding-bottom: 50px;
 }
 
-.pageWrapper {
-  max-width: 1400px;
-  margin: 0 auto;
+:global(.darkMode) .salesContainer {
+    background-color: #1a1a1a;
+    color: #f8f9fa;
 }
 
-/* Header Styles */
-.sectionHeader {
-  text-align: center;
-  margin-bottom: 60px;
-  padding: 40px 20px;
-  background: linear-gradient(135deg, #D51C5C 0%, #ff4081 100%);
-  border-radius: 20px;
-  color: white;
+.grandBanner {
+    height: 450px;
+    background: linear-gradient(rgba(213, 28, 92, 0.5), rgba(238, 43, 76, 0.5)),
+                url('https://images.unsplash.com/photo-1550985223-e6b673bf54e8?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    margin-bottom: 50px;
 }
 
-.mainHeading {
-  font-size: 3rem;
-  margin-bottom: 15px;
-  font-weight: 700;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+.bannerContent h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 56px;
+    font-weight: 700;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-.subHeading {
-  font-size: 1.3rem;
-  opacity: 0.9;
-  max-width: 600px;
-  margin: 0 auto;
-  line-height: 1.6;
+.bannerContent p {
+    font-size: 20px;
+    max-width: 600px;
+    margin: 15px auto 0;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Category Section */
 .categorySection {
-  margin-bottom: 80px;
+    max-width: 1400px;
+    margin: 0 auto 50px;
+    padding: 0 20px;
 }
 
 .categoryHeader {
-  margin-bottom: 40px;
-  text-align: center;
-}
-
-.categoryTitleWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  margin-bottom: 15px;
-}
-
-.categoryIcon {
-  font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 40px;
 }
 
 .categoryTitle {
-  font-size: 2.2rem;
-  color: #D51C5C;
-  font-weight: 700;
-  margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #D51C5C;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
 }
 
 .categoryDescription {
-  font-size: 1.2rem;
-  color: #666;
-  max-width: 600px;
-  margin: 0 auto;
+    font-size: 16px;
+    color: #666;
 }
 
-/* Cards Grid */
-.cardsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 30px;
+:global(.darkMode) .categoryDescription {
+    color: #bbb;
 }
 
-/* Product Card */
+.productsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+/* Copied from Gigs.module.css with slight adjustments */
 .productCard {
-  background: white;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(213, 28, 92, 0.1);
-  border: 1px solid rgba(213, 28, 92, 0.1);
-  transition: all 0.3s ease;
-  position: relative;
+    position: relative;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    transition: all .3s ease;
+    border: 1px solid #ffe6f2;
+    display: flex;
+    flex-direction: column;
+}
+
+:global(.darkMode) .productCard {
+    background: #2d2d2d;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border-color: #444;
 }
 
 .productCard:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(213, 28, 92, 0.2);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(213, 28, 92, 0.15);
 }
 
-/* Card Image */
-.cardImage {
-  position: relative;
-  height: 200px;
-  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.productImageWrapper {
+    height: 220px;
+    position: relative;
+    overflow: hidden;
 }
 
-.imagePlaceholder {
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, #D51C5C, #ff4081);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 1.5rem;
-  font-weight: bold;
-  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.3);
+.productImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
 }
 
-.saleBadge {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: linear-gradient(135deg, #D51C5C, #ff4081);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 15px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(213, 28, 92, 0.3);
+.productCard:hover .productImage {
+    transform: scale(1.05);
 }
 
-.stockBadge {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 15px;
-  font-size: 0.8rem;
-  font-weight: 600;
+.wishlistBtn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    color: #D51C5C;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+    transition: all .3s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-/* Card Content */
-.cardContent {
-  padding: 25px;
+:global(.darkMode) .wishlistBtn {
+    background: #3d3d3d;
+    color: #ff5d84;
 }
 
-.productName {
-  font-size: 1.4rem;
-  color: #D51C5C;
-  margin-bottom: 10px;
-  font-weight: 600;
+.wishlistBtn.active,
+.wishlistBtn:hover {
+    background: #D51C5C;
+    color: #fff;
+    transform: scale(1.1);
 }
 
-.productDescription {
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 20px;
-  font-size: 0.95rem;
+.quickViewOverlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 10px;
+    transform: translateY(100%);
+    transition: transform .4s ease;
+    display: flex;
+    justify-content: center;
 }
 
-/* Product Details */
-.productDetails {
-  margin-bottom: 20px;
+:global(.darkMode) .quickViewOverlay {
+    background: rgba(45, 45, 45, 0.9);
 }
 
-.detailItem {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f0f0;
+.productCard:hover .quickViewOverlay {
+    transform: translateY(0);
 }
 
-.detailLabel {
-  font-weight: 600;
-  color: #555;
+.quickViewBtn {
+    font-size: 12px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    background-color: #333;
+    color: white;
+    border: none;
 }
 
-/* Price Section */
-.priceSection {
-  margin-bottom: 20px;
-  padding: 15px 0;
-  border-top: 1px solid #f0f0f0;
-  border-bottom: 1px solid #f0f0f0;
+:global(.darkMode) .quickViewBtn {
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+.productInfo {
+    padding: 15px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.productTitle {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+    line-height: 1.4;
+    height: 42px;
+    overflow: hidden;
+}
+
+:global(.darkMode) .productTitle {
+    color: #f8f9fa;
+}
+
+.priceWrapper {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.currentPrice {
+    font-size: 18px;
+    font-weight: 700;
+    color: #D51C5C;
 }
 
 .originalPrice {
-  text-decoration: line-through;
-  color: #999;
-  font-size: 1rem;
-  margin-right: 10px;
+    font-size: 14px;
+    color: #999;
+    text-decoration: line-through;
 }
 
-.discountedPrice {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #D51C5C;
+:global(.darkMode) .originalPrice {
+    color: #888;
 }
 
-.normalPrice {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #D51C5C;
+.discountBadge {
+    background: #FFD700;
+    color: #333;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
 }
 
-/* Buttons */
-.bookButton, .rentButton, .customizeButton, .weddingButton {
-  width: 100%;
-  padding: 14px;
-  border: none;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.ratingWrapper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    color: #666;
+    font-size: 12px;
 }
 
-.bookButton {
-  background: linear-gradient(135deg, #D51C5C, #ff4081);
-  color: white;
+:global(.darkMode) .ratingWrapper {
+    color: #ccc;
 }
 
-.rentButton {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+.locationIcon {
+    margin-right: 5px;
 }
 
-.customizeButton {
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  color: white;
+.addToCartBtn {
+    width: 100%;
+    background: linear-gradient(135deg, #D51C5C, #EE2B4C);
+    border: none;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    transition: all .3s;
+    border-radius: 8px;
+    margin-top: auto;
 }
 
-.weddingButton {
-  background: linear-gradient(135deg, #4facfe, #00f2fe);
-  color: white;
+.addToCartBtn:hover {
+    opacity: 0.9;
+    box-shadow: 0 4px 15px rgba(213, 28, 92, 0.4);
 }
 
-.bookButton:hover, .rentButton:hover, .customizeButton:hover, .weddingButton:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .salesContainer {
-    padding: 20px 15px;
-  }
-  
-  .mainHeading {
-    font-size: 2.2rem;
-  }
-  
-  .subHeading {
-    font-size: 1.1rem;
-  }
-  
-  .categoryTitle {
-    font-size: 1.8rem;
-  }
-  
-  .cardsGrid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  
-  .cardContent {
-    padding: 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  .mainHeading {
-    font-size: 1.8rem;
-  }
-  
-  .sectionHeader {
-    padding: 30px 15px;
-    margin-bottom: 40px;
-  }
-  
-  .categorySection {
-    margin-bottom: 50px;
-  }
-  
-  .categoryTitleWrapper {
-    flex-direction: column;
-    gap: 10px;
-  }
+.loading,
+.error {
+    text-align: center;
+    padding: 50px;
+    font-size: 1.2rem;
 }
