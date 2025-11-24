@@ -1,0 +1,122 @@
+[
+  {
+    "firstName": "Ayesha",
+    "lastName": "Khan",
+    "email": "ayesha.khan1@example.com",
+    "phone": "3000000001",
+    "password": "password123",
+    "role": "Parlor",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Sadia",
+    "lastName": "Malik",
+    "email": "sadia.malik2@example.com",
+    "phone": "3000000002",
+    "password": "password123",
+    "role": "Parlor",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Hina",
+    "lastName": "Raza",
+    "email": "hina.raza3@example.com",
+    "phone": "3000000003",
+    "password": "password123",
+    "role": "Parlor",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Mehak",
+    "lastName": "Iqbal",
+    "email": "mehak.iqbal4@example.com",
+    "phone": "3000000004",
+    "password": "password123",
+    "role": "Parlor",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Rabia",
+    "lastName": "Ali",
+    "email": "rabia.ali5@example.com",
+    "phone": "3000000005",
+    "password": "password123",
+    "role": "Parlor",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Ali",
+    "lastName": "Raza",
+    "email": "ali.raza11@example.com",
+    "phone": "3000000011",
+    "password": "password123",
+    "role": "Wedding Shop",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Bilal",
+    "lastName": "Khan",
+    "email": "bilal.khan12@example.com",
+    "phone": "3000000012",
+    "password": "password123",
+    "role": "Wedding Shop",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Usman",
+    "lastName": "Malik",
+    "email": "usman.malik13@example.com",
+    "phone": "3000000013",
+    "password": "password123",
+    "role": "Wedding Shop",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Zain",
+    "lastName": "Ahmed",
+    "email": "zain.ahmed14@example.com",
+    "phone": "3000000014",
+    "password": "password123",
+    "role": "Wedding Shop",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  },
+  {
+    "firstName": "Imran",
+    "lastName": "Shah",
+    "email": "imran.shah15@example.com",
+    "phone": "3000000015",
+    "password": "password123",
+    "role": "Wedding Shop",
+    "isApproved": true,
+    "isRejected": false,
+    "otp": null,
+    "otpExpiry": null
+  }
+]
