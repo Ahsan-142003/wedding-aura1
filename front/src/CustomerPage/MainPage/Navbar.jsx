@@ -893,7 +893,7 @@ export const AppNavbar = () => {
                 Customization
               </Nav.Link>
               
-              <Nav.Link onClick={() => navigate('/parlor/home')} className={`${navStyles.navCategoryLink} ${isActive('/sale') ? navStyles.navActiveLink : ''}`}>
+              <Nav.Link onClick={() => navigate('/sale')} className={`${navStyles.navCategoryLink} ${isActive('/sale') ? navStyles.navActiveLink : ''}`}>
                 SALE
               </Nav.Link>
             </Nav>

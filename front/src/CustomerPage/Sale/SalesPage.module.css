@@ -1,0 +1,296 @@
+/* SalesPage.module.css */
+
+.salesContainer {
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  min-height: 100vh;
+}
+
+.pageWrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header Styles */
+.sectionHeader {
+  text-align: center;
+  margin-bottom: 60px;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #D51C5C 0%, #ff4081 100%);
+  border-radius: 20px;
+  color: white;
+}
+
+.mainHeading {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.subHeading {
+  font-size: 1.3rem;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Category Section */
+.categorySection {
+  margin-bottom: 80px;
+}
+
+.categoryHeader {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.categoryTitleWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.categoryIcon {
+  font-size: 2.5rem;
+}
+
+.categoryTitle {
+  font-size: 2.2rem;
+  color: #D51C5C;
+  font-weight: 700;
+  margin: 0;
+}
+
+.categoryDescription {
+  font-size: 1.2rem;
+  color: #666;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Cards Grid */
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 30px;
+}
+
+/* Product Card */
+.productCard {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(213, 28, 92, 0.1);
+  border: 1px solid rgba(213, 28, 92, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.productCard:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(213, 28, 92, 0.2);
+}
+
+/* Card Image */
+.cardImage {
+  position: relative;
+  height: 200px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imagePlaceholder {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #D51C5C, #ff4081);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.3);
+}
+
+.saleBadge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #D51C5C, #ff4081);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(213, 28, 92, 0.3);
+}
+
+.stockBadge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Card Content */
+.cardContent {
+  padding: 25px;
+}
+
+.productName {
+  font-size: 1.4rem;
+  color: #D51C5C;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.productDescription {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+/* Product Details */
+.productDetails {
+  margin-bottom: 20px;
+}
+
+.detailItem {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detailLabel {
+  font-weight: 600;
+  color: #555;
+}
+
+/* Price Section */
+.priceSection {
+  margin-bottom: 20px;
+  padding: 15px 0;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.originalPrice {
+  text-decoration: line-through;
+  color: #999;
+  font-size: 1rem;
+  margin-right: 10px;
+}
+
+.discountedPrice {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #D51C5C;
+}
+
+.normalPrice {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #D51C5C;
+}
+
+/* Buttons */
+.bookButton, .rentButton, .customizeButton, .weddingButton {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bookButton {
+  background: linear-gradient(135deg, #D51C5C, #ff4081);
+  color: white;
+}
+
+.rentButton {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.customizeButton {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  color: white;
+}
+
+.weddingButton {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: white;
+}
+
+.bookButton:hover, .rentButton:hover, .customizeButton:hover, .weddingButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .salesContainer {
+    padding: 20px 15px;
+  }
+  
+  .mainHeading {
+    font-size: 2.2rem;
+  }
+  
+  .subHeading {
+    font-size: 1.1rem;
+  }
+  
+  .categoryTitle {
+    font-size: 1.8rem;
+  }
+  
+  .cardsGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .cardContent {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mainHeading {
+    font-size: 1.8rem;
+  }
+  
+  .sectionHeader {
+    padding: 30px 15px;
+    margin-bottom: 40px;
+  }
+  
+  .categorySection {
+    margin-bottom: 50px;
+  }
+  
+  .categoryTitleWrapper {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

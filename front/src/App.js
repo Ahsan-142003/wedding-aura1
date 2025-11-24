@@ -35,6 +35,7 @@ import Parlorstore from './CustomerPage/store or parlor/Parlorstore';
 import RentalBookingDetails from './CustomerPage/RentalSide/Confirmation/RentalBookingDetails';
 import CheckOutPage from './CustomerPage/WeddingSide/checkout/CheckOutPage';
 import CheckoutCustomize from './CustomerPage/Customization Side/checkout/CheckoutCustomize';
+import SalesPage from './CustomerPage/Sale/SalesPage';
 
 
 
@@ -281,6 +282,9 @@ const AppContent = () => {
           <Route path='/customize/sidebar' element={<CustomizeSidebar openDefault={true} />} />
           <Route path="/customize-products/:category" element={<CustomizeProductPage />} />
           <Route path='/customize/checkout' element={<CheckoutCustomize />} />
+
+          {/* Sales Page */}
+          <Route path='/sale' element={<SalesPage />} />
 
 
           {/* Rental Routes */}
