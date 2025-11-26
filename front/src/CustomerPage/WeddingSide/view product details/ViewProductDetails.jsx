@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import { FaMapMarkerAlt, FaStore } from 'react-icons/fa';
+import { FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight, FiHeart } from 'react-icons/fi';
+import { FaMapMarkerAlt, FaStore, FaHeart } from 'react-icons/fa';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEye } from '@fortawesome/free-solid-svg-icons';
 import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
+import prodStyle from '../../WeddingSide/home/Gigs.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../cart sidebar/cartSidebar';
@@ -665,44 +668,79 @@ const ViewProductDetails = () => {
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className={styles.productRelatedSection}>
-            <h2 className={styles.productRelatedTitle}>You May Also Like</h2>
-            <div className={styles.productRelatedGrid}>
-              {relatedProducts.map((relatedProduct) => (
-                <div 
-                  key={relatedProduct._id}
-                  className={styles.productRelatedCard}
-                  onClick={() => navigate(`/wedding/view-product/${relatedProduct._id}`)}
+            <h2 className={styles.productRelatedTitle}>More In {product?.category}</h2>
+           <div className={prodStyle.productsGrid}>
+              {relatedProducts.map((product) => (
+              <div key={product._id} className={`${prodStyle.productCard} ${prodStyle.hoverEffect}`}>
+                <button
+                  type="button"
+                  className={`${prodStyle.wishlistBtn} ${styles.wishlistBtn}`}
+                  
+                  title={'Add to wishlist'}
                 >
-                  <div className={styles.productRelatedImage}>
-                    <img 
-                      src={relatedProduct.image} 
-                      alt={relatedProduct.name}
-                    />
-                  </div>
-                  <div className={styles.productRelatedInfo}>
-                    <h4>{relatedProduct.name}</h4>
-                    <div className={styles.productRelatedPrice}>
-                      {(() => {
-                        const rOriginal = Number(relatedProduct.basePrice || relatedProduct.price) || 0;
-                        const rIsOnSale = !!relatedProduct.isOnSale;
-                        const rSalePercent = Number(relatedProduct.salePercentage) || 0;
-                        const rDiscounted = (rIsOnSale && rSalePercent > 0) ? Math.round(rOriginal * (1 - rSalePercent / 100)) : rOriginal;
-                        return (
-                          <>
-                            Rs. {formatPrice(rDiscounted)}
-                            {rOriginal > 0 && rDiscounted < rOriginal && (
-                              <span className={styles.productRelatedOriginal}>Rs. {formatPrice(rOriginal)}</span>
-                            )}
-                            {rIsOnSale && rSalePercent > 0 && (
-                              <span className={styles.productRelatedBadge}>{rSalePercent}% OFF</span>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </div>
+                  <FiHeart />
+                </button>
+
+                <div className={prodStyle.productImageWrapper}>
+                  <img
+                    src={getImageUrl(product.image) || '/logo192.png'}
+                    alt={product.name}
+                    className={prodStyle.productImage}
+                    loading="lazy"
+                    onError={(e) => { e.target.src = '/logo192.png'; }}
+                  />
+                  <div className={prodStyle.quickViewOverlay}>
+                    <button 
+                      className={prodStyle.quickViewBtn} 
+                      onClick={() => navigate(`/wedding/view-product/${product._id}`)}
+                    >
+                      <FontAwesomeIcon icon={faEye} /> Quick View
+                    </button>
                   </div>
                 </div>
-              ))}
+
+                <div className={prodStyle.productInfo}>
+                  <h4 className={prodStyle.productTitle}>{product.name}</h4>
+                  <div className={prodStyle.priceWrapper}>
+                    {(() => {
+                      const original = Number(product.price) || 0;
+                      const isOnSale = !!product.isOnSale;
+                      const salePercent = Number(product.salePercentage) || 0;
+                      const discounted = (isOnSale && salePercent > 0) ? Math.round(original * (1 - salePercent / 100)) : original;
+                      return (
+                        <>
+                          <div className={prodStyle.priceRow}>
+                            <span className={prodStyle.currentPrice}>Rs.{discounted}</span>
+                            {original > 0 && discounted < original && <span className={prodStyle.originalPrice}>Rs.{original}</span>}
+                          </div>
+                          {isOnSale && salePercent > 0 && <span className={prodStyle.discountBadge}>{salePercent}% OFF</span>}
+                        </>
+                      );
+                    })()}
+                  </div>
+                  <div className={prodStyle.ratingWrapper}>
+                    <span className={prodStyle.locationInline}>
+                      <FaMapMarkerAlt className={prodStyle.locationIcon} /> {product.location || '—'}
+                    </span>
+                    <span className={prodStyle.inlineDivider}></span>
+                    <div className={prodStyle.starRating}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span key={i} className={i < 4 ? prodStyle.filledStar : prodStyle.emptyStar}>★</span>
+                      ))}
+                    </div>
+                    <span className={prodStyle.reviewCount}>(45)</span>
+                  </div>
+                  <div className={prodStyle.cartBtnContainer}>
+                    <button 
+                      className={prodStyle.addToCartBtn} 
+                      onClick={() => navigate(`/wedding/view-product/${product._id}`)}
+                    >
+                      <FiShoppingCart style={{ marginRight: 6 }} /> View Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
             </div>
           </div>
         )}
