@@ -313,7 +313,7 @@ const RentalOrders = () => {
                       </div>
                     </td>
                     <td>{b.quantity || 1}</td>
-                    <td>Rs {b.price || 0}</td>
+                    <td>Rs {b.price * (b.duration || 1)}</td>
                     <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                     <td>
                       <div className={styles.actionButtons}>
@@ -428,7 +428,7 @@ const RentalOrders = () => {
                 </div>
                 <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Price:</span>
-                  <span className={styles.detailValue}>Rs. {detailsModal.price || 0}</span>
+                  <span className={styles.detailValue}>Rs. {detailsModal.price * (detailsModal.duration || 1)}</span>
                 </div>
               </div>
 

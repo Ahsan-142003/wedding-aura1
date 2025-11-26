@@ -4,7 +4,12 @@ const rentalSchema = new mongoose.Schema({
   vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
   name: { type: String, required: true },
   category: { type: String, required: true },
-  price: { type: Number, required: true },
+  price: { type: Number, required: true }, // Price per day
+  maxRentalDuration: {
+    type: Number,
+    min: 1,
+    default: null // null or undefined means no limit
+  },
   description: { type: String, required: true },
   measurements: { type: String },
   targetGender: { type: String, enum: ['Male', 'Female', 'Both'], default: 'Both' },

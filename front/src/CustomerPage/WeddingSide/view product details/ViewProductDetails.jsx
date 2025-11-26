@@ -668,7 +668,9 @@ const ViewProductDetails = () => {
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className={styles.productRelatedSection}>
-            <h2 className={styles.productRelatedTitle}>More In {product?.category}</h2>
+            <h2 className={styles.productRelatedTitle} style={{ textTransform: 'uppercase', color: '#D51C5C', fontWeight: 700, letterSpacing: '2px' }}>
+              MORE IN {product?.category && product.category.toUpperCase()}
+            </h2>
            <div className={prodStyle.productsGrid}>
               {relatedProducts.map((product) => (
               <div key={product._id} className={`${prodStyle.productCard} ${prodStyle.hoverEffect}`}>

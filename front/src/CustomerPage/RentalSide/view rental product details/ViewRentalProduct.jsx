@@ -31,7 +31,7 @@ const ViewRentalProduct = () => {
   const [fullName, setFullName] = useState(storedUser.fullName || '');
   const [phone, setPhone] = useState(storedUser.phone || '');
   const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [duration, setDuration] = useState(1);
   const [dateError, setDateError] = useState('');
   const [availability, setAvailability] = useState({ available: true, conflicts: [] });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
@@ -196,12 +196,12 @@ const ViewRentalProduct = () => {
           customerPhone: phone || storedUser.phone || '',
           cnic: cnic || '',
           startDate: startDate || '',
-          endDate: endDate || '',
+          duration: duration,
           quantity: qty || 1
         };
 
         // Only call booking endpoint when we have start/end dates (safeguard)
-        if (bookingPayload.startDate && bookingPayload.endDate) {
+        if (bookingPayload.startDate) {
           await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
           window.dispatchEvent(new Event('rentalBookings:updated'));
         }
@@ -221,8 +221,6 @@ const ViewRentalProduct = () => {
     try {
       // client-side validation
       if (!startDate) { setDateError('Please select rental start date'); return; }
-      if (!endDate) { setDateError('Please select rental end date'); return; }
-      if (new Date(endDate) < new Date(startDate)) { setDateError('End date must be the same or after start date'); return; }
       setDateError('');
 
       if (!fullName || !email || !phone) {
@@ -237,8 +235,11 @@ const ViewRentalProduct = () => {
         return;
       }
 
-  const token = localStorage.getItem('token');
-  if (!token) { window.location.href = '/login'; return; }
+      const token = localStorage.getItem('token');
+      if (!token) { window.location.href = '/login'; return; }
+
+      const calculatedEndDate = new Date(startDate);
+      calculatedEndDate.setDate(calculatedEndDate.getDate() + duration);
 
       const bookingPayload = {
         rentalId: id,
@@ -247,7 +248,8 @@ const ViewRentalProduct = () => {
         customerPhone: phone,
         cnic: cnic || '',
         startDate,
-        endDate,
+        duration: duration,
+        endDate: calculatedEndDate.toISOString().split('T')[0],
         quantity
       };
 
@@ -268,7 +270,7 @@ const ViewRentalProduct = () => {
 
   // Check availability whenever dates change
   useEffect(() => {
-    if (!id || !startDate || !endDate) {
+    if (!id || !startDate || duration <= 0) {
       setAvailability({ available: true, conflicts: [] });
       return;
     }
@@ -276,10 +278,14 @@ const ViewRentalProduct = () => {
     let mounted = true;
     const checkAvailability = async () => {
       try {
+        const calculatedEndDate = new Date(startDate);
+        calculatedEndDate.setDate(calculatedEndDate.getDate() + duration);
+        const endDateString = calculatedEndDate.toISOString().split('T')[0];
+
         setCheckingAvailability(true);
-        console.log('Checking availability for rental:', id, 'from', startDate, 'to', endDate);
+        console.log('Checking availability for rental:', id, 'from', startDate, 'to', endDateString);
         const res = await axios.get(`http://localhost:5000/api/bookings/rental/check-availability`, {
-          params: { rentalId: id, startDate, endDate }
+          params: { rentalId: id, startDate, endDate: endDateString }
         });
         console.log('Availability response:', res.data);
         if (mounted) {
@@ -302,7 +308,7 @@ const ViewRentalProduct = () => {
 
     const debounceTimer = setTimeout(checkAvailability, 500); // debounce to avoid too many calls
     return () => { mounted = false; clearTimeout(debounceTimer); };
-  }, [id, startDate, endDate]);
+  }, [id, startDate, duration]);
 
   const handleViewCart = () => { window.dispatchEvent(new Event('cart:open')); setShowCartPopup(false); };
   const handleCheckout = () => { window.location.href = '/checkout'; };
@@ -364,17 +370,17 @@ const ViewRentalProduct = () => {
                     {rental.isOnSale && rental.salePercentage > 0 ? (
                       <>
                         <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px', fontSize: '1rem'}}>
-                          Rs {rental.price}
+                          Rs {rental.price * duration}
                         </span>
                         <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
-                          Rs {Math.round(Number(rental.price) - (Number(rental.price) * rental.salePercentage / 100))}
+                          Rs {Math.round(Number(rental.price * duration) - (Number(rental.price * duration) * rental.salePercentage / 100))}
                         </span>
                         <span style={{marginLeft: '10px', background: '#e63946', color: 'white', padding: '4px 10px', borderRadius: '5px', fontSize: '0.9rem'}}>
                           {rental.salePercentage}% OFF
                         </span>
                       </>
                     ) : (
-                      `Rs ${rental.price}`
+                      `Rs ${rental.price * duration}`
                     )}
                   </div>
                 </div>
@@ -387,33 +393,28 @@ const ViewRentalProduct = () => {
                 }}>
                 <div className={styles.formGroup}>
                   <label><FiCalendar /> Rental Start Date</label>
-                  <input type="date" value={startDate} onChange={(e)=>{
-                    const val = e.target.value;
-                    // Prevent selecting a date before today
-                    const clamped = val < todayStr ? todayStr : val;
-                    setStartDate(clamped);
-                    // If endDate is before the new start, clamp it as well
-                    if (endDate && endDate < clamped) {
-                      setEndDate(clamped);
-                      setDateError('End date adjusted to match start date');
-                    } else if (endDate && new Date(endDate) < new Date(clamped)) {
-                      setDateError('End date must be the same or after start date');
-                    } else {
-                      setDateError('');
-                    }
-                  }} min={todayStr} />
+                  <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} min={todayStr} />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label><FiCalendar /> Rental End Date</label>
-                  <input type="date" value={endDate} onChange={(e)=>{
-                    const val = e.target.value;
-                    // Prevent selecting an end date before startDate (or today if startDate not set)
-                    const minForEnd = startDate || todayStr;
-                    const clamped = val < minForEnd ? minForEnd : val;
-                    setEndDate(clamped);
-                    if (startDate && clamped < startDate) setDateError('End date must be the same or after start date'); else setDateError('');
-                  }} min={startDate || todayStr} />
+                  <label><FiClock /> Rental Duration (Days)</label>
+                  <input
+                    type="number"
+                    value={duration}
+                    onChange={(e) => {
+                      const newDuration = Math.max(1, parseInt(e.target.value, 10) || 1);
+                      if (rental.maxRentalDuration && newDuration > rental.maxRentalDuration) {
+                        setDuration(rental.maxRentalDuration);
+                      } else {
+                        setDuration(newDuration);
+                      }
+                    }}
+                    min="1"
+                    max={rental.maxRentalDuration || undefined}
+                  />
+                  {rental.maxRentalDuration && (
+                    <small>Maximum rental duration: {rental.maxRentalDuration} days</small>
+                  )}
                 </div>
                 {dateError && <span className={styles.error}>{dateError}</span>}
 
@@ -423,11 +424,11 @@ const ViewRentalProduct = () => {
                     🔍 Checking availability...
                   </div>
                 )}
-                {!checkingAvailability && startDate && endDate && !availability.available && (
+                {!checkingAvailability && startDate && duration > 0 && !availability.available && (
                   <div className={styles.error} style={{marginTop:'0.5rem', padding:'0.75rem', background:'#fee2e2', border:'1px solid #fca5a5', borderRadius:'0.5rem'}}>
                     <strong>❌ Not Available</strong>
                     <p style={{margin:'0.5rem 0 0 0', fontSize:'0.9rem'}}>
-                      This rental is already booked for the selected dates ({startDate} to {endDate}).
+                      This rental is already booked for the selected dates.
                       {availability.conflicts && availability.conflicts.length > 0 && (
                         <span> Conflicts with {availability.conflicts.length} confirmed booking(s).</span>
                       )}
@@ -437,7 +438,7 @@ const ViewRentalProduct = () => {
                     </p>
                   </div>
                 )}
-                {!checkingAvailability && startDate && endDate && availability.available && (
+                {!checkingAvailability && startDate && duration > 0 && availability.available && (
                   <div style={{color:'#10b981', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#d1fae5', borderRadius:'0.5rem', border:'1px solid #6ee7b7'}}>
                     ✅ Available for selected dates
                   </div>
@@ -547,9 +548,9 @@ const ViewRentalProduct = () => {
                 <p className={styles.modalMessage}>
                   Your booking has been submitted. Please wait for vendor approval.
                 </p>
-                {createdBooking?.startDate && createdBooking?.endDate && (
+                {createdBooking?.startDate && (
                   <p className={styles.modalMessage}>
-                    Dates: {new Date(createdBooking.startDate).toLocaleDateString()} — {new Date(createdBooking.endDate).toLocaleDateString()}
+                    Date: {new Date(createdBooking.startDate).toLocaleDateString()}
                   </p>
                 )}
                 <div className={styles.modalActions}>

@@ -40,7 +40,8 @@ const EditRental = () => {
     image: null,
     imageName: '',
     gallery: [],
-    galleryCount: 0
+    galleryCount: 0,
+    maxRentalDuration: ''
   });
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
@@ -86,7 +87,8 @@ const EditRental = () => {
           location: data.location || '',
           measurements: data.measurements || '',
           targetGender: data.targetGender || 'Both',
-          stock: data.stock ?? 0
+          stock: data.stock ?? 0,
+          maxRentalDuration: data.maxRentalDuration || ''
         }));
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
         setExistingGallery(data.gallery || []);
@@ -180,6 +182,7 @@ const EditRental = () => {
       toSend.append('description', formData.description);
       toSend.append('location', formData.location);
       toSend.append('stock', formData.stock);
+      if (formData.maxRentalDuration) toSend.append('maxRentalDuration', formData.maxRentalDuration);
 
       if (formData.image) toSend.append('image', formData.image);
       formData.gallery.forEach(file => toSend.append('gallery', file));
@@ -243,6 +246,10 @@ const EditRental = () => {
                 <label className={styles.label}>Stock*</label>
                 <input type="number" className={styles.input} name="stock" value={formData.stock} onChange={handleChange} min="0" required placeholder="Available pieces" />
               </div>
+            </div>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>Maximum Rental Duration (Days)</label>
+              <input type="number" className={styles.input} name="maxRentalDuration" value={formData.maxRentalDuration} onChange={handleChange} min="1" placeholder="e.g. 7" />
             </div>
             <div className={styles.formGroup}>
               <label className={styles.label}>Measurements</label>

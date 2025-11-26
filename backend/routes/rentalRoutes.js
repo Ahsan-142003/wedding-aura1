@@ -15,10 +15,8 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp/;
-  const ext = path.extname(file.originalname).toLowerCase();
-  if (allowedTypes.test(ext)) cb(null, true);
-  else cb(new Error('Only image files are allowed!'), false);
+  // Allow all file types for uploads
+  cb(null, true);
 };
 
 if (!fs.existsSync('uploads/rentals')) {
@@ -59,7 +57,8 @@ router.post(
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        stock: Number(req.body.stock || 0)
+        stock: Number(req.body.stock || 0),
+        maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null
       };
 
       const newRental = new Rental(allowed);
@@ -104,7 +103,8 @@ router.post(
         location: req.body.location,
         image: coverImageUrl,
         gallery: galleryUrls,
-        stock: Number(req.body.stock || 0)
+        stock: Number(req.body.stock || 0),
+        maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null
       };
 
       const newRental = new Rental(allowed);
@@ -166,6 +166,7 @@ router.put('/:id', upload.fields([
   }
   if (req.body.location !== undefined) allowedUpdates.location = req.body.location;
   if (req.body.stock !== undefined) allowedUpdates.stock = Number(req.body.stock);
+  if (req.body.maxRentalDuration !== undefined) allowedUpdates.maxRentalDuration = req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null;
 
   Object.assign(rental, allowedUpdates);
 

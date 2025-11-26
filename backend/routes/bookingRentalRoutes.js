@@ -33,14 +33,18 @@ router.post('/', verifyToken, async (req, res) => {
       customerPhone,
       cnic,
       startDate,
-      endDate,
+      duration,
       quantity = 1
     } = req.body;
 
-    // Validate required fields - NO word count restriction on customerName
-    if (!rentalId || !customerName || !startDate || !endDate) {
-      return res.status(400).json({ error: 'rentalId, customerName, startDate and endDate are required' });
+    // Validate required fields
+    if (!rentalId || !customerName || !startDate || !duration) {
+      return res.status(400).json({ error: 'rentalId, customerName, startDate and duration are required' });
     }
+
+    const calculatedEndDate = new Date(startDate);
+    calculatedEndDate.setDate(calculatedEndDate.getDate() + duration);
+    const endDate = calculatedEndDate.toISOString().split('T')[0];
 
     // Trim and sanitize customerName - accept any non-empty name
     const trimmedName = (customerName || '').toString().trim();
@@ -91,6 +95,7 @@ router.post('/', verifyToken, async (req, res) => {
       customerPhone,
       cnic,
       startDate,
+      duration,
       endDate,
       quantity: Number(quantity) || 1,
       price: effectivePrice,

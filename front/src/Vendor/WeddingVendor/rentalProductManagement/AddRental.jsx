@@ -42,6 +42,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     gallery: [],
     galleryCount: 0,
     stock: 0,
+    maxRentalDuration: '',
     // deliveryFee removed
   });
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
@@ -138,6 +139,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     formData.append('targetGender', rental.targetGender);
       formData.append('location', rental.location);
       formData.append('stock', rental.stock);
+      if (rental.maxRentalDuration) formData.append('maxRentalDuration', rental.maxRentalDuration);
       formData.append('vendorId', vendorId);
       if (rental.image) formData.append('image', rental.image);
       rental.gallery.forEach(file => formData.append('gallery', file));
@@ -204,6 +206,11 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
             </div>
 
             <div className={style.formGroup}>
+              <label className={style.label}>Maximum Rental Duration (Days)</label>
+              <input type="number" className={style.input} name="maxRentalDuration" value={rental.maxRentalDuration} onChange={handleChange} min="1" placeholder="e.g. 7" />
+            </div>
+
+            <div className={style.formGroup}>
               <label className={style.label}>Description*</label>
               <textarea className={style.textarea} name="description" value={rental.description} onChange={handleChange} required placeholder="Describe the rental item..." />
             </div>
@@ -243,7 +250,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
             <div className={style.formGroup}>
               <label className={style.label}><FaImage className={style.labelIcon} /> Cover Image*</label>
               <label className={style.uploadLabel}>
-                <input type="file" className={style.fileInput} accept="image/*" onChange={handleImageChange} required />
+                <input type="file" className={style.fileInput} onChange={handleImageChange} required />
                 Choose File
               </label>
               {rental.imageName && <p className={style.fileName}>Selected: {rental.imageName}</p>}
@@ -258,7 +265,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
             <div className={style.formGroup}>
               <label className={style.label}><FaImages className={style.labelIcon} /> Gallery Images (max 10)</label>
               <label className={style.uploadLabel}>
-                <input type="file" className={style.fileInput} name="gallery" multiple accept="image/*" onChange={handleGalleryChange} />
+                <input type="file" className={style.fileInput} name="gallery" multiple onChange={handleGalleryChange} />
                 Choose Files
               </label>
               {rental.galleryCount > 0 && (
