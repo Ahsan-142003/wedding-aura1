@@ -430,6 +430,24 @@ const RentalOrders = () => {
                   <span className={styles.detailLabel}>Price:</span>
                   <span className={styles.detailValue}>Rs. {detailsModal.price * (detailsModal.duration || 1)}</span>
                 </div>
+                {detailsModal.color && (
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Color:</span>
+                    <span className={styles.detailValue} style={{ display: 'flex', alignItems: 'center' }}>
+                      <div
+                        style={{
+                          width: '16px',
+                          height: '16px',
+                          backgroundColor: detailsModal.color.code,
+                          borderRadius: '50%',
+                          marginRight: '8px',
+                          border: '1px solid #ccc'
+                        }}
+                      ></div>
+                      {detailsModal.color.name}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className={styles.detailsSection}>

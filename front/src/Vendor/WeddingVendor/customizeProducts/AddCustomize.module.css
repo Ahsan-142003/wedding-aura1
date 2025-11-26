@@ -751,6 +751,20 @@
   }
 }
 
+@media (max-width: 480px) {
+  .editForm {
+    padding: 1.5rem;
+  }
+  
+  .formSection {
+    padding: 1rem;
+  }
+  
+  .galleryPreview {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+}
+
 /* Loading Animation */
 @keyframes fadeIn {
   from {

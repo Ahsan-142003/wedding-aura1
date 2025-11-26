@@ -58,7 +58,8 @@ router.post(
         image: coverImageUrl,
         gallery: galleryUrls,
         stock: Number(req.body.stock || 0),
-        maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null
+        maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null,
+        colors: req.body.colors ? JSON.parse(req.body.colors) : []
       };
 
       const newRental = new Rental(allowed);
@@ -104,7 +105,8 @@ router.post(
         image: coverImageUrl,
         gallery: galleryUrls,
         stock: Number(req.body.stock || 0),
-        maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null
+        maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null,
+        colors: req.body.colors ? JSON.parse(req.body.colors) : []
       };
 
       const newRental = new Rental(allowed);
@@ -167,6 +169,9 @@ router.put('/:id', upload.fields([
   if (req.body.location !== undefined) allowedUpdates.location = req.body.location;
   if (req.body.stock !== undefined) allowedUpdates.stock = Number(req.body.stock);
   if (req.body.maxRentalDuration !== undefined) allowedUpdates.maxRentalDuration = req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null;
+  if (req.body.colors !== undefined) {
+    allowedUpdates.colors = req.body.colors ? JSON.parse(req.body.colors) : [];
+  }
 
   Object.assign(rental, allowedUpdates);
 

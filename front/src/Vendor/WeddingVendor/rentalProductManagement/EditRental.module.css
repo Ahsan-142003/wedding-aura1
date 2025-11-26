@@ -1,378 +1,375 @@
-/* Main Layout */
+/* AddRentalModern.module.css */
+
 .container {
   display: grid;
   grid-template-columns: 280px 1fr;
   min-height: 100vh;
-  background-color: #f8f9fa;
-  position: relative;
-  overflow: hidden;
+  background-color: #f7f8fc;
 }
-
-/* Vendor dark theme */
-:global(.vendorDarkMode) .container { background: #1a1a1a; }
-:global(.vendorDarkMode) .sidebarWrapper { background: #1a1a1a; }
-:global(.vendorDarkMode) .mainContent { background: #1a1a1a; }
-:global(.vendorDarkMode) .backButton,
-:global(.vendorDarkMode) .submitButton {
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
-  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
-}
-:global(.vendorDarkMode) .backButton:hover,
-:global(.vendorDarkMode) .submitButton:hover { filter: brightness(1.05); }
-:global(.vendorDarkMode) .editForm {
-  background: #3d3d3d;
-  border: 1px solid #4a4a4a;
-  box-shadow: none;
-}
-:global(.vendorDarkMode) label { color: #cfcfcf; }
-:global(.vendorDarkMode) input,
-:global(.vendorDarkMode) select,
-:global(.vendorDarkMode) textarea {
-  background: #2a2a2a;
-  border-color: #4a4a4a;
-  color: #f1f1f1;
-}
-:global(.vendorDarkMode) input:focus,
-:global(.vendorDarkMode) select:focus,
-:global(.vendorDarkMode) textarea:focus {
-  border-color: #d51c5c;
-  box-shadow: 0 0 0 3px rgba(213,28,92,0.15);
-}
-:global(.vendorDarkMode) .uploadLabel {
-  background: #2a2a2a;
-  border-color: #4a4a4a;
-  color: #c0c0c0;
-}
-:global(.vendorDarkMode) .imagePreview { background: #2a2a2a; }
-:global(.vendorDarkMode) .galleryPreview { background: #2a2a2a; }
-:global(.vendorDarkMode) .hint { color: #c0c0c0; }
 
 .sidebarWrapper {
-  height: 100vh;
+  background-color: #ffffff;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
   position: sticky;
   top: 0;
-  z-index: 1;
+  height: 100vh;
 }
 
 .mainContent {
   padding: 2rem;
-  position: relative;
-  z-index: 1;
 }
 
-/* Header Styles */
-.header {
-  margin-bottom: 2rem;
-}
-
-.backButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: #6c5ce7;
-  color: white;
-  border: none;
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
-}
-
-.backButton:hover {
-  background: #5649c0;
-  transform: translateY(-2px);
-}
-
-.backIcon {
-  font-size: 1rem;
-}
-
-.heading {
-  color: #2d3436;
-  font-size: 1.8rem;
-  margin: 0 0 1rem 0;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.headingIcon {
-  color: #6c5ce7;
-}
-
-/* Form Styles */
-.editForm {
-  display: grid;
-  grid-template-columns: 1fr 1fr; /* equal halves */
-  gap: 2rem;
-  background: white;
+.formContainer {
+  max-width: 800px;
+  margin: 0 auto;
+  background: #ffffff;
   border-radius: 16px;
   padding: 2.5rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 }
 
-.formLeft, .formRight {
+.progressBar {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  position: relative;
 }
 
-/* Row for two small fields (price + stock) */
-.formRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+.step {
+  text-align: center;
+  position: relative;
+  width: 33.33%;
+}
+
+.stepIndicator {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e0e0e0;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin: 0 auto 0.5rem;
+  transition: all 0.3s ease;
+  border: 3px solid #e0e0e0;
+}
+
+.step.active .stepIndicator {
+  background: #6c5ce7;
+  color: white;
+  border-color: #6c5ce7;
+}
+
+.step.completed .stepIndicator {
+  background: #00b894;
+  color: white;
+  border-color: #00b894;
+}
+
+.stepLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #999;
+  transition: all 0.3s ease;
+}
+
+.step.active .stepLabel,
+.step.completed .stepLabel {
+  color: #333;
+}
+
+.progressBar::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #e0e0e0;
+  z-index: -1;
+}
+
+.formStep {
+  display: none;
+}
+
+.formStep.active {
+  display: block;
 }
 
 .formGroup {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .label {
   display: block;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
   font-size: 0.9rem;
-  font-weight: 500;
-  color: #2d3436;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  font-weight: 600;
+  color: #555;
 }
 
-.subLabel {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-size: 0.85rem;
-  color: #666;
-}
-
-.labelIcon {
-  font-size: 1rem;
-  color: #6c5ce7;
-}
-
-.input, .select, .textarea {
+.input,
+.select,
+.textarea {
   width: 100%;
   padding: 0.8rem 1rem;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #ddd;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   transition: all 0.3s ease;
-  background-color: #fafafa;
 }
 
-.input:focus, .select:focus, .textarea:focus {
+.input:focus,
+.select:focus,
+.textarea:focus {
   outline: none;
   border-color: #6c5ce7;
   box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
 }
 
 .textarea {
-  min-height: 100px;
+  min-height: 120px;
   resize: vertical;
 }
 
-/* File Upload Styles */
-.uploadLabel {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1rem;
-  background-color: #f5f5f5;
+.imageUpload {
+  border: 2px dashed #ddd;
   border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  border: 1px dashed #bdbdbd;
 }
 
-.uploadLabel:hover {
-  background-color: #eeeeee;
+.imageUpload:hover {
+  border-color: #6c5ce7;
+  background: #f7f8fc;
 }
 
-.fileInput {
-  display: none;
+.imageUpload p {
+  margin: 0;
+  color: #999;
 }
 
-.fileName {
-  font-size: 0.8rem;
-  color: #636e72;
-  margin-top: 0.5rem;
-}
-
-/* Image Previews */
 .imagePreview {
   margin-top: 1rem;
-}
-
-.imagePreview img {
-  width: 100%;
-  max-width: 180px; /* smaller cover image */
-  height: 180px;
-  border-radius: 10px;
-  object-fit: cover;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  border: 1px solid #eee;
-}
-.imagePreview { position: relative; display: inline-block; }
-.removeImageBtn {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  background: #ff5252;
-  color: #fff;
-  border: none;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-  transition: background .25s ease;
-}
-.removeImageBtn:hover { background: #e53935; }
-
-.galleryPreview {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 0.8rem;
-  margin-top: 1rem;
+  gap: 1rem;
 }
 
-.galleryImage {
+.imagePreviewItem {
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-.galleryImage img {
+.imagePreviewItem img {
   width: 100%;
-  height: 100px;
+  height: 100%;
   object-fit: cover;
 }
 
-.galleryDeleteBtn, .removeSlotBtn { /* unify with AddProducts red small button */
+.removeImageBtn {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  background: #ff5252;
-  color: #fff;
+  top: 5px;
+  right: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
   border: none;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  transition: background .25s ease, transform .2s ease;
-  font-size: 0.85rem;
+  transition: all 0.3s ease;
 }
-.galleryDeleteBtn:hover, .removeSlotBtn:hover { background:#e53935; transform: translateY(-2px); }
 
-.galleryActionsRow { grid-column: 1 / -1; display:flex; justify-content:flex-end; margin-top:.4rem; }
-.clearGalleryBtn { background:#ff5252; color:#fff; border:none; padding:0.45rem 0.8rem; border-radius:6px; display:flex; align-items:center; gap:0.35rem; cursor:pointer; font-size:0.75rem; box-shadow:0 2px 6px rgba(0,0,0,0.15); transition:background .25s ease; }
-.clearGalleryBtn:hover { background:#e53935; }
+.removeImageBtn:hover {
+  background: #e74c3c;
+}
 
-/* Form Footer */
-.formFooter {
-  grid-column: span 2;
+.navigation {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
   margin-top: 2rem;
 }
 
-.submitButton {
-  background: linear-gradient(135deg, #6c5ce7, #a55eea);
+.navButton {
+  background: #6c5ce7;
   color: white;
   border: none;
-  padding: 1rem 2rem;
+  padding: 0.8rem 2rem;
   border-radius: 8px;
   font-size: 1rem;
-  font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
 }
 
-.submitButton:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+.navButton:hover {
+  background: #5649c0;
 }
 
-.formHint {
-  font-size: 0.9rem;
-  color: #666;
-  text-align: center;
+.navButton.prev {
+  background: #e0e0e0;
+  color: #333;
 }
 
-/* Loading and Error States */
-.loading {
-  color: #6c5ce7;
-  font-weight: 500;
-  text-align: center;
-  padding: 2rem;
+.navButton.prev:hover {
+  background: #ccc;
 }
 
-.error {
-  color: #ff5252;
-  font-weight: 500;
-  text-align: center;
-  padding: 2rem;
+.colorInputContainer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .editForm {
-    grid-template-columns: 1fr;
-  }
-  
-  .formFooter {
-    grid-column: span 1;
-  }
+.colorPreview {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #ddd;
 }
 
-@media (max-width: 768px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebarWrapper {
-    height: auto;
-    position: static;
-  }
-
-  .mainContent {
-    padding: 1.5rem;
-  }
-
-  .dateRangeInputs {
-    grid-template-columns: 1fr;
-  }
-
-  .slotRow {
-    flex-direction: column;
-  }
-
-  .removeSlotBtn {
-    width: 100%;
-  }
+.addButton {
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
-@media (max-width: 480px) {
-  .editForm {
-    padding: 1.5rem;
-  }
-  .formRow {
-    grid-template-columns: 1fr; /* stack price and stock */
-  }
+.colorPickerContainer {
+  margin-top: 1rem;
+}
+
+.selectedColors {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.selectedColor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0f0f0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+}
+
+.selectedColorPreview {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.selectedColor button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+}
+
+.selectedColor button:hover {
+  color: #e74c3c;
+}
+
+:global(.vendorDarkMode) .container {
+  background-color: #1e1e1e;
+}
+
+:global(.vendorDarkMode) .sidebarWrapper {
+  background-color: #2d2d2d;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+:global(.vendorDarkMode) .mainContent {
+  background-color: #1e1e1e;
+}
+
+:global(.vendorDarkMode) .formContainer {
+  background: #2d2d2d;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+:global(.vendorDarkMode) .label {
+  color: #ccc;
+}
+
+:global(.vendorDarkMode) .input,
+:global(.vendorDarkMode) .select,
+:global(.vendorDarkMode) .textarea {
+  background: #333;
+  border-color: #555;
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .input:focus,
+:global(.vendorDarkMode) .select:focus,
+:global(.vendorDarkMode) .textarea:focus {
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+}
+
+:global(.vendorDarkMode) .progressBar::before {
+  background: #444;
+}
+
+:global(.vendorDarkMode) .stepIndicator {
+  background: #444;
+  color: #888;
+  border-color: #444;
+}
+
+:global(.vendorDarkMode) .step.active .stepIndicator {
+  background: #6c5ce7;
+  border-color: #6c5ce7;
+}
+
+:global(.vendorDarkMode) .step.completed .stepIndicator {
+  background: #00b894;
+  border-color: #00b894;
+}
+
+:global(.vendorDarkMode) .stepLabel {
+  color: #888;
+}
+
+:global(.vendorDarkMode) .step.active .stepLabel,
+:global(.vendorDarkMode) .step.completed .stepLabel {
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .imageUpload {
+  border-color: #555;
+}
+
+:global(.vendorDarkMode) .imageUpload:hover {
+  border-color: #6c5ce7;
+  background: #333;
+}
+
+:global(.vendorDarkMode) .imageUpload p {
+  color: #888;
+}
+
+:global(.vendorDarkMode) .navButton.prev {
+  background: #444;
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .navButton.prev:hover {
+  background: #555;
 }

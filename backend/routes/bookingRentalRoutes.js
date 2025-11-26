@@ -34,7 +34,8 @@ router.post('/', verifyToken, async (req, res) => {
       cnic,
       startDate,
       duration,
-      quantity = 1
+      quantity = 1,
+      color // Added color to destructuring
     } = req.body;
 
     // Validate required fields
@@ -98,6 +99,7 @@ router.post('/', verifyToken, async (req, res) => {
       duration,
       endDate,
       quantity: Number(quantity) || 1,
+      color, // Added color to the new booking
       price: effectivePrice,
       // store snapshot of sale info so history can show badge if needed
       isOnSale: !!rental.isOnSale,
@@ -112,7 +114,6 @@ router.post('/', verifyToken, async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 });
-
 // GET /api/bookings/rental/mine -> list bookings for logged-in user
 router.get('/mine', verifyToken, async (req, res) => {
   try {

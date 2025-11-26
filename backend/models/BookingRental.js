@@ -13,6 +13,10 @@ const bookingRentalSchema = new mongoose.Schema({
   duration: { type: Number, required: true },
   endDate: { type: String },
   quantity: { type: Number, default: 1 },
+  color: {
+    name: { type: String },
+    code: { type: String }
+  },
   // Note: support both legacy 'Advance Requested' and new 'Advance Payment Requested'
   status: { type: String, enum: ['Pending', 'Advance Requested', 'Advance Payment Requested', 'Cancelled', 'Confirmed'], default: 'Pending' },
   price: { type: Number },

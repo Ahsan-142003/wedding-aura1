@@ -149,10 +149,43 @@
 :global(.darkMode) .description { color:#b5b9c2; }
 
 .price {
-  font-size: 1.7rem;
-  font-weight: 700;
-  color: #D51C5C;
-  margin-bottom: 1rem;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #c2185b;
+  margin-top: 1rem;
+}
+
+.colors {
+  margin-top: 1rem;
+}
+
+.colorBadges {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.colorSwatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.colorSwatch.selected {
+  border-color: #D51C5C;
+  transform: scale(1.2);
+}
+
+.colorSwatch div {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
 }
 
 .bookingForm {

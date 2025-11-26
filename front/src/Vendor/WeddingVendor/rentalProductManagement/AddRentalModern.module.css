@@ -1,0 +1,403 @@
+/* AddRentalModern.module.css */
+
+.container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+  background-color: #f7f8fc;
+}
+
+.sidebarWrapper {
+  background-color: #ffffff;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.mainContent {
+  padding: 2rem;
+}
+
+.formContainer {
+  max-width: 800px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.progressBar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+
+.step {
+  text-align: center;
+  position: relative;
+  width: 33.33%;
+}
+
+.stepIndicator {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e0e0e0;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin: 0 auto 0.5rem;
+  transition: all 0.3s ease;
+  border: 3px solid #e0e0e0;
+}
+
+.step.active .stepIndicator {
+  background: #6c5ce7;
+  color: white;
+  border-color: #6c5ce7;
+}
+
+.step.completed .stepIndicator {
+  background: #00b894;
+  color: white;
+  border-color: #00b894;
+}
+
+.stepLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #999;
+  transition: all 0.3s ease;
+}
+
+.step.active .stepLabel,
+.step.completed .stepLabel {
+  color: #333;
+}
+
+.progressBar::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #e0e0e0;
+  z-index: -1;
+}
+
+.formStep {
+  display: none;
+}
+
+.formStep.active {
+  display: block;
+}
+
+.formGroup {
+  margin-bottom: 1.5rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.imageUpload {
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.imageUpload:hover {
+  border-color: #6c5ce7;
+  background: #f7f8fc;
+}
+
+.imageUpload p {
+  margin: 0;
+  color: #999;
+}
+
+.imagePreview {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 1rem;
+}
+
+.imagePreviewItem {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.imagePreviewItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.removeImageBtn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.removeImageBtn:hover {
+  background: #e74c3c;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.navButton {
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.8rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.navButton:hover {
+  background: #5649c0;
+}
+
+.navButton.prev {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.navButton.prev:hover {
+  background: #ccc;
+}
+
+.colorInputContainer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative; /* Added for picker positioning */
+  z-index: 1; /* Added to keep picker above other elements */
+}
+
+.colorPreview {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px; /* Changed from 50% to 6px */
+  cursor: pointer;
+  border: 1.5px solid #e2e8f0; /* Changed from 2px solid #fff */
+  box-shadow: none; /* Removed shadow */
+  flex-shrink: 0;
+}
+
+.addButton {
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pickerPopover {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 10px);
+  right: 0;
+}
+.pickerCover {
+  position: fixed;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+}
+
+.selectedColors {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.selectedColor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0f0f0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  position: relative; /* Added for picker positioning */
+}
+
+.selectedColorPreview {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px; /* Changed from 50% to 4px */
+  border: 1px solid #e2e8f0; /* Added border */
+  cursor: pointer;
+}
+
+.selectedColor button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+}
+
+.selectedColor button:hover {
+  color: #e74c3c;
+}
+
+:global(.vendorDarkMode) .container {
+  background-color: #1e1e1e;
+}
+
+:global(.vendorDarkMode) .sidebarWrapper {
+  background-color: #2d2d2d;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+:global(.vendorDarkMode) .mainContent {
+  background-color: #1e1e1e;
+}
+
+:global(.vendorDarkMode) .formContainer {
+  background: #2d2d2d;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+:global(.vendorDarkMode) .label {
+  color: #ccc;
+}
+
+:global(.vendorDarkMode) .input,
+:global(.vendorDarkMode) .select,
+:global(.vendorDarkMode) .textarea {
+  background: #333;
+  border-color: #555;
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .input:focus,
+:global(.vendorDarkMode) .select:focus,
+:global(.vendorDarkMode) .textarea:focus {
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+}
+
+:global(.vendorDarkMode) .progressBar::before {
+  background: #444;
+}
+
+:global(.vendorDarkMode) .stepIndicator {
+  background: #444;
+  color: #888;
+  border-color: #444;
+}
+
+:global(.vendorDarkMode) .step.active .stepIndicator {
+  background: #6c5ce7;
+  border-color: #6c5ce7;
+}
+
+:global(.vendorDarkMode) .step.completed .stepIndicator {
+  background: #00b894;
+  border-color: #00b894;
+}
+
+:global(.vendorDarkMode) .stepLabel {
+  color: #888;
+}
+
+:global(.vendorDarkMode) .step.active .stepLabel,
+:global(.vendorDarkMode) .step.completed .stepLabel {
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .imageUpload {
+  border-color: #555;
+}
+
+:global(.vendorDarkMode) .imageUpload:hover {
+  border-color: #6c5ce7;
+  background: #333;
+}
+
+:global(.vendorDarkMode) .imageUpload p {
+  color: #888;
+}
+
+:global(.vendorDarkMode) .navButton.prev {
+  background: #444;
+  color: #f1f1f1;
+}
+
+:global(.vendorDarkMode) .navButton.prev:hover {
+  background: #555;
+}
+
+:global(.vendorDarkMode) .selectedColor {
+  background: #444;
+}
+
+:global(.vendorDarkMode) .selectedColor button {
+  color: #ccc;
+}
+
+:global(.vendorDarkMode) .selectedColor button:hover {
+  color: #e74c3c;
+}

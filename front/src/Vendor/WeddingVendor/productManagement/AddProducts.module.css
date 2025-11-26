@@ -796,7 +796,7 @@ input[type=number] {
 
 :global(.vendorDarkMode) .submitButton { 
   background:linear-gradient(135deg,#d51c5c,#ff4d7a); 
-  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.3);
+  box-shadow: 0 44px 15px rgba(213, 28, 92, 0.3);
 }
 
 :global(.vendorDarkMode) .submitButton:hover:not(:disabled) {

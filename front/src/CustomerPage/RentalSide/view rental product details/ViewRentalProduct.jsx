@@ -35,6 +35,7 @@ const ViewRentalProduct = () => {
   const [dateError, setDateError] = useState('');
   const [availability, setAvailability] = useState({ available: true, conflicts: [] });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const [selectedColor, setSelectedColor] = useState(null);
   const todayStr = new Date().toISOString().split('T')[0];
   const navigate = useNavigate();
 
@@ -43,6 +44,9 @@ const ViewRentalProduct = () => {
       try {
         const response = await axios.get(`http://localhost:5000/api/rentals/${id}`);
         setRental(response.data);
+        if (response.data.colors && response.data.colors.length > 0) {
+          setSelectedColor(response.data.colors[0]); // Select the first color by default
+        }
       } catch (err) {
         console.error('Error fetching rental:', err);
       } finally {
@@ -197,7 +201,8 @@ const ViewRentalProduct = () => {
           cnic: cnic || '',
           startDate: startDate || '',
           duration: duration,
-          quantity: qty || 1
+          quantity: qty || 1,
+          color: selectedColor
         };
 
         // Only call booking endpoint when we have start/end dates (safeguard)
@@ -250,7 +255,8 @@ const ViewRentalProduct = () => {
         startDate,
         duration: duration,
         endDate: calculatedEndDate.toISOString().split('T')[0],
-        quantity
+        quantity,
+        color: selectedColor
       };
 
       const resp = await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
@@ -364,6 +370,24 @@ const ViewRentalProduct = () => {
                     <span><FiMapPin /> {rental.location || '—'}</span>
                     <span><FiClock /> {rental.duration || 'Flexible'}</span>
                   </div>
+
+                  {rental.colors && rental.colors.length > 0 && (
+                    <div className={styles.colors}>
+                      <strong>Available Colors:</strong>
+                      <div className={styles.colorBadges}>
+                        {rental.colors.map((color, index) => (
+                          <div 
+                            key={index} 
+                            className={`${styles.colorSwatch} ${selectedColor && selectedColor.code === color.code ? styles.selected : ''}`} 
+                            title={color.name}
+                            onClick={() => setSelectedColor(color)}
+                          >
+                            <div style={{ backgroundColor: color.code }} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <p className={styles.description}>{rental.description}</p>
                   <div className={styles.price}>
