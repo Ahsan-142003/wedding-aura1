@@ -107,13 +107,13 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
         basePrice: value,
         simpleColors: prev.simpleColors.map(color => ({
           ...color,
-          price: color.price === '' || color.price == null ? value : color.price
+          price: value
         })),
         variations: prev.variations.map(variation => ({
           ...variation,
           colors: variation.colors.map(color => ({
             ...color,
-            price: color.price === '' || color.price == null ? value : color.price
+            price: value
           }))
         }))
       }));
@@ -143,7 +143,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       ...prev,
       simpleColors: [
         ...prev.simpleColors,
-        { name: '', code: '#000000', stock: 0, price: prev.basePrice || '' }
+        { name: '', code: '#000000', stock: 0, price: prev.basePrice }
       ]
     }));
   };
