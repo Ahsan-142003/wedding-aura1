@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash } from 'react-icons/fa';
-import { SketchPicker } from 'react-color'; // Import SketchPicker
 
 import style from './AddRentalModern.module.css';
 import Sidebar from '../sidebar/Sidebar';
@@ -44,15 +43,11 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     gallery: [],
     stock: 0,
     maxRentalDuration: '',
-    colors: [],
+    color: '',
   });
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [colorName, setColorName] = useState('');
-  const [colorCode, setColorCode] = useState('#000000');
-  // Removed showColorPicker, instead use displayColorPicker for specific color index
-  const [displayColorPicker, setDisplayColorPicker] = useState(null); 
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -114,44 +109,6 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     setGalleryPreviewUrls(updatedUrls);
   };
 
-  const handleAddColor = () => {
-    if (colorName.trim() === '') {
-      alert('Please enter a color name.');
-      return;
-    }
-    setRental(prev => ({
-      ...prev,
-      colors: [...prev.colors, { name: colorName, code: colorCode }]
-    }));
-    setColorName('');
-    setColorCode('#000000');
-    // setShowColorPicker(false); // No longer needed
-  };
-
-  const handleRemoveColor = (index) => {
-    setRental(prev => ({
-      ...prev,
-      colors: prev.colors.filter((_, i) => i !== index)
-    }));
-  };
-
-  // Color picker specific handlers
-  const handleClickColorPicker = (index) => {
-    setDisplayColorPicker(index);
-  };
-
-  const handleCloseColorPicker = () => {
-    setDisplayColorPicker(null);
-  };
-
-  const handleColorChangeComplete = (color, indexToUpdate) => {
-    setRental(prev => ({
-      ...prev,
-      colors: prev.colors.map((colorItem, idx) =>
-        idx === indexToUpdate ? { ...colorItem, code: color.hex } : colorItem
-      )
-    }));
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -174,7 +131,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       formData.append('location', rental.location);
       formData.append('stock', rental.stock);
       if (rental.maxRentalDuration) formData.append('maxRentalDuration', rental.maxRentalDuration);
-      if (rental.colors.length > 0) formData.append('colors', JSON.stringify(rental.colors));
+      if (rental.color) formData.append('color', rental.color);
       formData.append('vendorId', vendorId);
       if (rental.image) formData.append('image', rental.image);
       rental.gallery.forEach(file => formData.append('gallery', file));
@@ -256,54 +213,15 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
               </div>
 
               <div className={style.formGroup}>
-                <label className={style.label}>Colors</label>
-                <div className={style.colorInputContainer}>
-                  <input
-                    type="text"
-                    className={style.input}
-                    placeholder="Color Name"
-                    value={colorName}
-                    onChange={(e) => setColorName(e.target.value)}
-                  />
-                  <div
-                    className={style.colorPreview}
-                    style={{ backgroundColor: colorCode }}
-                    onClick={() => handleClickColorPicker(-1)} // -1 to indicate adding new color
-                  />
-                  {displayColorPicker === -1 && (
-                    <div className={style.pickerPopover}>
-                      <div className={style.pickerCover} onClick={handleCloseColorPicker} />
-                      <SketchPicker
-                        color={colorCode}
-                        onChangeComplete={(color) => setColorCode(color.hex)}
-                      />
-                    </div>
-                  )}
-                  <button type="button" className={style.addButton} onClick={handleAddColor}>Add</button>
-                </div>
-                
-                <div className={style.selectedColors}>
-                  {rental.colors.map((color, index) => (
-                    <div key={index} className={style.selectedColor}>
-                      <div
-                        className={style.selectedColorPreview}
-                        style={{ backgroundColor: color.code }}
-                        onClick={() => handleClickColorPicker(index)}
-                      />
-                      <span>{color.name}</span>
-                      {displayColorPicker === index && (
-                        <div className={style.pickerPopover}>
-                          <div className={style.pickerCover} onClick={handleCloseColorPicker} />
-                          <SketchPicker
-                            color={color.code}
-                            onChangeComplete={(c) => handleColorChangeComplete(c, index)}
-                          />
-                        </div>
-                      )}
-                      <button type="button" onClick={() => handleRemoveColor(index)}><FaTrash /></button>
-                    </div>
-                  ))}
-                </div>
+                <label className={style.label}>Color</label>
+                <input
+                  type="text"
+                  className={style.input}
+                  placeholder="Color Name"
+                  name="color"
+                  value={rental.color}
+                  onChange={handleChange}
+                />
               </div>
             </div>
 

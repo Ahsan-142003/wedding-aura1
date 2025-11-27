@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FiArrowLeft, FiUpload, FiMapPin, FiEdit } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
-import { SketchPicker } from 'react-color';
 import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './AddRentalModern.module.css';
@@ -42,7 +41,7 @@ const EditRental = () => {
     gallery: [],
     maxRentalDuration: ''
   });
-  const [colors, setColors] = useState([]);
+  const [color, setColor] = useState('');
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
   const [existingGallery, setExistingGallery] = useState([]);
@@ -51,8 +50,6 @@ const EditRental = () => {
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
   const [colorName, setColorName] = useState('');
-  const [colorCode, setColorCode] = useState('#000000');
-  const [displayColorPicker, setDisplayColorPicker] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
 
@@ -80,7 +77,7 @@ const EditRental = () => {
         const res = await axios.get(`http://localhost:5000/api/rentals/${rid}`);
         const data = res.data;
         setRental(data);
-        setColors(data.colors || []);
+        setColor(data.color || '');
         setFormData(prev => ({
           ...prev,
           name: data.name || '',
@@ -161,37 +158,7 @@ const EditRental = () => {
     setExistingGallery(prev => prev.filter((_, i) => i !== index));
   };
   
-  const handleAddColor = () => {
-    if (colorName.trim() === '') {
-      alert('Please enter a color name.');
-      return;
-    }
-    setColors(prev => [...prev, { name: colorName, code: colorCode }]);
-    setColorName('');
-    setColorCode('#000000');
-  };
 
-  const handleRemoveColor = (index) => {
-    setColors(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const handleColorPicker = (index) => {
-    setDisplayColorPicker(index);
-  };
-
-  const handleColorClose = () => {
-    setDisplayColorPicker(null);
-  };
-
-  const handleColorChangeComplete = (color, index) => {
-    if (index === -1) {
-      setColorCode(color.hex);
-    } else {
-      const newColors = [...colors];
-      newColors[index].code = color.hex;
-      setColors(newColors);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -207,7 +174,7 @@ const EditRental = () => {
       toSend.append('location', formData.location);
       toSend.append('stock', formData.stock);
       if (formData.maxRentalDuration) toSend.append('maxRentalDuration', formData.maxRentalDuration);
-      if (colors.length > 0) toSend.append('colors', JSON.stringify(colors));
+      if (color) toSend.append('color', color);
 
       if (formData.image) toSend.append('image', formData.image);
       formData.gallery.forEach(file => toSend.append('gallery', file));
@@ -291,53 +258,15 @@ const EditRental = () => {
                 <input type="text" className={styles.input} name="location" value={formData.location} onChange={handleChange} required placeholder="e.g. Model Town Branch" />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.label}>Colors</label>
-                <div className={styles.colorInputContainer}>
-                  <input
-                    type="text"
-                    className={styles.input}
-                    placeholder="Color Name"
-                    value={colorName}
-                    onChange={(e) => setColorName(e.target.value)}
-                  />
-                  <div
-                    className={styles.colorPreview}
-                    style={{ backgroundColor: colorCode }}
-                    onClick={() => handleColorPicker(-1)}
-                  />
-                  <button type="button" className={styles.addButton} onClick={handleAddColor}>Add</button>
-                </div>
-                {displayColorPicker === -1 && (
-                  <div className={styles.pickerPopover}>
-                    <div className={styles.pickerCover} onClick={handleColorClose} />
-                    <SketchPicker
-                      color={colorCode}
-                      onChangeComplete={(color) => handleColorChangeComplete(color, -1)}
-                    />
-                  </div>
-                )}
-                <div className={styles.selectedColors}>
-                  {colors.map((color, index) => (
-                    <div key={index} className={styles.selectedColor}>
-                      <div 
-                        className={styles.selectedColorPreview} 
-                        style={{ backgroundColor: color.code }}
-                        onClick={() => handleColorPicker(index)}
-                      />
-                      <span>{color.name}</span>
-                      {displayColorPicker === index && (
-                        <div className={styles.pickerPopover}>
-                          <div className={styles.pickerCover} onClick={handleColorClose} />
-                          <SketchPicker
-                            color={color.code}
-                            onChangeComplete={(c) => handleColorChangeComplete(c, index)}
-                          />
-                        </div>
-                      )}
-                      <button type="button" onClick={() => handleRemoveColor(index)}><FaTrash /></button>
-                    </div>
-                  ))}
-                </div>
+                <label className={styles.label}>Color</label>
+                <input
+                  type="text"
+                  className={styles.input}
+                  placeholder="Color Name"
+                  name="color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                />
               </div>
             </div>
 

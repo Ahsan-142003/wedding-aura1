@@ -195,6 +195,35 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
 }
 
+.unavailableMessage {
+  background-color: #ffebee; /* Light red background */
+  border: 1px solid #ef9a9a; /* Red border */
+  color: #c62828; /* Dark red text */
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-top: 2rem; /* Add some space from the product details */
+}
+
+.unavailableMessage p {
+  margin-bottom: 0.5rem;
+}
+
+.unavailableMessage p:last-child {
+  margin-bottom: 0;
+}
+
+/* Dark mode styles for unavailable message */
+:global(.darkMode) .unavailableMessage {
+  background-color: #420a11; /* Darker red background */
+  border-color: #8c1e2a; /* Darker red border */
+  color: #ffbaba; /* Lighter red text */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
 :global(.darkMode) .bookingForm { background:#2d2d2d; box-shadow:0 8px 28px rgba(0,0,0,0.55); border:1px solid #3a3a3a; }
 
 .formGroup {

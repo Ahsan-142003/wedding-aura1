@@ -153,8 +153,21 @@ router.get('/all', async (req, res) => {
       const rentalIds = rentals.map(r => r._id);
       query.rentalId = { $in: rentalIds };
     }
-    const bookings = await BookingRental.find(query).sort({ createdAt: -1 }).lean();
-    res.json(bookings || []);
+    const bookings = await BookingRental.find(query)
+      .populate({ path: 'rentalId', select: 'name image' }) // Populate rentalId with name and image
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Optionally, flatten the rental details into the booking object
+    const bookingsWithRentalDetails = bookings.map(booking => {
+      const rentalDetails = booking.rentalId ? {
+        rentalName: booking.rentalId.name,
+        rentalImage: booking.rentalId.image
+      } : { rentalName: 'Unknown Rental', rentalImage: '' };
+      return { ...booking, ...rentalDetails, rentalId: booking.rentalId?._id }; // Replace populated rentalId with just its ID
+    });
+
+    res.json(bookingsWithRentalDetails || []);
   } catch (err) {
     console.error('BookingRental GET /all error:', err);
     res.status(500).json({ error: 'Server error' });
@@ -172,7 +185,8 @@ router.get('/check-availability', async (req, res) => {
 
     const conflicts = await BookingRental.find({
       rentalId,
-      status: 'Confirmed',
+      status: 'Confirmed', // Still only confirmed bookings create hard conflicts
+      isReturned: false, // Only consider bookings that have NOT been returned
       startDate: { $lte: endDate },
       endDate: { $gte: startDate }
     }).lean();
@@ -325,6 +339,32 @@ router.put('/:id/status', async (req, res) => {
     res.json({ message: 'Status updated', booking });
   } catch (err) {
     console.error('BookingRental PUT /:id/status error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// NEW: PUT /api/bookings/rental/:id/return -> Mark a booking as returned
+// This endpoint would typically be protected and only accessible by the vendor who owns the rental
+router.put('/:id/return', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const booking = await BookingRental.findById(id);
+
+    if (!booking) {
+      return res.status(404).json({ error: 'Booking not found' });
+    }
+
+    if (booking.isReturned) {
+      return res.status(400).json({ message: 'Booking already marked as returned' });
+    }
+
+    booking.isReturned = true;
+    booking.status = 'Returned'; // Update status to 'Returned'
+    await booking.save();
+
+    res.json({ message: 'Booking marked as returned', booking });
+  } catch (err) {
+    console.error('BookingRental PUT /:id/return error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });

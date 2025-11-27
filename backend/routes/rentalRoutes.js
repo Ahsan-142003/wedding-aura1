@@ -59,7 +59,7 @@ router.post(
         gallery: galleryUrls,
         stock: Number(req.body.stock || 0),
         maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null,
-        colors: req.body.colors ? JSON.parse(req.body.colors) : []
+        color: req.body.color || ''
       };
 
       const newRental = new Rental(allowed);
@@ -106,7 +106,7 @@ router.post(
         gallery: galleryUrls,
         stock: Number(req.body.stock || 0),
         maxRentalDuration: req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null,
-        colors: req.body.colors ? JSON.parse(req.body.colors) : []
+        color: req.body.color || ''
       };
 
       const newRental = new Rental(allowed);
@@ -137,6 +137,7 @@ router.get('/:id', async (req, res) => {
   try {
     const rental = await Rental.findById(req.params.id);
     if (!rental) return res.status(404).json({ message: 'Rental not found' });
+    console.log('GET /api/rentals/:id - Retrieved rental object:', rental);
     res.json(rental);
   } catch (err) {
     console.error(err);
@@ -169,8 +170,8 @@ router.put('/:id', upload.fields([
   if (req.body.location !== undefined) allowedUpdates.location = req.body.location;
   if (req.body.stock !== undefined) allowedUpdates.stock = Number(req.body.stock);
   if (req.body.maxRentalDuration !== undefined) allowedUpdates.maxRentalDuration = req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null;
-  if (req.body.colors !== undefined) {
-    allowedUpdates.colors = req.body.colors ? JSON.parse(req.body.colors) : [];
+  if (req.body.color !== undefined) {
+    allowedUpdates.color = req.body.color || '';
   }
 
   Object.assign(rental, allowedUpdates);

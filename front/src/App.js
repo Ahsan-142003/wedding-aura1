@@ -66,6 +66,7 @@ import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
 import EditProducts from './Vendor/WeddingVendor/productManagement/EditProducts';
 import ViewProducts from './Vendor/WeddingVendor/productManagement/ViewProducts';
 import RentalPage from './Vendor/WeddingVendor/dashboard/rental/RentalPage';
+import RentalBookingsPage from './Vendor/WeddingVendor/dashboard/rental/RentalBookingsPage'; // NEW IMPORT
 import CustomizePage from './Vendor/WeddingVendor/dashboard/customize/CustomizePage';
 import AddCustomize from './Vendor/WeddingVendor/customizeProducts/AddCustomize';
 import EditCustomize from './Vendor/WeddingVendor/customizeProducts/EditCustomize';
@@ -329,6 +330,7 @@ const AppContent = () => {
           <Route path='/edit-customize/:id' element={<EditCustomize />} />
           <Route path='/view-customize/:id' element={<ViewCustomize />} />
           <Route path='/wedding/add-rental' element={<RentalPage />} />
+          <Route path='/wedding/rental-bookings' element={<RentalBookingsPage />} />
           <Route path='/wedding/manage-sales' element={<ManageSales />} />
           <Route path='/add-product' element={<AddProducts />} />
           <Route path='/add-customize' element={<AddCustomize />} />

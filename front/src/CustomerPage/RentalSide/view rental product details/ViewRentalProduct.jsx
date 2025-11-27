@@ -31,22 +31,57 @@ const ViewRentalProduct = () => {
   const [fullName, setFullName] = useState(storedUser.fullName || '');
   const [phone, setPhone] = useState(storedUser.phone || '');
   const [startDate, setStartDate] = useState('');
-  const [duration, setDuration] = useState(1);
+  const [endDate, setEndDate] = useState('');
   const [dateError, setDateError] = useState('');
   const [availability, setAvailability] = useState({ available: true, conflicts: [] });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
-  const [selectedColor, setSelectedColor] = useState(null);
   const todayStr = new Date().toISOString().split('T')[0];
+  const maxFutureBookingDays = 10; // Customer can only book within 10 days from today
+  const maxAllowedStartDate = React.useMemo(() => {
+    const today = new Date();
+    today.setDate(today.getDate() + maxFutureBookingDays);
+    return today.toISOString().split('T')[0];
+  }, [maxFutureBookingDays]);
+
   const navigate = useNavigate();
+  const [maxAllowedEndDate, setMaxAllowedEndDate] = useState('');
+
+  const calculatedDuration = React.useMemo(() => {
+    if (!startDate || !endDate) return 0;
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end.getTime() - start.getTime()); // Use getTime() for millisecond difference
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays + 1; // Include both start and end day
+  }, [startDate, endDate]);
+
+  useEffect(() => {
+    // Validate startDate against maxFutureBookingDays
+    if (startDate && new Date(startDate) > new Date(maxAllowedStartDate)) {
+      setStartDate(maxAllowedStartDate); // Reset startDate to maxAllowedStartDate if it's out of bounds
+    }
+
+    if (startDate && rental?.maxRentalDuration) {
+        const start = new Date(startDate);
+        const maxEnd = new Date(start);
+        maxEnd.setDate(start.getDate() + rental.maxRentalDuration - 1); // -1 because start date is included in duration
+        const newMaxEndDateStr = maxEnd.toISOString().split('T')[0];
+        setMaxAllowedEndDate(newMaxEndDateStr);
+
+        // If current endDate is beyond the new maxAllowedEndDate, reset it
+        if (endDate && new Date(endDate) > maxEnd) {
+            setEndDate(newMaxEndDateStr);
+        }
+    } else {
+        setMaxAllowedEndDate('');
+    }
+}, [startDate, rental?.maxRentalDuration, endDate, maxAllowedStartDate]); // endDate is a dependency to react when it changes externally
 
   useEffect(() => {
     const fetchRental = async () => {
       try {
         const response = await axios.get(`http://localhost:5000/api/rentals/${id}`);
         setRental(response.data);
-        if (response.data.colors && response.data.colors.length > 0) {
-          setSelectedColor(response.data.colors[0]); // Select the first color by default
-        }
       } catch (err) {
         console.error('Error fetching rental:', err);
       } finally {
@@ -200,9 +235,8 @@ const ViewRentalProduct = () => {
           customerPhone: phone || storedUser.phone || '',
           cnic: cnic || '',
           startDate: startDate || '',
-          duration: duration,
-          quantity: qty || 1,
-          color: selectedColor
+          duration: calculatedDuration,
+          quantity: qty || 1
         };
 
         // Only call booking endpoint when we have start/end dates (safeguard)
@@ -226,6 +260,8 @@ const ViewRentalProduct = () => {
     try {
       // client-side validation
       if (!startDate) { setDateError('Please select rental start date'); return; }
+      if (!endDate) { setDateError('Please select rental end date'); return; }
+      if (calculatedDuration <= 0) { setDateError('Rental end date must be after start date'); return; }
       setDateError('');
 
       if (!fullName || !email || !phone) {
@@ -243,8 +279,11 @@ const ViewRentalProduct = () => {
       const token = localStorage.getItem('token');
       if (!token) { window.location.href = '/login'; return; }
 
-      const calculatedEndDate = new Date(startDate);
-      calculatedEndDate.setDate(calculatedEndDate.getDate() + duration);
+      // Validate max rental duration
+      if (rental.maxRentalDuration && calculatedDuration > rental.maxRentalDuration) {
+        setDateError(`Rental duration exceeds maximum allowed: ${rental.maxRentalDuration} days.`);
+        return;
+      }
 
       const bookingPayload = {
         rentalId: id,
@@ -253,10 +292,9 @@ const ViewRentalProduct = () => {
         customerPhone: phone,
         cnic: cnic || '',
         startDate,
-        duration: duration,
-        endDate: calculatedEndDate.toISOString().split('T')[0],
-        quantity,
-        color: selectedColor
+        duration: calculatedDuration, // Use calculated duration
+        endDate: new Date(endDate).toISOString().split('T')[0], // Use selected endDate
+        quantity
       };
 
       const resp = await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
@@ -276,26 +314,32 @@ const ViewRentalProduct = () => {
 
   // Check availability whenever dates change
   useEffect(() => {
-    if (!id || !startDate || duration <= 0) {
+    if (!id || !startDate || !endDate || calculatedDuration <= 0) { // Add endDate to dependencies
       setAvailability({ available: true, conflicts: [] });
       return;
     }
     
+    // Also validate maxRentalDuration before checking availability
+    if (rental?.maxRentalDuration && calculatedDuration > rental.maxRentalDuration) {
+      setDateError(`Rental duration exceeds maximum allowed: ${rental.maxRentalDuration} days.`);
+      setAvailability({ available: false, conflicts: [] }); // Mark as unavailable due to duration
+      return;
+    }
+
     let mounted = true;
     const checkAvailability = async () => {
       try {
-        const calculatedEndDate = new Date(startDate);
-        calculatedEndDate.setDate(calculatedEndDate.getDate() + duration);
-        const endDateString = calculatedEndDate.toISOString().split('T')[0];
+        const endDateString = new Date(endDate).toISOString().split('T')[0]; // Use endDate directly
 
         setCheckingAvailability(true);
-        console.log('Checking availability for rental:', id, 'from', startDate, 'to', endDateString);
+        console.log('Frontend Debug: Checking availability for rental:', id, 'from', startDate, 'to', endDateString); // DEBUG
         const res = await axios.get(`http://localhost:5000/api/bookings/rental/check-availability`, {
           params: { rentalId: id, startDate, endDate: endDateString }
         });
-        console.log('Availability response:', res.data);
+        console.log('Frontend Debug: Availability API response:', res.data); // DEBUG
         if (mounted) {
           setAvailability(res.data || { available: true, conflicts: [] });
+          console.log('Frontend Debug: Final availability state:', res.data || { available: true, conflicts: [] }); // DEBUG
           if (!res.data.available) {
             setDateError('These dates are unavailable - rental already booked');
           } else {
@@ -314,7 +358,7 @@ const ViewRentalProduct = () => {
 
     const debounceTimer = setTimeout(checkAvailability, 500); // debounce to avoid too many calls
     return () => { mounted = false; clearTimeout(debounceTimer); };
-  }, [id, startDate, duration]);
+  }, [id, startDate, endDate, calculatedDuration, rental?.maxRentalDuration]); // Add endDate, calculatedDuration, and rental?.maxRentalDuration to dependencies
 
   const handleViewCart = () => { window.dispatchEvent(new Event('cart:open')); setShowCartPopup(false); };
   const handleCheckout = () => { window.location.href = '/checkout'; };
@@ -371,21 +415,10 @@ const ViewRentalProduct = () => {
                     <span><FiClock /> {rental.duration || 'Flexible'}</span>
                   </div>
 
-                  {rental.colors && rental.colors.length > 0 && (
+                  {rental.color && (
                     <div className={styles.colors}>
-                      <strong>Available Colors:</strong>
-                      <div className={styles.colorBadges}>
-                        {rental.colors.map((color, index) => (
-                          <div 
-                            key={index} 
-                            className={`${styles.colorSwatch} ${selectedColor && selectedColor.code === color.code ? styles.selected : ''}`} 
-                            title={color.name}
-                            onClick={() => setSelectedColor(color)}
-                          >
-                            <div style={{ backgroundColor: color.code }} />
-                          </div>
-                        ))}
-                      </div>
+                      <strong>Available Color:</strong>
+                      <span className={styles.colorBadge}>{rental.color}</span>
                     </div>
                   )}
 
@@ -394,174 +427,189 @@ const ViewRentalProduct = () => {
                     {rental.isOnSale && rental.salePercentage > 0 ? (
                       <>
                         <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px', fontSize: '1rem'}}>
-                          Rs {rental.price * duration}
+                          Rs {rental.price * calculatedDuration}
                         </span>
                         <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
-                          Rs {Math.round(Number(rental.price * duration) - (Number(rental.price * duration) * rental.salePercentage / 100))}
+                          Rs {Math.round(Number(rental.price * calculatedDuration) - (Number(rental.price * calculatedDuration) * rental.salePercentage / 100))}
                         </span>
                         <span style={{marginLeft: '10px', background: '#e63946', color: 'white', padding: '4px 10px', borderRadius: '5px', fontSize: '0.9rem'}}>
                           {rental.salePercentage}% OFF
                         </span>
                       </>
                     ) : (
-                      `Rs ${rental.price * duration}`
+                      `Rs ${rental.price * calculatedDuration}`
                     )}
                   </div>
                 </div>
               </div>
 
-              <form className={styles.bookingForm} onSubmit={(e)=>{
-                  e.preventDefault();
-                  // delegate to book now handler (no cart operations)
-                  handleBookNow();
-                }}>
-                <div className={styles.formGroup}>
-                  <label><FiCalendar /> Rental Start Date</label>
-                  <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} min={todayStr} />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label><FiClock /> Rental Duration (Days)</label>
-                  <input
-                    type="number"
-                    value={duration}
-                    onChange={(e) => {
-                      const newDuration = Math.max(1, parseInt(e.target.value, 10) || 1);
-                      if (rental.maxRentalDuration && newDuration > rental.maxRentalDuration) {
-                        setDuration(rental.maxRentalDuration);
-                      } else {
-                        setDuration(newDuration);
-                      }
-                    }}
-                    min="1"
-                    max={rental.maxRentalDuration || undefined}
-                  />
-                  {rental.maxRentalDuration && (
-                    <small>Maximum rental duration: {rental.maxRentalDuration} days</small>
-                  )}
-                </div>
-                {dateError && <span className={styles.error}>{dateError}</span>}
-
-                {/* Availability indicator */}
-                {checkingAvailability && (
-                  <div className={styles.availabilityMessage} style={{color:'#6b7280', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#f3f4f6', borderRadius:'0.5rem'}}>
-                    🔍 Checking availability...
-                  </div>
-                )}
-                {!checkingAvailability && startDate && duration > 0 && !availability.available && (
-                  <div className={styles.error} style={{marginTop:'0.5rem', padding:'0.75rem', background:'#fee2e2', border:'1px solid #fca5a5', borderRadius:'0.5rem'}}>
-                    <strong>❌ Not Available</strong>
-                    <p style={{margin:'0.5rem 0 0 0', fontSize:'0.9rem'}}>
-                      This rental is already booked for the selected dates.
-                      {availability.conflicts && availability.conflicts.length > 0 && (
-                        <span> Conflicts with {availability.conflicts.length} confirmed booking(s).</span>
-                      )}
-                    </p>
-                    <p style={{margin:'0.25rem 0 0 0', fontSize:'0.85rem', fontStyle:'italic'}}>
-                      Please select different dates to proceed.
-                    </p>
-                  </div>
-                )}
-                {!checkingAvailability && startDate && duration > 0 && availability.available && (
-                  <div style={{color:'#10b981', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#d1fae5', borderRadius:'0.5rem', border:'1px solid #6ee7b7'}}>
-                    ✅ Available for selected dates
-                  </div>
-                )}
-
-                {/* Duration / Slots removed per request */}
-
-                <div className={styles.formGroup}>
-                  <label><FiUser /> Full Name</label>
-                  <input
-                    type="text"
-                    name="fullName"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Full name"
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label><FiMail /> Email Address</label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label><FiPhone /> Phone</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    className={styles.cnicInput}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="03XXXXXXXXX or 923XXXXXXXXX"
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label><FiTag /> CNIC</label>
-                  <input
-                    type="text"
-                    name="cnic"
-                    className={styles.cnicInput}
-                    value={cnic}
-                    onChange={(e) => {
-                      let v = e.target.value;
-                      // Remove all non-digit characters
-                      v = v.replace(/\D/g, '');
-                      
-                      // Auto-format: add dashes at positions 5 and 12
-                      // Format: xxxxx-xxxxxxx-x (5 digits, 7 digits, 1 digit)
-                      if (v.length > 12) {
-                        v = v.slice(0, 13); // max 13 digits
-                      }
-                      
-                      let formatted = v;
-                      if (v.length > 5) {
-                        formatted = v.slice(0, 5) + '-' + v.slice(5);
-                      }
-                      if (v.length > 12) {
-                        formatted = v.slice(0, 5) + '-' + v.slice(5, 12) + '-' + v.slice(12);
-                      }
-                      
-                      setCnic(formatted);
-                      
-                      // validate CNIC format 5-7-1 digits
-                      const re = /^\d{5}-\d{7}-\d{1}$/;
-                      if (formatted && !re.test(formatted)) {
-                        if (formatted.replace(/\D/g, '').length === 13) {
-                          setCnicError(''); // complete but checking format
-                        } else {
-                          setCnicError('Invalid CNIC format. Use xxxxx-xxxxxxx-x');
-                        }
-                      } else {
-                        setCnicError('');
-                      }
-                    }}
-                    placeholder="xxxxx-xxxxxxx-x"
-                    maxLength="15"
-                  />
-                  {cnicError && <span className={styles.error}>{cnicError}</span>}
-                </div>
-
-                <button 
-                  type="submit" 
-                  className={styles.submitBtn}
-                  disabled={!availability.available || checkingAvailability}
-                >
-                  {checkingAvailability ? 'Checking...' : (!availability.available ? 'Dates Unavailable' : 'Book Now')}
-                </button>
-              </form>
-            </div>
+                            {(!availability.available && !checkingAvailability) ? (
+                              <div className={styles.unavailableMessage}>
+                                <p>❌ This rental is currently booked for the selected dates.</p>
+                                <p>Please choose different dates or check back later.</p>
+                                {availability.conflicts && availability.conflicts.length > 0 && (
+                                      <p style={{fontSize:'0.9rem'}}>Conflicts with {availability.conflicts.length} confirmed booking(s).</p>
+                                )}
+                              </div>
+                            ) : (
+                              <form className={styles.bookingForm} onSubmit={(e)=>{
+                                  e.preventDefault();
+                                  // delegate to book now handler (no cart operations)
+                                  handleBookNow();
+                                }}>
+                                <div className={styles.formGroup}>
+                                  <label><FiCalendar /> Rental Start Date</label>
+                                  <input type="date" value={startDate} onChange={(e) => {
+                                    const selectedDate = e.target.value;
+                                    setStartDate(selectedDate);
+                                    // Also clear endDate if startDate changes to maintain logical consistency
+                                    if (endDate && selectedDate > endDate) {
+                                      setEndDate('');
+                                    }
+                                  }} min={todayStr} max={maxAllowedStartDate} />
+                                  {new Date(startDate) < new Date(todayStr) && (
+                                    <small className={styles.error}>Start date cannot be in the past.</small>
+                                  )}
+                                  {new Date(startDate) > new Date(maxAllowedStartDate) && (
+                                    <small className={styles.error}>Start date cannot be more than {maxFutureBookingDays} days from today.</small>
+                                  )}
+                                </div>
+              
+                                <div className={styles.formGroup}>
+                                  <label><FiCalendar /> Rental End Date</label>
+                                  <input
+                                    type="date"
+                                    value={endDate}
+                                    onChange={(e) => setEndDate(e.target.value)}
+                                    min={startDate || todayStr} // End date cannot be before start date or today
+                                    max={maxAllowedEndDate} // Apply max allowed end date
+                                  />
+                                  {rental.maxRentalDuration && (
+                                    <small>Maximum rental duration: {rental.maxRentalDuration} days</small>
+                                  )}
+                                </div>
+                                {dateError && <span className={styles.error}>{dateError}</span>}
+              
+                                {/* Availability indicator */}
+                                {checkingAvailability && (
+                                  <div className={styles.availabilityMessage} style={{color:'#6b7280', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#f3f4f6', borderRadius:'0.5rem'}}>
+                                    🔍 Checking availability...
+                                  </div>
+                                )}
+                                {!checkingAvailability && startDate && endDate && calculatedDuration > 0 && !availability.available && (
+                                  <div className={styles.error} style={{marginTop:'0.5rem', padding:'0.75rem', background:'#fee2e2', border:'1px solid #fca5a5', borderRadius:'0.5rem'}}>
+                                    <strong>❌ Not Available</strong>
+                                    <p style={{margin:'0.5rem 0 0 0', fontSize:'0.9rem'}}>
+                                      This rental is already booked for the selected dates.
+                                      {availability.conflicts && availability.conflicts.length > 0 && (
+                                        <span> Conflicts with {availability.conflicts.length} confirmed booking(s).</span>
+                                      )}
+                                    </p>
+                                    <p style={{margin:'0.25rem 0 0 0', fontSize:'0.85rem', fontStyle:'italic'}}>
+                                      Please select different dates to proceed.
+                                    </p>
+                                  </div>
+                                )}
+                                {!checkingAvailability && startDate && endDate && calculatedDuration > 0 && availability.available && (
+                                  <div style={{color:'#10b981', fontSize:'0.9rem', marginTop:'0.5rem', padding:'0.5rem', background:'#d1fae5', borderRadius:'0.5rem', border:'1px solid #6ee7b7'}}>
+                                    ✅ Available for selected dates
+                                  </div>
+                                )}
+              
+              
+              
+                                <div className={styles.formGroup}>
+                                  <label><FiUser /> Full Name</label>
+                                  <input
+                                    type="text"
+                                    name="fullName"
+                                    value={fullName}
+                                    onChange={(e) => setFullName(e.target.value)}
+                                    placeholder="Full name"
+                                    required
+                                  />
+                                </div>
+              
+                                <div className={styles.formGroup}>
+                                  <label><FiMail /> Email Address</label>
+                                  <input
+                                    type="email"
+                                    name="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="you@example.com"
+                                    required
+                                  />
+                                </div>
+              
+                                <div className={styles.formGroup}>
+                                  <label><FiPhone /> Phone</label>
+                                  <input
+                                    type="tel"
+                                    name="phone"
+                                    className={styles.cnicInput}
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    placeholder="03XXXXXXXXX or 923XXXXXXXXX"
+                                    required
+                                  />
+                                </div>
+              
+                                <div className={styles.formGroup}>
+                                  <label><FiTag /> CNIC</label>
+                                  <input
+                                    type="text"
+                                    name="cnic"
+                                    className={styles.cnicInput}
+                                    value={cnic}
+                                    onChange={(e) => {
+                                      let v = e.target.value;
+                                      // Remove all non-digit characters
+                                      v = v.replace(/\D/g, '');
+                                      
+                                      // Auto-format: add dashes at positions 5 and 12
+                                      // Format: xxxxx-xxxxxxx-x (5 digits, 7 digits, 1 digit)
+                                      if (v.length > 12) {
+                                        v = v.slice(0, 13); // max 13 digits
+                                      }
+                                      
+                                      let formatted = v;
+                                      if (v.length > 5) {
+                                        formatted = v.slice(0, 5) + '-' + v.slice(5);
+                                      }
+                                      if (v.length > 12) {
+                                        formatted = v.slice(0, 5) + '-' + v.slice(5, 12) + '-' + v.slice(12);
+                                      }
+                                      
+                                      setCnic(formatted);
+                                      
+                                      // validate CNIC format 5-7-1 digits
+                                      const re = /^\d{5}-\d{7}-\d{1}$/;
+                                      if (formatted && !re.test(formatted)) {
+                                        if (formatted.replace(/\D/g, '').length === 13) {
+                                          setCnicError(''); // complete but checking format
+                                        } else {
+                                          setCnicError('Invalid CNIC format. Use xxxxx-xxxxxxx-x');
+                                        }
+                                      } else {
+                                        setCnicError('');
+                                      }
+                                    }}
+                                    placeholder="xxxxx-xxxxxxx-x"
+                                    maxLength="15"
+                                  />
+                                  {cnicError && <span className={styles.error}>{cnicError}</span>}
+                                </div>
+              
+                                <button
+                                  type="submit"
+                                  className={styles.submitBtn}
+                                  disabled={!availability.available || checkingAvailability}
+                                >
+                                  {checkingAvailability ? 'Checking...' : (!availability.available ? 'Dates Unavailable' : 'Book Now')}
+                                </button>
+                              </form>
+                            )}            </div>
           </div>
 
           {showBookingPopup && (
