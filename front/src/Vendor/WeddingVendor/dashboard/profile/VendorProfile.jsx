@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './VendorProfile.module.css';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import profileImage from '../../../../CustomerPage/ParlorSide/assets/images/profile.avif';
 import {
   FaEdit,
@@ -229,6 +230,7 @@ const VendorProfile = () => {
       <Sidebar />
       
       <div className={styles.mainContent}>
+        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
         {/* Premium Header Section */}
         <div className={styles.premiumHeader}>
 

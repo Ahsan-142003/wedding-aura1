@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import { useNavigate } from 'react-router-dom';
 import {
 	FiRefreshCw,
@@ -157,44 +158,7 @@ const CustomizePage = () => {
 			</div>
 
 			<main className={styles.mainContent}>
-				<div className={styles.header}>
-					<div className={styles.headerLeft}>
-						<h2>Customizations</h2>
-						<button
-							className={styles.refreshBtn}
-							onClick={fetchItems}
-							disabled={isRefreshing}
-						>
-							<FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
-							{isRefreshing ? 'Refreshing...' : 'Refresh'}
-						</button>
-					</div>
-
-					<div className={styles.userInfo}>
-						<button 
-							className={styles.themeToggle}
-							onClick={toggleDarkMode}
-							title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-						>
-							{isDarkMode ? <FaSun /> : <FaMoon />}
-						</button>
-						{(() => {
-							const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-							const profileUrl = vendorInfo.profilePicture
-								? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
-								: 'https://i.pravatar.cc/40';
-							const name = vendorInfo.firstName || vendorInfo.lastName
-								? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-								: 'Wedding Vendor';
-							return (
-								<>
-									<img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
-									<span className={styles.userName}>{name}</span>
-								</>
-							);
-						})()}
-					</div>
-				</div>
+				<TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
 				<div className={styles.filters}>
 					<button

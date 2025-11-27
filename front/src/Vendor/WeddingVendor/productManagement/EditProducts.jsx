@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FaArrowLeft, FaPlus, FaImage, FaImages, FaEyeDropper, FaRuler, FaPalette, FaCut, FaTrash, FaEdit } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import { useNavigate, useParams } from 'react-router-dom';
 // Reuse AddProducts styles for identical design parity
 import style from './AddProducts.module.css';
@@ -383,6 +384,7 @@ const EditProducts = () => {
         <Sidebar />
       </div>
       <div className={style.mainContent}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
         <div className={style.header}>
           <button onClick={() => navigate('/wedding/products')} className={style.backButton}>
             <FaArrowLeft className={style.backIcon} /> Back to Products

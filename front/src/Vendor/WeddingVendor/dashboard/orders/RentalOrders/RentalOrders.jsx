@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FiRefreshCw, FiSearch, FiAlertCircle, FiCalendar, FiClock } from 'react-icons/fi';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import Sidebar from '../../../sidebar/Sidebar';
+import TopLayout from '../../../sidebar/TopLayout';
 import styles from './RentalOrders.module.css';
 
 // Map status semantics: backend now stores friendly labels directly
@@ -194,40 +195,7 @@ const RentalOrders = () => {
     <div className={styles.containerGrid}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       <main className={styles.mainContent}>
-        <div className={styles.header}>
-          <div className={styles.headerLeft}>
-            <h2>Rental Bookings</h2>
-            <div style={{display:'flex', gap:'0.75rem'}}>
-              <button className={styles.refreshButton} onClick={fetchVendorRentalBookings} disabled={loading}>
-                <FiRefreshCw /> {loading ? 'Loading...' : 'Refresh'}
-              </button>
-            </div>
-          </div>
-          <div className={styles.headerRight}>
-            <div className={styles.userInfo}>
-              <button 
-                className={styles.themeToggle}
-                onClick={toggleDarkMode}
-                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              >
-                {isDarkMode ? <FaSun /> : <FaMoon />}
-              </button>
-              {(() => {
-                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-                const profileUrl = vendorInfo.profilePicture
-                  ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
-                  : 'https://i.pravatar.cc/40';
-                const name = vendorInfo.firstName || vendorInfo.lastName
-                  ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-                  : 'Vendor';
-                return (<>
-                  <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
-                  <span className={styles.userName}>{name}</span>
-                </>);
-              })()}
-            </div>
-          </div>
-        </div>
+        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         <div className={styles.filtersContainer}>
           <div className={styles.searchBox}>

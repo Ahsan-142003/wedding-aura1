@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './CustomizeSales.module.css';
+import TopLayout from '../sidebar/TopLayout';
 
 const CustomizeSales = ({ onBack }) => {
   const [items, setItems] = useState([]);

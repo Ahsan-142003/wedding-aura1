@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Sidebar from '../../../sidebar/Sidebar';
+import TopLayout from '../../../sidebar/TopLayout';
 import styles from './ProductOrders.module.css';
 import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaRupeeSign, FaSync, FaEye, FaCheck, FaTimes, FaShoppingBag } from 'react-icons/fa';
 
@@ -110,26 +111,7 @@ const ProductOrders = () => {
       <div className={styles.sidebarSection}><Sidebar /></div>
       
       <main className={styles.mainSection}>
-        {/* Header Section */}
-        <div className={styles.pageHeader}>
-          <div className={styles.headerContent}>
-            <div className={styles.titleSection}>
-              <FaShoppingBag className={styles.titleIcon} />
-              <div>
-                <h1 className={styles.pageTitle}>Product Orders</h1>
-                <p className={styles.pageSubtitle}>Manage and track customer product orders</p>
-              </div>
-            </div>
-            <button 
-              className={`${styles.refreshButton} ${loading ? styles.loading : ''}`} 
-              onClick={fetchOrders} 
-              disabled={loading}
-            >
-              <FaSync className={styles.refreshIcon} />
-              {loading ? 'Refreshing...' : 'Refresh Orders'}
-            </button>
-          </div>
-        </div>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
 
 
 

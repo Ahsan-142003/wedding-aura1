@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './VendorUpdateProfile.module.css';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import profileImage from '../../../../CustomerPage/ParlorSide/assets/images/profile.avif';
 import {
   FaSave,
@@ -191,6 +192,7 @@ const VendorUpdateProfile = () => {
       <Sidebar />
       
       <div className={styles.updateProfileContent}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
         <div className={styles.header}>
           <h1>Update Profile</h1>
           <p>Edit your vendor profile information</p>

@@ -1,3 +1,5 @@
+import TopLayout from '../sidebar/TopLayout';
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './RentalSales.module.css';

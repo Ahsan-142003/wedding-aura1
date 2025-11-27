@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import styles from './ManageSales.module.css';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import RentalSales from './RentalSales';
 import ProductSales from './ProductSales';
 import CustomizeSales from './CustomizeSales';
@@ -19,6 +20,7 @@ const ManageSales = () => {
     <div className={styles.salesDashboard}>
       <Sidebar />
       <div className={styles.salesContent}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
         <div className={styles.salesHeader}>
           <h1 className={styles.salesTitle}>
             {page === 'product' ? 'Product Sales' : page === 'rental' ? 'Rental Sales' : page === 'customize' ? 'Customization Sales' : 'Manage Sales'}

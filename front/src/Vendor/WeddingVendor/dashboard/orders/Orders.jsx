@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiPackage, FiTruck, FiEdit3 } from 'react-icons/fi';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import styles from './Orders.module.css';
 
 const Orders = () => {
@@ -63,36 +64,7 @@ const Orders = () => {
     <div className={styles.containerGrid}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       <main className={styles.mainContent}>
-        <div className={styles.header}>
-          <div className={styles.headerLeft}>
-            <h2>Orders Dashboard</h2>
-            <p className={styles.subtitle}>Select an order type to view and manage</p>
-          </div>
-          <div className={styles.headerRight}>
-            <div className={styles.userInfo}>
-              <button 
-                className={styles.themeToggle}
-                onClick={toggleDarkMode}
-                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              >
-                {isDarkMode ? <FaSun /> : <FaMoon />}
-              </button>
-              {(() => {
-                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-                const profileUrl = vendorInfo.profilePicture
-                  ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
-                  : 'https://i.pravatar.cc/40';
-                const name = vendorInfo.firstName || vendorInfo.lastName
-                  ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-                  : 'Vendor';
-                return (<>
-                  <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
-                  <span className={styles.userName}>{name}</span>
-                </>);
-              })()}
-            </div>
-          </div>
-        </div>
+        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         <div className={styles.ordersGrid}>
           {orderTypes.map(order => (

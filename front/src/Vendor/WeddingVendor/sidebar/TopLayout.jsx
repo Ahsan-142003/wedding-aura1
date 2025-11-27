@@ -18,8 +18,11 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
 
     // Set current page based on route
     const path = location.pathname;
-    if (path.includes('/my-products') || path === '/vendor/dashboard') {
-      setCurrentPage('Manage Products');
+    // Vendor dashboard / wedding vendor routes
+    if (path.includes('/wedding/products') || path.includes('/my-products') || path === '/vendor/dashboard') {
+      setCurrentPage('My Products');
+    } else if (path.includes('/wedding/customize') || path.includes('/customize') ) {
+      setCurrentPage('Customize Products');
     } else if (path.includes('/add-product')) {
       setCurrentPage('Add Product');
     } else if (path.includes('/edit-product')) {
@@ -45,7 +48,8 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
       <div className={styles.headerLeft}>
         <h1 className={styles.pageTitle}>{currentPage}</h1>
         <p className={styles.pageSubtitle}>
-          {currentPage === 'Manage Products' && 'Manage your product inventory'}
+          {currentPage === 'My Products' && 'Manage your product inventory'}
+          {currentPage === 'Customize Products' && 'Manage your customizations'}
           {currentPage === 'Add Product' && 'Add a new product to your inventory'}
           {currentPage === 'Edit Product' && 'Edit product details'}
           {currentPage === 'View Product' && 'View product details'}

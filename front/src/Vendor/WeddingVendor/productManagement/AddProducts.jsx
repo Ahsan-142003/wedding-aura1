@@ -8,6 +8,7 @@ import {
 
 import style from './AddProducts.module.css';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 
 const AddProducts = ({ onProductAdded = () => {} }) => {
   const navigate = useNavigate();
@@ -445,6 +446,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       </div>
 
       <div className={style.mainContent}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
         <div className={style.header}>
           <button onClick={() => navigate('/wedding/products')} className={style.backButton}>
             <FaArrowLeft className={style.backIcon} /> Back to Products

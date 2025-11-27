@@ -5,6 +5,7 @@ import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash } from 'react-icons/fa'
 
 import style from './AddRentalModern.module.css';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 
 const AddRental = ({ onRentalAdded = () => {} }) => {
   const navigate = useNavigate();
@@ -157,9 +158,10 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       <div className={style.sidebarWrapper}>
         <Sidebar />
       </div>
-
+      
       <div className={style.mainContent}>
-        <div className={style.formContainer}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+        <div className={style.header}>
           <div className={style.progressBar}>
             <div className={`${style.step} ${currentStep >= 1 ? style.active : ''}`}>
               <div className={style.stepIndicator}>1</div>

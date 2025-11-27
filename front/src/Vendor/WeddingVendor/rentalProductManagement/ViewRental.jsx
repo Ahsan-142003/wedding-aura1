@@ -5,6 +5,7 @@ import { Carousel } from 'react-responsive-carousel';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import { FaArrowLeft, FaEdit, FaMapMarkerAlt, FaInfoCircle, FaTags } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import styles from './ViewRental.module.css';
 
 const getImageUrl = (path) => {
@@ -56,6 +57,7 @@ const ViewRental = () => {
     <div className={styles.container}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       <div className={styles.mainContent}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
         <div className={styles.header}>
           <button className={styles.backButton} onClick={() => navigate('/wedding/add-rental')}>
             <FaArrowLeft /> Back to Rentals

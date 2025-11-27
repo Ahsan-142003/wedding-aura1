@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Carousel } from 'react-responsive-carousel';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
+import TopLayout from '../sidebar/TopLayout';
 import { 
   FaArrowLeft, 
   FaEdit,
@@ -109,6 +110,7 @@ const ViewProducts = () => {
     product.gallery.forEach(img => images.push(getImageUrl(img)));
   }
 
+
   return (
     <div className={styles.pageContainer}>
       <div className={styles.sidebarSection}>
@@ -116,6 +118,7 @@ const ViewProducts = () => {
       </div>
       
       <div className={styles.mainSection}>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
         {/* Header */}
         <div className={styles.pageHeader}>
           <div className={styles.headerActions}>

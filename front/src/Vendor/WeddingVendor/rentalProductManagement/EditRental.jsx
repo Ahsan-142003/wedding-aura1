@@ -6,6 +6,7 @@ import Sidebar from '../sidebar/Sidebar';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './AddRentalModern.module.css';
 
+
 const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
@@ -131,18 +132,20 @@ const EditRental = () => {
   };
 
   const handleGalleryChange = (e) => {
-    const files = e.target.files;
-    if (files.length > 10) {
-      alert("You can only upload up to 10 gallery images.");
+    const filesList = Array.from(e.target.files || []);
+    if (filesList.length > 10) {
+      alert('You can only upload up to 10 gallery images.');
       return;
     }
 
-    galleryPreviewUrls.forEach(url => URL.revokeObjectURL(url));
-    const newUrls = Array.from(files).map(file => URL.createObjectURL(file));
+    // Revoke any previous preview URLs
+    galleryPreviewUrls.forEach(url => { try { URL.revokeObjectURL(url); } catch (err) {} });
 
-    setFormData(prev => ({ ...prev, gallery: Array.from(files) }));
-    setGalleryPreviewUrls(newUrls);
-    setExistingGallery([]);
+    const urls = filesList.map(file => URL.createObjectURL(file));
+    setFormData(prev => ({ ...prev, gallery: filesList }));
+    setGalleryPreviewUrls(urls);
+    // Do not automatically clear existingGallery here; user can remove existing images explicitly
+    setRemovedExistingImage(false);
   };
 
   const removeNewGalleryImage = (index) => {

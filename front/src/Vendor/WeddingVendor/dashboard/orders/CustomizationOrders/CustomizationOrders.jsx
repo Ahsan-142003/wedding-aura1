@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import styles from './CustomizationOrders.module.css';
 import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaSync, FaEye, FaCheck, FaTimes, FaPenNib, FaFilter, FaTable, FaTh, FaRupeeSign } from 'react-icons/fa';
 import Sidebar from '../../../sidebar/Sidebar';
+import TopLayout from '../../../sidebar/TopLayout';
 
 const statusClass = (status) => {
   switch (status) {
@@ -106,28 +107,7 @@ const CustomizationOrders = () => {
     <div className={styles.dashboardContainer}>
       <div className={styles.sidebarSection}><Sidebar /></div>
       <main className={styles.mainSection}>
-        {/* Header Section */}
-        <div className={styles.pageHeader}>
-          <div className={styles.headerContent}>
-            <div className={styles.titleSection}>
-              <div className={styles.titleIconContainer}>
-                <FaPenNib className={styles.titleIcon} />
-              </div>
-              <div>
-                <h1 className={styles.pageTitle}>Customization Orders</h1>
-                <p className={styles.pageSubtitle}>Manage and track customer customization requests</p>
-              </div>
-            </div>
-            <button 
-              className={`${styles.refreshButton} ${loading ? styles.loading : ''}`} 
-              onClick={fetchOrders} 
-              disabled={loading}
-            >
-              <FaSync className={styles.refreshIcon} />
-              {loading ? 'Refreshing...' : 'Refresh Orders'}
-            </button>
-          </div>
-        </div>
+        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
 
         {/* Stats Overview */}
         <div className={styles.statsGrid}>
