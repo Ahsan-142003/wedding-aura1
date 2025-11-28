@@ -86,21 +86,6 @@ router.post('/', verifyToken, async (req, res) => {
       effectivePrice = Math.round(rental.price * (1 - Number(rental.salePercentage) / 100));
     }
 
-    // 10 din ki spell ka window nikal lo
-    const spellStart = startDate;
-    const spellEnd = new Date(startDate);
-    spellEnd.setDate(spellEnd.getDate() + 9); // 10 din ka window
-    const spellEndStr = spellEnd.toISOString().split('T')[0];
-
-
-    // Is spell mein sab bookings nikaal lo (same product)
-    const spellBookings = await BookingRental.find({
-      rentalId,
-      startDate: { $gte: spellStart, $lte: spellEndStr }
-    }).sort({ createdAt: 1 });
-
-    // Nayi booking create karo
-
     // Nayi booking create karo
     const booking = new BookingRental({
       userId,
@@ -124,67 +109,76 @@ router.post('/', verifyToken, async (req, res) => {
 
     await booking.save();
 
-    // Spell bookings ko dobara fetch karo (ab nayi booking bhi aa chuki hai)
-    const updatedSpellBookings = await BookingRental.find({
-      rentalId,
-      startDate: { $gte: spellStart, $lte: spellEndStr }
+    // For this rentalId, only the earliest non-cancelled booking (any date range) gets Advance Payment Requested
+    const allBookingsForRental = await BookingRental.find({
+      rentalId
     }).sort({ createdAt: 1 });
 
-    // Sirf spell ke andar sabse pehle booking ko Advance Payment Requested karo, baaki sab ko Pending
-    // Sirf spell ke andar sabse pehle booking (createdAt sabse choti) ko Advance Payment Requested karo, baaki sab ko Pending
-    if (updatedSpellBookings.length) {
-      // Find the earliest booking (createdAt sabse pehle)
-      let firstBooking = updatedSpellBookings[0];
-      // Set all bookings to Pending first
-      for (let i = 0; i < updatedSpellBookings.length; i++) {
-        const b = updatedSpellBookings[i];
-        // If booking is cancelled, never change its status again
-        if (b.status === 'Cancelled') continue;
+    let firstNonCancelled = null;
+    for (let b of allBookingsForRental) {
+      if (!firstNonCancelled && b.status !== 'Cancelled') {
+        firstNonCancelled = b;
+      }
+    }
+    for (let b of allBookingsForRental) {
+      if (b.status === 'Cancelled') continue;
+      if (firstNonCancelled && b._id.equals(firstNonCancelled._id)) {
+        if (b.status !== 'Advance Payment Requested') {
+          b.status = 'Advance Payment Requested';
+          await b.save();
+          // Timer logic for first booking
+          setTimeout(async () => {
+            try {
+              const latest = await BookingRental.findById(b._id);
+              if (latest && !latest.paymentProofImage && latest.status === 'Advance Payment Requested') {
+                latest.status = 'Cancelled';
+                await latest.save();
+                console.log(`Booking ${latest._id} auto-cancelled due to no payment proof.`);
+                // Promote next booking in same rental (any date range)
+                const nextBooking = await BookingRental.findOne({
+                  rentalId,
+                  status: 'Pending'
+                }).sort({ createdAt: 1 });
+                if (nextBooking) {
+                  nextBooking.status = 'Advance Payment Requested';
+                  await nextBooking.save();
+                  setTimeout(async () => {
+                    try {
+                      const latestNext = await BookingRental.findById(nextBooking._id);
+                      if (latestNext && !latestNext.paymentProofImage && latestNext.status === 'Advance Payment Requested') {
+                        latestNext.status = 'Cancelled';
+                        await latestNext.save();
+                        console.log(`Booking ${latestNext._id} auto-cancelled due to no payment proof.`);
+                        // Recursively promote next if needed
+                        const nextNextBooking = await BookingRental.findOne({
+                          rentalId,
+                          status: 'Pending'
+                        }).sort({ createdAt: 1 });
+                        if (nextNextBooking) {
+                          nextNextBooking.status = 'Advance Payment Requested';
+                          await nextNextBooking.save();
+                          // Optionally, set another timer here if desired
+                        }
+                      }
+                    } catch (err) {
+                      console.error('Auto-cancel booking error:', err);
+                    }
+                  }, 2 * 60 * 1000);
+                }
+              }
+            } catch (err) {
+              console.error('Auto-cancel booking error:', err);
+            }
+          }, 2 * 60 * 1000);
+        }
+      } else {
         if (b.status !== 'Pending') {
           b.status = 'Pending';
           await b.save();
         }
       }
-      // Set only the earliest booking to Advance Payment Requested (if not cancelled)
-      if (firstBooking.status !== 'Advance Payment Requested' && firstBooking.status !== 'Cancelled') {
-        firstBooking.status = 'Advance Payment Requested';
-        await firstBooking.save();
-      }
-      // Timer logic: sirf spell ke andar pehli Advance Payment Requested booking par
-      setTimeout(async () => {
-        try {
-          const latest = await BookingRental.findById(firstBooking._id);
-          if (latest && !latest.paymentProofImage && latest.status === 'Advance Payment Requested') {
-            latest.status = 'Cancelled';
-            await latest.save();
-            console.log(`Booking ${latest._id} auto-cancelled due to no payment proof.`);
-            // Promote next booking in spell
-            const nextBooking = await BookingRental.findOne({
-              rentalId,
-              startDate: { $gte: spellStart, $lte: spellEndStr },
-              status: 'Pending'
-            }).sort({ createdAt: 1 });
-            if (nextBooking) {
-              nextBooking.status = 'Advance Payment Requested';
-              await nextBooking.save();
-              // Optionally, trigger timer for nextBooking
-              setTimeout(async () => {
-                const latestNext = await BookingRental.findById(nextBooking._id);
-                if (latestNext && !latestNext.paymentProofImage && latestNext.status === 'Advance Payment Requested') {
-                  latestNext.status = 'Cancelled';
-                  await latestNext.save();
-                  console.log(`Booking ${latestNext._id} auto-cancelled due to no payment proof.`);
-                  // Recursively promote next
-                  // ...existing code...
-                }
-              }, 2 * 60 * 1000);
-            }
-          }
-        } catch (err) {
-          console.error('Auto-cancel booking error:', err);
-        }
-      }, 2 * 60 * 1000);
     }
+    // End of status assignment and timer logic
 
     res.status(201).json({ message: 'BookingRental created', booking });
   } catch (err) {
