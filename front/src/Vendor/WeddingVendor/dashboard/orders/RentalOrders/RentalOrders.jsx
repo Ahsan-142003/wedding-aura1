@@ -121,28 +121,8 @@ const RentalOrders = () => {
   const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
   const pageData = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
-  // Check if a booking can request advance payment (no overlapping dates with advance/confirmed bookings)
-  const canRequestAdvance = (booking) => {
-    if (booking.status !== 'Pending') return false;
-    
-    // Check if there's any other booking with same rental and overlapping dates that has advance requested or confirmed
-    const hasConflict = bookings.some(b => {
-      if (b._id === booking._id) return false; // skip same booking
-      if (b.rentalId !== booking.rentalId) return false; // different rental
-      
-      // Check if status is advance-related or confirmed
-      const isAdvanceOrConfirmed = b.status === 'Advance Payment Requested' || 
-                                    b.status === 'Advance Requested' || 
-                                    b.status === 'Confirmed';
-      if (!isAdvanceOrConfirmed) return false;
-      
-      // Check date overlap: start1 <= end2 AND end1 >= start2
-      const overlap = b.startDate <= booking.endDate && b.endDate >= booking.startDate;
-      return overlap;
-    });
-    
-    return !hasConflict;
-  };
+  // NOTE: vendor should not initiate advance-payment requests. First customer should upload payment proof from booking details.
+  // The UI therefore does not provide an "Advance Payment Request" action to vendors.
 
   const openDialog = (id, action) => setConfirmDialog({ id, action });
   const closeDialog = () => setConfirmDialog(null);
@@ -288,15 +268,7 @@ const RentalOrders = () => {
                         <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)} disabled={actionLoading}>View Details</button>
                         {b.status === 'Pending' && (
                           <>
-                            {canRequestAdvance(b) ? (
-                              <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'confirm')} disabled={actionLoading}>
-                                Advance Payment Request
-                              </button>
-                            ) : (
-                              <button className={styles.pendingBtn} disabled title="Another customer's advance request is pending for these dates">
-                                Wait - Other Customer First
-                              </button>
-                            )}
+                            {/* Vendors should not request advance payments. First customer will upload proof from booking details. */}
                             <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')} disabled={actionLoading}>Cancel</button>
                           </>
                         )}

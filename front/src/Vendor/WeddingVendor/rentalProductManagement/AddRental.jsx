@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash } from 'react-icons/fa';
+import { FaTrash } from 'react-icons/fa';
 
 import style from './AddRentalModern.module.css';
 import Sidebar from '../sidebar/Sidebar';

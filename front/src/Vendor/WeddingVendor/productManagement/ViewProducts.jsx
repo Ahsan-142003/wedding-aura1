@@ -12,7 +12,6 @@ import {
   FaPalette,
   FaRulerCombined,
   FaLayerGroup,
-  FaRupeeSign,
   FaIndustry,
   FaCheckCircle,
   FaInfoCircle

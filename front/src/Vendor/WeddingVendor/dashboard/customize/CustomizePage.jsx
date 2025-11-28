@@ -14,7 +14,6 @@ import {
 	FiList,
 	FiInbox
 } from 'react-icons/fi';
-import { FaMoon, FaSun } from 'react-icons/fa';
 
 import styles from './CustomizePage.module.css';
 

@@ -274,7 +274,7 @@ const RentalBookingDetails = () => {
             </div>
           </div>
 
-          {(booking.status === 'Advance Requested' || booking.status === 'Advance Payment Requested') && (
+          {(booking.status === 'Advance Requested' || booking.status === 'Advance Payment Requested' || booking.status === 'Pending') && (
             <div className={styles.section}>
               <h2><FiDollarSign /> Advance Payment</h2>
               
