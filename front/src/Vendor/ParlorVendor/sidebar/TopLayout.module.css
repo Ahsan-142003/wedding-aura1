@@ -78,13 +78,16 @@
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #e84393;
+  border: 2px solid var(--vendor-accent);
 }
 
 .userName {
-  font-weight: 500;
+  font-weight: 600;
   color: #2d3436;
   white-space: nowrap;
+  font-size: 0.95rem;
+  margin-right: 6px;
+  display: inline-block;
 }
 
 .dropdownArrow {
@@ -169,6 +172,37 @@
 
 :global(.vendorDarkMode) .userName {
   color: #cfcfcf;
+}
+
+/* Additional dark-mode refinements for TopLayout */
+:global(.vendorDarkMode) .topLayout {
+  background: transparent;
+}
+
+:global(.vendorDarkMode) .headerLeft h1 {
+  color: #f8fafc; /* brighter title */
+}
+
+:global(.vendorDarkMode) .pageSubtitle {
+  color: #9aa4ad;
+}
+
+:global(.vendorDarkMode) .themeToggle {
+  background: linear-gradient(135deg,#2b2f36,#2d343d);
+  border-color: #43484e;
+  color: #f1f5f9;
+}
+
+:global(.vendorDarkMode) .userInfo {
+  box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+}
+
+:global(.vendorDarkMode) .userAvatar {
+  border-color: var(--vendor-accent);
+}
+
+:global(.vendorDarkMode) .dropdownArrow {
+  color: #c0c6cf;
 }
 
 :global(.vendorDarkMode) .dropdownMenu {

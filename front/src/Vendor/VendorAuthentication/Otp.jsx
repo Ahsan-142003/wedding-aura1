@@ -186,15 +186,15 @@ const Otp = () => {
   };
 
   return (
-    <div className={OtpStyle.container}>
-      <div className={OtpStyle.card}>
-        <div className={OtpStyle.header}>
-          <h3 className={OtpStyle.title}>OTP Verification</h3>
-          <p className={OtpStyle.subtitle}>We've sent a 6-digit code to your email</p>
+    <div className={OtpStyle.otpWrapper}>
+      <div className={OtpStyle.otpCard}>
+        <div className={OtpStyle.otpHeader}>
+          <h3 className={OtpStyle.otpTitle}>OTP Verification</h3>
+          <p className={OtpStyle.otpSubtitle}>We've sent a 6-digit code to your email</p>
         </div>
 
-        <form onSubmit={handleSubmit} className={OtpStyle.form}>
-          <div className={OtpStyle.inputWrapper}>
+        <form onSubmit={handleSubmit} className={OtpStyle.otpForm}>
+          <div className={OtpStyle.otpInputWrapper}>
             {otp.map((digit, index) => (
               <input
                 key={index}
@@ -207,26 +207,26 @@ const Otp = () => {
                 onKeyDown={(e) => handleKeyDown(e, index)}
                 onPaste={handlePaste}
                 ref={(el) => (inputRefs.current[index] = el)}
-                className={`${OtpStyle.otpInput} ${error ? OtpStyle.otpInputError : ''}`}
+                className={`${OtpStyle.otpField} ${error ? OtpStyle.otpFieldError : ''}`}
                 autoFocus={index === activeInput}
               />
             ))}
           </div>
 
           {error && (
-            <div className={OtpStyle.error}>
+            <div className={OtpStyle.otpErrorMessage}>
               {error}
             </div>
           )}
 
           <button
             type="submit"
-            className={OtpStyle.submitButton}
+            className={OtpStyle.otpSubmitButton}
             disabled={loading}
           >
             {loading ? (
               <>
-                <span className={OtpStyle.spinner} />
+                <span className={OtpStyle.otpSpinner} />
                 Verifying...
               </>
             ) : (
@@ -234,19 +234,19 @@ const Otp = () => {
             )}
           </button>
         </form>
-        <div className={OtpStyle.timerContainer}>
-          <p className={OtpStyle.timerText}>Time remaining: {formatTime(timer)}</p>
+        <div className={OtpStyle.otpTimerSection}>
+          <p className={OtpStyle.otpTimerDisplay}>Time remaining: {formatTime(timer)}</p>
         </div>
-        <div className={OtpStyle.resendContainer}>
-          <p className={OtpStyle.resendText}>Didn't receive code?</p>
+        <div className={OtpStyle.otpResendSection}>
+          <p className={OtpStyle.otpResendPrompt}>Didn't receive code?</p>
           <button 
-            className={OtpStyle.resendButton} 
+            className={OtpStyle.otpResendButton} 
             onClick={handleResendOTP}
             disabled={resendLoading || timer > 0}
           >
             {resendLoading ? (
               <>
-                <span className={OtpStyle.spinner} />
+                <span className={OtpStyle.otpSpinner} />
                 Resending...
               </>
             ) : (
