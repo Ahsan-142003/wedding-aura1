@@ -47,8 +47,8 @@ router.post('/send-otp', async (req, res) => {
     // Generate OTP
     const otp = generateOTP();
     
-    // Set OTP expiry to 10 minutes from now
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    // Set OTP expiry to 2 minutes from now
+    const otpExpiry = new Date(Date.now() + 2 * 60 * 1000);
     
     // Save OTP to database
     admin.otp = otp;

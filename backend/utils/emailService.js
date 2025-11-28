@@ -33,7 +33,7 @@ const sendOTPEmail = async (email, otp, userName = 'User') => {
           <div style="background-color: #f4f4f4; padding: 20px; text-align: center; margin: 20px 0;">
             <h1 style="color: #333; letter-spacing: 5px; margin: 0;">${otp}</h1>
           </div>
-          <p style="color: #666;">This OTP is valid for <strong>10 minutes</strong>.</p>
+          <p style="color: #666;">This OTP is valid for <strong>2 minutes</strong>.</p>
           <p style="color: #666;">If you didn't request this OTP, please ignore this email.</p>
           <hr style="border: 1px solid #eee; margin: 20px 0;">
           <p style="color: #999; font-size: 12px;">This is an automated message from Wedding Aura. Please do not reply to this email.</p>

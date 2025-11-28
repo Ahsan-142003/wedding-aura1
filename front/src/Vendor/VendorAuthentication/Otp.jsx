@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import OtpStyle from './Otp.module.css';
 
 const Otp = () => {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -9,8 +8,29 @@ const Otp = () => {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [activeInput, setActiveInput] = useState(0);
+  const [timer, setTimer] = useState(120);
   const navigate = useNavigate();
   const inputRefs = useRef([]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimer((prevTimer) => {
+        if (prevTimer === 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prevTimer - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [resendLoading]);
+
+  const formatTime = (time) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  };
 
   const handleChange = (e, index) => {
     const value = e.target.value;
@@ -154,6 +174,7 @@ const Otp = () => {
         alert('✅ OTP resent successfully to your email!');
         setOtp(['', '', '', '', '', '']);
         setActiveInput(0);
+        setTimer(120);
       } else {
         alert(`❌ Failed to resend OTP: ${data.error || 'Unknown error'}`);
       }
@@ -165,87 +186,73 @@ const Otp = () => {
   };
 
   return (
-    <div className="container">
-      <div className="row justify-content-center">
-        <div className="col-md-6 col-lg-5">
-          <div className="card shadow-lg border-0" style={{ borderRadius: '15px', marginTop: '100px' }}>
-            <div className="card-body p-5">
-              <div className="text-center mb-4">
-                <h3 className="fw-bold">OTP Verification</h3>
-                <p className="text-muted">We've sent a 6-digit code to your email</p>
-              </div>
+    <div className={OtpStyle.container}>
+      <div className={OtpStyle.card}>
+        <div className={OtpStyle.header}>
+          <h3 className={OtpStyle.title}>OTP Verification</h3>
+          <p className={OtpStyle.subtitle}>We've sent a 6-digit code to your email</p>
+        </div>
 
-              <form onSubmit={handleSubmit}>
-                <div className="d-flex justify-content-between mb-4">
-                  {otp.map((digit, index) => (
-                    <input
-                      key={index}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength="1"
-                      value={digit}
-                      onChange={(e) => handleChange(e, index)}
-                      onKeyDown={(e) => handleKeyDown(e, index)}
-                      onPaste={handlePaste}
-                      ref={(el) => (inputRefs.current[index] = el)}
-                      className="form-control text-center mx-1"
-                      style={{
-                        width: '50px',
-                        height: '60px',
-                        fontSize: '24px',
-                        fontWeight: 'bold',
-                        borderRadius: '10px',
-                        border: error ? '1px solid #dc3545' : '1px solid #ced4da'
-                      }}
-                      autoFocus={index === activeInput}
-                    />
-                  ))}
-                </div>
-
-                {error && (
-                  <div className="alert alert-danger text-center py-2">
-                    <i className="fas fa-exclamation-circle me-2"></i>
-                    {error}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100 py-3 fw-bold"
-                  style={{ borderRadius: '10px' }}
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status" />
-                      Verifying...
-                    </>
-                  ) : (
-                    'Verify OTP'
-                  )}
-                </button>
-              </form>
-
-              <div className="text-center mt-4">
-                <p className="text-muted mb-2">Didn't receive code?</p>
-                <button 
-                  className="btn btn-link text-decoration-none" 
-                  onClick={handleResendOTP}
-                  disabled={resendLoading}
-                >
-                  {resendLoading ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status" />
-                      Resending...
-                    </>
-                  ) : (
-                    'Resend OTP'
-                  )}
-                </button>
-              </div>
-            </div>
+        <form onSubmit={handleSubmit} className={OtpStyle.form}>
+          <div className={OtpStyle.inputWrapper}>
+            {otp.map((digit, index) => (
+              <input
+                key={index}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength="1"
+                value={digit}
+                onChange={(e) => handleChange(e, index)}
+                onKeyDown={(e) => handleKeyDown(e, index)}
+                onPaste={handlePaste}
+                ref={(el) => (inputRefs.current[index] = el)}
+                className={`${OtpStyle.otpInput} ${error ? OtpStyle.otpInputError : ''}`}
+                autoFocus={index === activeInput}
+              />
+            ))}
           </div>
+
+          {error && (
+            <div className={OtpStyle.error}>
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className={OtpStyle.submitButton}
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <span className={OtpStyle.spinner} />
+                Verifying...
+              </>
+            ) : (
+              'Verify OTP'
+            )}
+          </button>
+        </form>
+        <div className={OtpStyle.timerContainer}>
+          <p className={OtpStyle.timerText}>Time remaining: {formatTime(timer)}</p>
+        </div>
+        <div className={OtpStyle.resendContainer}>
+          <p className={OtpStyle.resendText}>Didn't receive code?</p>
+          <button 
+            className={OtpStyle.resendButton} 
+            onClick={handleResendOTP}
+            disabled={resendLoading || timer > 0}
+          >
+            {resendLoading ? (
+              <>
+                <span className={OtpStyle.spinner} />
+                Resending...
+              </>
+            ) : (
+              'Resend OTP'
+            )}
+          </button>
         </div>
       </div>
     </div>

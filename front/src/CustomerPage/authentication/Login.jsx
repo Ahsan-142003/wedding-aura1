@@ -39,6 +39,25 @@ const Login = () => {
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState("");
   const [otpMessage, setOtpMessage] = useState("");
+  const [timer, setTimer] = useState(0);
+
+  useEffect(() => {
+    let interval;
+    if (otpStep === 2 && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prevTimer) => prevTimer - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [otpStep, timer]);
+
+  const formatTime = (time) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  };
 
   // If already logged in, prevent access to Login page
   useEffect(() => {
@@ -147,8 +166,37 @@ const Login = () => {
       }
       setOtpMessage('OTP sent to your email. Please check inbox.');
       setOtpStep(2);
+      setTimer(120);
     } catch (err) {
       setOtpError(err.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setOtpError("");
+    setOtpMessage("");
+    const email = otpEmail.trim().toLowerCase();
+    if (!email) {
+      setOtpError('Please enter your registered email');
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to resend OTP');
+      }
+      setOtpMessage('OTP resent to your email. Please check inbox.');
+      setTimer(120);
+    } catch (err) {
+      setOtpError(err.message || 'Failed to resend OTP. Please try again.');
     } finally {
       setOtpLoading(false);
     }
@@ -333,7 +381,21 @@ const Login = () => {
                   {otpLoading ? 'Verifying...' : 'Verify & Login'}
                 </button>
               </div>
-              <p className={style.helperText}>OTP expires in 10 minutes.</p>
+              <div className={style.helperText}>
+                {timer > 0 ? (
+                  `OTP expires in ${formatTime(timer)}`
+                ) : (
+                  "OTP expired."
+                )}
+              </div>
+              <button 
+                type="button" 
+                className={style.resendButton} 
+                onClick={handleResendOtp}
+                disabled={timer > 0 || otpLoading}
+              >
+                Resend OTP
+              </button>
             </form>
           )}
         </div>

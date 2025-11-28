@@ -97,8 +97,8 @@ router.post('/send-otp', async (req, res) => {
     // Generate OTP
     const otp = generateOTP();
     
-    // Set OTP expiry to 10 minutes from now
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    // Set OTP expiry to 2 minutes from now
+    const otpExpiry = new Date(Date.now() + 2 * 60 * 1000);
     
     // Save OTP to database
     user.otp = otp;
@@ -195,7 +195,7 @@ router.post('/password/request-otp', async (req, res) => {
 
     const otp = generateOTP();
     user.passwordResetOtp = otp;
-    user.passwordResetExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    user.passwordResetExpiry = new Date(Date.now() + 2 * 60 * 1000); // 2 minutes
     await user.save();
 
     const emailResult = await sendOTPEmail(email, otp, user.fullName || 'User');

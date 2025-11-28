@@ -139,8 +139,8 @@ router.post('/send-otp', async (req, res) => {
     // Generate OTP
     const otp = generateOTP();
     
-    // Set OTP expiry to 10 minutes from now
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    // Set OTP expiry to 2 minutes from now
+    const otpExpiry = new Date(Date.now() + 2 * 60 * 1000);
     
     // Save OTP to database
     vendor.otp = otp;
@@ -247,7 +247,7 @@ router.post('/password/request-otp', async (req, res) => {
 
     const otp = generateOTP();
     vendor.otp = otp;
-    vendor.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    vendor.otpExpiry = new Date(Date.now() + 2 * 60 * 1000);
     await vendor.save();
 
     const vendorName = `${vendor.firstName} ${vendor.lastName}`.trim() || 'Vendor';

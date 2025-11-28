@@ -954,4 +954,23 @@
 :global(.darkMode) .alertDanger { background: #3f2730; color: #f8d7da; border-color: #6b3644; }
 :global(.darkMode) .alertSuccess { background: #243a2f; color: #d1e7dd; border-color: #2f5a46; }
 
+.resendButton {
+  background: none;
+  border: none;
+  color: #D51C5C;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+  font-weight: 600;
+  transition: all 0.2s;
+  margin-top: 10px;
+}
 
+.resendButton:disabled {
+  color: #6c757d;
+  cursor: not-allowed;
+}
+
+.resendButton:hover:not(:disabled) {
+  color: #EE2B4C;
+}
