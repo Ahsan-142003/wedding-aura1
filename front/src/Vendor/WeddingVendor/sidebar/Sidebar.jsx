@@ -33,10 +33,11 @@ const Sidebar = () => {
         
         <Link to="/wedding/add-rental" className={styles.link}>Rental Products</Link>
         <Link to="/wedding/rental-bookings" className={styles.link}>Rental Bookings</Link>
+        <Link to="/wedding/orders" className={styles.link}>Orders</Link>
         <Link to="/wedding/manage-sales" state={{ page: 'landing' }} className={styles.link}>Manage Sales</Link>
         
 
-        <Link to="/wedding/orders" className={styles.link}>Orders</Link>
+        
         {/* <Link to="/clients" className={styles.link}>Clients</Link> */}
         <Link to="/revenue" className={styles.link}>Revenue</Link>
 

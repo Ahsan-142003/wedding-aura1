@@ -3,6 +3,8 @@
 .vendorProfileContainer {
   display: flex;
   min-height: 100vh;
+  /* reserve space for the fixed sidebar so content doesn't sit underneath it */
+  padding-left: 250px;
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
   font-family: 'Inter', 'Segoe UI', sans-serif;
   transition: background-color 0.3s ease;
@@ -14,8 +16,7 @@
 
 .mainContent {
   flex: 1;
-  margin-left: 250px;
-  /* Add top padding so TopLayout and premium header don't overlap */
+  /* main content sits after the container padding (no extra left margin needed) */
   padding: 1.5rem 2rem 2rem;
   overflow-x: hidden;
   transition: background-color 0.3s ease;

@@ -10,23 +10,44 @@ import CustomizeSales from './CustomizeSales';
 const ManageSales = () => {
   const location = useLocation();
   const [page, setPage] = useState(location.state?.page === 'landing' ? null : (location.state?.page ?? null)); // null | 'product' | 'rental' | 'customize'
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
     if (location && location.state && Object.prototype.hasOwnProperty.call(location.state, 'page')) {
       setPage(location.state.page === 'landing' ? null : location.state.page);
     }
   }, [location]);
+
+  // Apply vendor dark mode on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') {
+      setIsDarkMode(true);
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      setIsDarkMode(false);
+      document.body.classList.remove('vendorDarkMode');
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  };
+
+  const topTitle = page === 'product' ? 'Product Sales' : page === 'rental' ? 'Rental Sales' : page === 'customize' ? 'Customization Sales' : 'Manage Sales';
+
   return (
     <div className={styles.salesDashboard}>
       <Sidebar />
       <div className={styles.salesContent}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
-        <div className={styles.salesHeader}>
-          <h1 className={styles.salesTitle}>
-            {page === 'product' ? 'Product Sales' : page === 'rental' ? 'Rental Sales' : page === 'customize' ? 'Customization Sales' : 'Manage Sales'}
-          </h1>
-          <p className={styles.salesSubtitle}>Boost your revenue with strategic discounts and promotions</p>
-        </div>
+        <TopLayout title={topTitle} subtitle="Boost your revenue with strategic discounts and promotions" onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         {/* Big navigation buttons to separate pages */}
         {!page && (

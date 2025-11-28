@@ -89,7 +89,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #6c5ce7;
+  background: #D51C5C;
   color: white;
   border: none;
   padding: 0.5rem 1rem;
@@ -100,7 +100,7 @@
 }
 
 .refreshBtn:hover {
-  background: #5649c0;
+  background: #b0193f;
   transform: translateY(-1px);
 }
 
@@ -201,12 +201,12 @@
 }
 
 .addBtn {
-  background: #e84393;
+  background: #D51C5C;
   color: white;
 }
 
 .addBtn:hover {
-  background: #d63384;
+  background: #b0193f;
   transform: translateY(-1px);
 }
 
@@ -238,12 +238,12 @@
 }
 
 .applyBtn {
-  background: #6c5ce7;
+  background: #D51C5C;
   color: white;
 }
 
 .applyBtn:hover {
-  background: #5649c0;
+  background: #b0193f;
   transform: translateY(-1px);
 }
 
@@ -283,9 +283,9 @@
 }
 
 .viewToggleBtn.active {
-  background: #6c5ce7;
+  background: #D51C5C;
   color: white;
-  border-color: #6c5ce7;
+  border-color: #D51C5C;
 }
 
 /* Card View */
@@ -339,6 +339,7 @@
 
 .placeholderIcon {
   font-size: 2rem;
+  color: #7c3aed;
 }
 
 .cardContent {
@@ -618,7 +619,7 @@
 
 .emptyStateIcon {
   font-size: 48px;
-  color: #6c5ce7;
+  color: #7c3aed;
   opacity: 0.85;
 }
 

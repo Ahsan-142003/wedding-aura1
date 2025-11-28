@@ -64,7 +64,7 @@ const Orders = () => {
     <div className={styles.containerGrid}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       <main className={styles.mainContent}>
-        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
+        <TopLayout title="My Orders" onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         <div className={styles.ordersGrid}>
           {orderTypes.map(order => (

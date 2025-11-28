@@ -361,7 +361,7 @@ const MyProducts = () => {
 
             <div className={styles.filterActions}>
               <button className={styles.resetBtn} onClick={resetFilters}>
-                Clear Filters
+                Reset
               </button>
               <button 
                 className={styles.addBtn} 

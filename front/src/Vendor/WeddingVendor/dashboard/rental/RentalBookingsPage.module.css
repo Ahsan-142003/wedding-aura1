@@ -50,7 +50,7 @@
 }
 
 .refreshBtn {
-    background: var(--vendor-primary);
+    background: #D51C5C;
     color: white;
     border: none;
     padding: 8px 15px;
@@ -64,7 +64,7 @@
 }
 
 .refreshBtn:hover:not(:disabled) {
-    background-color: var(--vendor-primary-dark);
+    background-color: #b0193f;
 }
 
 .refreshBtn:disabled {
@@ -130,7 +130,7 @@
 
 .loadingSpinner {
     border: 4px solid var(--vendor-border-color);
-    border-top: 4px solid var(--vendor-primary);
+    border-top: 4px solid #D51C5C;
     border-radius: 50%;
     width: 30px;
     height: 30px;
@@ -144,7 +144,7 @@
 }
 
 .retryBtn {
-    background-color: var(--vendor-primary);
+    background-color: #D51C5C;
     color: white;
     border: none;
     padding: 10px 20px;
@@ -155,7 +155,7 @@
 }
 
 .retryBtn:hover {
-    background-color: var(--vendor-primary-dark);
+    background-color: #b0193f;
 }
 
 .emptyState {
@@ -174,7 +174,7 @@
 
 .emptyStateIcon {
     font-size: 3rem;
-    color: var(--vendor-primary);
+    color: #7c3aed;
 }
 
 .emptyState h3 {
@@ -248,7 +248,7 @@
 }
 
 .detailIcon {
-    color: var(--vendor-primary);
+    color: #7c3aed;
     font-size: 1.1rem;
 }
 

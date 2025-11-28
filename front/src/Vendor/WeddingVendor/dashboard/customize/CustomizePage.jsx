@@ -213,6 +213,17 @@ const CustomizePage = () => {
 						Reset
 					</button>
 
+					{/* Refresh button: refetch items */}
+					<button
+						className={styles.refreshBtn}
+						onClick={fetchItems}
+						disabled={isRefreshing}
+						title="Refresh"
+					>
+						<FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
+						Refresh
+					</button>
+
 					<div className={styles.viewToggle}>
 						<button
 							className={`${styles.viewToggleBtn} ${viewMode === 'card' ? styles.active : ''}`}

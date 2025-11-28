@@ -170,7 +170,7 @@ const RentalPage = () => {
 			</div>
       
 			<main className={styles.mainContent}>
-			<TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
+			<TopLayout title="Rental Products" onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
 				<div className={styles.filters}>
 					<button 

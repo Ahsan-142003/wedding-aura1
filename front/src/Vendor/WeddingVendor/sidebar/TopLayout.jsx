@@ -3,12 +3,17 @@ import { useLocation } from 'react-router-dom';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import styles from './TopLayout.module.css';
 
-const TopLayout = ({ onThemeToggle, isDarkMode }) => {
+const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
   const [currentPage, setCurrentPage] = useState('');
   const [vendorName, setVendorName] = useState('');
   const location = useLocation();
 
   useEffect(() => {
+    // If an explicit title prop is provided, use it and skip automatic detection
+    if (title) {
+      setCurrentPage(title);
+      return;
+    }
     // Get vendor info from localStorage
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
     const name = vendorInfo.firstName || vendorInfo.lastName
@@ -31,6 +36,10 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
       setCurrentPage('Edit Product');
     } else if (path.includes('/view-product')) {
       setCurrentPage('View Product');
+    } else if (path.includes('/rental/bookings') || path.includes('/rental-bookings') || path.includes('/bookings/rental')) {
+      setCurrentPage('Rental Bookings');
+    } else if (path.includes('/rental') || path.includes('/rentals')) {
+      setCurrentPage('Rental Products');
     } else if (path.includes('/profile')) {
       // fallback for any other profile routes
       setCurrentPage('Update Profile');
@@ -70,13 +79,19 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
       <div className={styles.headerLeft}>
         <h1 className={styles.pageTitle}>{currentPage}</h1>
         <p className={styles.pageSubtitle}>
-          {currentPage === 'My Products' && 'Manage your product inventory'}
-          {currentPage === 'Customize Products' && 'Manage your customizations'}
-          {currentPage === 'Add Product' && 'Add a new product to your inventory'}
-          {currentPage === 'Edit Product' && 'Edit product details'}
-          {currentPage === 'View Product' && 'View product details'}
-             {currentPage === 'Update Profile' && 'Edit your vendor profile information'}
-          {currentPage === 'Dashboard' && 'Overview of your business'}
+          {subtitle ? (
+            subtitle
+          ) : (
+            <>
+              {currentPage === 'My Products' && 'Manage your product inventory'}
+              {currentPage === 'Customize Products' && 'Manage your customizations'}
+              {currentPage === 'Add Product' && 'Add a new product to your inventory'}
+              {currentPage === 'Edit Product' && 'Edit product details'}
+              {currentPage === 'View Product' && 'View product details'}
+              {currentPage === 'Update Profile' && 'Edit your vendor profile information'}
+              {currentPage === 'Dashboard' && 'Overview of your business'}
+            </>
+          )}
         </p>
       </div>
       
