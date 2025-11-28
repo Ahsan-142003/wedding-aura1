@@ -109,72 +109,96 @@ router.post('/', verifyToken, async (req, res) => {
 
     await booking.save();
 
-    // For this rentalId, only the earliest non-cancelled booking (any date range) gets Advance Payment Requested
-    const allBookingsForRental = await BookingRental.find({
-      rentalId
+    // After a booking is confirmed for a rental and date range, no new booking for overlapping dates can get 'Advance Payment Requested'
+    // Find all non-cancelled bookings for this rental that overlap with the requested dates
+    const overlappingBookings = await BookingRental.find({
+      rentalId,
+      status: { $ne: 'Cancelled' },
+      startDate: { $lte: endDate },
+      endDate: { $gte: startDate }
     }).sort({ createdAt: 1 });
 
-    let firstNonCancelled = null;
-    for (let b of allBookingsForRental) {
-      if (!firstNonCancelled && b.status !== 'Cancelled') {
-        firstNonCancelled = b;
-      }
-    }
-    for (let b of allBookingsForRental) {
-      if (b.status === 'Cancelled') continue;
-      if (firstNonCancelled && b._id.equals(firstNonCancelled._id)) {
-        if (b.status !== 'Advance Payment Requested') {
-          b.status = 'Advance Payment Requested';
-          await b.save();
-          // Timer logic for first booking
-          setTimeout(async () => {
-            try {
-              const latest = await BookingRental.findById(b._id);
-              if (latest && !latest.paymentProofImage && latest.status === 'Advance Payment Requested') {
-                latest.status = 'Cancelled';
-                await latest.save();
-                console.log(`Booking ${latest._id} auto-cancelled due to no payment proof.`);
-                // Promote next booking in same rental (any date range)
-                const nextBooking = await BookingRental.findOne({
-                  rentalId,
-                  status: 'Pending'
-                }).sort({ createdAt: 1 });
-                if (nextBooking) {
-                  nextBooking.status = 'Advance Payment Requested';
-                  await nextBooking.save();
-                  setTimeout(async () => {
-                    try {
-                      const latestNext = await BookingRental.findById(nextBooking._id);
-                      if (latestNext && !latestNext.paymentProofImage && latestNext.status === 'Advance Payment Requested') {
-                        latestNext.status = 'Cancelled';
-                        await latestNext.save();
-                        console.log(`Booking ${latestNext._id} auto-cancelled due to no payment proof.`);
-                        // Recursively promote next if needed
-                        const nextNextBooking = await BookingRental.findOne({
-                          rentalId,
-                          status: 'Pending'
-                        }).sort({ createdAt: 1 });
-                        if (nextNextBooking) {
-                          nextNextBooking.status = 'Advance Payment Requested';
-                          await nextNextBooking.save();
-                          // Optionally, set another timer here if desired
-                        }
-                      }
-                    } catch (err) {
-                      console.error('Auto-cancel booking error:', err);
-                    }
-                  }, 2 * 60 * 1000);
-                }
-              }
-            } catch (err) {
-              console.error('Auto-cancel booking error:', err);
-            }
-          }, 2 * 60 * 1000);
+    // Check if any confirmed booking exists in overlapping bookings
+    const hasConfirmed = overlappingBookings.some(b => b.status === 'Confirmed');
+
+    if (hasConfirmed) {
+      // If any confirmed booking exists, all new bookings for overlapping dates stay Pending
+      for (let b of overlappingBookings) {
+        if (b.status !== 'Cancelled' && b.status !== 'Confirmed') {
+          if (b.status !== 'Pending') {
+            b.status = 'Pending';
+            await b.save();
+          }
         }
-      } else {
-        if (b.status !== 'Pending') {
-          b.status = 'Pending';
-          await b.save();
+      }
+    } else {
+      // No confirmed booking exists, so only the earliest non-cancelled booking gets Advance Payment Requested
+      let firstNonCancelled = null;
+      for (let b of overlappingBookings) {
+        if (!firstNonCancelled && b.status !== 'Cancelled') {
+          firstNonCancelled = b;
+        }
+      }
+      for (let b of overlappingBookings) {
+        if (b.status === 'Cancelled') continue;
+        if (firstNonCancelled && b._id.equals(firstNonCancelled._id)) {
+          if (b.status !== 'Advance Payment Requested') {
+            b.status = 'Advance Payment Requested';
+            await b.save();
+            // Timer logic for first booking
+            setTimeout(async () => {
+              try {
+                const latest = await BookingRental.findById(b._id);
+                if (latest && !latest.paymentProofImage && latest.status === 'Advance Payment Requested') {
+                  latest.status = 'Cancelled';
+                  await latest.save();
+                  console.log(`Booking ${latest._id} auto-cancelled due to no payment proof.`);
+                  // Promote next booking in same rental and overlapping dates
+                  const nextBooking = await BookingRental.findOne({
+                    rentalId,
+                    status: 'Pending',
+                    startDate: { $lte: endDate },
+                    endDate: { $gte: startDate }
+                  }).sort({ createdAt: 1 });
+                  if (nextBooking) {
+                    nextBooking.status = 'Advance Payment Requested';
+                    await nextBooking.save();
+                    setTimeout(async () => {
+                      try {
+                        const latestNext = await BookingRental.findById(nextBooking._id);
+                        if (latestNext && !latestNext.paymentProofImage && latestNext.status === 'Advance Payment Requested') {
+                          latestNext.status = 'Cancelled';
+                          await latestNext.save();
+                          console.log(`Booking ${latestNext._id} auto-cancelled due to no payment proof.`);
+                          // Recursively promote next if needed
+                          const nextNextBooking = await BookingRental.findOne({
+                            rentalId,
+                            status: 'Pending',
+                            startDate: { $lte: endDate },
+                            endDate: { $gte: startDate }
+                          }).sort({ createdAt: 1 });
+                          if (nextNextBooking) {
+                            nextNextBooking.status = 'Advance Payment Requested';
+                            await nextNextBooking.save();
+                            // Optionally, set another timer here if desired
+                          }
+                        }
+                      } catch (err) {
+                        console.error('Auto-cancel booking error:', err);
+                      }
+                    }, 2 * 60 * 1000);
+                  }
+                }
+              } catch (err) {
+                console.error('Auto-cancel booking error:', err);
+              }
+            }, 2 * 60 * 1000);
+          }
+        } else {
+          if (b.status !== 'Pending') {
+            b.status = 'Pending';
+            await b.save();
+          }
         }
       }
     }
@@ -298,7 +322,10 @@ router.put('/:id/status', async (req, res) => {
     if (isAdvance(booking.status) && !['Confirmed', 'Cancelled'].includes(status)) {
       return res.status(400).json({ error: `Cannot change status from ${booking.status} to ${status}` });
     }
-    if (booking.status === 'Confirmed' || booking.status === 'Cancelled') {
+    if (booking.status === 'Confirmed') {
+      return res.status(400).json({ error: 'Confirmed booking status cannot be changed.' });
+    }
+    if (booking.status === 'Cancelled') {
       return res.status(400).json({ error: `Booking already in final state: ${booking.status}` });
     }
     
