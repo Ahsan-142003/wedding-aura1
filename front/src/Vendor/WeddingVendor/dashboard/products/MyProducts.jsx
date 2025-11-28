@@ -278,21 +278,33 @@ const MyProducts = () => {
               <FiFilter className={styles.filterIcon} />
               Filters & Search
             </h3>
-            <div className={styles.viewToggle}>
+            <div className={styles.headerControls}>
               <button
-                className={`${styles.viewToggleBtn} ${viewMode === 'card' ? styles.active : ''}`}
-                onClick={() => setViewMode('card')}
-                title="Card View"
-              >
-                <FiGrid />
+                className={styles.refreshBtn}
+                onClick={fetchProducts}
+                disabled={isRefreshing}
+                title="Refresh Products"
+              > 
+                <FiRefreshCw className={isRefreshing ? `${styles.refreshIcon} ${styles.refreshIconLoading}` : styles.refreshIcon} />
+              Refresh
               </button>
-              <button
-                className={`${styles.viewToggleBtn} ${viewMode === 'table' ? styles.active : ''}`}
-                onClick={() => setViewMode('table')}
-                title="Table View"
-              >
-                <FiList />
-              </button>
+
+              <div className={styles.viewToggle}>
+                <button
+                  className={`${styles.viewToggleBtn} ${viewMode === 'card' ? styles.active : ''}`}
+                  onClick={() => setViewMode('card')}
+                  title="Card View"
+                >
+                  <FiGrid />
+                </button>
+                <button
+                  className={`${styles.viewToggleBtn} ${viewMode === 'table' ? styles.active : ''}`}
+                  onClick={() => setViewMode('table')}
+                  title="Table View"
+                >
+                  <FiList />
+                </button>
+              </div>
             </div>
           </div>
 

@@ -246,14 +246,14 @@
   align-items: center;
   gap: 0.5rem;
   transition: all 0.2s ease;
-  background: white;
-  color: #667eea;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  background: #D51C5C;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(213, 28, 92, 0.15);
 }
 
 .editBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 5px 15px rgba(213, 28, 92, 0.25);
 }
 
 .changePasswordBtn {
@@ -294,7 +294,7 @@
 }
 
 .sectionTitle svg {
-  color: #667eea;
+  color: #7c3aed;
 }
 
 .statsGrid {
@@ -315,7 +315,7 @@
   border-left: 4px solid #667eea;
 }
 
-.statCard.primary { border-left-color: #667eea; }
+.statCard.primary { border-left-color: #7c3aed; }
 .statCard.secondary { border-left-color: #f093fb; }
 .statCard.success { border-left-color: #4facfe; }
 .statCard.warning { border-left-color: #43e97b; }
@@ -339,7 +339,7 @@
   flex-shrink: 0;
 }
 
-.statCard.primary .statIcon { background: #667eea; }
+.statCard.primary .statIcon { background: #7c3aed; }
 .statCard.secondary .statIcon { background: #f093fb; }
 .statCard.success .statIcon { background: #4facfe; }
 .statCard.warning .statIcon { background: #43e97b; }
@@ -413,7 +413,7 @@
   width: 45px;
   height: 45px;
   border-radius: 12px;
-  background: #667eea;
+  background: #7c3aed;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -454,9 +454,9 @@
 }
 
 .cardActionBtn:hover {
-  background: #667eea;
+  background: #7c3aed;
   color: white;
-  border-color: #667eea;
+  border-color: #7c3aed;
 }
 
 .cardBody {
@@ -504,7 +504,7 @@
 }
 
 .infoRow .label svg {
-  color: #667eea;
+  color: #7c3aed;
 }
 
 .infoRow .value {
@@ -633,7 +633,7 @@
   width: 60px;
   height: 60px;
   border-radius: 14px;
-  background: #667eea;
+  background: #7c3aed;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -816,7 +816,7 @@
   border: none;
   font-weight: 600;
   cursor: pointer;
-  background: #667eea;
+  background: #D51C5C;
   color: white;
   transition: opacity 0.2s ease;
 }
@@ -992,3 +992,40 @@
     text-align: left;
   }
 }
+
+/* Dark-mode overrides for action colors and icons */
+.darkMode .editBtn {
+  background: #D51C5C;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(213, 28, 92, 0.15);
+}
+
+.darkMode .editBtn:hover {
+  box-shadow: 0 5px 15px rgba(213, 28, 92, 0.25);
+}
+
+.darkMode .otpButton {
+  background: #D51C5C;
+  color: #fff;
+}
+
+.darkMode .cardActionBtn:hover {
+  background: #7c3aed;
+  color: white;
+  border-color: #7c3aed;
+}
+
+.darkMode .cardIconContainer {
+  background: #7c3aed;
+}
+
+.darkMode .infoRow .label svg {
+  color: #7c3aed;
+}
+
+.darkMode .statCard.primary { border-left-color: #7c3aed; }
+.darkMode .statCard.primary .statIcon { background: #7c3aed; }
+
+.darkMode .actionIcon { background: #7c3aed; }
+
+.darkMode .description { border-left: 4px solid #D51C5C; }

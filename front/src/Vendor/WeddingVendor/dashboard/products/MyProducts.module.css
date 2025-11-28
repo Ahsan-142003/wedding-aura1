@@ -70,7 +70,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #6c5ce7;
+  background: #D51C5C; /* pink button */
   color: white;
   border: none;
   padding: 0.6rem 1rem;
@@ -81,7 +81,7 @@
 }
 
 .refreshBtn:hover {
-  background: #5649c0;
+  background: #b0193f;
   transform: translateY(-1px);
 }
 
@@ -204,7 +204,7 @@
 }
 
 .filterIcon {
-  color: #6c5ce7;
+  color: #7c3aed; /* purple icons */
 }
 
 .filtersGrid {
@@ -212,6 +212,13 @@
   grid-template-columns: 2fr 1fr 1fr auto;
   gap: 1rem;
   align-items: end;
+}
+
+/* small helper for header controls (refresh + view toggle) */
+.headerControls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .searchBox {
@@ -294,7 +301,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #e84393, #fd79a8);
+  background: #D51C5C; /* primary pink */
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -308,7 +315,7 @@
 
 .addBtn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(232, 67, 147, 0.3);
+  box-shadow: 0 4px 12px rgba(213, 28, 92, 0.3);
 }
 
 .resetBtn {
@@ -348,14 +355,24 @@
 }
 
 .viewToggleBtn:hover {
-  background: #f8f9fa;
-  color: #495057;
+  background: rgba(213,28,92,0.06);
+  color: #333;
 }
 
 .viewToggleBtn.active {
-  background: #6c5ce7;
+  background: #D51C5C; /* pink active button */
   color: white;
-  border-color: #6c5ce7;
+  border-color: #D51C5C;
+}
+
+/* Make inactive toggle border/pseudo look pink to match theme */
+.viewToggleBtn {
+  border-color: rgba(213,28,92,0.12);
+}
+
+.viewToggleBtn:not(.active):hover {
+  background: rgba(213,28,92,0.08);
+  border-color: rgba(213,28,92,0.15);
 }
 
 /* Results Info */
@@ -889,8 +906,8 @@
 :global(.vendorDarkMode) .select:focus,
 :global(.vendorDarkMode) .input:focus,
 :global(.vendorDarkMode) .searchInput:focus {
-  border-color: #6c5ce7;
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+  border-color: #D51C5C;
+  box-shadow: 0 0 0 3px rgba(213, 28, 92, 0.12);
 }
 
 :global(.vendorDarkMode) .viewToggleBtn:hover { 
@@ -899,15 +916,15 @@
 }
 
 :global(.vendorDarkMode) .viewToggleBtn.active { 
-  background: #6c5ce7; 
-  border-color: #6c5ce7; 
+  background: #D51C5C; 
+  border-color: #D51C5C; 
   color: #fff; 
 }
 
 :global(.vendorDarkMode) .addBtn,
 :global(.vendorDarkMode) .refreshBtn,
 :global(.vendorDarkMode) .retryBtn {
-  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+  background: linear-gradient(135deg, #D51C5C, #ff4d7a);
   color: #ffffff;
 }
 
@@ -1183,7 +1200,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #6c5ce7;
+  background: #D51C5C;
   color: white;
   border: none;
   padding: 0.6rem 1rem;
@@ -1194,7 +1211,7 @@
 }
 
 .refreshBtn:hover {
-  background: #5649c0;
+  background: #b0193f;
   transform: translateY(-1px);
 }
 
@@ -1393,7 +1410,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #e84393, #fd79a8);
+  /* background: linear-gradient(135deg, #e84393, #fd79a8); */
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -1452,9 +1469,9 @@
 }
 
 .viewToggleBtn.active {
-  background: #6c5ce7;
+  background: #D51C5C;
   color: white;
-  border-color: #6c5ce7;
+  border-color: #D51C5C;
 }
 
 /* Results Info */

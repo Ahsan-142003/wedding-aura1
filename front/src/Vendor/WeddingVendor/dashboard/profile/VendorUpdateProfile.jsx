@@ -56,12 +56,12 @@ const VendorUpdateProfile = () => {
     } else {
       navigate('/vendor/login');
     }
-    // ensure body class matches stored theme
-    if (localStorage.getItem('vendorDarkMode') === 'true') {
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
+    // Force-enable vendor dark theme for this page and persist preference
+    if (localStorage.getItem('vendorDarkMode') !== 'true') {
+      localStorage.setItem('vendorDarkMode', 'true');
     }
+    document.body.classList.add('vendorDarkMode');
+    setIsDarkMode(true);
   }, [navigate]);
 
   useEffect(() => {
