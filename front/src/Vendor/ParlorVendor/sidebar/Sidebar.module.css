@@ -4,15 +4,22 @@
   left: 0;
   height: 100%;
   width: 250px;
-  background-color: rgb(42, 41, 41);
+  background-color: rgb(2, 2, 16);
   padding: 30px 20px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .sidebar1 { background-color: #070212; box-shadow: none; }
+:global(.vendorDarkMode) .link { color: #f1f1f1; }
+:global(.vendorDarkMode) .link:hover { background: #2a2a2a; color: #ff4d7a; }
+:global(.vendorDarkMode) .logoutBtn { color: #f1f1f1; }
+:global(.vendorDarkMode) .logoutBtn:hover { background: #2a2a2a; color: #ff4d7a; }
+
 .logo {
-  height: 150px;
+  height: 120px;
   width: auto;
   object-fit: contain;
   margin: 0 auto 20px auto;
@@ -34,6 +41,64 @@
   padding: 10px 15px;
   border-radius: 20px;
   transition: background 0.2s ease, color 0.2s ease;
+
+/* Sidebar-specific scrollbar (use only on the wedding vendor sidebar) */
+.sidebarScrollbar {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #ff6b93 rgba(26,20,32,0.6); /* thumb, track */
+}
+
+.sidebarScrollbar::-webkit-scrollbar {
+  width: 12px;
+}
+
+.sidebarScrollbar::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+}
+
+.sidebarScrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #6c5ce7 0%, #a085ff 45%, #ff6b93 100%);
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,0.04);
+  box-shadow: 0 2px 10px rgba(108,92,231,0.12);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.sidebarScrollbar:hover::-webkit-scrollbar {
+  width: 14px;
+}
+
+.sidebarScrollbar::-webkit-scrollbar-thumb:hover {
+  box-shadow: 0 4px 18px rgba(255,77,122,0.16);
+}
+
+/* Higher-specificity targets (nav element often has both classes) */
+.navLinks.sidebarScrollbar {
+  scrollbar-width: thin !important;
+  scrollbar-color: #ff6b93 rgba(26,20,32,0.6) !important;
+}
+
+.navLinks.sidebarScrollbar::-webkit-scrollbar {
+  width: 12px !important;
+}
+
+.navLinks.sidebarScrollbar::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.02) !important;
+}
+
+.navLinks.sidebarScrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #6c5ce7 0%, #a085ff 45%, #ff6b93 100%) !important;
+  border-radius: 999px !important;
+  border: 2px solid rgba(255,255,255,0.04) !important;
+  box-shadow: 0 2px 10px rgba(108,92,231,0.12) !important;
+}
+
+.navLinks.sidebarScrollbar::-webkit-scrollbar-thumb:hover {
+  box-shadow: 0 4px 18px rgba(255,77,122,0.18) !important;
+}
+
 }
 
 /* Hover effect only */
@@ -58,4 +123,34 @@
 .logoutBtn:hover {
   background-color: #fce4ec;
   color: #d63384;
+}
+
+/* Strong global target for the vendor sidebar to ensure browsers apply styles */
+:global(#vendorSidebarNav) {
+  scrollbar-width: thin !important;
+  scrollbar-color: #ff6b93 rgba(26,20,32,0.6) !important;
+}
+
+:global(#vendorSidebarNav::-webkit-scrollbar) {
+  width: 12px !important;
+}
+
+:global(#vendorSidebarNav::-webkit-scrollbar-track) {
+  background: rgba(255,255,255,0.02) !important;
+  border-radius: 12px !important;
+}
+
+:global(#vendorSidebarNav::-webkit-scrollbar-thumb) {
+  background: linear-gradient(180deg, #6c5ce7 0%, #a085ff 45%, #ff6b93 100%) !important;
+  border-radius: 999px !important;
+  border: 2px solid rgba(255,255,255,0.04) !important;
+  box-shadow: 0 2px 10px rgba(108,92,231,0.12) !important;
+}
+
+:global(#vendorSidebarNav:hover::-webkit-scrollbar) {
+  width: 14px !important;
+}
+
+:global(#vendorSidebarNav::-webkit-scrollbar-thumb:hover) {
+  box-shadow: 0 4px 18px rgba(255,77,122,0.16) !important;
 }
