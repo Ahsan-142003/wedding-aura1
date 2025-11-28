@@ -299,9 +299,16 @@ const ViewRentalProduct = () => {
 
       const resp = await axios.post('http://localhost:5000/api/bookings/rental', bookingPayload, { headers: { Authorization: `Bearer ${token}` } });
       if (resp && (resp.status === 201 || resp.status === 200)) {
-        setCreatedBooking(resp.data?.booking || resp.data);
-        setShowBookingPopup(true);
+        const booking = resp.data?.booking || resp.data;
+        setCreatedBooking(booking);
         window.dispatchEvent(new Event('rentalBookings:updated'));
+        console.log('Booking status:', booking.status);
+        // Redirect only if status is 'Advance Payment Requested'
+        if (booking?._id && booking.status === 'Advance Payment Requested') {
+          navigate(`/rental/booking/${booking._id}`);
+        } else {
+          setShowBookingPopup(true);
+        }
       } else {
         alert('Booking was not created. Please try again.');
       }

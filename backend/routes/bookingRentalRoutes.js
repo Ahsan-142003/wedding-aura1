@@ -103,7 +103,14 @@ router.post('/', verifyToken, async (req, res) => {
       price: effectivePrice,
       // store snapshot of sale info so history can show badge if needed
       isOnSale: !!rental.isOnSale,
-      salePercentage: Number(rental.salePercentage) || 0
+      salePercentage: Number(rental.salePercentage) || 0,
+      status: (await BookingRental.countDocuments({
+        rentalId,
+        // Overlap logic: (existing.startDate <= new.endDate) && (existing.endDate >= new.startDate)
+        startDate: { $lte: endDate },
+        endDate: { $gte: startDate },
+        status: { $nin: ['Cancelled', 'Returned'] }
+      })) === 0 ? 'Advance Payment Requested' : 'Pending'
     });
 
     await booking.save();
