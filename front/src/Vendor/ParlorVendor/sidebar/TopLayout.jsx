@@ -9,26 +9,43 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
   const location = useLocation();
 
   useEffect(() => {
-    // If an explicit title prop is provided, use it and skip automatic detection
-    if (title) {
-      setCurrentPage(title);
-      return;
-    }
-    // Get vendor info from localStorage
+    // Get vendor info from localStorage (always set vendor name)
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
     const name = vendorInfo.firstName || vendorInfo.lastName
       ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-      : 'Wedding Vendor';
+      : 'Vendor';
     setVendorName(name);
 
-    // Set current page based on route
+    // If an explicit title prop is provided, use it but still allow subtitle/vendor name to render
+    if (title) {
+      setCurrentPage(title);
+      // continue to allow subtitle fallback below
+    }
+
+    // Set current page based on route (include Parlor-specific routes)
     const path = location.pathname;
-    // Vendor dashboard / wedding vendor routes
-    if (path.includes('/wedding/products') || path.includes('/my-products') || path === '/vendor/dashboard') {
+    // Parlor vendor routes
+    if (path.includes('/parlor/services') || path.includes('/parlor/my-services')) {
+      setCurrentPage('Manage Services');
+    } else if (path.includes('/parlor/appointments') || path.includes('/parlor/appointments')) {
+      setCurrentPage('View Appointments');
+    } else if (path.includes('/parlor/appointments?filter=confirmed') || path.includes('/parlor/appointments/confirmed')) {
+      setCurrentPage('Booking History');
+    } else if (path.includes('/parlor/dashboard') || path === '/parlor/dashboard') {
+      setCurrentPage('Parlor Dashboard');
+    }
+    // Rental routes
+    else if (path.includes('/rental/bookings') || path.includes('/rental-bookings') || path.includes('/bookings/rental')) {
+      setCurrentPage('Rental Bookings');
+    } else if (path.includes('/rental') || path.includes('/rentals')) {
+      setCurrentPage('Rental Products');
+    }
+    // Wedding/vendor product and profile routes (fallbacks)
+    else if (path.includes('/wedding/products') || path.includes('/my-products') || path === '/vendor/dashboard') {
       setCurrentPage('My Products');
     } else if (path.includes('/wedding/customize') || path.includes('/customize') ) {
       setCurrentPage('Customize Products');
-    } else if (path.includes('/vendor/update-profile') || path === '/vendor/profile' || path.includes('/update-profile')) {
+    } else if (path.includes('/vendor/update-profile') || path === '/vendor/profile' || path.includes('/update-profile') || path.includes('/profile')) {
       setCurrentPage('Update Profile');
     } else if (path.includes('/add-product')) {
       setCurrentPage('Add Product');
@@ -36,13 +53,6 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       setCurrentPage('Edit Product');
     } else if (path.includes('/view-product')) {
       setCurrentPage('View Product');
-    } else if (path.includes('/rental/bookings') || path.includes('/rental-bookings') || path.includes('/bookings/rental')) {
-      setCurrentPage('Rental Bookings');
-    } else if (path.includes('/rental') || path.includes('/rentals')) {
-      setCurrentPage('Rental Products');
-    } else if (path.includes('/profile')) {
-      // fallback for any other profile routes
-      setCurrentPage('Update Profile');
     } else {
       setCurrentPage('Dashboard');
     }
