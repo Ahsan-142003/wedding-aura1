@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import styles from './VendorProfile.module.css';
+import vendorProfileStyle from './VendorProfile.module.css';
 import Sidebar from '../../sidebar/Sidebar';
 import TopLayout from '../../sidebar/TopLayout';
 import profileImage from '../../../../CustomerPage/ParlorSide/assets/images/profile.avif';
@@ -209,8 +209,8 @@ const VendorProfile = () => {
   };
 
   if (!vendor || !vendorDetails) return (
-    <div className={styles.loadingContainer}>
-      <div className={styles.loadingSpinner}></div>
+    <div className={vendorProfileStyle.loadingContainer}>
+      <div className={vendorProfileStyle.loadingSpinner}></div>
       <p>Loading Your Premium Profile...</p>
     </div>
   );
@@ -226,41 +226,44 @@ const VendorProfile = () => {
   };
 
   return (
-    <div className={`${styles.vendorProfileContainer} ${isDarkMode ? styles.darkMode : ''}`}>
+    <>
+    
+   
+    <div className={`${vendorProfileStyle.vendorProfileContainer} ${isDarkMode ? vendorProfileStyle.darkMode : ''}`}>
       <Sidebar />
       
-      <div className={styles.mainContent}>
+      <div className={vendorProfileStyle.mainContent}>
         <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
         {/* Premium Header Section */}
-        <div className={styles.premiumHeader}>
+        <div className={vendorProfileStyle.premiumHeader}>
 
-          <div className={styles.headerContent}>
-            <div className={styles.profileImageSection}>
-              <div className={styles.imageContainer}>
+          <div className={vendorProfileStyle.headerContent}>
+            <div className={vendorProfileStyle.profileImageSection}>
+              <div className={vendorProfileStyle.imageContainer}>
                 <img
                   src={vendorDetails.profilePicture 
                     ? `http://localhost:5000/uploads/vendorProfiles/${vendorDetails.profilePicture}` 
                     : profileImage}
                   alt="Vendor Profile"
-                  className={styles.profileImage}
+                  className={vendorProfileStyle.profileImage}
                 />
               </div>
             </div>
             
-            <div className={styles.businessInfo}>
-              <div className={styles.businessHeader}>
-                <h1 className={styles.businessName}>
+            <div className={vendorProfileStyle.businessInfo}>
+              <div className={vendorProfileStyle.businessHeader}>
+                <h1 className={vendorProfileStyle.businessName}>
                   {vendorDetails.shopName || 'Business Name'}
                 </h1>
-                <div className={styles.businessTags}>
-                  <span className={styles.roleBadge}>
+                <div className={vendorProfileStyle.businessTags}>
+                  <span className={vendorProfileStyle.roleBadge}>
                     <MdBusiness /> {vendorDetails.role}
                   </span>
-                  <span className={styles.ratingBadge}>
+                  <span className={vendorProfileStyle.ratingBadge}>
                     <FaStar /> 4.8
                   </span>
                   <button
-                    className={styles.themeToggle}
+                    className={vendorProfileStyle.themeToggle}
                     onClick={toggleDarkMode}
                     title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                   >
@@ -269,21 +272,21 @@ const VendorProfile = () => {
                 </div>
               </div>
               
-              <p className={styles.ownerName}>
+              <p className={vendorProfileStyle.ownerName}>
                 <FaUserCircle /> Owner: {vendorDetails.firstName} {vendorDetails.lastName}
               </p>
               
-              <div className={styles.contactInfo}>
+              <div className={vendorProfileStyle.contactInfo}>
                 <span><FaEnvelope /> {vendorDetails.email}</span>
                 <span><FaPhone /> {vendorDetails.phone}</span>
                 <span><FaMapMarkerAlt /> {vendorDetails.city}</span>
               </div>
               
-              <div className={styles.actionButtons}>
-                <button className={styles.editBtn} onClick={handleUpdateClick}>
+              <div className={vendorProfileStyle.actionButtons}>
+                <button className={vendorProfileStyle.editBtn} onClick={handleUpdateClick}>
                   <FaEdit /> Edit Profile
                 </button>
-                <button className={styles.changePasswordBtn} onClick={openPasswordModal}>
+                <button className={vendorProfileStyle.changePasswordBtn} onClick={openPasswordModal}>
                   <FaKey /> Change Password
                 </button>
               </div>
@@ -292,122 +295,122 @@ const VendorProfile = () => {
         </div>
 
         {/* Premium Information Grid */}
-        <div className={styles.premiumInfoGrid}>
+        <div className={vendorProfileStyle.premiumInfoGrid}>
           {/* Business Details Card */}
-          <div className={styles.infoCard}>
-            <div className={styles.cardHeader}>
-              <div className={styles.cardIconContainer}>
+          <div className={vendorProfileStyle.infoCard}>
+            <div className={vendorProfileStyle.cardHeader}>
+              <div className={vendorProfileStyle.cardIconContainer}>
                 <FaBuilding />
               </div>
               <h3>Business Information</h3>
             </div>
-            <div className={styles.cardBody}>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaStore /> Business Name:</span>
-                <span className={styles.value}>{vendorDetails.shopName || 'N/A'}</span>
+            <div className={vendorProfileStyle.cardBody}>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaStore /> Business Name:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.shopName || 'N/A'}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><MdBusiness /> Business Type:</span>
-                <span className={styles.value}>{vendorDetails.role || 'N/A'}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><MdBusiness /> Business Type:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.role || 'N/A'}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaCity /> City:</span>
-                <span className={styles.value}>{vendorDetails.city || 'N/A'}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaCity /> City:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.city || 'N/A'}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaMapMarkerAlt /> Address:</span>
-                <span className={styles.value}>{vendorDetails.address || 'N/A'}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaMapMarkerAlt /> Address:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.address || 'N/A'}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaCalendar /> Joined:</span>
-                <span className={styles.value}>{formatDate(vendorDetails.createdAt)}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaCalendar /> Joined:</span>
+                <span className={vendorProfileStyle.value}>{formatDate(vendorDetails.createdAt)}</span>
               </div>
             </div>
           </div>
 
           {/* Owner Details Card */}
-          <div className={styles.infoCard}>
-            <div className={styles.cardHeader}>
-              <div className={styles.cardIconContainer}>
+          <div className={vendorProfileStyle.infoCard}>
+            <div className={vendorProfileStyle.cardHeader}>
+              <div className={vendorProfileStyle.cardIconContainer}>
                 <FaUserCircle />
               </div>
               <h3>Owner Details</h3>
             </div>
-            <div className={styles.cardBody}>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaUserCircle /> Full Name:</span>
-                <span className={styles.value}>
+            <div className={vendorProfileStyle.cardBody}>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaUserCircle /> Full Name:</span>
+                <span className={vendorProfileStyle.value}>
                   {vendorDetails.firstName} {vendorDetails.lastName}
                 </span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaEnvelope /> Email:</span>
-                <span className={styles.value}>{vendorDetails.email}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaEnvelope /> Email:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.email}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaPhone /> Phone:</span>
-                <span className={styles.value}>{vendorDetails.phone}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaPhone /> Phone:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.phone}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaIdCard /> CNIC:</span>
-                <span className={styles.value}>{vendorDetails.cnicNumber || 'N/A'}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaIdCard /> CNIC:</span>
+                <span className={vendorProfileStyle.value}>{vendorDetails.cnicNumber || 'N/A'}</span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}><FaCalendar /> Date of Birth:</span>
-                <span className={styles.value}>{formatDate(vendorDetails.dob)}</span>
+              <div className={vendorProfileStyle.infoRow}>
+                <span className={vendorProfileStyle.label}><FaCalendar /> Date of Birth:</span>
+                <span className={vendorProfileStyle.value}>{formatDate(vendorDetails.dob)}</span>
               </div>
             </div>
           </div>
 
           {/* Verification Status Card */}
-          <div className={styles.infoCard}>
-            <div className={styles.cardHeader}>
-              <div className={styles.cardIconContainer}>
+          <div className={vendorProfileStyle.infoCard}>
+            <div className={vendorProfileStyle.cardHeader}>
+              <div className={vendorProfileStyle.cardIconContainer}>
                 <FaShieldAlt />
               </div>
               <h3>Verification Status</h3>
             </div>
-            <div className={styles.cardBody}>
-              <div className={styles.statusItem}>
-                <div className={styles.statusIcon}>
+            <div className={vendorProfileStyle.cardBody}>
+              <div className={vendorProfileStyle.statusItem}>
+                <div className={vendorProfileStyle.statusIcon}>
                   <FaCheckCircle />
                 </div>
-                <div className={styles.statusContent}>
-                  <p className={styles.statusTitle}>Account Verified</p>
-                  <p className={styles.statusDesc}>Your vendor account is fully approved and active</p>
+                <div className={vendorProfileStyle.statusContent}>
+                  <p className={vendorProfileStyle.statusTitle}>Account Verified</p>
+                  <p className={vendorProfileStyle.statusDesc}>Your vendor account is fully approved and active</p>
                 </div>
               </div>
-              <div className={styles.statusItem}>
-                <div className={styles.statusIcon}>
+              <div className={vendorProfileStyle.statusItem}>
+                <div className={vendorProfileStyle.statusIcon}>
                   <FaCheckCircle />
                 </div>
-                <div className={styles.statusContent}>
-                  <p className={styles.statusTitle}>Documents Verified</p>
-                  <p className={styles.statusDesc}>All business documents have been approved</p>
+                <div className={vendorProfileStyle.statusContent}>
+                  <p className={vendorProfileStyle.statusTitle}>Documents Verified</p>
+                  <p className={vendorProfileStyle.statusDesc}>All business documents have been approved</p>
                 </div>
               </div>
-              <div className={styles.statusItem}>
-                <div className={styles.statusIcon}>
+              <div className={vendorProfileStyle.statusItem}>
+                <div className={vendorProfileStyle.statusIcon}>
                   <FaCheckCircle />
                 </div>
-                <div className={styles.statusContent}>
-                  <p className={styles.statusTitle}>Payment Verified</p>
-                  <p className={styles.statusDesc}>Payment verification completed successfully</p>
+                <div className={vendorProfileStyle.statusContent}>
+                  <p className={vendorProfileStyle.statusTitle}>Payment Verified</p>
+                  <p className={vendorProfileStyle.statusDesc}>Payment verification completed successfully</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Business Description Card */}
-          <div className={`${styles.infoCard} ${styles.fullWidth}`}>
-            <div className={styles.cardHeader}>
-              <div className={styles.cardIconContainer}>
+          <div className={`${vendorProfileStyle.infoCard} ${vendorProfileStyle.fullWidth}`}>
+            <div className={vendorProfileStyle.cardHeader}>
+              <div className={vendorProfileStyle.cardIconContainer}>
                 <FaInfoCircle />
               </div>
               <h3>Business Description</h3>
             </div>
-            <div className={styles.cardBody}>
-              <p className={styles.description}>
+            <div className={vendorProfileStyle.cardBody}>
+              <p className={vendorProfileStyle.description}>
                 {vendorDetails.description || 'No description provided yet. Update your profile to add a compelling business description that showcases your unique offerings and attracts more customers.'}
               </p>
             </div>
@@ -416,67 +419,67 @@ const VendorProfile = () => {
       </div>
 
       {showPasswordModal && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
-            <div className={styles.modalHeader}>
+        <div className={vendorProfileStyle.modalOverlay}>
+          <div className={vendorProfileStyle.modalContent}>
+            <div className={vendorProfileStyle.modalHeader}>
               <h3>Change Password</h3>
-              <button type="button" className={styles.modalClose} onClick={closePasswordModal}>
+              <button type="button" className={vendorProfileStyle.modalClose} onClick={closePasswordModal}>
                 &times;
               </button>
             </div>
-            <p className={styles.modalDescription}>
+            <p className={vendorProfileStyle.modalDescription}>
               Enter your current password, request an OTP, then confirm the new password to keep your account secure.
             </p>
             <form onSubmit={handlePasswordChangeSubmit}>
-              <div className={styles.modalField}>
+              <div className={vendorProfileStyle.modalField}>
                 <label>Current Password</label>
                 <input
                   type="password"
                   name="currentPassword"
-                  className={styles.modalInput}
+                  className={vendorProfileStyle.modalInput}
                   value={passwordForm.currentPassword}
                   onChange={handlePasswordFieldChange}
                   required
                 />
               </div>
-              <div className={styles.modalFieldInline}>
+              <div className={vendorProfileStyle.modalFieldInline}>
                 <button
                   type="button"
-                  className={styles.otpButton}
+                  className={vendorProfileStyle.otpButton}
                   onClick={handleSendPasswordOtp}
                   disabled={otpSending}
                 >
                   {otpSending ? 'Sending OTP...' : 'Send OTP'}
                 </button>
               </div>
-              <div className={styles.modalField}>
+              <div className={vendorProfileStyle.modalField}>
                 <label>New Password</label>
                 <input
                   type="password"
                   name="newPassword"
-                  className={styles.modalInput}
+                  className={vendorProfileStyle.modalInput}
                   value={passwordForm.newPassword}
                   onChange={handlePasswordFieldChange}
                   required
                 />
               </div>
-              <div className={styles.modalField}>
+              <div className={vendorProfileStyle.modalField}>
                 <label>Confirm New Password</label>
                 <input
                   type="password"
                   name="confirmPassword"
-                  className={styles.modalInput}
+                  className={vendorProfileStyle.modalInput}
                   value={passwordForm.confirmPassword}
                   onChange={handlePasswordFieldChange}
                   required
                 />
               </div>
-              <div className={styles.modalField}>
+              <div className={vendorProfileStyle.modalField}>
                 <label>OTP</label>
                 <input
                   type="text"
                   name="otp"
-                  className={styles.modalInput}
+                  className={vendorProfileStyle.modalInput}
                   value={passwordForm.otp}
                   onChange={handlePasswordFieldChange}
                   placeholder="Enter 6-digit OTP"
@@ -484,18 +487,18 @@ const VendorProfile = () => {
                   required
                 />
               </div>
-              {passwordError && <div className={styles.modalError}>{passwordError}</div>}
-              {passwordSuccess && <div className={styles.modalSuccess}>{passwordSuccess}</div>}
-              <div className={styles.modalActions}>
+              {passwordError && <div className={vendorProfileStyle.modalError}>{passwordError}</div>}
+              {passwordSuccess && <div className={vendorProfileStyle.modalSuccess}>{passwordSuccess}</div>}
+              <div className={vendorProfileStyle.modalActions}>
                 <button
                   type="button"
-                  className={styles.modalCancel}
+                  className={vendorProfileStyle.modalCancel}
                   onClick={closePasswordModal}
                   disabled={passwordLoading || otpSending}
                 >
                   Cancel
                 </button>
-                <button type="submit" className={styles.modalSubmit} disabled={passwordLoading}>
+                <button type="submit" className={vendorProfileStyle.modalSubmit} disabled={passwordLoading}>
                   {passwordLoading ? 'Updating...' : 'Update Password'}
                 </button>
               </div>
@@ -504,6 +507,7 @@ const VendorProfile = () => {
         </div>
       )}
     </div>
+     </>
   );
 };
 

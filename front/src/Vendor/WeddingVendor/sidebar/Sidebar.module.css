@@ -34,6 +34,52 @@
   overflow-y: auto;
 }
 
+/* Fancy two-color gradient scrollbar you can opt-into by adding
+   the `fancyScrollbar` class to any scrollable container. */
+.fancyScrollbar {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #ff4d7a #1a1420; /* thumb, track */
+}
+
+.fancyScrollbar::-webkit-scrollbar {
+  width: 12px;
+}
+
+.fancyScrollbar::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+  margin: 8px 0;
+}
+
+/* Left half purple, right half pink; swaps on hover for contrast */
+.fancyScrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #6c5ce7 0%, #6c5ce7 50%, #ff4d7a 50%, #ff4d7a 100%);
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.02);
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.45), 0 0 12px rgba(255,77,122,0.06);
+  transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.fancyScrollbar:hover::-webkit-scrollbar {
+  width: 14px;
+}
+
+.fancyScrollbar::-webkit-scrollbar-thumb:hover {
+  transform: scale(1.03);
+  background: linear-gradient(90deg, #ff4d7a 0%, #ff4d7a 50%, #6c5ce7 50%, #6c5ce7 100%);
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 20px rgba(255,77,122,0.12);
+}
+
+/* tiny end-caps (best-effort across browsers) */
+.fancyScrollbar::-webkit-scrollbar-button:vertical:decrement,
+.fancyScrollbar::-webkit-scrollbar-button:vertical:increment {
+  height: 6px;
+  background: linear-gradient(180deg, rgba(255,77,122,0.9), rgba(255,77,122,0.0));
+  border-radius: 6px;
+}
+
+
 .link {
   font-size: 16px;
   color: #fce4ec;

@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import { FiRefreshCw, FiCheckCircle, FiXCircle, FiTruck, FiClock, FiCalendar, FiUser, FiMail, FiPhone, FiInbox } from 'react-icons/fi';
-import { FaMoon, FaSun } from 'react-icons/fa';
 import styles from './RentalBookingsPage.module.css';
 
 const getImageUrl = (path) => {
@@ -17,7 +17,13 @@ const RentalBookingsPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
-    const [isDarkMode, setIsDarkMode] = useState(false);
+    const [isDarkMode, setIsDarkMode] = useState(() => {
+        try {
+            return localStorage.getItem('vendorDarkMode') === 'true';
+        } catch (e) {
+            return false;
+        }
+    });
     const navigate = useNavigate();
 
     const fetchBookings = async () => {
@@ -54,16 +60,8 @@ const RentalBookingsPage = () => {
         }
     };
 
+    // Apply persisted theme and perform auth + data fetch
     useEffect(() => {
-        const saved = localStorage.getItem('vendorDarkMode');
-        if (saved === 'true') {
-            setIsDarkMode(true);
-            document.body.classList.add('vendorDarkMode');
-        } else {
-            setIsDarkMode(false);
-            document.body.classList.remove('vendorDarkMode');
-        }
-
         const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
         if (!vendorInfo) {
             navigate('/vendor/login', { replace: true });
@@ -75,6 +73,15 @@ const RentalBookingsPage = () => {
         }
         fetchBookings();
     }, [navigate]);
+
+    // Keep body class in sync with `isDarkMode` to apply theme immediately
+    useEffect(() => {
+        if (isDarkMode) {
+            document.body.classList.add('vendorDarkMode');
+        } else {
+            document.body.classList.remove('vendorDarkMode');
+        }
+    }, [isDarkMode]);
 
     const toggleDarkMode = () => {
         setIsDarkMode(!isDarkMode);
@@ -137,44 +144,8 @@ const RentalBookingsPage = () => {
         <div className={styles.containerGrid}>
             <div className={styles.sidebarWrapper}><Sidebar /></div>
             <main className={styles.mainContent}>
-                <div className={styles.header}>
-                    <div className={styles.headerLeft}>
-                        <h2>Rental Bookings</h2>
-                        <button
-                            className={styles.refreshBtn}
-                            onClick={fetchBookings}
-                            disabled={isRefreshing}
-                        >
-                            <FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
-                            {isRefreshing ? 'Refreshing...' : 'Refresh'}
-                        </button>
-                    </div>
-
-                    <div className={styles.userInfo}>
-                        <button
-                            className={styles.themeToggle}
-                            onClick={toggleDarkMode}
-                            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                        >
-                            {isDarkMode ? <FaSun /> : <FaMoon />}
-                        </button>
-                        {(() => {
-                            const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-                            const profileUrl = vendorInfo.profilePicture
-                                ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
-                                : 'https://i.pravatar.cc/40';
-                            const name = vendorInfo.firstName || vendorInfo.lastName
-                                ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-                                : 'Wedding Vendor';
-                            return (
-                                <>
-                                    <img src={profileUrl} alt="Vendor" className={styles.userAvatar} />
-                                    <span className={styles.userName}>{name}</span>
-                                </>
-                            );
-                        })()}
-                    </div>
-                </div>
+                <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
+                {/* Page-specific header moved into TopLayout; remove duplicate here */}
 
                 {loading ? (
                     <div className={styles.loadingContainer}>

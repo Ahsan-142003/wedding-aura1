@@ -15,7 +15,8 @@
 .mainContent {
   flex: 1;
   margin-left: 250px;
-  padding: 0;
+  /* Add top padding so TopLayout and premium header don't overlap */
+  padding: 1.5rem 2rem 2rem;
   overflow-x: hidden;
   transition: background-color 0.3s ease;
 }

@@ -21,6 +21,7 @@ const VendorUpdateProfile = () => {
   const [vendor, setVendor] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('vendorDarkMode') === 'true');
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -55,7 +56,23 @@ const VendorUpdateProfile = () => {
     } else {
       navigate('/vendor/login');
     }
+    // ensure body class matches stored theme
+    if (localStorage.getItem('vendorDarkMode') === 'true') {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+    }
   }, [navigate]);
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  }, [isDarkMode]);
 
   const fetchVendorDetails = async (email) => {
     try {
@@ -187,16 +204,14 @@ const VendorUpdateProfile = () => {
 
   if (!vendor) return <div className={styles.loading}>Loading...</div>;
 
+  const toggleDarkMode = () => setIsDarkMode(prev => !prev);
+
   return (
     <div className={styles.updateProfileContainer}>
       <Sidebar />
       
       <div className={styles.updateProfileContent}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
-        <div className={styles.header}>
-          <h1>Update Profile</h1>
-          <p>Edit your vendor profile information</p>
-        </div>
+        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         {message.text && (
           <div className={`${styles.message} ${styles[message.type]}`}>

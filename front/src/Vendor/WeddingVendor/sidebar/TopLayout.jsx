@@ -23,6 +23,8 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
       setCurrentPage('My Products');
     } else if (path.includes('/wedding/customize') || path.includes('/customize') ) {
       setCurrentPage('Customize Products');
+    } else if (path.includes('/vendor/update-profile') || path === '/vendor/profile' || path.includes('/update-profile')) {
+      setCurrentPage('Update Profile');
     } else if (path.includes('/add-product')) {
       setCurrentPage('Add Product');
     } else if (path.includes('/edit-product')) {
@@ -30,11 +32,31 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
     } else if (path.includes('/view-product')) {
       setCurrentPage('View Product');
     } else if (path.includes('/profile')) {
-      setCurrentPage('My Profile');
+      // fallback for any other profile routes
+      setCurrentPage('Update Profile');
     } else {
       setCurrentPage('Dashboard');
     }
   }, [location]);
+
+  // determine theme state locally when parent doesn't provide props
+     const themeActive = typeof isDarkMode === 'boolean' ? isDarkMode : document.body.classList.contains('vendorDarkMode');
+
+  const handleThemeToggle = () => {
+    if (typeof onThemeToggle === 'function') {
+      onThemeToggle();
+      return;
+    }
+    // fallback: toggle body class and localStorage
+    const currently = document.body.classList.contains('vendorDarkMode');
+    if (currently) {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    } else {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    }
+  };
 
   const getProfileImage = () => {
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
@@ -53,7 +75,7 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
           {currentPage === 'Add Product' && 'Add a new product to your inventory'}
           {currentPage === 'Edit Product' && 'Edit product details'}
           {currentPage === 'View Product' && 'View product details'}
-          {currentPage === 'My Profile' && 'Manage your vendor profile'}
+             {currentPage === 'Update Profile' && 'Edit your vendor profile information'}
           {currentPage === 'Dashboard' && 'Overview of your business'}
         </p>
       </div>
@@ -61,10 +83,10 @@ const TopLayout = ({ onThemeToggle, isDarkMode }) => {
       <div className={styles.headerRight}>
         <button 
           className={styles.themeToggle}
-          onClick={onThemeToggle}
-          title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+             onClick={handleThemeToggle}
+             title={themeActive ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-          {isDarkMode ? <FaSun /> : <FaMoon />}
+             {themeActive ? <FaSun /> : <FaMoon />}
         </button>
         
         <div className={styles.userDropdown}>

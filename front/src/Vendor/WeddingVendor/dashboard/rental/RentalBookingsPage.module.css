@@ -318,7 +318,7 @@
 }
 
 /* Dark Mode Specific Styles */
-body.vendorDarkMode {
+:global(body.vendorDarkMode) {
     --vendor-background-color: #2c2c2c;
     --vendor-text-color: #e0e0e0;
     --vendor-heading-color: #ffffff;
