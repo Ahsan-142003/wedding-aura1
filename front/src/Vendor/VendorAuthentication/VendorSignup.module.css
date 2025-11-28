@@ -159,7 +159,8 @@
 :root {
   --vendor-dark-100: #2b3440;
   --vendor-dark-200: #232b35;
-  --vendor-focus: #ff4d7a; /* pink accent */
+  --vendor-accent: #d51c5c; /* primary vendor pink */
+  --vendor-focus: var(--vendor-accent);
 }
 
 /* ===================== DARK MODE OVERRIDES ===================== */
@@ -176,7 +177,7 @@
 }
 
 :global(.darkMode) .authTitle,
-:global(.vendorDarkMode) .authTitle { color: #ff6a92; }
+:global(.vendorDarkMode) .authTitle { color: var(--vendor-accent); }
 :global(.darkMode) .authSubtitle,
 :global(.vendorDarkMode) .authSubtitle { color: #b29fb0; }
 
@@ -216,7 +217,7 @@
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'><path fill='%23ff6a92' d='M7 10l5 5 5-5z'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'><path fill='%23d51c5c' d='M7 10l5 5 5-5z'/></svg>");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 12px;
@@ -261,7 +262,7 @@
 }
 :global(.darkMode) :global(.form-floating > label > i),
 :global(.vendorDarkMode) :global(.form-floating > label > i) {
-  color: #ff6a92; /* icons inside label */
+  color: #d51c5c; /* icons inside label */
 }
 :global(.darkMode) :global(.form-floating > .form-control:focus ~ label),
 :global(.vendorDarkMode) :global(.form-floating > .form-control:focus ~ label),
@@ -271,6 +272,22 @@
 :global(.vendorDarkMode) :global(.form-floating > .form-select ~ label) {
   color: #ff85a6;
   opacity: .95;
+}
+
+/* Make label icons and primary buttons use vendor accent in both light and dark */
+:global(.form-floating > label > i) {
+  color: var(--vendor-accent);
+}
+
+.authFormContainer :global(.btn-primary) {
+  background: linear-gradient(135deg, var(--vendor-accent), #ee2b4c);
+  border-color: var(--vendor-accent);
+  box-shadow: 0 6px 18px rgba(213,28,92,0.18);
+  color: #fff;
+}
+.authFormContainer :global(.btn-primary:hover) {
+  background: linear-gradient(135deg, #ee2b4c, var(--vendor-accent));
+  border-color: var(--vendor-accent);
 }
 
 /* Bubbles and logo tweaks */
