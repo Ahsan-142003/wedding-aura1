@@ -218,14 +218,14 @@ router.get('/mine', verifyToken, async (req, res) => {
 router.get('/all', async (req, res) => {
   try {
     const { vendorId } = req.query;
-        let query = { status: 'Confirmed' };
+    let query = {};
     if (vendorId) {
       // Need rentals by vendor to filter bookingRental by rentalId
       const rentals = await Rental.find({ vendorId }).select('_id');
       const rentalIds = rentals.map(r => r._id);
       query.rentalId = { $in: rentalIds };
     }
-        const bookings = await BookingRental.find(query)
+    const bookings = await BookingRental.find(query)
       .populate({ path: 'rentalId', select: 'name image' }) // Populate rentalId with name and image
       .sort({ createdAt: -1 })
       .lean();
