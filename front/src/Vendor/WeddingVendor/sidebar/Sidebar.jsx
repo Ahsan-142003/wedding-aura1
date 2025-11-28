@@ -24,9 +24,9 @@ const Sidebar = () => {
     <aside className={styles.sidebar1}>
       <img src={logo} alt="Wedding Aura Logo" className={styles.logo} />
 
-      <nav className={`${styles.navLinks} ${styles.fancyScrollbar}`}>
+      <nav id="vendorSidebarNav" className={`${styles.navLinks} ${styles.sidebarScrollbar}`}>
         <Link to="/wedding/dashboard" className={styles.link}>Dashboard</Link>
-        {/* <Link to="/vendor/profile" className={styles.link}>Profile</Link> */}
+        <Link to="/vendor/profile" className={styles.link}>Profile</Link>
         <Link to="/wedding/products" className={styles.link}>Products</Link>
         <Link to="/wedding/customize" className={styles.link}>Customize Products</Link>
 
