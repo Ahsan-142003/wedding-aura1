@@ -13,6 +13,9 @@ const Signup = () => {
   const [role, setRole] = useState('');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
+      // Prefer the vendor-specific key but fall back to legacy 'theme'
+      const vendor = localStorage.getItem('vendorDarkMode');
+      if (vendor !== null) return vendor === 'true';
       return localStorage.getItem('theme') === 'dark';
     }
     return false;
@@ -22,13 +25,17 @@ const Signup = () => {
     const body = document.body;
     if (darkMode) {
       body.classList.add('darkMode');
+      body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
       localStorage.setItem('theme', 'dark');
     } else {
       body.classList.remove('darkMode');
+      body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
       localStorage.setItem('theme', 'light');
     }
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('themeChange'));
+      window.dispatchEvent(new Event('vendorThemeChange'));
     }
   }, [darkMode]);
 
@@ -226,7 +233,7 @@ const Signup = () => {
           <div className="form-check mb-4">
             <input className="form-check-input" type="checkbox" id="terms" required />
             <label className="form-check-label" htmlFor="terms">
-              I agree to the <a href="#" className="text-decoration-none">Terms</a> and <a href="#" className="text-decoration-none">Privacy Policy</a>
+              I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-decoration-none">Terms and Privacy Policy</a>
             </label>
           </div>
 

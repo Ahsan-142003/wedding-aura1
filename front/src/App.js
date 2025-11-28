@@ -89,6 +89,7 @@ import VendorLogin from './Vendor/VendorAuthentication/VendorLogin';
 import VendorSignup from './Vendor/VendorAuthentication/VendorSignup';
 import Otp from './Vendor/VendorAuthentication/Otp';
 import VendorDetailPage from './Vendor/VendorAuthentication/VendorDetailPage';
+import TermsAndPolicy from './Vendor/VendorAuthentication/TermsAndPolicy';
 
 
 // Admin Components
@@ -357,6 +358,12 @@ const AppContent = () => {
 
           {/* Vendor Detail Form */}
           <Route path="/vendor/details" element={<VendorDetailPage />} />
+
+          {/* Vendor Terms and Policy */}
+          <Route path="/vendor/terms-and-policy" element={<TermsAndPolicy />} />
+
+          {/* Public Terms page (used by signup link) */}
+          <Route path="/terms" element={<TermsAndPolicy />} />
 
           {/* Vendor Profile Routes */}
           <Route path="/vendor/profile" element={<VendorProfile />} />

@@ -38,6 +38,7 @@ const Sidebar = () => {
         
 
         
+        <Link to="/vendor/terms-and-policy" className={styles.link}>Terms & Policy</Link>
         {/* <Link to="/clients" className={styles.link}>Clients</Link> */}
         <Link to="/revenue" className={styles.link}>Revenue</Link>
 

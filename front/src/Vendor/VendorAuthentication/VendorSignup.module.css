@@ -156,66 +156,127 @@
 .themeToggle:hover { transform: translateY(-2px) scale(1.05); }
 .themeToggle:active { transform: scale(.95); }
 
+:root {
+  --vendor-dark-100: #2b3440;
+  --vendor-dark-200: #232b35;
+  --vendor-focus: #ff4d7a; /* pink accent */
+}
+
 /* ===================== DARK MODE OVERRIDES ===================== */
-:global(.darkMode) .authCard {
+:global(.darkMode) .authCard,
+:global(.vendorDarkMode) .authCard {
   background: linear-gradient(160deg,#2d2d2d 0%,#232b35 80%);
   border: 1px solid #334150;
   box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
 
-:global(.darkMode) .authFormContainer {
+:global(.darkMode) .authFormContainer,
+:global(.vendorDarkMode) .authFormContainer {
   color: #d5dce4;
 }
 
-:global(.darkMode) .authTitle { color: #ff6a92; }
-:global(.darkMode) .authSubtitle { color: #b29fb0; }
+:global(.darkMode) .authTitle,
+:global(.vendorDarkMode) .authTitle { color: #ff6a92; }
+:global(.darkMode) .authSubtitle,
+:global(.vendorDarkMode) .authSubtitle { color: #b29fb0; }
 
-:global(.darkMode) .authIllustration {
+:global(.darkMode) .authIllustration,
+:global(.vendorDarkMode) .authIllustration {
   background: radial-gradient(circle at 30% 30%,#2f3945,#212a33);
 }
 
-/* Bootstrap fields inside dark mode */
+/* Bootstrap fields inside dark mode (support both body classes) */
 :global(.darkMode) :global(.form-control),
-:global(.darkMode) :global(.form-select) {
-  background: linear-gradient(145deg,#2b3440,#232b35);
+:global(.vendorDarkMode) :global(.form-control),
+:global(.darkMode) :global(.form-select),
+:global(.vendorDarkMode) :global(.form-select) {
+  background: linear-gradient(145deg,var(--vendor-dark-100),var(--vendor-dark-200));
   border: 1px solid #3a4653;
   color: #e3eaf2;
   caret-color: #e3eaf2;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.05);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.03);
 }
 
-:global(.darkMode) :global(.form-control)::placeholder { color: #8a97a5; opacity: 1; }
+:global(.darkMode) :global(.form-control)::placeholder,
+:global(.vendorDarkMode) :global(.form-control)::placeholder { color: #8a97a5; opacity: 1; }
 
 :global(.darkMode) :global(.form-control:focus),
-:global(.darkMode) :global(.form-select:focus) {
+:global(.vendorDarkMode) :global(.form-control:focus),
+:global(.darkMode) :global(.form-select:focus),
+:global(.vendorDarkMode) :global(.form-select:focus) {
   background: linear-gradient(145deg,#303b47,#27313c);
-  border-color: #ff4d7a;
-  box-shadow: 0 0 0 2px rgba(255,77,122,0.35), 0 0 0 6px rgba(255,77,122,0.15), inset 0 1px 2px rgba(0,0,0,0.55);
+  border-color: var(--vendor-focus);
+  box-shadow: 0 0 0 2px rgba(255,77,122,0.28), inset 0 1px 2px rgba(0,0,0,0.55);
   color: #e3eaf2;
 }
 
-:global(.darkMode) :global(.form-check-label) { color: #cbd5e1; }
-:global(.darkMode) :global(.form-check-input) { accent-color: #ff4d7a; }
+/* Improve native select dropdown appearance in dark mode */
+:global(.darkMode) :global(.form-select),
+:global(.vendorDarkMode) :global(.form-select) {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'><path fill='%23ff6a92' d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+  padding-right: 38px; /* space for custom arrow */
+}
+
+/* Options in dropdown (works in most browsers) */
+:global(.darkMode) :global(.form-select) option,
+:global(.vendorDarkMode) :global(.form-select) option {
+  background-color: var(--vendor-dark-200);
+  color: #e3eaf2;
+}
+
+/* Hover/selected styles for options */
+:global(.darkMode) :global(.form-select) option:hover,
+:global(.vendorDarkMode) :global(.form-select) option:hover {
+  background-color: #2f3945;
+  color: #fff;
+}
+
+/* Windows/IE specific expand arrow removal */
+:global(.darkMode) :global(.form-select)::-ms-expand,
+:global(.vendorDarkMode) :global(.form-select)::-ms-expand {
+  display: none;
+}
+
+:global(.darkMode) :global(.form-check-label),
+:global(.vendorDarkMode) :global(.form-check-label) { color: #cbd5e1; }
+:global(.darkMode) :global(.form-check-input),
+:global(.vendorDarkMode) :global(.form-check-input) { accent-color: var(--vendor-focus); }
 
 /* Progress and helper text */
-:global(.darkMode) :global(.progress) { background-color: #2b3440; }
-:global(.darkMode) :global(.text-muted) { color: #b6c2cf !important; }
+:global(.darkMode) :global(.progress),
+:global(.vendorDarkMode) :global(.progress) { background-color: var(--vendor-dark-100); }
+:global(.darkMode) :global(.text-muted),
+:global(.vendorDarkMode) :global(.text-muted) { color: #b6c2cf !important; }
 
 /* Floating label visibility in dark mode */
-:global(.darkMode) :global(.form-floating > label) {
+:global(.darkMode) :global(.form-floating > label),
+:global(.vendorDarkMode) :global(.form-floating > label) {
   color: #cbd5e1;
 }
-:global(.darkMode) :global(.form-floating > label > i) {
+:global(.darkMode) :global(.form-floating > label > i),
+:global(.vendorDarkMode) :global(.form-floating > label > i) {
   color: #ff6a92; /* icons inside label */
 }
 :global(.darkMode) :global(.form-floating > .form-control:focus ~ label),
+:global(.vendorDarkMode) :global(.form-floating > .form-control:focus ~ label),
 :global(.darkMode) :global(.form-floating > .form-control:not(:placeholder-shown) ~ label),
-:global(.darkMode) :global(.form-floating > .form-select ~ label) {
+:global(.vendorDarkMode) :global(.form-floating > .form-control:not(:placeholder-shown) ~ label),
+:global(.darkMode) :global(.form-floating > .form-select ~ label),
+:global(.vendorDarkMode) :global(.form-floating > .form-select ~ label) {
   color: #ff85a6;
   opacity: .95;
 }
 
 /* Bubbles and logo tweaks */
-:global(.darkMode) .bubble { background: rgba(255,255,255,0.08); }
-:global(.darkMode) .logoBubble { background: #2b3440; box-shadow: 0 4px 24px rgba(0,0,0,0.35); }
-:global(.darkMode) .logo { filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)) brightness(1.05); }
+:global(.darkMode) .bubble,
+:global(.vendorDarkMode) .bubble { background: rgba(255,255,255,0.08); }
+:global(.darkMode) .logoBubble,
+:global(.vendorDarkMode) .logoBubble { background: var(--vendor-dark-100); box-shadow: 0 4px 24px rgba(0,0,0,0.35); }
+:global(.darkMode) .logo,
+:global(.vendorDarkMode) .logo { filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)) brightness(1.05); }
