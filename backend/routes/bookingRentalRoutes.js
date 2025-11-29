@@ -151,6 +151,16 @@ router.post('/', verifyToken, async (req, res) => {
       effectivePrice = Math.round(rental.price * (1 - Number(rental.salePercentage) / 100));
     }
 
+    // Find all non-cancelled and non-completed bookings for this rental
+    const allBookingsForRental = await BookingRental.find({ rentalId }).sort({ createdAt: 1 });
+    const activeBookings = allBookingsForRental.filter(b => b.status !== 'Cancelled' && b.status !== 'Completed');
+
+    // Determine status for new booking
+    let status = 'Pending';
+    if (activeBookings.length === 0) {
+      status = 'Advance Payment Requested';
+    }
+
     // Nayi booking create karo
     const booking = new BookingRental({
       userId,
@@ -169,19 +179,30 @@ router.post('/', verifyToken, async (req, res) => {
       price: effectivePrice,
       isOnSale: !!rental.isOnSale,
       salePercentage: Number(rental.salePercentage) || 0,
-      status: 'Pending'
+      status
     });
+
+    if (status === 'Advance Payment Requested') {
+      booking.advanceRequestedAt = new Date();
+    }
 
     await booking.save();
 
-    // For this rentalId, mark the earliest non-cancelled booking as Advance Payment Requested
-    // (Keep timer/auto-cancel to the dedicated endpoint `/auto-cancel-expired` to avoid long-lived timers in request handlers)
-    const allBookingsForRental = await BookingRental.find({ rentalId }).sort({ createdAt: 1 });
-    const firstNonCancelled = allBookingsForRental.find(b => b.status !== 'Cancelled');
-    if (firstNonCancelled && firstNonCancelled.status !== 'Advance Payment Requested') {
-      firstNonCancelled.status = 'Advance Payment Requested';
-      firstNonCancelled.advanceRequestedAt = new Date();
-      await firstNonCancelled.save();
+    // After every new booking, ensure only first active booking is Advance Payment Requested, rest are Pending
+    const updatedBookings = await BookingRental.find({ rentalId }).sort({ createdAt: 1 });
+    let foundAdvance = false;
+    for (const b of updatedBookings) {
+      if (b.status !== 'Cancelled' && b.status !== 'Completed' && !foundAdvance) {
+        if (b.status !== 'Advance Payment Requested') {
+          b.status = 'Advance Payment Requested';
+          b.advanceRequestedAt = new Date();
+          await b.save();
+        }
+        foundAdvance = true;
+      } else if (b.status !== 'Cancelled' && b.status !== 'Completed' && b.status !== 'Pending') {
+        b.status = 'Pending';
+        await b.save();
+      }
     }
 
     res.status(201).json({ message: 'BookingRental created', booking });
@@ -295,125 +316,106 @@ router.put('/:id/status', async (req, res) => {
     // Helper check for advance state
     const isAdvance = (s) => s === 'Advance Requested' || s === 'Advance Payment Requested';
 
-    // Validate transitions: Pending -> Advance Payment Requested/Cancelled; Advance Payment Requested -> Confirmed/Cancelled
-    if (booking.status === 'Pending' && !(isAdvance(status) || status === 'Cancelled')) {
-      return res.status(400).json({ error: `Cannot change status from ${booking.status} to ${status}` });
+    // Restrict status changes for completed bookings
+    if (booking.status === 'Completed') {
+      return res.status(400).json({ error: 'Booking is already completed. Status cannot be changed.' });
     }
-    if (isAdvance(booking.status) && !['Confirmed', 'Cancelled'].includes(status)) {
-      return res.status(400).json({ error: `Cannot change status from ${booking.status} to ${status}` });
+    // Restrict status changes for cancelled bookings
+    if (booking.status === 'Cancelled') {
+      return res.status(400).json({ error: 'Booking is already cancelled. Status cannot be changed.' });
     }
-     if (booking.status === 'Confirmed' || booking.status === 'Cancelled') {
-      
-      return res.status(400).json({ error: `Booking already in final state: ${booking.status}` });
-    }
-    
-    // NEW: When requesting advance payment, check if another booking for same dates already has advance requested
-    if (isAdvance(status) && booking.status === 'Pending') {
-      // Checking advance conflicts - silent
-      
-      // Find all other bookings with advance-related status for same rental
-      const allAdvanceBookings = await BookingRental.find({
-        _id: { $ne: id }, // exclude current booking
+
+    // Pending -> Advance Payment Requested (only if no other non-cancelled booking is Advance Payment Requested)
+    if (booking.status === 'Pending' && status === 'Advance Payment Requested') {
+      // Check if any other non-cancelled booking for same rental is Advance Payment Requested
+      const otherAdvance = await BookingRental.findOne({
         rentalId: booking.rentalId,
-        status: { $in: ['Advance Payment Requested', 'Advance Requested', 'Confirmed'] }
+        status: 'Advance Payment Requested',
+        _id: { $ne: id }
       });
-
-      // Silent conflict check
-      
-      // Check date overlap manually for string dates (format: YYYY-MM-DD)
-      const advanceConflicts = allAdvanceBookings.filter(b => {
-        // Two date ranges overlap if: start1 <= end2 AND end1 >= start2
-        const overlap = b.startDate <= booking.endDate && b.endDate >= booking.startDate;
-        return overlap;
-      });
-
-      // Silent conflict logging removed
-
-      if (advanceConflicts.length > 0) {
-        // Blocking advance request - silent
-        return res.status(409).json({ 
-          error: 'Cannot request advance: Another customer already has an advance payment request or confirmed booking for these dates.',
-          message: 'You can only process one booking at a time for the same rental and dates. Please complete or cancel the existing booking first.',
-          conflicts: advanceConflicts.map(b => ({
-            bookingId: b._id,
-            customerName: b.customerName,
-            status: b.status,
-            startDate: b.startDate,
-            endDate: b.endDate
-          }))
-        });
-      } else {
-        // No conflicts - allowed to proceed
+      if (otherAdvance) {
+        return res.status(409).json({ error: 'Another booking is already in Advance Payment Requested state. Wait for it to complete or cancel.' });
       }
+      booking.status = 'Advance Payment Requested';
+      booking.advanceRequestedAt = new Date();
+      await booking.save();
+      return res.json({ message: 'Status updated', booking });
     }
-    
-    // IMPORTANT: When confirming a booking, check if dates are still available
-    if (status === 'Confirmed') {
+
+    // Advance Payment Requested -> Confirmed (only if payment proof uploaded)
+    if (isAdvance(booking.status) && status === 'Confirmed') {
+      if (!booking.paymentProofImage) {
+        return res.status(400).json({ error: 'Payment proof required before confirming.' });
+      }
+      // Check for date conflicts before confirming
       const conflicts = await BookingRental.find({
-        _id: { $ne: id }, // exclude current booking
+        _id: { $ne: id },
         rentalId: booking.rentalId,
         status: 'Confirmed',
         startDate: { $lte: booking.endDate },
         endDate: { $gte: booking.startDate }
       });
-
       if (conflicts.length > 0) {
-        console.log(`Cannot confirm booking ${id} - conflicts found:`, conflicts.map(b => ({ id: b._id, start: b.startDate, end: b.endDate })));
-        return res.status(409).json({ 
-          error: 'Cannot confirm: This rental is already confirmed for another customer during these dates.',
-          conflicts: conflicts.map(b => ({
-            startDate: b.startDate,
-            endDate: b.endDate,
-            customerName: b.customerName
-          }))
-        });
+        return res.status(409).json({ error: 'Cannot confirm: This rental is already confirmed for another customer during these dates.', conflicts });
       }
+      booking.status = 'Confirmed';
+      await booking.save();
+      // Auto-cancel all overlapping pending/advance bookings
+      const overlapping = await BookingRental.find({
+        _id: { $ne: id },
+        rentalId: booking.rentalId,
+        status: { $in: ['Pending', 'Advance Payment Requested', 'Advance Requested'] },
+        startDate: { $lte: booking.endDate },
+        endDate: { $gte: booking.startDate }
+      });
+      for (const b of overlapping) {
+        b.status = 'Cancelled';
+        await b.save();
+      }
+      return res.json({ message: 'Status updated', booking });
     }
 
-    booking.status = status;
-    
-    // If changing to Advance Payment Requested, set timestamp for auto-cancellation check
-    if (isAdvance(status)) {
-      booking.advanceRequestedAt = new Date();
+    // Advance Payment Requested -> Cancelled
+    if (isAdvance(booking.status) && status === 'Cancelled') {
+      booking.status = 'Cancelled';
+      await booking.save();
+      // Promote next pending booking to Advance Payment Requested
+      const nextPending = await BookingRental.findOne({
+        rentalId: booking.rentalId,
+        status: 'Pending'
+      }).sort({ createdAt: 1 });
+      if (nextPending) {
+        nextPending.status = 'Advance Payment Requested';
+        nextPending.advanceRequestedAt = new Date();
+        await nextPending.save();
+      }
+      return res.json({ message: 'Status updated', booking });
     }
-    
-    await booking.save();
-    
-    // NEW: Auto-cancel conflicting bookings when this booking is confirmed
-    if (status === 'Confirmed') {
-      try {
-        // console.log(`[AutoCancel] Booking ${id} confirmed. Checking for conflicts...`);
-        // console.log(`[AutoCancel] Rental ID: ${booking.rentalId}, Dates: ${booking.startDate} to ${booking.endDate}`);
-        
-        // Find all other bookings (Pending or Advance Payment Requested) that overlap with this confirmed booking
-        const conflictingBookings = await BookingRental.find({
-          _id: { $ne: id }, // exclude current booking
+
+    // Pending -> Cancelled
+    if (booking.status === 'Pending' && status === 'Cancelled') {
+      booking.status = 'Cancelled';
+      await booking.save();
+      // If there is no Advance Payment Requested booking, promote next pending
+      const advanceExists = await BookingRental.findOne({
+        rentalId: booking.rentalId,
+        status: 'Advance Payment Requested'
+      });
+      if (!advanceExists) {
+        const nextPending = await BookingRental.findOne({
           rentalId: booking.rentalId,
-          status: { $in: ['Pending', 'Advance Payment Requested', 'Advance Requested'] },
-          startDate: { $lte: booking.endDate },
-          endDate: { $gte: booking.startDate }
-        });
-
-        // console.log(`[AutoCancel] Found ${conflictingBookings.length} conflicting bookings to cancel`);
-
-        if (conflictingBookings.length > 0) {
-          // Cancel all conflicting bookings
-          for (const conflictBooking of conflictingBookings) {
-            conflictBooking.status = 'Cancelled';
-            await conflictBooking.save();
-            // console.log(`[AutoCancel] ✅ Cancelled booking ${conflictBooking._id} for ${conflictBooking.customerName} - Conflicting with confirmed booking ${id}`);
-          }
-          // console.log(`[AutoCancel] Total ${conflictingBookings.length} conflicting bookings cancelled after confirming booking ${id}`);
-        } else {
-          // console.log(`[AutoCancel] No conflicting bookings found to cancel`);
+          status: 'Pending'
+        }).sort({ createdAt: 1 });
+        if (nextPending) {
+          nextPending.status = 'Advance Payment Requested';
+          nextPending.advanceRequestedAt = new Date();
+          await nextPending.save();
         }
-      } catch (autoCancelErr) {
-        console.error('[AutoCancel] Error cancelling conflicting bookings:', autoCancelErr?.message || autoCancelErr);
-        // Don't block the confirmation - just log the error
       }
+      return res.json({ message: 'Status updated', booking });
     }
-    
-    res.json({ message: 'Status updated', booking });
+
+    return res.status(400).json({ error: 'Invalid status change or transition.' });
   } catch (err) {
     console.error('BookingRental PUT /:id/status error:', err);
     res.status(500).json({ error: 'Server error' });
