@@ -105,6 +105,7 @@ const RentalOrders = () => {
     }
   };
 
+  // Filter bookings as before
   const filtered = bookings.filter(b => {
     const matchesSearch = !search || (
       b.customerName?.toLowerCase().includes(search.toLowerCase()) ||
@@ -118,8 +119,16 @@ const RentalOrders = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
-  const pageData = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+  // Group filtered bookings by rentalName
+  const groupedByProduct = filtered.reduce((acc, booking) => {
+    const key = booking.rentalName || 'Other';
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(booking);
+    return acc;
+  }, {});
+
+  // Pagination: apply per product section (optional, here we show all per product)
+  const productNames = Object.keys(groupedByProduct);
 
   // NOTE: vendor should not initiate advance-payment requests. First customer should upload payment proof from booking details.
   // The UI therefore does not provide an "Advance Payment Request" action to vendors.
@@ -229,77 +238,75 @@ const RentalOrders = () => {
         )}
 
         {!loading && !error && filtered.length > 0 && (
-          <div className={styles.tableContainer}>
-            <table className={styles.bookingTable}>
-              <thead>
-                <tr>
-                  <th>Customer</th>
-                  <th>Rental</th>
-                  <th>Dates</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageData.map(b => (
-                  <tr key={b._id}>
-                    <td className={styles.customerCell}>
-                      <span className={styles.customerName}>{b.customerName || '—'}</span>
-                      <span className={styles.customerContact}>{b.customerEmail || '—'} • {b.customerPhone || '—'}</span>
-                    </td>
-                    <td>
-                      <button className={styles.serviceLink} title={b.rentalCategory}>{b.rentalName || '—'}</button>
-                      <div style={{fontSize:'0.75rem', color:'#6c757d'}}>{b.rentalCategory}</div>
-                    </td>
-                    <td className={styles.datetimeCell}>
-                      <FiCalendar className={styles.calendarIcon} />
-                      <div style={{display:'flex', flexDirection:'column'}}>
-                        <span>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
-                        <span style={{fontSize:'0.75rem', color:'#6c757d'}}>Created {formatDate(b.createdAt)}</span>
-                      </div>
-                    </td>
-                    <td>{b.quantity || 1}</td>
-                    <td>Rs {b.price * (b.duration || 1)}</td>
-                    <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
-                    <td>
-                      <div className={styles.actionButtons}>
-                        <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)} disabled={actionLoading}>View Details</button>
-                        {b.status === 'Pending' && (
-                          <>
-                            {/* Vendors should not request advance payments. First customer will upload proof from booking details. */}
-                            <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')} disabled={actionLoading}>Cancel</button>
-                          </>
-                        )}
-                        {(b.status === 'Advance Requested' || b.status === 'Advance Payment Requested') && (
-                          <>
-                            {b.paymentProofImage ? (
-                              <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')} disabled={actionLoading}>Mark Confirmed</button>
-                            ) : (
-                              <button className={styles.pendingBtn} disabled>Waiting Proof</button>
+          <div>
+            {productNames.map(product => (
+              <div key={product} className={styles.tableContainer} style={{marginBottom:'2rem'}}>
+                <h2 style={{margin:'1rem 0', color:'#ec4899'}}>{product}</h2>
+                <table className={styles.bookingTable}>
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Rental</th>
+                      <th>Dates</th>
+                      <th>Qty</th>
+                      <th>Price</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groupedByProduct[product].map(b => (
+                      <tr key={b._id}>
+                        <td className={styles.customerCell}>
+                          <span className={styles.customerName}>{b.customerName || '—'}</span>
+                          <span className={styles.customerContact}>{b.customerEmail || '—'} • {b.customerPhone || '—'}</span>
+                        </td>
+                        <td>
+                          <button className={styles.serviceLink} title={b.rentalCategory}>{b.rentalName || '—'}</button>
+                          <div style={{fontSize:'0.75rem', color:'#6c757d'}}>{b.rentalCategory}</div>
+                        </td>
+                        <td className={styles.datetimeCell}>
+                          <FiCalendar className={styles.calendarIcon} />
+                          <div style={{display:'flex', flexDirection:'column'}}>
+                            <span>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
+                            <span style={{fontSize:'0.75rem', color:'#6c757d'}}>Created {formatDate(b.createdAt)}</span>
+                          </div>
+                        </td>
+                        <td>{b.quantity || 1}</td>
+                        <td>Rs {b.price * (b.duration || 1)}</td>
+                        <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
+                        <td>
+                          <div className={styles.actionButtons}>
+                            <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)} disabled={actionLoading}>View Details</button>
+                            {b.status === 'Pending' && (
+                              <>
+                                {/* Vendors should not request advance payments. First customer will upload proof from booking details. */}
+                                <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')} disabled={actionLoading}>Cancel</button>
+                              </>
                             )}
-                          </>
-                        )}
-                        {b.status === 'Cancelled' && (
-                          <button className={styles.pendingBtn} disabled>Cancelled</button>
-                        )}
-                        {b.status === 'Confirmed' && (
-                          <button className={styles.pendingBtn} disabled>Confirmed</button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className={styles.pagination}>
-              <div className={styles.pageInfo}>Page {page} of {totalPages}</div>
-              <div className={styles.pageControls}>
-                <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}>Prev</button>
-                <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages}>Next</button>
+                            {(b.status === 'Advance Requested' || b.status === 'Advance Payment Requested') && (
+                              <>
+                                {b.paymentProofImage ? (
+                                  <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')} disabled={actionLoading}>Mark Confirmed</button>
+                                ) : (
+                                  <button className={styles.pendingBtn} disabled>Waiting Proof</button>
+                                )}
+                              </>
+                            )}
+                            {b.status === 'Cancelled' && (
+                              <button className={styles.pendingBtn} disabled>Cancelled</button>
+                            )}
+                            {b.status === 'Confirmed' && (
+                              <button className={styles.pendingBtn} disabled>Confirmed</button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
+            ))}
           </div>
         )}
 
