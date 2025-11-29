@@ -431,31 +431,54 @@ const ViewRentalProduct = () => {
 
                   <p className={styles.description}>{rental.description}</p>
                   <div className={styles.price}>
-                    {rental.isOnSale && rental.salePercentage > 0 ? (
-                      <>
-                        <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px', fontSize: '1rem'}}>
+                    {/* Show per day price if no dates selected, else show total price for selected duration */}
+                    {(!startDate || !endDate) ? (
+                      rental.isOnSale && rental.salePercentage > 0 ? (
+                        <>
+                          <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px', fontSize: '1rem'}}>
+                            Rs {rental.price}
+                          </span>
+                          <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
+                            Rs {Math.round(Number(rental.price) - (Number(rental.price) * rental.salePercentage / 100))} / day
+                          </span>
+                          <span style={{marginLeft: '10px', background: '#e63946', color: 'white', padding: '4px 10px', borderRadius: '5px', fontSize: '0.9rem'}}>
+                            {rental.salePercentage}% OFF
+                          </span>
+                        </>
+                      ) : (
+                        <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
+                          Rs {rental.price} / day
+                        </span>
+                      )
+                    ) : (
+                      rental.isOnSale && rental.salePercentage > 0 ? (
+                        <>
+                          <span style={{textDecoration: 'line-through', color: '#999', marginRight: '8px', fontSize: '1rem'}}>
+                            Rs {rental.price * calculatedDuration}
+                          </span>
+                          <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
+                            Rs {Math.round(Number(rental.price * calculatedDuration) - (Number(rental.price * calculatedDuration) * rental.salePercentage / 100))}
+                          </span>
+                          <span style={{marginLeft: '10px', background: '#e63946', color: 'white', padding: '4px 10px', borderRadius: '5px', fontSize: '0.9rem'}}>
+                            {rental.salePercentage}% OFF
+                          </span>
+                        </>
+                      ) : (
+                        <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
                           Rs {rental.price * calculatedDuration}
                         </span>
-                        <span style={{color: '#e63946', fontWeight: 'bold', fontSize: '1.5rem'}}>
-                          Rs {Math.round(Number(rental.price * calculatedDuration) - (Number(rental.price * calculatedDuration) * rental.salePercentage / 100))}
-                        </span>
-                        <span style={{marginLeft: '10px', background: '#e63946', color: 'white', padding: '4px 10px', borderRadius: '5px', fontSize: '0.9rem'}}>
-                          {rental.salePercentage}% OFF
-                        </span>
-                      </>
-                    ) : (
-                      `Rs ${rental.price * calculatedDuration}`
+                      )
                     )}
                   </div>
                 </div>
               </div>
 
                             {(!availability.available && !checkingAvailability) ? (
-                              <div className={styles.unavailableMessage}>
-                                <p>❌ This rental is currently booked for the selected dates.</p>
-                                <p>Please choose different dates or check back later.</p>
+                              <div className={styles.unavailableMessage} style={{background:'#f3f4f6', color:'#333', border:'1px solid #e5e7eb'}}>
+                                <p style={{fontWeight:'bold', color:'#c2185b', fontSize:'1.2rem'}}>Product not available</p>
+                                <p style={{fontSize:'1rem'}}>Yeh product selected dates par available nahi hai.</p>
                                 {availability.conflicts && availability.conflicts.length > 0 && (
-                                      <p style={{fontSize:'0.9rem'}}>Conflicts with {availability.conflicts.length} confirmed booking(s).</p>
+                                  <p style={{fontSize:'0.9rem', color:'#6b7280'}}>Conflicts with {availability.conflicts.length} confirmed booking(s).</p>
                                 )}
                               </div>
                             ) : (
@@ -503,17 +526,18 @@ const ViewRentalProduct = () => {
                                     🔍 Checking availability...
                                   </div>
                                 )}
+                                {/* If not available and any conflict is confirmed, show Suit Unavailable and disable form */}
                                 {!checkingAvailability && startDate && endDate && calculatedDuration > 0 && !availability.available && (
                                   <div className={styles.error} style={{marginTop:'0.5rem', padding:'0.75rem', background:'#fee2e2', border:'1px solid #fca5a5', borderRadius:'0.5rem'}}>
-                                    <strong>❌ Not Available</strong>
+                                    <strong>❌ Suit Unavailable</strong>
                                     <p style={{margin:'0.5rem 0 0 0', fontSize:'0.9rem'}}>
-                                      This rental is already booked for the selected dates.
+                                      This rental is already confirmed for the selected dates.
                                       {availability.conflicts && availability.conflicts.length > 0 && (
                                         <span> Conflicts with {availability.conflicts.length} confirmed booking(s).</span>
                                       )}
                                     </p>
                                     <p style={{margin:'0.25rem 0 0 0', fontSize:'0.85rem', fontStyle:'italic'}}>
-                                      Please select different dates to proceed.
+                                      You cannot book this suit for these dates.
                                     </p>
                                   </div>
                                 )}
@@ -613,7 +637,7 @@ const ViewRentalProduct = () => {
                                   className={styles.submitBtn}
                                   disabled={!availability.available || checkingAvailability}
                                 >
-                                  {checkingAvailability ? 'Checking...' : (!availability.available ? 'Dates Unavailable' : 'Book Now')}
+                                  {checkingAvailability ? 'Checking...' : (!availability.available ? 'Suit Unavailable' : 'Book Now')}
                                 </button>
                               </form>
                             )}            </div>

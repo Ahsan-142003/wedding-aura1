@@ -54,22 +54,22 @@ async function processRentalBookingQueue() {
         }).sort({ createdAt: 1 });
 
         if (nextBooking) {
-          // Double-check: Make sure no other confirmed/advance booking conflicts with this customer's dates
-          const conflicts = await BookingRental.find({
-            _id: { $ne: nextBooking._id },
+          // Only promote if NO confirmed booking overlaps with this pending booking's dates
+          const confirmedConflicts = await BookingRental.find({
             rentalId: nextBooking.rentalId,
-            status: { $in: ['Confirmed', 'Advance Payment Requested', 'Advance Requested'] },
+            status: 'Confirmed',
             startDate: { $lte: nextBooking.endDate },
             endDate: { $gte: nextBooking.startDate }
           });
 
-          if (conflicts.length === 0) {
+          if (confirmedConflicts.length === 0) {
             nextBooking.status = 'Advance Payment Requested';
             nextBooking.advanceRequestedAt = new Date();
             await nextBooking.save();
             console.log(`[AutoPromote] ✅ Promoted booking ${nextBooking._id} for customer ${nextBooking.customerName} to Advance Payment Requested (rentalId: ${nextBooking.rentalId}, dates: ${nextBooking.startDate} to ${nextBooking.endDate})`);
           } else {
-            console.log(`[AutoPromote] ⚠️ Cannot promote booking ${nextBooking._id} - conflicts found with other bookings`);
+            // Do NOT change status of any confirmed booking
+            console.log(`[AutoPromote] ⚠️ Cannot promote booking ${nextBooking._id} - confirmed booking conflict found. No status changed for confirmed bookings.`);
           }
         }
       }
@@ -259,18 +259,17 @@ router.get('/check-availability', async (req, res) => {
       return res.status(400).json({ error: 'rentalId, startDate, and endDate are required' });
     }
 
-    const conflicts = await BookingRental.find({
+    // NEW LOGIC: If any confirmed booking exists for this rental and is not returned, product is unavailable for any booking attempt (before or after)
+    const confirmedBooking = await BookingRental.findOne({
       rentalId,
-      status: 'Confirmed', // Still only confirmed bookings create hard conflicts
-      isReturned: false, // Only consider bookings that have NOT been returned
-      startDate: { $lte: endDate },
-      endDate: { $gte: startDate }
+      status: 'Confirmed',
+      isReturned: false
     }).lean();
 
-    const available = conflicts.length === 0;
-    res.json({ 
-      available, 
-      conflicts: conflicts.map(b => ({ startDate: b.startDate, endDate: b.endDate }))
+    const available = !confirmedBooking;
+    res.json({
+      available,
+      conflicts: confirmedBooking ? [{ startDate: confirmedBooking.startDate, endDate: confirmedBooking.endDate }] : []
     });
   } catch (err) {
     console.error('Availability check error:', err);
