@@ -262,13 +262,7 @@ const ParlorVendorProfile = () => {
                   <span className={vendorProfileStyle.ratingBadge}>
                     <FaStar /> 4.8
                   </span>
-                  <button
-                    className={vendorProfileStyle.themeToggle}
-                    onClick={toggleDarkMode}
-                    title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                  >
-                    {isDarkMode ? <FaSun /> : <FaMoon />}
-                  </button>
+                  
                 </div>
               </div>
               
