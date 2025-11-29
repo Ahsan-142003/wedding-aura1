@@ -31,6 +31,8 @@ const formatDate = (dateStr) => {
 };
 
 const RentalOrders = () => {
+    // Track which product section is currently visible
+    const [visibleProductIdx, setVisibleProductIdx] = useState(0);
   const [bookings, setBookings] = useState([]); // rental bookings for vendor's rentals
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -129,6 +131,7 @@ const RentalOrders = () => {
 
   // Pagination: apply per product section (optional, here we show all per product)
   const productNames = Object.keys(groupedByProduct);
+  const totalProductSections = productNames.length;
 
   // NOTE: vendor should not initiate advance-payment requests. First customer should upload payment proof from booking details.
   // The UI therefore does not provide an "Advance Payment Request" action to vendors.
@@ -239,9 +242,31 @@ const RentalOrders = () => {
 
         {!loading && !error && filtered.length > 0 && (
           <div>
-            {productNames.map(product => (
-              <div key={product} className={styles.tableContainer} style={{marginBottom:'2rem'}}>
-                <h2 style={{margin:'1rem 0', color:'#ec4899'}}>{product}</h2>
+            {totalProductSections > 0 && (
+              <div key={productNames[visibleProductIdx]} className={styles.tableContainer} style={{marginBottom:'2rem'}}>
+                <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', margin:'1rem 0'}}>
+                  <h2 style={{color:'#ec4899', margin:0}}>{productNames[visibleProductIdx]}</h2>
+                  {(() => {
+                    const bookingsForProduct = groupedByProduct[productNames[visibleProductIdx]];
+                    const hasConfirmed = bookingsForProduct.some(b => b.status === 'Confirmed');
+                    return (
+                      <button
+                        className={styles.confirmBtn}
+                        style={{
+                          minWidth: '140px',
+                          fontWeight: 'bold',
+                          backgroundColor: hasConfirmed ? '#22c55e' : '#6c757d', // green if enabled, grey if disabled
+                          color: '#fff',
+                          cursor: hasConfirmed ? 'pointer' : 'not-allowed',
+                          border: 'none',
+                          opacity: hasConfirmed ? 1 : 0.7
+                        }}
+                        disabled={!hasConfirmed}
+                        title={hasConfirmed ? 'Mark all confirmed orders as returned' : 'No confirmed orders to return'}
+                      >Mark as Returned</button>
+                    );
+                  })()}
+                </div>
                 <table className={styles.bookingTable}>
                   <thead>
                     <tr>
@@ -255,7 +280,7 @@ const RentalOrders = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {groupedByProduct[product].map(b => (
+                    {groupedByProduct[productNames[visibleProductIdx]].map(b => (
                       <tr key={b._id}>
                         <td className={styles.customerCell}>
                           <span className={styles.customerName}>{b.customerName || '—'}</span>
@@ -305,8 +330,20 @@ const RentalOrders = () => {
                     ))}
                   </tbody>
                 </table>
+                <div style={{display:'flex', justifyContent:'center', gap:'1rem', marginTop:'1.5rem'}}>
+                  <button
+                    className={styles.resetBtn}
+                    onClick={() => setVisibleProductIdx(idx => Math.max(0, idx - 1))}
+                    disabled={visibleProductIdx === 0}
+                  >Previous Product</button>
+                  <button
+                    className={styles.resetBtn}
+                    onClick={() => setVisibleProductIdx(idx => Math.min(totalProductSections - 1, idx + 1))}
+                    disabled={visibleProductIdx === totalProductSections - 1}
+                  >Next Product</button>
+                </div>
               </div>
-            ))}
+            )}
           </div>
         )}
 
