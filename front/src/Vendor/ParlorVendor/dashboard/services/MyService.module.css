@@ -644,3 +644,139 @@
   font-weight: 600;
   color: #2b8a3e;
 }
+
+/* Dark mode overrides when TopLayout sets body.vendorDarkMode */
+:global(body.vendorDarkMode) .containerGrid {
+  /* keep sidebar dark but slightly tweaked */
+}
+
+:global(body.vendorDarkMode) .mainContent {
+  background: #0b0b0b; /* user provided dark swatch */
+  color: #dbe9ff;
+}
+
+:global(body.vendorDarkMode) .header {
+  border-bottom-color: rgba(255,255,255,0.06);
+}
+
+:global(body.vendorDarkMode) .header h2 {
+  color: #e6eef8;
+}
+
+:global(body.vendorDarkMode) .userName {
+  color: #e6eef8;
+}
+
+:global(body.vendorDarkMode) .refreshBtn {
+  background: #d51c5c; /* keep accent visible in dark */
+  color: white;
+}
+
+:global(body.vendorDarkMode) .filters {
+  background: #0b0b0b;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+:global(body.vendorDarkMode) .addBtn {
+  background: #d63384;
+  color: #fff;
+}
+
+:global(body.vendorDarkMode) .select,
+:global(body.vendorDarkMode) .input {
+  background: #0b0b0b;
+  color: #dbe9ff;
+  border-color: rgba(255,255,255,0.04);
+}
+
+:global(body.vendorDarkMode) .applyBtn {
+  background: #7b4df5;
+  color: #fff;
+}
+
+:global(body.vendorDarkMode) .resetBtn {
+  background: #2b2f38;
+  color: #e6eef8;
+}
+
+:global(body.vendorDarkMode) .viewToggleBtn {
+  background: #0b0b0b;
+  color: #9fb3d9;
+  border-color: rgba(255,255,255,0.03);
+}
+
+:global(body.vendorDarkMode) .viewToggleBtn.active {
+  background: #7b4df5;
+  color: #fff;
+  border-color: #7b4df5;
+}
+
+:global(body.vendorDarkMode) .serviceCard {
+  background: #0b0b0b;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+
+:global(body.vendorDarkMode) .imagePlaceholder,
+:global(body.vendorDarkMode) .tableImagePlaceholder,
+:global(body.vendorDarkMode) .emptyStateIconWrap {
+  background: #0b0b0b;
+  color: #5b6c8b;
+}
+
+:global(body.vendorDarkMode) .serviceTitle,
+:global(body.vendorDarkMode) .emptyState h3 {
+  color: #e6eef8;
+}
+
+:global(body.vendorDarkMode) .servicePrice {
+  background: rgba(139,92,246,0.12);
+  color: #cdb7ff;
+}
+
+:global(body.vendorDarkMode) .serviceMeta,
+:global(body.vendorDarkMode) .slotInfo,
+:global(body.vendorDarkMode) .serviceLocation,
+:global(body.vendorDarkMode) .dateRange {
+  color: #a9bedc;
+}
+
+:global(body.vendorDarkMode) .cardActions {
+  border-top-color: rgba(255,255,255,0.03);
+}
+
+:global(body.vendorDarkMode) .viewBtn {
+  background: rgba(10,55,91,0.25);
+  color: #8fc7ff;
+}
+
+:global(body.vendorDarkMode) .editBtn {
+  background: rgba(60,43,3,0.15);
+  color: #ffd87a;
+}
+
+:global(body.vendorDarkMode) .deleteBtn {
+  background: rgba(88,20,20,0.12);
+  color: #ffb3b3;
+}
+
+:global(body.vendorDarkMode) .serviceTable th {
+  background: #0b0b0b;
+  color: #cfe5ff;
+}
+
+:global(body.vendorDarkMode) .serviceTable tr:hover td {
+  background: #0b0b0b;
+}
+
+:global(body.vendorDarkMode) .loadingSpinner {
+  border-top-color: #7b4df5;
+}
+
+:global(body.vendorDarkMode) .emptyState p {
+  color: #99b3d6;
+}
+
+:global(body.vendorDarkMode) .emptyStateIcon {
+  color: #7b4df5;
+}
