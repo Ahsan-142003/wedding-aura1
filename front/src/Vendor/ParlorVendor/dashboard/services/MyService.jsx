@@ -11,7 +11,7 @@ import
   FiCalendar, FiInbox
 } from 'react-icons/fi';
 
-import styles from './MyService.module.css';
+import parlorServiceStyles from './MyService.module.css';
 
 const getImageUrl = (path) => {
   if (!path) return '';
@@ -19,124 +19,122 @@ const getImageUrl = (path) => {
   return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
 };
 
-const MyService = () => {
-  const [services, setServices] = useState([]);
-  const [filteredServices, setFilteredServices] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [viewMode, setViewMode] = useState('card');
-  const [isDarkMode, setIsDarkMode] = useState(false); // Dark mode state
+const ParlorService = () => {
+  const [serviceList, setServiceList] = useState([]);
+  const [filteredServiceList, setFilteredServiceList] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [minimumPrice, setMinimumPrice] = useState('');
+  const [maximumPrice, setMaximumPrice] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [currentView, setCurrentView] = useState('card');
+  const [darkTheme, setDarkTheme] = useState(false);
+
+  const [serviceTypeCategories, setServiceTypeCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [categoriesError, setCategoriesError] = useState('');
+
   const navigate = useNavigate();
 
-  // Dynamic service categories fetched from admin service categories
-  const [serviceCategories, setServiceCategories] = useState([]);
-  const [catLoading, setCatLoading] = useState(false);
-  const [catError, setCatError] = useState('');
-
-  // Theme management - Fixed persistence issue
   useEffect(() => {
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    setIsDarkMode(savedTheme === 'true');
+    const savedTheme = localStorage.getItem('vendorDarkTheme');
+    setDarkTheme(savedTheme === 'true');
   }, []);
 
-  const handleThemeToggle = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    localStorage.setItem('vendorDarkMode', newDarkMode);
+  const toggleTheme = () => {
+    const newTheme = !darkTheme;
+    setDarkTheme(newTheme);
+    localStorage.setItem('vendorDarkTheme', newTheme);
   };
 
-  const fetchServiceCategories = async () => {
+  const loadServiceCategories = async () => {
     try {
-      setCatLoading(true);
-      setCatError('');
-  const res = await axios.get('http://localhost:5000/api/admin/categories/service');
-  const sorted = (res.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  setServiceCategories(sorted);
+      setCategoriesLoading(true);
+      setCategoriesError('');
+      const response = await axios.get('http://localhost:5000/api/admin/categories/service');
+      const sortedCategories = (response.data || []).slice().sort((a,b) => a.name.localeCompare(b.name, { sensitivity: 'base' }));
+      setServiceTypeCategories(sortedCategories);
     } catch (err) {
       console.error('Failed to load service categories', err);
-      setCatError('Failed to load categories');
+      setCategoriesError('Failed to load categories');
     } finally {
-      setCatLoading(false);
+      setCategoriesLoading(false);
     }
   };
 
-  const fetchServices = async () => {
+  const loadServices = async () => {
     try {
-      setIsRefreshing(true);
-      setLoading(true);
-  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-  const response = await axios.get(`http://localhost:5000/api/services?vendorId=${vendorInfo._id}`);
-      setServices(response.data);
-      setFilteredServices(response.data);
-      setError(null);
+      setRefreshing(true);
+      setIsLoading(true);
+      const vendorData = JSON.parse(localStorage.getItem('vendorInfo'));
+      const serviceResponse = await axios.get(`http://localhost:5000/api/services?vendorId=${vendorData._id}`);
+      setServiceList(serviceResponse.data);
+      setFilteredServiceList(serviceResponse.data);
+      setErrorMessage(null);
     } catch (err) {
-      setError('Failed to fetch services. Please try again.');
+      setErrorMessage('Failed to fetch services. Please try again.');
       console.error('Error fetching services:', err);
     } finally {
-      setLoading(false);
-      setIsRefreshing(false);
+      setIsLoading(false);
+      setRefreshing(false);
     }
   };
 
   useEffect(() => {
-    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-    if (!vendorInfo) {
+    const vendorData = JSON.parse(localStorage.getItem('vendorInfo'));
+    if (!vendorData) {
       navigate('/vendor/login', { replace: true });
       return;
     }
-    if (vendorInfo.role !== 'Parlor') {
+    if (vendorData.role !== 'Parlor') {
       navigate('/wedding/dashboard', { replace: true });
       return;
     }
-    fetchServices();
-    fetchServiceCategories();
+    loadServices();
+    loadServiceCategories();
   }, []);
 
-  const applyFilters = () => {
-    let filtered = [...services];
+  const filterServices = () => {
+    let filtered = [...serviceList];
     
-    if (categoryFilter) {
+    if (selectedCategory) {
       filtered = filtered.filter(service =>
-        service.category.toLowerCase() === categoryFilter.toLowerCase()
+        service.category.toLowerCase() === selectedCategory.toLowerCase()
       );
     }
     
-    if (minPrice) {
+    if (minimumPrice) {
       filtered = filtered.filter(service => 
-        parseFloat(service.price) >= parseFloat(minPrice))
+        parseFloat(service.price) >= parseFloat(minimumPrice))
     }
     
-    if (maxPrice) {
+    if (maximumPrice) {
       filtered = filtered.filter(service => 
-        parseFloat(service.price) <= parseFloat(maxPrice))
+        parseFloat(service.price) <= parseFloat(maximumPrice))
     }
     
-    setFilteredServices(filtered);
+    setFilteredServiceList(filtered);
   };
 
-  const resetFilters = () => {
-    setCategoryFilter('');
-    setMinPrice('');
-    setMaxPrice('');
-    setFilteredServices(services);
+  const clearFilters = () => {
+    setSelectedCategory('');
+    setMinimumPrice('');
+    setMaximumPrice('');
+    setFilteredServiceList(serviceList);
   };
 
-  const handleDelete = async (id) => {
+  const deleteService = async (id) => {
     if (!window.confirm('Are you sure you want to delete this service?')) return;
     try {
       await axios.delete(`http://localhost:5000/api/services/${id}`);
-      fetchServices(); // Refresh the list after deletion
+      loadServices();
     } catch (err) {
       alert('Failed to delete service. Please try again.');
     }
   };
 
-  // Format date for display
-  const formatDate = (dateString) => {
+  const formatDisplayDate = (dateString) => {
     if (!dateString) return 'Not specified';
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { 
@@ -146,114 +144,110 @@ const MyService = () => {
     });
   };
 
-  // Count slots by type
-  const countSlots = (service) => {
-    let commonSlotsCount = 0;
-    let customSlotsCount = 0;
+  const calculateSlotCounts = (service) => {
+    let commonSlotCount = 0;
+    let customSlotCount = 0;
     
-    // Count common slots
     if (service.commonSlots?.length > 0) {
-      commonSlotsCount = service.commonSlots.length;
+      commonSlotCount = service.commonSlots.length;
     }
     
-    // Count custom slots
     if (service.customDaySlots) {
       Object.values(service.customDaySlots).forEach(slots => {
         if (slots?.length > 0) {
-          customSlotsCount += slots.length;
+          customSlotCount += slots.length;
         }
       });
     }
     
     return {
-      common: commonSlotsCount,
-      custom: customSlotsCount,
-      total: commonSlotsCount + customSlotsCount
+      commonSlots: commonSlotCount,
+      customSlots: customSlotCount,
+      allSlots: commonSlotCount + customSlotCount
     };
   };
 
-  // Get vendor info from localStorage
-  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-  const profilePic = vendorInfo.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}` : 'https://i.pravatar.cc/40';
-  const displayName = (vendorInfo.firstName || vendorInfo.lastName) ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim() : 'Vendor';
+  const vendorData = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+  const vendorProfilePic = vendorData.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendorData.profilePicture}` : 'https://i.pravatar.cc/40';
+  const vendorDisplayName = (vendorData.firstName || vendorData.lastName) ? `${vendorData.firstName || ''} ${vendorData.lastName || ''}`.trim() : 'Vendor';
 
   return (
-    <div className={`${styles.containerGrid} ${isDarkMode ? styles.darkMode : ''}`}>
-      <div className={styles.sidebarWrapper}>
-        <Sidebar isDarkMode={isDarkMode}/>
+    <div className={`${parlorServiceStyles.parlorServiceContainer} ${darkTheme ? parlorServiceStyles.darkTheme : ''}`}>
+      <div className={parlorServiceStyles.sidebarSection}>
+        <Sidebar darkTheme={darkTheme}/>
       </div>
       
-      <main className={styles.mainContent}>
-        <TopLayout title="My Services" onRefresh={fetchServices} onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode}/>
+      <main className={parlorServiceStyles.mainSection}>
+        <TopLayout title="My Services" onRefresh={loadServices} onThemeToggle={toggleTheme} isDarkMode={darkTheme} />
 
-        <div className={styles.filters}>
+        <div className={parlorServiceStyles.filterContainer}>
           <button 
-            className={styles.addBtn} 
+            className={parlorServiceStyles.addServiceButton} 
             onClick={() => navigate('/add-service')}
           >
-            <FiPlus className={styles.btnIcon} />
+            <FiPlus className={parlorServiceStyles.buttonIcon} />
             Add Service
           </button>
           
-          <div className={styles.filterGroup}>
+          <div className={parlorServiceStyles.filterSection}>
             <select 
-              value={categoryFilter} 
-              onChange={(e) => setCategoryFilter(e.target.value)} 
-              className={styles.select}
+              value={selectedCategory} 
+              onChange={(e) => setSelectedCategory(e.target.value)} 
+              className={parlorServiceStyles.categorySelect}
             >
               <option value="">All Categories</option>
-              {catLoading && (
+              {categoriesLoading && (
                 <option disabled>Loading...</option>
               )}
-              {catError && !catLoading && (
-                <option disabled>{catError}</option>
+              {categoriesError && !categoriesLoading && (
+                <option disabled>{categoriesError}</option>
               )}
-              {!catLoading && !catError && serviceCategories.length === 0 && (
+              {!categoriesLoading && !categoriesError && serviceTypeCategories.length === 0 && (
                 <option disabled>No categories</option>
               )}
-              {!catLoading && !catError && serviceCategories.map(cat => (
-                <option key={cat._id} value={cat.name}>{cat.name}</option>
+              {!categoriesLoading && !categoriesError && serviceTypeCategories.map(category => (
+                <option key={category._id} value={category.name}>{category.name}</option>
               ))}
             </select>
           </div>
           
-          <div className={styles.priceFilter}>
+          <div className={parlorServiceStyles.priceRangeFilter}>
             <input 
               type="number" 
               placeholder="Min Price" 
-              value={minPrice} 
-              onChange={(e) => setMinPrice(e.target.value)} 
-              className={styles.input} 
+              value={minimumPrice} 
+              onChange={(e) => setMinimumPrice(e.target.value)} 
+              className={parlorServiceStyles.priceInput} 
             />
             <span>-</span>
             <input 
               type="number" 
               placeholder="Max Price" 
-              value={maxPrice} 
-              onChange={(e) => setMaxPrice(e.target.value)} 
-              className={styles.input} 
+              value={maximumPrice} 
+              onChange={(e) => setMaximumPrice(e.target.value)} 
+              className={parlorServiceStyles.priceInput} 
             />
           </div>
           
-          <button className={styles.applyBtn} onClick={applyFilters}>
+          <button className={parlorServiceStyles.applyFilterButton} onClick={filterServices}>
             Apply Filters
           </button>
           
-          <button className={styles.resetBtn} onClick={resetFilters}>
+          <button className={parlorServiceStyles.clearFilterButton} onClick={clearFilters}>
             Reset
           </button>
           
-          <div className={styles.viewToggle}>
+          <div className={parlorServiceStyles.viewModeToggle}>
             <button
-              className={`${styles.viewToggleBtn} ${viewMode === 'card' ? styles.active : ''}`}
-              onClick={() => setViewMode('card')}
+              className={`${parlorServiceStyles.viewModeButton} ${currentView === 'card' ? parlorServiceStyles.activeViewMode : ''}`}
+              onClick={() => setCurrentView('card')}
               title="Card View"
             >
               <FiGrid />
             </button>
             <button
-              className={`${styles.viewToggleBtn} ${viewMode === 'table' ? styles.active : ''}`}
-              onClick={() => setViewMode('table')}
+              className={`${parlorServiceStyles.viewModeButton} ${currentView === 'table' ? parlorServiceStyles.activeViewMode : ''}`}
+              onClick={() => setCurrentView('table')}
               title="Table View"
             >
               <FiList />
@@ -261,109 +255,109 @@ const MyService = () => {
           </div>
         </div>
 
-        {loading ? (
-          <div className={styles.loadingContainer}>
-            <div className={styles.loadingSpinner}></div>
+        {isLoading ? (
+          <div className={parlorServiceStyles.loadingState}>
+            <div className={parlorServiceStyles.loadingAnimation}></div>
             <p>Loading services...</p>
           </div>
-        ) : error ? (
-          <div className={styles.errorContainer}>
-            <p className={styles.errorText}>{error}</p>
-            <button className={styles.retryBtn} onClick={fetchServices}>
+        ) : errorMessage ? (
+          <div className={parlorServiceStyles.errorState}>
+            <p className={parlorServiceStyles.errorText}>{errorMessage}</p>
+            <button className={parlorServiceStyles.retryButton} onClick={loadServices}>
               Retry
             </button>
           </div>
-        ) : filteredServices.length === 0 ? (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyStateIconWrap}>
-              <FiInbox className={styles.emptyStateIcon} />
+        ) : filteredServiceList.length === 0 ? (
+          <div className={parlorServiceStyles.emptyState}>
+            <div className={parlorServiceStyles.emptyStateIconContainer}>
+              <FiInbox className={parlorServiceStyles.emptyStateIcon} />
             </div>
             <h3>No services found</h3>
             <p>Try adjusting your filters or add a new service</p>
             <button
-              className={styles.addBtn}
+              className={parlorServiceStyles.addServiceButton}
               onClick={() => navigate('/add-service')}
             >
-              <FiPlus className={styles.btnIcon} />
+              <FiPlus className={parlorServiceStyles.buttonIcon} />
               Add Service
             </button>
           </div>
-        ) : viewMode === 'card' ? (
-          <div className={styles.cardGrid}>
-            {filteredServices.map(service => {
-              const slots = countSlots(service);
+        ) : currentView === 'card' ? (
+          <div className={parlorServiceStyles.serviceCardGrid}>
+            {filteredServiceList.map(service => {
+              const slotData = calculateSlotCounts(service);
               
               return (
-                <div key={service._id} className={styles.serviceCard}>
-                  <div className={styles.cardImage}>
+                <div key={service._id} className={parlorServiceStyles.serviceCardItem}>
+                  <div className={parlorServiceStyles.cardImageContainer}>
                     {service.image ? (
                       <img 
                         src={getImageUrl(service.image)} 
                         alt={service.name} 
-                        className={styles.serviceImage} 
+                        className={parlorServiceStyles.serviceCardImage} 
                       />
                     ) : (
-                      <div className={styles.imagePlaceholder}>
-                        <FiGrid className={styles.placeholderIcon} />
+                      <div className={parlorServiceStyles.cardImageFallback}>
+                        <FiGrid className={parlorServiceStyles.fallbackIcon} />
                       </div>
                     )}
                   </div>
                   
-                  <div className={styles.cardContent}>
-                    <div className={styles.cardHeader}>
-                      <h3 className={styles.serviceTitle}>{service.name}</h3>
-                      <span className={styles.servicePrice}>Rs. {service.price}</span>
+                  <div className={parlorServiceStyles.cardContentArea}>
+                    <div className={parlorServiceStyles.cardHeaderSection}>
+                      <h3 className={parlorServiceStyles.serviceName}>{service.name}</h3>
+                      <span className={parlorServiceStyles.servicePriceTag}>Rs. {service.price}</span>
                     </div>
                     
-                    <div className={styles.serviceMeta}>
-                      <span className={styles.serviceCategory}>
+                    <div className={parlorServiceStyles.serviceDetails}>
+                      <span className={parlorServiceStyles.serviceCategoryTag}>
                         {service.category}
                       </span>
-                      <span className={styles.serviceDuration}>
+                      <span className={parlorServiceStyles.serviceDuration}>
                         <FiClock /> {service.duration} min
                       </span>
                     </div>
                     
-                    <div className={styles.serviceLocation}>
+                    <div className={parlorServiceStyles.serviceLocationInfo}>
                       <FiMapPin /> {service.location}
                     </div>
                     
-                    <div className={styles.dateRange}>
-                      <FiCalendar /> {formatDate(service.startDate)} to {formatDate(service.endDate)}
+                    <div className={parlorServiceStyles.serviceDateRange}>
+                      <FiCalendar /> {formatDisplayDate(service.startDate)} to {formatDisplayDate(service.endDate)}
                     </div>
                     
-                    <div className={styles.slotInfo}>
-                      <div className={styles.slotRow}>
+                    <div className={parlorServiceStyles.slotInformation}>
+                      <div className={parlorServiceStyles.slotDetailRow}>
                         <span>Common Slots:</span>
-                        <span>{slots.common}</span>
+                        <span>{slotData.commonSlots}</span>
                       </div>
-                      <div className={styles.slotRow}>
+                      <div className={parlorServiceStyles.slotDetailRow}>
                         <span>Custom Slots:</span>
-                        <span>{slots.custom}</span>
+                        <span>{slotData.customSlots}</span>
                       </div>
-                      <div className={styles.slotRow}>
+                      <div className={parlorServiceStyles.slotDetailRow}>
                         <span>Total Slots:</span>
-                        <span>{slots.total}</span>
+                        <span>{slotData.allSlots}</span>
                       </div>
                     </div>
                   </div>
                   
-                  <div className={styles.cardActions}>
+                  <div className={parlorServiceStyles.cardActionButtons}>
                     <button 
-                      className={styles.viewBtn}
+                      className={parlorServiceStyles.viewDetailButton}
                       onClick={() => navigate(`/view-service/${service._id}`)}
                     >
                       <FiEye /> View
                     </button>
                     <button 
-                      className={styles.editBtn}
+                      className={parlorServiceStyles.editServiceButton}
                       onClick={() => navigate(`/edit-service/${service._id}`)}
                     >
                       <FiEdit /> Edit
                     </button>
                     <button 
-                      className={styles.deleteBtn}
-                      onClick={() => handleDelete(service._id)}
+                      className={parlorServiceStyles.removeServiceButton}
+                      onClick={() => deleteService(service._id)}
                     >
                       <FiTrash2 /> Delete
                     </button>
@@ -373,8 +367,8 @@ const MyService = () => {
             })}
           </div>
         ) : (
-          <div className={styles.tableContainer}>
-            <table className={styles.serviceTable}>
+          <div className={parlorServiceStyles.tableWrapper}>
+            <table className={parlorServiceStyles.servicesTable}>
               <thead>
                 <tr>
                   <th>Image</th>
@@ -391,8 +385,8 @@ const MyService = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredServices.map(service => {
-                  const slots = countSlots(service);
+                {filteredServiceList.map(service => {
+                  const slotData = calculateSlotCounts(service);
                   
                   return (
                     <tr key={service._id}>
@@ -401,10 +395,10 @@ const MyService = () => {
                           <img 
                             src={getImageUrl(service.image)} 
                             alt={service.name} 
-                            className={styles.tableImage} 
+                            className={parlorServiceStyles.tableServiceImage} 
                           />
                         ) : (
-                          <div className={styles.tableImagePlaceholder}>
+                          <div className={parlorServiceStyles.tableImageFallback}>
                             <FiGrid />
                           </div>
                         )}
@@ -415,30 +409,30 @@ const MyService = () => {
                       <td>{service.duration} min</td>
                       <td>{service.location}</td>
                       <td>
-                        {formatDate(service.startDate)} - {formatDate(service.endDate)}
+                        {formatDisplayDate(service.startDate)} - {formatDisplayDate(service.endDate)}
                       </td>
-                      <td>{slots.common}</td>
-                      <td>{slots.custom}</td>
-                      <td>{slots.total}</td>
+                      <td>{slotData.commonSlots}</td>
+                      <td>{slotData.customSlots}</td>
+                      <td>{slotData.allSlots}</td>
                       <td>
-                        <div className={styles.tableActions}>
+                        <div className={parlorServiceStyles.tableActionButtons}>
                           <button 
-                            className={styles.viewBtn}
+                            className={parlorServiceStyles.viewDetailButton}
                             onClick={() => navigate(`/view-service/${service._id}`)}
                             title="View"
                           >
                             <FiEye />
                           </button>
                           <button 
-                            className={styles.editBtn}
+                            className={parlorServiceStyles.editServiceButton}
                             onClick={() => navigate(`/edit-service/${service._id}`)}
                             title="Edit"
                           >
                             <FiEdit />
                           </button>
                           <button 
-                            className={styles.deleteBtn}
-                            onClick={() => handleDelete(service._id)}
+                            className={parlorServiceStyles.removeServiceButton}
+                            onClick={() => deleteService(service._id)}
                             title="Delete"
                           >
                             <FiTrash2 />
@@ -457,4 +451,4 @@ const MyService = () => {
   );
 };
 
-export default MyService;
+export default ParlorService;

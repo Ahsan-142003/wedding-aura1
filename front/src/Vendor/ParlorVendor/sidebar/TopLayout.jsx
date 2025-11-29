@@ -4,7 +4,7 @@ import { FaMoon, FaSun } from 'react-icons/fa';
 import { FiRefreshCw } from 'react-icons/fi';
 import styles from './TopLayout.module.css';
 
-const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
+const TopLayout = ({ onThemeToggle, isDarkMode, onRefresh, title, subtitle }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -65,6 +65,12 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
         <button
           className={styles.toplayoutRefresh}
           onClick={() => {
+            if (typeof onRefresh === 'function') {
+              // call parent-provided refresh handler (soft refresh)
+              try { onRefresh(); } catch (e) { /* swallow */ }
+              return;
+            }
+            // fallback to full reload if no handler provided
             if (typeof window !== 'undefined') {
               window.location.reload();
             }
