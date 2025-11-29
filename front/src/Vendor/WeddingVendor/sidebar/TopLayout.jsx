@@ -9,17 +9,18 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
   const location = useLocation();
 
   useEffect(() => {
-    // If an explicit title prop is provided, use it and skip automatic detection
+    // Always get vendor info from localStorage so the name renders
+    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+    const name = (vendorInfo.firstName || vendorInfo.lastName)
+      ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
+      : (vendorInfo.name || 'Wedding Vendor');
+    setVendorName(name);
+
+    // If an explicit title prop is provided, use it for the page title
     if (title) {
       setCurrentPage(title);
       return;
     }
-    // Get vendor info from localStorage
-    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-    const name = vendorInfo.firstName || vendorInfo.lastName
-      ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-      : 'Wedding Vendor';
-    setVendorName(name);
 
     // Set current page based on route
     const path = location.pathname;

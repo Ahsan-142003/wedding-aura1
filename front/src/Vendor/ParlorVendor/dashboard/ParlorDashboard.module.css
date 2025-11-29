@@ -312,3 +312,64 @@
   color: #666;
   margin: 0;
 }
+
+/* Dark mode overrides when body has vendorDarkMode */
+:global(.vendorDarkMode) .dashboardContainer {
+  background-color: #0f0f11;
+}
+
+:global(.vendorDarkMode) .mainContent {
+  color: #e8e8e8;
+}
+
+:global(.vendorDarkMode) .card,
+:global(.vendorDarkMode) .bookings,
+:global(.vendorDarkMode) .premiumStats,
+:global(.vendorDarkMode) .quickActions,
+:global(.vendorDarkMode) .actionCard {
+  background-color: #1f1f23;
+  box-shadow: none;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+:global(.vendorDarkMode) .sectionTitle,
+:global(.vendorDarkMode) .pageTitle,
+:global(.vendorDarkMode) .pageSubtitle,
+:global(.vendorDarkMode) .card h3,
+:global(.vendorDarkMode) .statContent h3,
+:global(.vendorDarkMode) .statContent p,
+:global(.vendorDarkMode) .actionCard h4,
+:global(.vendorDarkMode) .actionCard p,
+:global(.vendorDarkMode) .bookingTable th,
+:global(.vendorDarkMode) .bookingTable td {
+  color: #e6e6e6;
+}
+
+:global(.vendorDarkMode) .bookingTable thead {
+  background-color: #151517;
+}
+
+:global(.vendorDarkMode) .bookingTable th,
+:global(.vendorDarkMode) .bookingTable td {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+:global(.vendorDarkMode) .statCard::before {
+  background: rgba(255,255,255,0.02);
+}
+
+:global(.vendorDarkMode) .statIcon {
+  background: rgba(255,255,255,0.04);
+}
+
+:global(.vendorDarkMode) .actionCard {
+  border-color: rgba(255,255,255,0.03);
+}
+
+:global(.vendorDarkMode) .editBtn {
+  background-color: #286e3c;
+}
+
+:global(.vendorDarkMode) .cancelBtn {
+  background-color: #a33a3a;
+}

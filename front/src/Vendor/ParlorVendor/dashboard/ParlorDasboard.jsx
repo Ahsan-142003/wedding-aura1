@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import style from './ParlorDashboard.module.css';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -169,21 +170,7 @@ const ParlorDashboard = () => {
     <div className={style.dashboardContainer}>
       <Sidebar />
       <main className={style.mainContent}>
-        <div className={style.header}>
-          <h2>Parlor Dashboard</h2>
-          <div className={style.userInfo}>
-            <img
-              src={vendor && vendor.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendor.profilePicture}` : 'https://i.pravatar.cc/40'}
-              alt="User"
-              style={{ borderRadius: '50%', width: 40, height: 40, objectFit: 'cover' }}
-            />
-            <span>
-              {vendor && (vendor.firstName || vendor.lastName)
-                ? `${vendor.firstName || ''} ${vendor.lastName || ''}`.trim()
-                : 'Vendor'}
-            </span>
-          </div>
-        </div>
+        <TopLayout title="Parlor Dashboard" />
 
         {/* Premium Stats Dashboard */}
         <div className={style.premiumStats}>
