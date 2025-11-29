@@ -26,13 +26,13 @@ function verifyToken(req, res, next) {
 // Helper function to process the rental booking queue (auto-cancel expired requests and advance next in line)
 async function processRentalBookingQueue() {
   try {
-    const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000); // 2 minutes ago
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000); // 1 hour ago
 
-    // Find bookings with Advance Payment Requested but no payment proof (null or empty) and older than 2 minutes
+    // Find bookings with Advance Payment Requested but no payment proof (null or empty) and older than 1 hour
     const expiredBookings = await BookingRental.find({
       status: { $in: ['Advance Payment Requested', 'Advance Requested'] },
       paymentProofImage: { $in: [null, ''] },
-      advanceRequestedAt: { $lt: twoMinutesAgo }
+      advanceRequestedAt: { $lt: oneHourAgo }
     });
 
     const cancelledIds = [];
