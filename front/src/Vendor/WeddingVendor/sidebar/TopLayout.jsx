@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import styles from './TopLayout.module.css';
 
@@ -7,6 +7,7 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
   const [currentPage, setCurrentPage] = useState('');
   const [vendorName, setVendorName] = useState('');
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Always get vendor info from localStorage so the name renders
@@ -119,7 +120,15 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
           <div className={styles.dropdownMenu}>
             <button 
               className={styles.dropdownItem}
-              onClick={() => window.location.href = '/vendor/profile'}
+              onClick={() => {
+                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+                const role = (vendorInfo.role || '').toLowerCase();
+                if (role.includes('parlor')) {
+                  navigate('/parlor/profile');
+                } else {
+                  navigate('/vendor/profile');
+                }
+              }}
             >
               My Profile
             </button>

@@ -26,7 +26,7 @@ const Sidebar = () => {
 
       <nav id="vendorSidebarNav" className={`${styles.navLinks} ${styles.sidebarScrollbar}`}>
         <Link to="/wedding/dashboard" className={styles.link}>Dashboard</Link>
-        <Link to="/vendor/profile" className={styles.link}>Profile</Link>
+        <Link to="/revenue" className={styles.link}>Revenue</Link>
         <Link to="/wedding/products" className={styles.link}>Products</Link>
         <Link to="/wedding/customize" className={styles.link}>Customize Products</Link>
 
@@ -37,10 +37,10 @@ const Sidebar = () => {
         <Link to="/wedding/manage-sales" state={{ page: 'landing' }} className={styles.link}>Manage Sales</Link>
         
 
-        
+        <Link to="/vendor/profile" className={styles.link}>Profile</Link>
         <Link to="/vendor/terms-and-policy" className={styles.link}>Terms & Policy</Link>
         {/* <Link to="/clients" className={styles.link}>Clients</Link> */}
-        <Link to="/revenue" className={styles.link}>Revenue</Link>
+        
 
         <div>
           <button className={styles.logoutBtn} onClick={handleLogout}>Log Out</button>
