@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaMoon, FaSun } from 'react-icons/fa';
+import { FiRefreshCw } from 'react-icons/fi';
 import styles from './TopLayout.module.css';
 
 const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
@@ -98,6 +99,17 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       </div>
       
       <div className={styles.headerRight}>
+        <button
+          className={styles.toplayoutRefresh}
+          onClick={() => {
+            if (typeof window !== 'undefined') window.location.reload();
+          }}
+          title="Refresh"
+        >
+          <FiRefreshCw />
+          <span className={styles.refreshLabel}>Refresh</span>
+        </button>
+
         <button 
           className={styles.themeToggle}
              onClick={handleThemeToggle}

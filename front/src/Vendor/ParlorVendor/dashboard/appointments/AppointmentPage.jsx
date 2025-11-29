@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import styles from './AppointmentPage.module.css';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import { 
   FaCheck, 
   FaTimes, 
@@ -191,9 +192,9 @@ const AppointmentPage = () => {
         <Sidebar />
       </div>
       <main className={styles.mainContent}>
+        <TopLayout title="Appointments" onRefresh={refreshData} />
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <h2>Appointments</h2>
             <div className={styles.filterTabs}>
               <button 
                 className={`${styles.filterTab} ${filter === 'all' ? styles.active : ''}`}

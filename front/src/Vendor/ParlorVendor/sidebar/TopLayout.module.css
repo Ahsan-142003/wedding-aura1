@@ -49,6 +49,34 @@
   transform: scale(1.05);
 }
 
+/* Refresh button styles */
+.toplayoutRefresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e3342f;
+  background: #e3342f;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.toplayoutRefresh svg {
+  font-size: 16px;
+}
+
+.toplayoutRefresh:hover {
+  background: #cc2a26;
+  color: #fff;
+}
+
+.refreshLabel {
+  display: inline-block;
+}
+
 /* User Dropdown */
 .userDropdown {
   position: relative;

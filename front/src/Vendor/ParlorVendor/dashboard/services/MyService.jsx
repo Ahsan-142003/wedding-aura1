@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import { useNavigate } from 'react-router-dom';
 import 
 { 
@@ -170,24 +171,7 @@ const MyService = () => {
       </div>
       
       <main className={styles.mainContent}>
-        <div className={styles.header}>
-          <div className={styles.headerLeft}>
-            <h2>My Services</h2>
-            <button 
-              className={styles.refreshBtn}
-              onClick={fetchServices}
-              disabled={isRefreshing}
-            >
-              <FiRefreshCw className={isRefreshing ? styles.refreshIconLoading : styles.refreshIcon} />
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
-            </button>
-          </div>
-          
-          <div className={styles.userInfo}>
-            <img src={profilePic} alt={displayName} className={styles.userAvatar} />
-            <span className={styles.userName}>{displayName}</span>
-          </div>
-        </div>
+        <TopLayout title="My Services" onRefresh={fetchServices} />
 
         <div className={styles.filters}>
           <button 

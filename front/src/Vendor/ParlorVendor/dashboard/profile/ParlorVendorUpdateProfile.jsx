@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './ParlorVendorUpdateProfile.module.css';
 import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import profileImage from '../../../../CustomerPage/ParlorSide/assets/images/profile.avif';
 import {
   FaSave,
@@ -20,6 +21,7 @@ const ParlorVendorUpdateProfile = () => {
   const [vendor, setVendor] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('vendorDarkMode') === 'true');
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -54,7 +56,23 @@ const ParlorVendorUpdateProfile = () => {
     } else {
       navigate('/vendor/login');
     }
+    // Force-enable vendor dark theme for this page and persist preference
+    if (localStorage.getItem('vendorDarkMode') !== 'true') {
+      localStorage.setItem('vendorDarkMode', 'true');
+    }
+    document.body.classList.add('vendorDarkMode');
+    setIsDarkMode(true);
   }, [navigate]);
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  }, [isDarkMode]);
 
   const fetchVendorDetails = async (email) => {
     try {
@@ -167,7 +185,7 @@ const ParlorVendorUpdateProfile = () => {
         
         // Redirect after 2 seconds
         setTimeout(() => {
-          navigate('/parlor/profile');
+          navigate('/vendor/profile');
         }, 2000);
       } else {
         setMessage({ type: 'error', text: result.error || 'Failed to update profile' });
@@ -181,20 +199,19 @@ const ParlorVendorUpdateProfile = () => {
   };
 
   const handleCancel = () => {
-    navigate('/parlor/profile');
+    navigate('/vendor/profile');
   };
 
   if (!vendor) return <div className={styles.loading}>Loading...</div>;
+
+  const toggleDarkMode = () => setIsDarkMode(prev => !prev);
 
   return (
     <div className={styles.updateProfileContainer}>
       <Sidebar />
       
       <div className={styles.updateProfileContent}>
-        <div className={styles.header}>
-          <h1>Update Profile</h1>
-          <p>Edit your vendor profile information</p>
-        </div>
+        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         {message.text && (
           <div className={`${styles.message} ${styles[message.type]}`}>

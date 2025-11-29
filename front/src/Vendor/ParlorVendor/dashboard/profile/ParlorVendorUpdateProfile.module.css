@@ -106,18 +106,18 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.8rem 1.5rem;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: #D51C5C;
   color: #fff;
   border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: 0.3s;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.25);
 }
 
 .imageUploadBtn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.45);
+  box-shadow: 0 8px 25px rgba(213, 28, 92, 0.35);
 }
 
 .fileInput {
@@ -147,7 +147,7 @@
 }
 
 .sectionTitle svg {
-  color: #667eea;
+  color: #7c3aed; /* purple icons */
   font-size: 1.5rem;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .formGroup label svg {
-  color: #667eea;
+  color: #7c3aed; /* purple icons */
 }
 
 .input,
@@ -230,9 +230,9 @@
 }
 
 .btnSave {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: #D51C5C;
   color: #fff;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.25);
 }
 
 .btnSave:hover:not(:disabled) {
@@ -247,12 +247,12 @@
 
 .btnCancel {
   background: transparent;
-  color: #667eea;
-  border: 2px solid #667eea;
+  color: #D51C5C;
+  border: 2px solid #D51C5C;
 }
 
 .btnCancel:hover {
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(213, 28, 92, 0.07);
   transform: translateY(-3px);
 }
 
@@ -265,6 +265,100 @@
   font-weight: 700;
   color: #667eea;
 }
+
+/* Dark mode overrides when body has .vendorDarkMode */
+:global(body.vendorDarkMode) .updateProfileContainer {
+  background: #101010; /* updated to attached color sample */
+  color: #dbeafe;
+}
+
+:global(body.vendorDarkMode) .updateProfileContent {
+  background: transparent;
+  color: #dbeafe;
+}
+
+:global(body.vendorDarkMode) .header p {
+  color: #aab6d1;
+}
+
+:global(body.vendorDarkMode) .form {
+  background: linear-gradient(145deg, #121212, #0f0f0f);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 8px 30px rgba(3, 7, 18, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+:global(body.vendorDarkMode) .imageSection {
+  background: linear-gradient(135deg, #0f0f0f, #101010);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+:global(body.vendorDarkMode) .imagePreview {
+  border: 5px solid #101010;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+:global(body.vendorDarkMode) .sectionTitle {
+  color: #e6eef8;
+  border-bottom: 2px solid rgba(155, 113, 246, 0.08);
+}
+
+:global(body.vendorDarkMode) .formGroup label {
+  color: #cbd5e1;
+}
+
+:global(body.vendorDarkMode) .input,
+:global(body.vendorDarkMode) .textarea {
+  background: #101010;
+  color: #e6eef8;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+:global(body.vendorDarkMode) .input:focus,
+:global(body.vendorDarkMode) .textarea:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.08);
+  background: #0b0b0b;
+}
+
+:global(body.vendorDarkMode) .imageUploadBtn {
+  background: #D51C5C; /* pink in dark */
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.25);
+}
+
+:global(body.vendorDarkMode) .btnSave {
+  background: #D51C5C; /* pink in dark */
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(213, 28, 92, 0.25);
+}
+
+:global(body.vendorDarkMode) .btnCancel {
+  background: transparent;
+  color: #D51C5C;
+  border: 1px solid rgba(213, 28, 92, 0.15);
+}
+
+/* Ensure icons remain purple in dark mode */
+:global(body.vendorDarkMode) .sectionTitle svg {
+  color: #7c3aed;
+}
+
+:global(body.vendorDarkMode) .formGroup label svg {
+  color: #7c3aed;
+}
+
+:global(body.vendorDarkMode) .actionButtons {
+  border-top: 2px solid rgba(255, 255, 255, 0.03);
+}
+
+:global(body.vendorDarkMode) .message {
+  background: rgba(255, 255, 255, 0.03);
+  color: #e6eef8;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
 
 /* Responsive */
 @media (max-width: 768px) {

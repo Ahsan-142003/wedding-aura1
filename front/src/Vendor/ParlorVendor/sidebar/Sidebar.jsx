@@ -31,8 +31,7 @@ const Sidebar = () => {
         <Link to="/parlor/services" className={styles.link}>Services</Link>
         <Link to="/parlor/manage-sales" state={{ page: 'service' }} className={styles.link}>Manage Sales</Link>
         <Link to="/parlor/appointments" className={styles.link}>Appointments</Link>
-       <Link to="/revenue" className={styles.link}>Revenue</Link>
-
+      
         <Link to="/parlor/profile" className={styles.link}>Profile</Link>
         <Link to="/vendor/terms-and-policy" className={styles.link}>Terms & Policy</Link>
         {/* <Link to="/clients" className={styles.link}>Clients</Link> */}

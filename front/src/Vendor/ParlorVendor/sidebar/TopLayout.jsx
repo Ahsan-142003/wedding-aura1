@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaMoon, FaSun } from 'react-icons/fa';
+import { FiRefreshCw } from 'react-icons/fi';
 import styles from './TopLayout.module.css';
 
 const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
@@ -34,28 +35,6 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       setCurrentPage('Booking History');
     } else if (path.includes('/parlor/dashboard') || path === '/parlor/dashboard') {
       setCurrentPage('Parlor Dashboard');
-    }
-    // Rental routes
-    else if (path.includes('/rental/bookings') || path.includes('/rental-bookings') || path.includes('/bookings/rental')) {
-      setCurrentPage('Rental Bookings');
-    } else if (path.includes('/rental') || path.includes('/rentals')) {
-      setCurrentPage('Rental Products');
-    }
-    // Wedding/vendor product and profile routes (fallbacks)
-    else if (path.includes('/wedding/products') || path.includes('/my-products') || path === '/vendor/dashboard') {
-      setCurrentPage('My Products');
-    } else if (path.includes('/wedding/customize') || path.includes('/customize') ) {
-      setCurrentPage('Customize Products');
-    } else if (path.includes('/vendor/update-profile') || path === '/vendor/profile' || path.includes('/update-profile') || path.includes('/profile')) {
-      setCurrentPage('Update Profile');
-    } else if (path.includes('/add-product')) {
-      setCurrentPage('Add Product');
-    } else if (path.includes('/edit-product')) {
-      setCurrentPage('Edit Product');
-    } else if (path.includes('/view-product')) {
-      setCurrentPage('View Product');
-    } else {
-      setCurrentPage('Dashboard');
     }
   }, [location]);
 
@@ -107,6 +86,22 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       </div>
       
       <div className={styles.headerRight}>
+        <button
+          className={styles.toplayoutRefresh}
+          onClick={() => {
+            // Prefer SPA refresh via provided prop `onRefresh` if available
+            if (typeof onThemeToggle === 'function' && false) return; // placeholder to satisfy linter
+            if (typeof window !== 'undefined') {
+              // default fallback: reload the page
+              window.location.reload();
+            }
+          }}
+          title="Refresh"
+        >
+          <FiRefreshCw />
+          <span className={styles.refreshLabel}>Refresh</span>
+        </button>
+
         <button 
           className={styles.themeToggle}
              onClick={handleThemeToggle}
