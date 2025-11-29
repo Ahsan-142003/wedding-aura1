@@ -334,7 +334,10 @@ const RentalOrders = () => {
                             {(b.status === 'Advance Requested' || b.status === 'Advance Payment Requested') && (
                               <>
                                 {b.paymentProofImage ? (
-                                  <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')} disabled={actionLoading}>Mark Confirmed</button>
+                                  <>
+                                    <button className={styles.confirmBtn} onClick={()=>openDialog(b._id,'complete')} disabled={actionLoading}>Mark Confirmed</button>
+                                    <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')} disabled={actionLoading} style={{marginLeft:'8px'}}>Cancel</button>
+                                  </>
                                 ) : (
                                   <button className={styles.pendingBtn} disabled>Waiting Proof</button>
                                 )}

@@ -184,6 +184,17 @@ router.post('/', verifyToken, async (req, res) => {
 
     if (status === 'Advance Payment Requested') {
       booking.advanceRequestedAt = new Date();
+      // Send email to customer
+      try {
+        const emailService = require('../utils/emailService');
+        await emailService.sendEmail({
+          to: booking.customerEmail,
+          subject: 'Advance Payment Required for Your Rental Booking',
+          text: `Dear ${booking.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+        });
+      } catch (e) {
+        console.error('Failed to send advance payment email:', e);
+      }
     }
 
     await booking.save();
@@ -339,6 +350,17 @@ router.put('/:id/status', async (req, res) => {
       booking.status = 'Advance Payment Requested';
       booking.advanceRequestedAt = new Date();
       await booking.save();
+      // Send email to customer
+      try {
+        const emailService = require('../utils/emailService');
+        await emailService.sendEmail({
+            to: booking.customerEmail,
+            subject: 'Advance Payment Required for Your Rental Booking',
+            text: `Dear ${booking.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+          });
+      } catch (e) {
+        console.error('Failed to send advance payment email:', e);
+      }
       return res.json({ message: 'Status updated', booking });
     }
 
@@ -360,6 +382,17 @@ router.put('/:id/status', async (req, res) => {
       }
       booking.status = 'Confirmed';
       await booking.save();
+      // Send confirmation email to customer
+      try {
+        const emailService = require('../utils/emailService');
+        await emailService.sendEmail({
+          to: booking.customerEmail,
+          subject: 'Your Rental Booking is Confirmed',
+          text: `Dear ${booking.customerName},\n\nCongratulations! Your rental booking has been confirmed.\nProduct: ${booking.rentalName}\nPrice: Rs ${booking.price}\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nYou can now visit the shop to pick up your order.\n\nThank you for choosing Wedding Aura!\nWedding Aura Team`
+        });
+      } catch (e) {
+        console.error('Failed to send confirmation email:', e);
+      }
       // Auto-cancel all overlapping pending/advance bookings
       const overlapping = await BookingRental.find({
         _id: { $ne: id },
@@ -379,6 +412,19 @@ router.put('/:id/status', async (req, res) => {
     if (isAdvance(booking.status) && status === 'Cancelled') {
       booking.status = 'Cancelled';
       await booking.save();
+      // Send cancellation email if payment proof was uploaded
+      if (booking.paymentProofImage) {
+        try {
+          const emailService = require('../utils/emailService');
+          await emailService.sendEmail({
+            to: booking.customerEmail,
+            subject: 'Your Rental Booking Has Been Cancelled',
+            text: `Dear ${booking.customerName},\n\nYour rental booking has been cancelled because the payment you sent was incorrect or could not be verified.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nIf you believe this is a mistake, please contact support.\n\nThank you!\nWedding Aura Team`
+          });
+        } catch (e) {
+          console.error('Failed to send cancellation email:', e);
+        }
+      }
       // Promote next pending booking to Advance Payment Requested
       const nextPending = await BookingRental.findOne({
         rentalId: booking.rentalId,
@@ -388,6 +434,17 @@ router.put('/:id/status', async (req, res) => {
         nextPending.status = 'Advance Payment Requested';
         nextPending.advanceRequestedAt = new Date();
         await nextPending.save();
+        // Send email to next customer
+        try {
+          const emailService = require('../utils/emailService');
+          await emailService.sendEmail({
+            to: nextPending.customerEmail,
+            subject: 'Advance Payment Required for Your Rental Booking',
+            text: `Dear ${nextPending.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${nextPending.startDate} to ${nextPending.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+          });
+        } catch (e) {
+          console.error('Failed to send advance payment email:', e);
+        }
       }
       return res.json({ message: 'Status updated', booking });
     }
@@ -410,6 +467,17 @@ router.put('/:id/status', async (req, res) => {
           nextPending.status = 'Advance Payment Requested';
           nextPending.advanceRequestedAt = new Date();
           await nextPending.save();
+          // Send email to next customer
+          try {
+            const emailService = require('../utils/emailService');
+            await emailService.sendEmail({
+                to: nextPending.customerEmail,
+                subject: 'Advance Payment Required for Your Rental Booking',
+                text: `Dear ${nextPending.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${nextPending.startDate} to ${nextPending.endDate}\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+              });
+          } catch (e) {
+            console.error('Failed to send advance payment email:', e);
+          }
         }
       }
       return res.json({ message: 'Status updated', booking });
