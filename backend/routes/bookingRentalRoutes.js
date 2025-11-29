@@ -22,8 +22,73 @@ function verifyToken(req, res, next) {
   }
 }
 
+
+// Helper function to process the rental booking queue (auto-cancel expired requests and advance next in line)
+async function processRentalBookingQueue() {
+  try {
+    const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000); // 2 minutes ago
+
+    // Find bookings with Advance Payment Requested but no payment proof (null or empty) and older than 2 minutes
+    const expiredBookings = await BookingRental.find({
+      status: { $in: ['Advance Payment Requested', 'Advance Requested'] },
+      paymentProofImage: { $in: [null, ''] },
+      advanceRequestedAt: { $lt: twoMinutesAgo }
+    });
+
+    const cancelledIds = [];
+    for (const booking of expiredBookings) {
+      // Double check before cancelling
+      if (
+        booking.status !== 'Cancelled' &&
+        booking.status !== 'Confirmed' &&
+        (!booking.paymentProofImage || booking.paymentProofImage === '')
+      ) {
+        booking.status = 'Cancelled';
+        await booking.save();
+        cancelledIds.push(booking._id);
+
+        // Find next pending booking for the same rental
+        const nextBooking = await BookingRental.findOne({
+          rentalId: booking.rentalId,
+          status: 'Pending'
+        }).sort({ createdAt: 1 });
+
+        if (nextBooking) {
+          // Double-check: Make sure no other confirmed/advance booking conflicts with this customer's dates
+          const conflicts = await BookingRental.find({
+            _id: { $ne: nextBooking._id },
+            rentalId: nextBooking.rentalId,
+            status: { $in: ['Confirmed', 'Advance Payment Requested', 'Advance Requested'] },
+            startDate: { $lte: nextBooking.endDate },
+            endDate: { $gte: nextBooking.startDate }
+          });
+
+          if (conflicts.length === 0) {
+            nextBooking.status = 'Advance Payment Requested';
+            nextBooking.advanceRequestedAt = new Date();
+            await nextBooking.save();
+            console.log(`[AutoPromote] ✅ Promoted booking ${nextBooking._id} for customer ${nextBooking.customerName} to Advance Payment Requested (rentalId: ${nextBooking.rentalId}, dates: ${nextBooking.startDate} to ${nextBooking.endDate})`);
+          } else {
+            console.log(`[AutoPromote] ⚠️ Cannot promote booking ${nextBooking._id} - conflicts found with other bookings`);
+          }
+        }
+      }
+    }
+    if (cancelledIds.length > 0) {
+      console.log(`Processed queue: Cancelled ${cancelledIds.length} expired bookings and advanced next bookings.`);
+    }
+  } catch (err) {
+    console.error('Error processing rental booking queue:', err);
+  }
+}
+
+// Start interval-based auto-cancel logic (every 1 minute)
+setInterval(processRentalBookingQueue, 60 * 1000);
+
+
 // POST /api/bookings/rental -> create a rental booking record
 router.post('/', verifyToken, async (req, res) => {
+  await processRentalBookingQueue(); // Process queue before creating new booking
   try {
     const userId = req.userId;
     const {
@@ -215,6 +280,7 @@ router.get('/check-availability', async (req, res) => {
 
 // Update status (Confirm / Cancel) for a rental booking
 router.put('/:id/status', async (req, res) => {
+  await processRentalBookingQueue(); // Process queue before updating status
   try {
     const { id } = req.params;
     let { status } = req.body;
@@ -382,31 +448,12 @@ router.put('/:id/return', async (req, res) => {
 });
 
 // Auto-cancel bookings where advance was requested but no payment proof uploaded within 5 hours
+// Auto-cancel bookings where advance was requested but no payment proof uploaded within 2 minutes
 router.post('/auto-cancel-expired', async (req, res) => {
   try {
-    const fiveHoursAgo = new Date(Date.now() - 5 * 60 * 60 * 1000); // 5 hours ago
-    
-    // Find bookings with Advance Payment Requested but no payment proof and older than 5 hours
-    const expiredBookings = await BookingRental.find({
-      status: { $in: ['Advance Payment Requested', 'Advance Requested'] },
-      paymentProofImage: null,
-      advanceRequestedAt: { $lt: fiveHoursAgo }
-    });
-
-  // console.log(`Found ${expiredBookings.length} expired bookings to cancel`);
-
-    // Cancel each expired booking
-    const cancelledIds = [];
-    for (const booking of expiredBookings) {
-      booking.status = 'Cancelled';
-      await booking.save();
-      cancelledIds.push(booking._id);
-  // console.log(`Auto-cancelled booking ${booking._id} for ${booking.customerName} - No payment proof uploaded within 5 hours`);
-    }
-
-    res.json({ 
-      message: `Cancelled ${cancelledIds.length} expired bookings`,
-      cancelledIds 
+    await processRentalBookingQueue(); // Ensure queue is processed even if this endpoint is directly called
+    res.json({
+      message: `Manually triggered queue processing completed.`
     });
   } catch (err) {
     console.error('Auto-cancel error:', err);
@@ -441,6 +488,7 @@ const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024
 
 // POST /api/bookings/rental/:id/advance-proof
 router.post('/:id/advance-proof', verifyToken, upload.single('paymentProof'), async (req, res) => {
+  await processRentalBookingQueue(); // Process queue before processing payment proof
   try {
     const { id } = req.params;
     const booking = await BookingRental.findById(id);
@@ -468,6 +516,7 @@ router.post('/:id/advance-proof', verifyToken, upload.single('paymentProof'), as
 
 // Backward-compatible endpoint matching current frontend usage
 router.post('/upload-payment-proof', verifyToken, upload.single('paymentProof'), async (req, res) => {
+  await processRentalBookingQueue(); // Process queue before processing payment proof
   try {
     const { bookingId } = req.body;
     if (!bookingId) return res.status(400).json({ error: 'bookingId is required' });
