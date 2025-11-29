@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import styles from './AppointmentPage.module.css';
+import AppointmentPageStyles from './AppointmentPage.module.css';
 import Sidebar from '../../sidebar/Sidebar';
 import TopLayout from '../../sidebar/TopLayout';
 import { 
@@ -31,12 +31,39 @@ const AppointmentPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
   const categories = [
     'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
     'Groom Makeup', 'Pedicure', 'Manicure', 'Skin Treatment', 'Nail Art'
   ];
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Theme management
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('vendorDarkMode');
+    const isDark = savedTheme === 'true';
+    setIsDarkMode(isDark);
+    
+    // Apply theme to body
+    if (isDark) {
+      document.body.classList.add(AppointmentPageStyles.AppointmentPageDarkTheme);
+    } else {
+      document.body.classList.remove(AppointmentPageStyles.AppointmentPageDarkTheme);
+    }
+  }, []);
+
+  const handleThemeToggle = (newDarkMode) => {
+    setIsDarkMode(newDarkMode);
+    if (newDarkMode) {
+      document.body.classList.add(AppointmentPageStyles.AppointmentPageDarkTheme);
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove(AppointmentPageStyles.AppointmentPageDarkTheme);
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  };
 
   // Check URL parameter for initial filter
   useEffect(() => {
@@ -156,7 +183,6 @@ const AppointmentPage = () => {
       return false;
     }
     
-    
     // Category filter
     if (categoryFilter !== 'all' && booking.serviceCategory !== categoryFilter) {
       return false;
@@ -178,63 +204,64 @@ const AppointmentPage = () => {
 
   const getStatusBadgeClass = (status) => {
     switch (status.toLowerCase()) {
-      case 'confirmed': return styles.statusConfirmed;
-      case 'pending': return styles.statusPending;
-      case 'cancelled': return styles.statusCancelled;
-      case 'completed': return styles.statusCompleted;
+      case 'confirmed': return AppointmentPageStyles.AppointmentPageStatusConfirmed;
+      case 'pending': return AppointmentPageStyles.AppointmentPageStatusPending;
+      case 'cancelled': return AppointmentPageStyles.AppointmentPageStatusCancelled;
+      case 'completed': return AppointmentPageStyles.AppointmentPageStatusCompleted;
       default: return '';
     }
   };
 
   return (
-    <div className={styles.containerGrid}>
-      <div className={styles.sidebarWrapper}>
+    <div className={AppointmentPageStyles.AppointmentPageContainer}>
+      <div className={AppointmentPageStyles.AppointmentPageSidebar}>
         <Sidebar />
       </div>
-      <main className={styles.mainContent}>
-        <TopLayout title="Appointments" onRefresh={refreshData} />
-        <div className={styles.header}>
-          <div className={styles.headerLeft}>
-            <div className={styles.filterTabs}>
+      <main className={AppointmentPageStyles.AppointmentPageMain}>
+        <TopLayout title="Appointments" onRefresh={refreshData} onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode} />
+        
+        <div className={AppointmentPageStyles.AppointmentPageHeader}>
+          <div className={AppointmentPageStyles.AppointmentPageHeaderLeft}>
+            <div className={AppointmentPageStyles.AppointmentPageFilterTabs}>
               <button 
-                className={`${styles.filterTab} ${filter === 'all' ? styles.active : ''}`}
+                className={`${AppointmentPageStyles.AppointmentPageFilterTab} ${filter === 'all' ? AppointmentPageStyles.AppointmentPageFilterTabActive : ''}`}
                 onClick={() => setFilter('all')}
               >
                 All
               </button>
               <button 
-                className={`${styles.filterTab} ${filter === 'pending' ? styles.active : ''}`}
+                className={`${AppointmentPageStyles.AppointmentPageFilterTab} ${filter === 'pending' ? AppointmentPageStyles.AppointmentPageFilterTabActive : ''}`}
                 onClick={() => setFilter('pending')}
               >
                 Pending
               </button>
               <button 
-                className={`${styles.filterTab} ${filter === 'confirmed' ? styles.active : ''}`}
+                className={`${AppointmentPageStyles.AppointmentPageFilterTab} ${filter === 'confirmed' ? AppointmentPageStyles.AppointmentPageFilterTabActive : ''}`}
                 onClick={() => setFilter('confirmed')}
               >
                 Confirmed
               </button>
               <button 
-                className={`${styles.filterTab} ${filter === 'cancelled' ? styles.active : ''}`}
+                className={`${AppointmentPageStyles.AppointmentPageFilterTab} ${filter === 'cancelled' ? AppointmentPageStyles.AppointmentPageFilterTabActive : ''}`}
                 onClick={() => setFilter('cancelled')}
               >
                 Cancelled
               </button>
             </div>
           </div>
-          <div className={styles.headerRight}>
-            <button className={styles.refreshButton} onClick={refreshData}>
+          <div className={AppointmentPageStyles.AppointmentPageHeaderRight}>
+            <button className={AppointmentPageStyles.AppointmentPageRefreshBtn} onClick={refreshData}>
               <FaSync /> Refresh
             </button>
             {/* Vendor profile info */}
-            <div className={styles.userInfo}>
+            <div className={AppointmentPageStyles.AppointmentPageUserInfo}>
               {(() => {
                 const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
                 const profilePic = vendorInfo.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}` : 'https://i.pravatar.cc/40';
                 const displayName = (vendorInfo.firstName || vendorInfo.lastName) ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim() : 'Vendor';
                 return <>
-                  <img src={profilePic} alt={displayName} className={styles.userAvatar} />
-                  <span className={styles.userName}>{displayName}</span>
+                  <img src={profilePic} alt={displayName} className={AppointmentPageStyles.AppointmentPageUserAvatar} />
+                  <span className={AppointmentPageStyles.AppointmentPageUserName}>{displayName}</span>
                 </>;
               })()}
             </div>
@@ -242,24 +269,26 @@ const AppointmentPage = () => {
         </div>
 
         {/* Filters Section */}
-        <div className={styles.filtersContainer}>
-          <div className={styles.searchBox}>
-            <FaSearch className={styles.searchIcon} />
+        <div className={AppointmentPageStyles.AppointmentPageFilters}>
+          <div className={AppointmentPageStyles.AppointmentPageSearchContainer}>
+            <FaSearch className={AppointmentPageStyles.AppointmentPageSearchIcon} />
             <input
               type="text"
               placeholder="Search appointments..."
               value={searchTermInput}
               onChange={(e) => setSearchTermInput(e.target.value)}
+              className={AppointmentPageStyles.AppointmentPageSearchInput}
             />
           </div>
 
-          <div className={styles.filterGroup}>
-            <label htmlFor="categoryFilter" className={styles.filterLabel}>Category:</label>
-            <FaFilter className={styles.filterIcon} />
+          <div className={AppointmentPageStyles.AppointmentPageFilterGroup}>
+            <label htmlFor="categoryFilter" className={AppointmentPageStyles.AppointmentPageFilterLabel}>Category:</label>
+            <FaFilter className={AppointmentPageStyles.AppointmentPageFilterIcon} />
             <select 
               id="categoryFilter"
               value={categoryFilterInput}
               onChange={(e) => setCategoryFilterInput(e.target.value)}
+              className={AppointmentPageStyles.AppointmentPageFilterSelect}
             >
               <option value="all">All Categories</option>
               {categories.map(category => (
@@ -268,19 +297,18 @@ const AppointmentPage = () => {
             </select>
           </div>
 
-          <div className={styles.filterGroup}>
+          <div className={AppointmentPageStyles.AppointmentPageFilterGroup}>
             <input
               type="date"
               value={dateFilterInput}
               onChange={(e) => setDateFilterInput(e.target.value)}
               placeholder="Filter by date"
+              className={AppointmentPageStyles.AppointmentPageFilterDate}
             />
           </div>
 
-
-
-          <div className={styles.filterActions}>
-            <button className={styles.applyBtn} onClick={() => {
+          <div className={AppointmentPageStyles.AppointmentPageFilterActions}>
+            <button className={AppointmentPageStyles.AppointmentPageApplyBtn} onClick={() => {
               setSearchTerm(searchTermInput);
               setCategoryFilter(categoryFilterInput);
               setDateFilter(dateFilterInput);
@@ -288,7 +316,7 @@ const AppointmentPage = () => {
             }}>
               Apply Filter
             </button>
-            <button className={styles.resetBtn} onClick={() => {
+            <button className={AppointmentPageStyles.AppointmentPageResetBtn} onClick={() => {
               setSearchTermInput('');
               setCategoryFilterInput('all');
               setDateFilterInput('');
@@ -303,86 +331,86 @@ const AppointmentPage = () => {
         </div>
 
         {loading ? (
-          <div className={styles.loadingContainer}>
-            <FaSpinner className={styles.spinnerIcon} />
+          <div className={AppointmentPageStyles.AppointmentPageLoading}>
+            <FaSpinner className={AppointmentPageStyles.AppointmentPageSpinner} />
             <p>Loading appointments...</p>
           </div>
         ) : (
-          <div className={styles.tableContainer}>
-            <table className={styles.bookingTable}>
+          <div className={AppointmentPageStyles.AppointmentPageTableContainer}>
+            <table className={AppointmentPageStyles.AppointmentPageTable}>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Customer</th>
-                  <th>Service</th>
-                  <th>Category</th>
-                  <th>Date & Time</th>
-                  <th>Price</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>#</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Customer</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Service</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Category</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Date & Time</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Price</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Status</th>
+                  <th className={AppointmentPageStyles.AppointmentPageTableHeader}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {currentRows.length > 0 ? (
                   currentRows.map((booking, index) => (
-                    <tr key={booking._id}>
-                      <td>{indexOfFirstRow + index + 1}</td>
-                      <td>
-                        <div className={styles.customerCell}>
-                          <span className={styles.customerName}>{booking.customerName}</span>
-                          <span className={styles.customerContact}>
+                    <tr key={booking._id} className={AppointmentPageStyles.AppointmentPageTableRow}>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>{indexOfFirstRow + index + 1}</td>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>
+                        <div className={AppointmentPageStyles.AppointmentPageCustomerCell}>
+                          <span className={AppointmentPageStyles.AppointmentPageCustomerName}>{booking.customerName}</span>
+                          <span className={AppointmentPageStyles.AppointmentPageCustomerContact}>
                             {booking.customerPhone} • {booking.customerEmail}
                           </span>
                         </div>
                       </td>
-                      <td>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>
                         <button 
-                          className={styles.serviceLink}
+                          className={AppointmentPageStyles.AppointmentPageServiceLink}
                           onClick={() => navigate(`/service/${booking.serviceId}`)}
                         >
                           {booking.serviceName}
                         </button>
                       </td>
-                      <td>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>
                         {booking.serviceCategory || 'Uncategorized'}
                       </td>
-                      <td>
-                        <div className={styles.datetimeCell}>
-                          <FaCalendarCheck className={styles.calendarIcon} />
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>
+                        <div className={AppointmentPageStyles.AppointmentPageDateTimeCell}>
+                          <FaCalendarCheck className={AppointmentPageStyles.AppointmentPageCalendarIcon} />
                           <div>
                             <div>{formatDate(booking.date)}</div>
-                            <div className={styles.timeSlot}>{booking.timeSlot}</div>
+                            <div className={AppointmentPageStyles.AppointmentPageTimeSlot}>{booking.timeSlot}</div>
                           </div>
                         </div>
                       </td>
-                      <td>Rs. {booking.price}</td>
-                      <td>
-                        <span className={`${styles.statusBadge} ${getStatusBadgeClass(booking.status)}`}>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>Rs. {booking.price}</td>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>
+                        <span className={`${AppointmentPageStyles.AppointmentPageStatusBadge} ${getStatusBadgeClass(booking.status)}`}>
                           {booking.status}
                         </span>
                       </td>
-                      <td>
-                        <div className={styles.actionButtons}>
+                      <td className={AppointmentPageStyles.AppointmentPageTableCell}>
+                        <div className={AppointmentPageStyles.AppointmentPageActionButtons}>
                           {booking.status === 'Pending' && (
                             <>
                               <button 
-                                className={styles.confirmBtn}
+                                className={AppointmentPageStyles.AppointmentPageConfirmBtn}
                                 onClick={() => initiateStatusChange(booking._id, 'confirm')}
                                 disabled={updatingId === booking._id}
                               >
                                 {updatingId === booking._id ? (
-                                  <FaSpinner className={styles.spinnerIcon} />
+                                  <FaSpinner className={AppointmentPageStyles.AppointmentPageSpinner} />
                                 ) : (
                                   <FaCheck />
                                 )} Confirm
                               </button>
                               <button 
-                                className={styles.cancelBtn}
+                                className={AppointmentPageStyles.AppointmentPageCancelBtn}
                                 onClick={() => initiateStatusChange(booking._id, 'cancel')}
                                 disabled={updatingId === booking._id}
                               >
                                 {updatingId === booking._id ? (
-                                  <FaSpinner className={styles.spinnerIcon} />
+                                  <FaSpinner className={AppointmentPageStyles.AppointmentPageSpinner} />
                                 ) : (
                                   <FaTimes />
                                 )} Cancel
@@ -395,7 +423,7 @@ const AppointmentPage = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" className={styles.noBookings}>
+                    <td colSpan="8" className={AppointmentPageStyles.AppointmentPageNoBookings}>
                       No bookings found matching your criteria
                     </td>
                   </tr>
@@ -405,8 +433,8 @@ const AppointmentPage = () => {
 
             {/* Pagination */}
             {filteredBookings.length > 0 && (
-              <div className={styles.pagination}>
-                <div className={styles.rowsPerPage}>
+              <div className={AppointmentPageStyles.AppointmentPagePagination}>
+                <div className={AppointmentPageStyles.AppointmentPageRowsPerPage}>
                   <span>Rows per page:</span>
                   <select
                     value={rowsPerPage}
@@ -414,6 +442,7 @@ const AppointmentPage = () => {
                       setRowsPerPage(Number(e.target.value));
                       setCurrentPage(1);
                     }}
+                    className={AppointmentPageStyles.AppointmentPageRowsSelect}
                   >
                     <option value={5}>5</option>
                     <option value={10}>10</option>
@@ -422,20 +451,22 @@ const AppointmentPage = () => {
                   </select>
                 </div>
                 
-                <div className={styles.pageInfo}>
+                <div className={AppointmentPageStyles.AppointmentPagePageInfo}>
                   {indexOfFirstRow + 1}-{Math.min(indexOfLastRow, filteredBookings.length)} of {filteredBookings.length}
                 </div>
                 
-                <div className={styles.pageControls}>
+                <div className={AppointmentPageStyles.AppointmentPagePageControls}>
                   <button
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
+                    className={AppointmentPageStyles.AppointmentPagePageBtn}
                   >
                     Previous
                   </button>
                   <button
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages}
+                    className={AppointmentPageStyles.AppointmentPagePageBtn}
                   >
                     Next
                   </button>
@@ -447,21 +478,21 @@ const AppointmentPage = () => {
 
         {/* Confirmation Dialog */}
         {showConfirmDialog && (
-          <div className={styles.confirmationDialog}>
-            <div className={styles.dialogContent}>
-              <h3>Confirm Action</h3>
+          <div className={AppointmentPageStyles.AppointmentPageConfirmDialog}>
+            <div className={AppointmentPageStyles.AppointmentPageDialogContent}>
+              <h3 className={AppointmentPageStyles.AppointmentPageDialogTitle}>Confirm Action</h3>
               <p>
                 Are you sure you want to {currentAction} this booking?
               </p>
-              <div className={styles.dialogButtons}>
+              <div className={AppointmentPageStyles.AppointmentPageDialogButtons}>
                 <button 
-                  className={styles.dialogCancel}
+                  className={AppointmentPageStyles.AppointmentPageDialogCancel}
                   onClick={() => setShowConfirmDialog(false)}
                 >
                   Cancel
                 </button>
                 <button 
-                  className={styles.dialogConfirm}
+                  className={AppointmentPageStyles.AppointmentPageDialogConfirm}
                   onClick={confirmAction}
                 >
                   Yes, {currentAction}

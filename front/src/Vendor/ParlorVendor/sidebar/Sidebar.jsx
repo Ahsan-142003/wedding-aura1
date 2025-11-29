@@ -5,7 +5,7 @@ import styles from './Sidebar.module.css';
 
 import { useNavigate } from 'react-router-dom';
 
-const Sidebar = () => {
+const Sidebar = ({ isDarkMode }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -14,14 +14,11 @@ const Sidebar = () => {
     localStorage.removeItem('vendorToken');
     // Reset vendor dark mode so login page uses default theme
     localStorage.removeItem('vendorDarkMode');
-    if (typeof document !== 'undefined') {
-      document.body.classList.remove('vendorDarkMode');
-    }
     navigate('/vendor/login'); 
   };
 
   return (
-    <aside className={styles.sidebar1}>
+    <aside className={`${styles.sidebar1} ${isDarkMode ? styles.darkMode : ''}`}>
       <img src={logo} alt="Wedding Aura Logo" className={styles.logo} />
 
       <nav id="vendorSidebarNav" className={`${styles.navLinks} ${styles.sidebarScrollbar}`}>

@@ -175,75 +175,148 @@
 }
 
 /* Dark Mode Styles */
-:global(.vendorDarkMode) .headerLeft h1 {
+:global(.dashboardContainer.darkMode) .headerLeft h1 {
   color: #f1f1f1;
 }
 
-:global(.vendorDarkMode) .pageSubtitle {
+:global(.dashboardContainer.darkMode) .pageSubtitle {
   color: #a0a0a0;
 }
 
-:global(.vendorDarkMode) .themeToggle {
+:global(.dashboardContainer.darkMode) .themeToggle {
   background: #3d3d3d;
   border-color: #4a4a4a;
   color: #f1f1f1;
 }
 
-:global(.vendorDarkMode) .themeToggle:hover {
+:global(.dashboardContainer.darkMode) .themeToggle:hover {
   background: #4a4a4a;
 }
 
-:global(.vendorDarkMode) .userInfo {
+:global(.dashboardContainer.darkMode) .userInfo {
   background: #3d3d3d;
   border-color: #4a4a4a;
 }
 
-:global(.vendorDarkMode) .userName {
+:global(.dashboardContainer.darkMode) .userName {
   color: #cfcfcf;
 }
-
 /* Additional dark-mode refinements for TopLayout */
-:global(.vendorDarkMode) .topLayout {
+
+:global(.dashboardContainer.darkMode) .topLayout {
   background: transparent;
 }
 
-:global(.vendorDarkMode) .headerLeft h1 {
+:global(.dashboardContainer.darkMode) .headerLeft h1 {
   color: #f8fafc; /* brighter title */
 }
 
-:global(.vendorDarkMode) .pageSubtitle {
+:global(.dashboardContainer.darkMode) .pageSubtitle {
   color: #9aa4ad;
 }
 
-:global(.vendorDarkMode) .themeToggle {
+:global(.dashboardContainer.darkMode) .themeToggle {
   background: linear-gradient(135deg,#2b2f36,#2d343d);
   border-color: #43484e;
   color: #f1f5f9;
 }
 
-:global(.vendorDarkMode) .userInfo {
+:global(.dashboardContainer.darkMode) .userInfo {
   box-shadow: 0 4px 18px rgba(0,0,0,0.5);
 }
 
-:global(.vendorDarkMode) .userAvatar {
+:global(.dashboardContainer.darkMode) .userAvatar {
   border-color: var(--vendor-accent);
 }
 
-:global(.vendorDarkMode) .dropdownArrow {
+:global(.dashboardContainer.darkMode) .dropdownArrow {
   color: #c0c6cf;
 }
 
-:global(.vendorDarkMode) .dropdownMenu {
+:global(.dashboardContainer.darkMode) .dropdownMenu {
   background: #3d3d3d;
   border-color: #4a4a4a;
 }
 
-:global(.vendorDarkMode) .dropdownItem {
+:global(.dashboardContainer.darkMode) .dropdownItem {
   color: #cfcfcf;
   border-bottom-color: #4a4a4a;
 }
 
-:global(.vendorDarkMode) .dropdownItem:hover {
+:global(.dashboardContainer.darkMode) .dropdownItem:hover {
+  background: #4a4a4a;
+  color: #a29bfe;
+}
+
+/* Module-scoped dark mode: apply when .darkMode is added to the topLayout root */
+.darkMode .headerLeft h1 {
+  color: #f1f1f1;
+}
+
+.darkMode .pageSubtitle {
+  color: #a0a0a0;
+}
+
+.darkMode .themeToggle {
+  background: #3d3d3d;
+  border-color: #4a4a4a;
+  color: #f1f1f1;
+}
+
+.darkMode .themeToggle:hover {
+  background: #4a4a4a;
+}
+
+.darkMode .userInfo {
+  background: #3d3d3d;
+  border-color: #4a4a4a;
+}
+
+.darkMode .userName {
+  color: #cfcfcf;
+}
+
+.darkMode .topLayout {
+  background: transparent;
+}
+
+.darkMode .headerLeft h1 {
+  color: #f8fafc; /* brighter title */
+}
+
+.darkMode .pageSubtitle {
+  color: #9aa4ad;
+}
+
+.darkMode .themeToggle {
+  background: linear-gradient(135deg,#2b2f36,#2d343d);
+  border-color: #43484e;
+  color: #f1f5f9;
+}
+
+.darkMode .userInfo {
+  box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+}
+
+.darkMode .userAvatar {
+  border-color: var(--vendor-accent);
+}
+
+.darkMode .dropdownArrow {
+  color: #c0c6cf;
+}
+
+.darkMode .dropdownMenu {
+  background: #3d3d3d;
+  border-color: #4a4a4a;
+}
+
+.darkMode .dropdownItem {
+  color: #cfcfcf;
+  border-bottom-color: #4a4a4a;
+}
+
+.darkMode .dropdownItem:hover {
   background: #4a4a4a;
   color: #a29bfe;
 }

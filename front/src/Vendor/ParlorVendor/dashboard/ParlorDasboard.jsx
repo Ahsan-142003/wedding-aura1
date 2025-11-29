@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from '../sidebar/Sidebar';
 import TopLayout from '../sidebar/TopLayout';
-import style from './ParlorDashboard.module.css';
+import styles from './ParlorDasboard.module.css';
 import { useNavigate } from 'react-router-dom';
 import {
   FaBoxOpen,
-  FaTshirt,
   FaShoppingBag,
   FaDollarSign,
   FaUsers,
-  FaStar,
   FaCalendar,
   FaCheckCircle,
   FaRocket
@@ -23,6 +21,7 @@ const ParlorDashboard = () => {
   const [uniqueClients, setUniqueClients] = useState(0);
   const [vendor, setVendor] = useState({});
   const [vendorDetails, setVendorDetails] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const navigate = useNavigate();
   
   // State for counts - Parlor specific
@@ -33,6 +32,18 @@ const ParlorDashboard = () => {
     followers: 0,
     revenue: 125430
   });
+
+  // Theme management
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('vendorDarkMode');
+    setIsDarkMode(savedTheme === 'true');
+  }, []);
+
+  const handleThemeToggle = () => {
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    localStorage.setItem('vendorDarkMode', newDarkMode);
+  };
 
   // Helper to get display name
   const getDisplayName = () => {
@@ -167,58 +178,58 @@ const ParlorDashboard = () => {
   const doneBookingsCount = bookings.filter(b => b.status === 'Done').length;
 
   return (
-    <div className={style.dashboardContainer}>
-      <Sidebar />
-      <main className={style.mainContent}>
-        <TopLayout title="Parlor Dashboard" />
+    <div className={`${styles.dashboardContainer} ${isDarkMode ? styles.darkMode : ''}`}>
+      <Sidebar isDarkMode={isDarkMode} />
+      <main className={styles.mainContent}>
+        <TopLayout title="Parlor Dashboard" onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode} />
 
         {/* Premium Stats Dashboard */}
-        <div className={style.premiumStats}>
-          <h2 className={style.sectionTitle}>
+        <div className={styles.premiumStats}>
+          <h2 className={styles.sectionTitle}>
             <IoStatsChart /> Business Performance Dashboard
           </h2>
-          <div className={style.statsGrid}>
-            <div className={`${style.statCard} ${style.primary}`}>
-              <div className={style.statIcon}>
+          <div className={styles.statsGrid}>
+            <div className={`${styles.statCard} ${styles.primary}`}>
+              <div className={styles.statIcon}>
                 <FaBoxOpen />
               </div>
-              <div className={style.statContent}>
+              <div className={styles.statContent}>
                 <h3>{counts.services}</h3>
                 <p>Total Services</p>
               </div>
             </div>
-            <div className={`${style.statCard} ${style.secondary}`}>
-              <div className={style.statIcon}>
+            <div className={`${styles.statCard} ${styles.secondary}`}>
+              <div className={styles.statIcon}>
                 <FaCalendar />
               </div>
-              <div className={style.statContent}>
+              <div className={styles.statContent}>
                 <h3>{counts.appointments}</h3>
                 <p>Pending Appointments</p>
               </div>
             </div>
-            <div className={`${style.statCard} ${style.success}`}>
-              <div className={style.statIcon}>
+            <div className={`${styles.statCard} ${styles.success}`}>
+              <div className={styles.statIcon}>
                 <FaCheckCircle />
               </div>
-              <div className={style.statContent}>
+              <div className={styles.statContent}>
                 <h3>{counts.bookings}</h3>
                 <p>Completed Bookings</p>
               </div>
             </div>
-            <div className={`${style.statCard} ${style.warning}`}>
-              <div className={style.statIcon}>
+            <div className={`${styles.statCard} ${styles.warning}`}>
+              <div className={styles.statIcon}>
                 <FaDollarSign />
               </div>
-              <div className={style.statContent}>
+              <div className={styles.statContent}>
                 <h3>Rs. {counts.revenue.toLocaleString()}</h3>
                 <p>Total Revenue</p>
               </div>
             </div>
-            <div className={`${style.statCard} ${style.info}`}>
-              <div className={style.statIcon}>
+            <div className={`${styles.statCard} ${styles.info}`}>
+              <div className={styles.statIcon}>
                 <FaUsers />
               </div>
-              <div className={style.statContent}>
+              <div className={styles.statContent}>
                 <h3>{counts.followers}</h3>
                 <p>Followers</p>
               </div>
@@ -227,34 +238,34 @@ const ParlorDashboard = () => {
         </div>
 
         {/* Quick Actions Section */}
-        <div className={style.quickActions}>
-          <h2 className={style.sectionTitle}>
-            <FaRocket /> Quick Actions
+        <div className={styles.quickActions}>
+          <h2 className={styles.sectionTitle}>
+            <FaRocket/> Quick Actions
           </h2>
-          <div className={style.actionGrid}>
-            <button className={style.actionCard} onClick={() => navigate('/parlor/services')}>
-              <div className={style.actionIcon}>
+          <div className={styles.actionGrid}>
+            <button className={styles.actionCard} onClick={() => navigate('/parlor/services')}>
+              <div className={styles.actionIcon}>
                 <FaBoxOpen />
               </div>
               <h4>Manage Services</h4>
               <p>Add, edit or remove services</p>
             </button>
-            <button className={style.actionCard} onClick={() => navigate('/parlor/appointments')}>
-              <div className={style.actionIcon}>
+            <button className={styles.actionCard} onClick={() => navigate('/parlor/appointments')}>
+              <div className={styles.actionIcon}>
                 <FaCalendar />
               </div>
               <h4>View Appointments</h4>
               <p>Manage bookings</p>
             </button>
-            <button className={style.actionCard} onClick={() => navigate('/parlor/appointments?filter=confirmed')}>
-              <div className={style.actionIcon}>
+            <button className={styles.actionCard} onClick={() => navigate('/parlor/appointments?filter=confirmed')}>
+              <div className={styles.actionIcon}>
                 <FaCheckCircle />
               </div>
               <h4>Booking History</h4>
               <p>Track all bookings</p>
             </button>
-            <button className={style.actionCard} onClick={() => navigate('/parlor/dashboard')}>
-              <div className={style.actionIcon}>
+            <button className={styles.actionCard} onClick={() => navigate('/parlor/dashboard')}>
+              <div className={styles.actionIcon}>
                 <MdDashboard />
               </div>
               <h4>Manage Customize</h4>
@@ -263,12 +274,13 @@ const ParlorDashboard = () => {
           </div>
         </div>
 
-        <div className={style.bookings}>
+        {/* Bookings Section */}
+        <div className={styles.bookings}>
           <h3>Upcoming Bookings</h3>
           {bookings.length === 0 ? (
-            <p>No upcoming bookings.</p>
+            <p className={styles.noBookings}>No upcoming bookings.</p>
           ) : (
-            <table className={style.bookingTable}>
+            <table className={styles.bookingTable}>
               <thead>
                 <tr>
                   <th>Client ID</th>
@@ -288,8 +300,8 @@ const ParlorDashboard = () => {
                     <td>
                       {b.status === 'Booked' ? (
                         <>
-                          <button className={style.editBtn} onClick={() => updateBookingStatus(b._id, 'Done')}>✔</button>
-                          <button className={style.cancelBtn} onClick={() => updateBookingStatus(b._id, 'Cancelled')}>✖</button>
+                          <button className={styles.editBtn} onClick={() => updateBookingStatus(b._id, 'Done')}>✔</button>
+                          <button className={styles.cancelBtn} onClick={() => updateBookingStatus(b._id, 'Cancelled')}>✖</button>
                         </>
                       ) : (
                         <span style={{ color: b.status === 'Done' ? 'green' : 'red' }}>

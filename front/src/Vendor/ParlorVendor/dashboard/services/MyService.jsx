@@ -29,12 +29,25 @@ const MyService = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('card');
+  const [isDarkMode, setIsDarkMode] = useState(false); // Dark mode state
   const navigate = useNavigate();
 
   // Dynamic service categories fetched from admin service categories
   const [serviceCategories, setServiceCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
+
+  // Theme management - Fixed persistence issue
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('vendorDarkMode');
+    setIsDarkMode(savedTheme === 'true');
+  }, []);
+
+  const handleThemeToggle = () => {
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    localStorage.setItem('vendorDarkMode', newDarkMode);
+  };
 
   const fetchServiceCategories = async () => {
     try {
@@ -165,13 +178,13 @@ const MyService = () => {
   const displayName = (vendorInfo.firstName || vendorInfo.lastName) ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim() : 'Vendor';
 
   return (
-    <div className={styles.containerGrid}>
+    <div className={`${styles.containerGrid} ${isDarkMode ? styles.darkMode : ''}`}>
       <div className={styles.sidebarWrapper}>
-        <Sidebar />
+        <Sidebar isDarkMode={isDarkMode}/>
       </div>
       
       <main className={styles.mainContent}>
-        <TopLayout title="My Services" onRefresh={fetchServices} />
+        <TopLayout title="My Services" onRefresh={fetchServices} onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode}/>
 
         <div className={styles.filters}>
           <button 

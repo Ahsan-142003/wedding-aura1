@@ -1,64 +1,26 @@
-.filterLabel {
-  font-size: 0.95rem;
-  color: #5649c0;
-  font-weight: 500;
-  margin-right: 0.5rem;
-}
-/* Filter action buttons */
-.filterActions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.applyBtn {
-  padding: 0.75rem 1.5rem;
-  background: #5649c0;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.applyBtn:hover {
-  background: #4639b0;
-}
-
-.resetBtn {
-  padding: 0.75rem 1.5rem;
-  background: #f0f0f0;
-  color: #5649c0;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.resetBtn:hover {
-  background: #e0e0e0;
-}
 /* AppointmentPage.module.css */
 
-.containerGrid {
+/* Main Layout */
+.AppointmentPageContainer {
   display: grid;
   grid-template-columns: 280px 1fr;
   min-height: 100vh;
   background: #f8f9fa;
 }
 
-.sidebarWrapper {
+.AppointmentPageSidebar {
   background: #fff;
   box-shadow: 2px 0 8px rgba(0,0,0,0.04);
   min-height: 100vh;
 }
 
-.mainContent {
+.AppointmentPageMain {
   padding: 2rem;
   overflow-x: auto;
 }
 
-.header {
+/* Header Styles */
+.AppointmentPageHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -67,26 +29,26 @@
   gap: 1rem;
 }
 
-.headerLeft {
+.AppointmentPageHeaderLeft {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.header h2 {
+.AppointmentPageTitle {
   font-size: 1.8rem;
   color: #5649c0;
   font-weight: 700;
   margin: 0;
 }
 
-.headerRight {
+.AppointmentPageHeaderRight {
   display: flex;
   align-items: center;
   gap: 1.5rem;
 }
 
-.refreshButton {
+.AppointmentPageRefreshBtn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -100,16 +62,17 @@
   transition: all 0.2s ease;
 }
 
-.refreshButton:hover {
+.AppointmentPageRefreshBtn:hover {
   background: #4639b0;
 }
 
-.filterTabs {
+/* Filter Tabs */
+.AppointmentPageFilterTabs {
   display: flex;
   gap: 0.5rem;
 }
 
-.filterTab {
+.AppointmentPageFilterTab {
   padding: 0.5rem 1rem;
   background: #fff;
   border: 1px solid #ddd;
@@ -119,35 +82,36 @@
   transition: all 0.2s ease;
 }
 
-.filterTab:hover {
+.AppointmentPageFilterTab:hover {
   background: #f0f0f0;
 }
 
-.filterTab.active {
+.AppointmentPageFilterTabActive {
   background: #5649c0;
   color: white;
   border-color: #5649c0;
 }
 
-.userInfo {
+/* User Info */
+.AppointmentPageUserInfo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.userAvatar {
+.AppointmentPageUserAvatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.userName {
+.AppointmentPageUserName {
   font-weight: 500;
 }
 
 /* Filters Section */
-.filtersContainer {
+.AppointmentPageFilters {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
@@ -155,13 +119,13 @@
   align-items: center;
 }
 
-.searchBox {
+.AppointmentPageSearchContainer {
   position: relative;
   flex: 1;
   min-width: 200px;
 }
 
-.searchIcon {
+.AppointmentPageSearchIcon {
   position: absolute;
   left: 10px;
   top: 50%;
@@ -169,7 +133,7 @@
   color: #6c757d;
 }
 
-.searchBox input {
+.AppointmentPageSearchInput {
   width: 100%;
   padding: 0.5rem 1rem 0.5rem 2rem;
   border: 1px solid #ddd;
@@ -177,7 +141,7 @@
   font-size: 0.9rem;
 }
 
-.filterGroup {
+.AppointmentPageFilterGroup {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -187,24 +151,61 @@
   border: 1px solid #ddd;
 }
 
-.filterIcon {
+.AppointmentPageFilterIcon {
   color: #6c757d;
 }
 
-.filterGroup select,
-.filterGroup input {
+.AppointmentPageFilterSelect,
+.AppointmentPageFilterDate {
   border: none;
   background: transparent;
   font-size: 0.9rem;
   min-width: 120px;
 }
 
-.filterGroup input[type="date"],
-.filterGroup input[type="time"] {
+.AppointmentPageFilterDate {
   padding: 0.25rem;
 }
 
-.loadingContainer {
+/* Filter Actions */
+.AppointmentPageFilterActions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.AppointmentPageApplyBtn {
+  padding: 0.75rem 1.5rem;
+  background: #5649c0;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.AppointmentPageApplyBtn:hover {
+  background: #4639b0;
+}
+
+.AppointmentPageResetBtn {
+  padding: 0.75rem 1.5rem;
+  background: #f0f0f0;
+  color: #5649c0;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.AppointmentPageResetBtn:hover {
+  background: #e0e0e0;
+}
+
+/* Loading State */
+.AppointmentPageLoading {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -213,31 +214,32 @@
   color: #6c757d;
 }
 
-.spinnerIcon {
-  animation: spin 1s linear infinite;
+.AppointmentPageSpinner {
+  animation: AppointmentPageSpin 1s linear infinite;
   font-size: 2rem;
   margin-bottom: 1rem;
   color: #5649c0;
 }
 
-@keyframes spin {
+@keyframes AppointmentPageSpin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
-.tableContainer {
+/* Table Styles */
+.AppointmentPageTableContainer {
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   overflow: hidden;
 }
 
-.bookingTable {
+.AppointmentPageTable {
   width: 100%;
   border-collapse: collapse;
 }
 
-.bookingTable th {
+.AppointmentPageTableHeader {
   text-align: left;
   padding: 1rem;
   background: #f5f6fa;
@@ -246,36 +248,38 @@
   border-bottom: 2px solid #e9ecef;
 }
 
-.bookingTable td {
+.AppointmentPageTableCell {
   padding: 1rem;
   border-bottom: 1px solid #e9ecef;
   vertical-align: middle;
 }
 
-.bookingTable tr:last-child td {
+.AppointmentPageTableRow:last-child .AppointmentPageTableCell {
   border-bottom: none;
 }
 
-.bookingTable tr:hover {
+.AppointmentPageTableRow:hover {
   background: #f8f9fa;
 }
 
-.customerCell {
+/* Customer Cell */
+.AppointmentPageCustomerCell {
   display: flex;
   flex-direction: column;
 }
 
-.customerName {
+.AppointmentPageCustomerName {
   font-weight: 500;
   margin-bottom: 0.25rem;
 }
 
-.customerContact {
+.AppointmentPageCustomerContact {
   font-size: 0.85rem;
   color: #6c757d;
 }
 
-.serviceLink {
+/* Service Link */
+.AppointmentPageServiceLink {
   background: none;
   border: none;
   color: #5649c0;
@@ -285,27 +289,29 @@
   text-align: left;
 }
 
-.serviceLink:hover {
+.AppointmentPageServiceLink:hover {
   text-decoration: underline;
 }
 
-.datetimeCell {
+/* Date Time Cell */
+.AppointmentPageDateTimeCell {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
-.calendarIcon {
+.AppointmentPageCalendarIcon {
   color: #5649c0;
   font-size: 1.2rem;
 }
 
-.timeSlot {
+.AppointmentPageTimeSlot {
   font-size: 0.9rem;
   color: #6c757d;
 }
 
-.statusBadge {
+/* Status Badges */
+.AppointmentPageStatusBadge {
   display: inline-block;
   padding: 0.35rem 0.75rem;
   border-radius: 20px;
@@ -313,32 +319,35 @@
   font-weight: 500;
 }
 
-.statusPending {
+.AppointmentPageStatusPending {
   background: #fff3cd;
   color: #856404;
 }
 
-.statusConfirmed {
+.AppointmentPageStatusConfirmed {
   background: #d4edda;
   color: #155724;
 }
 
-.statusCancelled {
+.AppointmentPageStatusCancelled {
   background: #f8d7da;
   color: #721c24;
 }
 
-.statusCompleted {
+.AppointmentPageStatusCompleted {
   background: #e2e3e5;
   color: #383d41;
 }
 
-.actionButtons {
+/* Action Buttons */
+.AppointmentPageActionButtons {
   display: flex;
   gap: 0.5rem;
 }
 
-.confirmBtn, .cancelBtn, .pendingBtn {
+.AppointmentPageConfirmBtn, 
+.AppointmentPageCancelBtn, 
+.AppointmentPagePendingBtn {
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -350,41 +359,42 @@
   transition: all 0.2s ease;
 }
 
-.confirmBtn {
+.AppointmentPageConfirmBtn {
   background: #d4edda;
   color: #155724;
 }
 
-.confirmBtn:hover {
+.AppointmentPageConfirmBtn:hover {
   background: #c3e6cb;
 }
 
-.cancelBtn {
+.AppointmentPageCancelBtn {
   background: #f8d7da;
   color: #721c24;
 }
 
-.cancelBtn:hover {
+.AppointmentPageCancelBtn:hover {
   background: #f5c6cb;
 }
 
-.pendingBtn {
+.AppointmentPagePendingBtn {
   background: #fff3cd;
   color: #856404;
 }
 
-.pendingBtn:hover {
+.AppointmentPagePendingBtn:hover {
   background: #ffeeba;
 }
 
-.noBookings {
+/* No Bookings */
+.AppointmentPageNoBookings {
   text-align: center;
   padding: 2rem;
   color: #6c757d;
 }
 
 /* Pagination */
-.pagination {
+.AppointmentPagePagination {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -392,29 +402,29 @@
   border-top: 1px solid #e9ecef;
 }
 
-.rowsPerPage {
+.AppointmentPageRowsPerPage {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.rowsPerPage select {
+.AppointmentPageRowsSelect {
   padding: 0.25rem;
   border: 1px solid #ddd;
   border-radius: 4px;
 }
 
-.pageInfo {
+.AppointmentPagePageInfo {
   color: #6c757d;
   font-size: 0.9rem;
 }
 
-.pageControls {
+.AppointmentPagePageControls {
   display: flex;
   gap: 0.5rem;
 }
 
-.pageControls button {
+.AppointmentPagePageBtn {
   padding: 0.5rem 1rem;
   background: #f5f6fa;
   border: 1px solid #ddd;
@@ -423,17 +433,17 @@
   transition: all 0.2s ease;
 }
 
-.pageControls button:hover:not(:disabled) {
+.AppointmentPagePageBtn:hover:not(:disabled) {
   background: #e9ecef;
 }
 
-.pageControls button:disabled {
+.AppointmentPagePageBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 /* Confirmation Dialog */
-.confirmationDialog {
+.AppointmentPageConfirmDialog {
   position: fixed;
   top: 0;
   left: 0;
@@ -446,7 +456,7 @@
   z-index: 1000;
 }
 
-.dialogContent {
+.AppointmentPageDialogContent {
   background: white;
   padding: 2rem;
   border-radius: 8px;
@@ -455,19 +465,19 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.dialogContent h3 {
+.AppointmentPageDialogTitle {
   margin-top: 0;
   color: #5649c0;
 }
 
-.dialogButtons {
+.AppointmentPageDialogButtons {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
   margin-top: 1.5rem;
 }
 
-.dialogCancel {
+.AppointmentPageDialogCancel {
   padding: 0.5rem 1rem;
   background: #f0f0f0;
   border: none;
@@ -475,7 +485,7 @@
   cursor: pointer;
 }
 
-.dialogConfirm {
+.AppointmentPageDialogConfirm {
   padding: 0.5rem 1rem;
   background: #5649c0;
   color: white;
@@ -484,60 +494,218 @@
   cursor: pointer;
 }
 
-.dialogConfirm:hover {
+.AppointmentPageDialogConfirm:hover {
   background: #4639b0;
 }
 
-/* Responsive styles */
+/* Dark Theme Styles */
+.AppointmentPageDarkTheme .AppointmentPageContainer {
+  background: #0b0b0b;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageSidebar {
+  background: #0b0b0b;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.7);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageMain {
+  background: #0b0b0b;
+  color: #e6eef8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTitle {
+  color: #e6eef8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageRefreshBtn {
+  background: #d51c5c;
+  color: #fff;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageFilterTab {
+  background: transparent;
+  border-color: rgba(255,255,255,0.04);
+  color: #cfe5ff;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageFilterTab:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageFilterTabActive {
+  background: #7b4df5;
+  color: #fff;
+  border-color: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageSearchInput {
+  background: #0b0b0b;
+  color: #dbe9ff;
+  border-color: rgba(255,255,255,0.04);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageFilterGroup {
+  background: #0b0b0b;
+  border-color: rgba(255,255,255,0.04);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageFilterSelect,
+.AppointmentPageDarkTheme .AppointmentPageFilterDate {
+  background: #0b0b0b;
+  color: #dbe9ff;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageApplyBtn {
+  background: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageApplyBtn:hover {
+  background: #6a3ce4;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageResetBtn {
+  background: rgba(255,255,255,0.1);
+  color: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageResetBtn:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableContainer {
+  background: #0b0b0b;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableHeader {
+  background: #0b0b0b;
+  color: #cfe5ff;
+  border-bottom-color: rgba(255,255,255,0.1);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableCell {
+  border-bottom-color: rgba(255,255,255,0.05);
+  color: #dbe9ff;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableRow:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageCustomerContact,
+.AppointmentPageDarkTheme .AppointmentPageTimeSlot,
+.AppointmentPageDarkTheme .AppointmentPagePageInfo {
+  color: #9fb3d9;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageServiceLink {
+  color: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageCalendarIcon {
+  color: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageStatusPending {
+  background: #33210b;
+  color: #ffd77a;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageStatusConfirmed {
+  background: rgba(27,70,31,0.12);
+  color: #92e0a8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageStatusCancelled {
+  background: rgba(82,10,10,0.12);
+  color: #ffb3b3;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageConfirmBtn {
+  background: rgba(27,70,31,0.12);
+  color: #92e0a8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageCancelBtn {
+  background: rgba(82,10,10,0.12);
+  color: #ffb3b3;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageDialogContent {
+  background: #0b0b0b;
+  color: #dbe9ff;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageDialogTitle {
+  color: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageDialogCancel {
+  background: rgba(255,255,255,0.1);
+  color: #dbe9ff;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageDialogConfirm {
+  background: #7b4df5;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageDialogConfirm:hover {
+  background: #6a3ce4;
+}
+
+/* Responsive Design */
 @media (max-width: 992px) {
-  .containerGrid {
+  .AppointmentPageContainer {
     grid-template-columns: 1fr;
   }
   
-  .sidebarWrapper {
+  .AppointmentPageSidebar {
     min-height: auto;
   }
   
-  .bookingTable {
+  .AppointmentPageTable {
     display: block;
     overflow-x: auto;
   }
 }
 
 @media (max-width: 768px) {
-  .header {
+  .AppointmentPageHeader {
     flex-direction: column;
     align-items: flex-start;
   }
   
-  .headerRight {
+  .AppointmentPageHeaderRight {
     width: 100%;
     justify-content: space-between;
   }
   
-  .filtersContainer {
+  .AppointmentPageFilters {
     flex-direction: column;
     align-items: stretch;
   }
   
-  .searchBox {
+  .AppointmentPageSearchContainer {
     min-width: 100%;
   }
   
-  .filterGroup {
+  .AppointmentPageFilterGroup {
     width: 100%;
   }
   
-  .actionButtons {
+  .AppointmentPageActionButtons {
     flex-direction: column;
   }
   
-  .confirmBtn, .cancelBtn, .pendingBtn {
+  .AppointmentPageConfirmBtn, 
+  .AppointmentPageCancelBtn, 
+  .AppointmentPagePendingBtn {
     width: 100%;
     justify-content: center;
   }
   
-  .pagination {
+  .AppointmentPagePagination {
     flex-direction: column;
     gap: 1rem;
     align-items: center;

@@ -1,71 +1,47 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import { FiRefreshCw } from 'react-icons/fi';
 import styles from './TopLayout.module.css';
 
 const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
-  const [currentPage, setCurrentPage] = useState('');
-  const [vendorName, setVendorName] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // Get vendor info from localStorage (always set vendor name)
-    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-    const name = vendorInfo.firstName || vendorInfo.lastName
-      ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
-      : 'Vendor';
-    setVendorName(name);
+  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
+  const vendorName = vendorInfo.firstName || vendorInfo.lastName
+    ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim()
+    : 'Vendor';
 
-    // If an explicit title prop is provided, use it but still allow subtitle/vendor name to render
-    if (title) {
-      setCurrentPage(title);
-      // continue to allow subtitle fallback below
-    }
-
-    // Set current page based on route (include Parlor-specific routes)
-    const path = location.pathname;
-    // Parlor vendor routes
+  let currentPage = title;
+  const path = location.pathname;
+  if (!currentPage) {
     if (path.includes('/parlor/services') || path.includes('/parlor/my-services')) {
-      setCurrentPage('Manage Services');
+      currentPage = 'Manage Services';
     } else if (path.includes('/parlor/appointments') || path.includes('/parlor/appointments')) {
-      setCurrentPage('View Appointments');
+      currentPage = 'View Appointments';
     } else if (path.includes('/parlor/appointments?filter=confirmed') || path.includes('/parlor/appointments/confirmed')) {
-      setCurrentPage('Booking History');
+      currentPage = 'Booking History';
     } else if (path.includes('/parlor/dashboard') || path === '/parlor/dashboard') {
-      setCurrentPage('Parlor Dashboard');
+      currentPage = 'Parlor Dashboard';
     }
-  }, [location]);
+  }
 
-  // determine theme state locally when parent doesn't provide props
-     const themeActive = typeof isDarkMode === 'boolean' ? isDarkMode : document.body.classList.contains('vendorDarkMode');
 
   const handleThemeToggle = () => {
     if (typeof onThemeToggle === 'function') {
       onThemeToggle();
-      return;
-    }
-    // fallback: toggle body class and localStorage
-    const currently = document.body.classList.contains('vendorDarkMode');
-    if (currently) {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    } else {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
     }
   };
 
   const getProfileImage = () => {
-    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
     return vendorInfo.profilePicture
       ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}`
       : 'https://i.pravatar.cc/40';
   };
 
   return (
-    <div className={styles.topLayout}>
+    <div className={`${styles.topLayout} ${isDarkMode ? styles.darkMode : ''}`}>
       <div className={styles.headerLeft}>
         <h1 className={styles.pageTitle}>{currentPage}</h1>
         <p className={styles.pageSubtitle}>
@@ -89,10 +65,7 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
         <button
           className={styles.toplayoutRefresh}
           onClick={() => {
-            // Prefer SPA refresh via provided prop `onRefresh` if available
-            if (typeof onThemeToggle === 'function' && false) return; // placeholder to satisfy linter
             if (typeof window !== 'undefined') {
-              // default fallback: reload the page
               window.location.reload();
             }
           }}
@@ -105,9 +78,9 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
         <button 
           className={styles.themeToggle}
              onClick={handleThemeToggle}
-             title={themeActive ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+             title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-             {themeActive ? <FaSun /> : <FaMoon />}
+             {isDarkMode ? <FaSun /> : <FaMoon />}
         </button>
         
         <div className={styles.userDropdown}>
@@ -125,7 +98,6 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
             <button 
               className={styles.dropdownItem}
               onClick={() => {
-                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
                 const role = (vendorInfo.role || '').toLowerCase();
                 if (role.includes('parlor')) {
                   navigate('/parlor/profile');
