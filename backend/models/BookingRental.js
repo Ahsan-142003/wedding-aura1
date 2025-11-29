@@ -18,7 +18,7 @@ const bookingRentalSchema = new mongoose.Schema({
     code: { type: String }
   },
   // Note: support both legacy 'Advance Requested' and new 'Advance Payment Requested'
-  status: { type: String, enum: ['Pending', 'Advance Requested', 'Advance Payment Requested', 'Cancelled', 'Confirmed', 'Returned'], default: 'Pending' },
+  status: { type: String, enum: ['Pending', 'Advance Requested', 'Advance Payment Requested', 'Cancelled', 'Confirmed', 'Returned', 'Completed'], default: 'Pending' },
   isReturned: { type: Boolean, default: false },
   price: { type: Number },
   // Snapshot sale info at time of booking so history shows correct sale price/badge

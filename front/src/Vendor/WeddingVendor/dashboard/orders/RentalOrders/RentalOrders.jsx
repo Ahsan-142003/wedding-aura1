@@ -11,14 +11,16 @@ const statusClass = (status) => {
   switch (status) {
     case 'Confirmed': return `${styles.statusBadge} ${styles.statusConfirmed}`; // final confirmed
     case 'Cancelled': return `${styles.statusBadge} ${styles.statusCancelled}`;
-  case 'Advance Requested':
-  case 'Advance Payment Requested': return `${styles.statusBadge} ${styles.statusPending}`; // advance requested
+    case 'Completed': return `${styles.statusBadge} ${styles.statusCompleted}`;
+    case 'Advance Requested':
+    case 'Advance Payment Requested': return `${styles.statusBadge} ${styles.statusPending}`; // advance requested
     default: return `${styles.statusBadge} ${styles.statusPending}`; // initial pending
   }
 };
 
 const statusLabel = (status) => {
   if (status === 'Advance Requested') return 'Advance Payment Requested';
+  if (status === 'Completed') return 'Completed';
   return status || 'Pending';
 };
 
@@ -31,6 +33,25 @@ const formatDate = (dateStr) => {
 };
 
 const RentalOrders = () => {
+      // Mark all confirmed bookings for the current product as returned
+      const handleMarkAsReturned = async () => {
+        const bookingsForProduct = groupedByProduct[productNames[visibleProductIdx]];
+        const confirmedBookings = bookingsForProduct.filter(b => b.status === 'Confirmed');
+        if (confirmedBookings.length === 0) return;
+        setActionLoading(true);
+        try {
+          // Mark each confirmed booking as returned
+          for (const booking of confirmedBookings) {
+            await axios.put(`http://localhost:5000/api/bookings/rental/${booking._id}/return`);
+          }
+          await fetchVendorRentalBookings();
+          alert('Returned and marked as completed!');
+        } catch (err) {
+          alert('Failed to mark as returned.');
+        } finally {
+          setActionLoading(false);
+        }
+      };
     // Track which product section is currently visible
     const [visibleProductIdx, setVisibleProductIdx] = useState(0);
   const [bookings, setBookings] = useState([]); // rental bookings for vendor's rentals
@@ -255,15 +276,16 @@ const RentalOrders = () => {
                         style={{
                           minWidth: '140px',
                           fontWeight: 'bold',
-                          backgroundColor: hasConfirmed ? '#22c55e' : '#6c757d', // green if enabled, grey if disabled
+                          backgroundColor: hasConfirmed ? '#22c55e' : '#6c757d',
                           color: '#fff',
                           cursor: hasConfirmed ? 'pointer' : 'not-allowed',
                           border: 'none',
                           opacity: hasConfirmed ? 1 : 0.7
                         }}
-                        disabled={!hasConfirmed}
+                        disabled={!hasConfirmed || actionLoading}
                         title={hasConfirmed ? 'Mark all confirmed orders as returned' : 'No confirmed orders to return'}
-                      >Mark as Returned</button>
+                        onClick={handleMarkAsReturned}
+                      >{actionLoading ? 'Processing...' : 'Mark as Returned'}</button>
                     );
                   })()}
                 </div>
@@ -323,6 +345,9 @@ const RentalOrders = () => {
                             )}
                             {b.status === 'Confirmed' && (
                               <button className={styles.pendingBtn} disabled>Confirmed</button>
+                            )}
+                            {b.status === 'Completed' && (
+                              <button className={styles.pendingBtn} disabled>Completed</button>
                             )}
                           </div>
                         </td>

@@ -436,7 +436,7 @@ router.put('/:id/return', async (req, res) => {
     }
 
     booking.isReturned = true;
-    booking.status = 'Returned'; // Update status to 'Returned'
+    booking.status = 'Completed'; // Update status to 'Completed'
     await booking.save();
 
     res.json({ message: 'Booking marked as returned', booking });
