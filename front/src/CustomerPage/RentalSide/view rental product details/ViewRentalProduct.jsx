@@ -476,7 +476,16 @@ const ViewRentalProduct = () => {
                             {(!availability.available && !checkingAvailability) ? (
                               <div className={styles.unavailableMessage} style={{background:'#f3f4f6', color:'#333', border:'1px solid #e5e7eb'}}>
                                 <p style={{fontWeight:'bold', color:'#c2185b', fontSize:'1.2rem'}}>Product not available</p>
-                                <p style={{fontSize:'1rem'}}>Yeh product selected dates par available nahi hai.</p>
+                                <p style={{fontSize:'1rem'}}>This product has been rented by another customer. It will become available again once they return it.</p>
+                                {availability.conflicts && availability.conflicts.length > 0 && availability.conflicts[0].endDate && (
+                                  <p style={{fontSize:'1rem', color:'#c2185b', marginTop:'8px'}}>
+                                    Expected available date: {(() => {
+                                      const endDate = new Date(availability.conflicts[0].endDate);
+                                      endDate.setDate(endDate.getDate() + 1);
+                                      return endDate.toLocaleDateString();
+                                    })()} (after current booking)
+                                  </p>
+                                )}
                                 {availability.conflicts && availability.conflicts.length > 0 && (
                                   <p style={{fontSize:'0.9rem', color:'#6b7280'}}>Conflicts with {availability.conflicts.length} confirmed booking(s).</p>
                                 )}
