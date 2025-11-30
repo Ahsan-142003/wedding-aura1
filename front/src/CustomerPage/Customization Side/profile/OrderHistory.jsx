@@ -75,11 +75,15 @@ const OrderHistory = () => {
         }
       }
 
-      // Fetch customization orders (from CustomizeCart with status 'Ordered')
+      // Fetch customization orders (from CustomizeOrder model)
       try {
-        const customizeRes = await axios.get(`http://localhost:5000/api/cart/customize?userId=${encodeURIComponent(userId)}`);
-        const customizeData = Array.isArray(customizeRes.data?.cart) ? customizeRes.data.cart : [];
-        setCustomizations(customizeData.filter(item => item.status === 'Ordered'));
+        const token = localStorage.getItem('token');
+        const customizeRes = await axios.get(`http://localhost:5000/api/customize-order/customer/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const customizeData = Array.isArray(customizeRes.data?.orders) ? customizeRes.data.orders : [];
+        console.log('CUSTOMIZATION API RESPONSE:', customizeData);
+        setCustomizations(customizeData.map(item => ({ ...item, status: item.status })));
       } catch (e) {
         console.warn('Failed to fetch customizations:', e);
         setCustomizations([]);
@@ -461,24 +465,15 @@ const OrderHistory = () => {
                     <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
                     <div className={styles.items}>
                       <div className={styles.itemRow}>
-                        {item.image ? (
-                          <img src={item.image.startsWith('/')? `http://localhost:5000${item.image}`: item.image} alt={item.name} className={styles.thumb} />
-                        ) : <div className={styles.thumb} />}
                         <div className={styles.itemInfo}>
-                          <div className={styles.name}>{item.name}</div>
-                          <div className={styles.meta}>Qty: {item.quantity}</div>
-                          {item.selectedColor && <div className={styles.meta}>Color: {item.selectedColor}</div>}
-                          {item.selectedSize && <div className={styles.meta}>Size: {item.selectedSize}</div>}
+                          <div className={styles.name}><strong>Title:</strong> {item.details?.title || '-'}</div>
+                          <div className={styles.meta}><strong>Description:</strong> {item.details?.description || '-'}</div>
+                          <div className={styles.meta}><strong>Quantity:</strong> {item.details?.quantity || 1}</div>
+                          <div className={styles.meta}><strong>Price:</strong> Rs. {item.details?.price ? item.details.price.toLocaleString() : '-'}</div>
+                          <div className={styles.meta}><strong>Status:</strong> {item.status}</div>
+                          <div className={styles.meta}><strong>Date:</strong> {dateStr}</div>
                         </div>
                       </div>
-                    </div>
-                    {item.customizationDetails && (
-                      <div className={styles.customDetails}>
-                        <strong>Details:</strong> {item.customizationDetails}
-                      </div>
-                    )}
-                    <div className={styles.footer}>
-                      <div className={styles.date}>{dateStr}</div>
                     </div>
                   </div>
                 );
