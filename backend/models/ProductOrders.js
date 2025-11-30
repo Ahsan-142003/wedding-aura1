@@ -25,7 +25,7 @@ const orderItemSchema = new mongoose.Schema({
   basePrice: { type: Number, default: 0 },
   vendorStatus: {
     type: String,
-    enum: ['Pending', 'Accepted', 'Cancelled'],
+    enum: ['Pending', 'Accepted', 'Rejected', 'Cancelled'],
     default: 'Pending'
   },
   vendorMessage: { type: String },

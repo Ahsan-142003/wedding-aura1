@@ -67,6 +67,7 @@ router.post('/:orderId/:action', verifyToken, async (req, res) => {
     // --- STOCK DECREMENT ON ACCEPTANCE ---
     if (action === 'accept') {
       const Customize = require('../models/Customize');
+      const { sendEmail } = require('../utils/emailService');
       let customizeProduct = null;
       if (order.details.customizeId) {
         customizeProduct = await Customize.findById(order.details.customizeId);
@@ -78,11 +79,63 @@ router.post('/:orderId/:action', verifyToken, async (req, res) => {
         if (customizeProduct.stock < 0) customizeProduct.stock = 0;
         await customizeProduct.save();
       }
+      // Send email to customer
+      const user = await require('../models/User').findById(order.userId);
+      if (user && user.email) {
+        let descriptionHtml = `<h2>Your Customization Order Has Been Accepted!</h2>`;
+        descriptionHtml += `<p>Dear ${user.fullName || 'Customer'},</p>`;
+        descriptionHtml += `<p>Your customization order has been accepted. Here are the details:</p>`;
+        descriptionHtml += `<ul>`;
+        descriptionHtml += `<li><strong>Product:</strong> ${customizeProduct ? customizeProduct.name : order.details.title || 'N/A'}</li>`;
+        descriptionHtml += `<li><strong>Category:</strong> ${customizeProduct ? customizeProduct.category : 'N/A'}</li>`;
+        descriptionHtml += `<li><strong>Description:</strong> ${order.details.description || customizeProduct?.description || 'N/A'}</li>`;
+        descriptionHtml += `<li><strong>Quantity:</strong> ${order.details.quantity}</li>`;
+        descriptionHtml += `<li><strong>Price:</strong> Rs. ${order.details.price}</li>`;
+        descriptionHtml += `<li><strong>Instructions:</strong> ${customizeProduct?.customizationInstructions || ''}</li>`;
+        if (order.details.options) {
+          descriptionHtml += `<li><strong>Custom Options:</strong><ul>`;
+          for (const [key, value] of Object.entries(order.details.options)) {
+            descriptionHtml += `<li>${key}: ${value}</li>`;
+          }
+          descriptionHtml += `</ul></li>`;
+        }
+        descriptionHtml += `</ul>`;
+        descriptionHtml += `<p>Thank you for choosing Wedding Aura!</p>`;
+        await sendEmail({
+          to: user.email,
+          subject: 'Your Customization Order Accepted - Wedding Aura',
+          html: descriptionHtml
+        });
+      }
     }
 
     order.status = action === 'accept' ? 'Accepted' : 'Rejected';
     order.updatedAt = Date.now();
     await order.save();
+
+    // Send email to customer if order is rejected
+    if (action === 'reject') {
+      const Customize = require('../models/Customize');
+      const { sendEmail } = require('../utils/emailService');
+      let customizeProduct = null;
+      if (order.details.customizeId) {
+        customizeProduct = await Customize.findById(order.details.customizeId);
+      } else if (order.details.title) {
+        customizeProduct = await Customize.findOne({ name: order.details.title });
+      }
+      const user = await require('../models/User').findById(order.userId);
+      if (user && user.email) {
+        let descriptionHtml = `<h2>Your Customization Order Has Been Cancelled</h2>`;
+        descriptionHtml += `<p>Dear ${user.fullName || 'Customer'},</p>`;
+        descriptionHtml += `<p>We regret to inform you that your customization order for <strong>${customizeProduct ? customizeProduct.name : order.details.title || 'N/A'}</strong> has been cancelled.</p>`;
+        descriptionHtml += `<p>If you have any questions, please contact our support team.</p>`;
+        await sendEmail({
+          to: user.email,
+          subject: 'Your Customization Order Cancelled - Wedding Aura',
+          html: descriptionHtml
+        });
+      }
+    }
     res.json({ message: `Order ${action}ed`, order });
   } catch (err) {
     res.status(500).json({ error: 'Failed to update order', details: err.message });

@@ -284,13 +284,55 @@ router.put('/item/:orderId/:itemId/status', async (req, res) => {
     const allRejected = order.items.every(it => it.vendorStatus === 'Rejected');
     if (allAccepted) {
       order.status = 'Accepted';
+      await order.save();
+      // Send email to customer
+      const { sendEmail } = require('../utils/emailService');
+      const User = require('../models/User');
+      const user = await User.findById(order.userId);
+      if (user && user.email) {
+        let descriptionHtml = `<h2>Your Product Order Has Been Accepted!</h2>`;
+        descriptionHtml += `<p>Dear ${user.fullName || 'Customer'},</p>`;
+        descriptionHtml += `<p>Your product order has been accepted. Here are the details:</p>`;
+        descriptionHtml += `<ul>`;
+        for (const item of order.items) {
+          descriptionHtml += `<li><strong>Product:</strong> ${item.name} | <strong>Quantity:</strong> ${item.quantity} | <strong>Price:</strong> Rs. ${item.price} | <strong>Color:</strong> ${item.color || ''} | <strong>Size:</strong> ${item.size || ''}</li>`;
+        }
+        descriptionHtml += `</ul>`;
+        descriptionHtml += `<p>Total Price: <strong>Rs. ${order.totalPrice}</strong></p>`;
+        descriptionHtml += `<p>Thank you for shopping with Wedding Aura!</p>`;
+        await sendEmail({
+          to: user.email,
+          subject: 'Your Product Order Accepted - Wedding Aura',
+          html: descriptionHtml
+        });
+      }
     } else if (allRejected) {
       order.status = 'Rejected';
+      await order.save();
+      // Send rejection email to customer
+      const { sendEmail } = require('../utils/emailService');
+      const User = require('../models/User');
+      const user = await User.findById(order.userId);
+      if (user && user.email) {
+        let descriptionHtml = `<h2>Your Product Order Has Been Cancelled</h2>`;
+        descriptionHtml += `<p>Dear ${user.fullName || 'Customer'},</p>`;
+        descriptionHtml += `<p>We regret to inform you that your product order has been cancelled. Products:</p>`;
+        descriptionHtml += `<ul>`;
+        for (const item of order.items) {
+          descriptionHtml += `<li><strong>Product:</strong> ${item.name}</li>`;
+        }
+        descriptionHtml += `</ul>`;
+        descriptionHtml += `<p>If you have any questions, please contact our support team.</p>`;
+        await sendEmail({
+          to: user.email,
+          subject: 'Your Product Order Cancelled - Wedding Aura',
+          html: descriptionHtml
+        });
+      }
     } else {
       order.status = 'Pending';
+      await order.save();
     }
-
-    await order.save();
     res.json({ message: 'Vendor status updated', item, orderStatus: order.status });
   } catch (err) {
     console.error('Error updating vendor status:', err);
