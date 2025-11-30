@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiShoppingCart, FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { FiShoppingCart, FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone, FiStar } from 'react-icons/fi';
 import { FaEye, FaMapMarkerAlt } from 'react-icons/fa';
 import styles from './ViewRentalProduct.module.css';
+import ViewRating from '../../Review and Rating/ViewRating';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
@@ -24,6 +25,7 @@ const ViewRentalProduct = () => {
   const [relatedRentals, setRelatedRentals] = useState([]);
   const [showBookingPopup, setShowBookingPopup] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
     // Refetch product after booking to update stock
     useEffect(() => {
       if (createdBooking) {
@@ -420,7 +422,33 @@ const ViewRentalProduct = () => {
                 </div>
 
                 <div className={styles.serviceInfo}>
-                  <h2>{rental.name}</h2>
+                  <div style={{display:'flex', alignItems:'center', gap:12}}>
+                    <h2 style={{margin:0}}>{rental.name}</h2>
+                    <button
+                      type="button"
+                      className={styles.rentalRatingButton}
+                      onClick={() => setIsRatingOpen(true)}
+                      aria-label="View rental reviews"
+                    >
+                      <div className={styles.rentalStars}>
+                        {(() => {
+                          const rating = Number(rental?.rating) || Number(rental?.avgRating) || 4;
+                          const filled = Math.round(Math.max(0, Math.min(5, rating)));
+                          return [...Array(5)].map((_, i) => (
+                            <FiStar
+                              key={i}
+                              className={
+                                i < filled
+                                  ? `${styles.rentalStar} ${styles.rentalStarFilled}`
+                                  : `${styles.rentalStar} ${styles.rentalStarEmpty}`
+                              }
+                            />
+                          ));
+                        })()}
+                      </div>
+                      <span className={styles.rentalReviewCount}>{`${(rental?.rating || rental?.avgRating || 4)}/5 (${rental?.ratedBy || 45} reviews)`}</span>
+                    </button>
+                  </div>
                   {(vendorInfo || rental.vendorId) && (
                     <p style={{ marginTop: 8 }}>
                       <strong>Visit Our Store: </strong>
@@ -746,6 +774,7 @@ const ViewRentalProduct = () => {
           <CartSidebar />
           <RentalSidebar />
           <CustomizeSidebar />
+          <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={rental} />
           <Footer />
         </>
       );

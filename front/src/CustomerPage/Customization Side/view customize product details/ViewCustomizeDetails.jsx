@@ -443,15 +443,20 @@ const ViewCustomizeDetails = () => {
                       aria-label="View product reviews"
                     >
                       <div className={styles.stars}>
-                        {[1,2,3,4,5].map((star) => (
-                          <FontAwesomeIcon 
-                            key={star}
-                            icon={faStar} 
-                            className={star <= 4 ? styles.filledStar : styles.emptyStar}
-                          />
-                        ))}
+                        {(() => {
+                          const ratingVal = Number(item?.rating) || Number(item?.avgRating) || 4;
+                          const rounded = Math.round(ratingVal);
+                          return [1,2,3,4,5].map((star) => (
+                            <span key={star} className={star <= rounded ? styles.filledStar : styles.emptyStar}>
+                              {/* use FiStar SVG for outlined/star stroke look */}
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M12 .587l3.668 7.431L23.6 9.75l-5.7 5.556L19.335 24 12 20.013 4.665 24l1.435-8.694L.4 9.75l7.932-1.732L12 .587z"></path>
+                              </svg>
+                            </span>
+                          ));
+                        })()}
                       </div>
-                      <span className={styles.ratingText}>4.2/5 (128 reviews)</span>
+                      <span className={styles.ratingText}>{`${Math.round(item?.rating || item?.avgRating || 4)}/5 (${item?.ratedBy || 45} reviews)`}</span>
                     </button>
                   </div>
 

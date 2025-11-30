@@ -348,8 +348,8 @@
 .ratingButton{
   display:inline-flex;
   align-items:center;
-  gap:10px;
-  padding:8px 12px;
+  gap:8px;
+  padding:6px 14px;
   background: linear-gradient(90deg, rgba(213,28,92,0.06), rgba(213,28,92,0.03));
   border:1px solid rgba(213,28,92,0.12);
   color:#D51C5C;
@@ -361,11 +361,12 @@
 .ratingButton:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(213,28,92,0.08)}
 .ratingButton:active{transform:translateY(0)}
 .ratingButton .stars{margin:0;display:flex;align-items:center}
-.ratingButton .filledStar{color:var(--ratingAccent, #ffc107)}
-.ratingButton .ratingText{font-size:13px;color:#666666}
+.ratingButton .filledStar{color:#ffcf2f}
+.ratingButton .emptyStar{color:#6c6c6c}
+.ratingButton .ratingText{font-size:13px;color:#6b7280;font-weight:600}
 
-.darkTheme .ratingButton{background:linear-gradient(90deg, rgba(255,77,141,0.04), rgba(255,77,141,0.02));border:1px solid rgba(255,77,141,0.08);color:#ff4d8d}
-.darkTheme .ratingButton .ratingText{color:#aaaaaa}
+:global(.darkMode) .ratingButton{background: rgba(40,40,40,0.95); border:1px solid rgba(255,255,255,0.06); color: #e6e6e6}
+:global(.darkMode) .ratingButton .ratingText{color:#9ec6d9}
 
 .stars {
   display: flex;

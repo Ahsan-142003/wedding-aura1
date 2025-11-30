@@ -2,10 +2,11 @@ import React, { useEffect, useState, useMemo } from 'react';
 import AppointmentsSidebar from './AppointmentsSidebar';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import styles from './Appointment.module.css';
-import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { FiCalendar, FiClock, FiMapPin, FiTag, FiUser, FiMail, FiPhone, FiStar } from 'react-icons/fi';
 import { FaCalendarAlt, FaMapMarkerAlt, FaEye } from 'react-icons/fa';
 import gigStyle from '../home/Gigs.module.css';
 import { Navbar as MainNavbar } from '../../MainPage/Navbar';
+import ViewRating from '../../Review and Rating/ViewRating';
 
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
@@ -70,6 +71,7 @@ const Appointment = () => {
 
   const [relatedServices, setRelatedServices] = useState([]);
   const [vendorInfo, setVendorInfo] = useState(null);
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
 
   useEffect(() => {
     const fetchService = async () => {
@@ -373,7 +375,35 @@ const handleSubmit = async (e) => {
             </div>
 
             <div className={styles.serviceInfo}>
-              <h2>{service.name}</h2>
+              <div style={{display:'flex', alignItems:'center', gap:12}}>
+                <h2 style={{margin:0}}>{service.name}</h2>
+                <button
+                  type="button"
+                  className={styles.serviceRatingButton}
+                  onClick={() => setIsRatingOpen(true)}
+                  aria-label="View service reviews"
+                >
+                  <div className={styles.serviceStars}>
+                    {(() => {
+                      const rating = Number(service?.rating) || Number(service?.avgRating) || 4;
+                      const filled = Math.round(Math.max(0, Math.min(5, rating)));
+                      return [...Array(5)].map((_, i) => (
+                        <FiStar
+                          key={i}
+                          className={
+                            i < filled
+                              ? `${styles.serviceStar} ${styles.serviceStarFilled}`
+                              : `${styles.serviceStar} ${styles.serviceStarEmpty}`
+                          }
+                        />
+                      ));
+                    })()}
+                  </div>
+                  <span className={styles.serviceReviewCount}>
+                    {`${(service?.rating || service?.avgRating || 4)}/5 (${service?.ratedBy || service?.reviewsCount || 45} reviews)`}
+                  </span>
+                </button>
+              </div>
               {/* Parlor: clickable link to vendor store */}
               {(vendorInfo || service.vendorId || service.vendor) && (
                 <p style={{ marginTop: 8 }}>
@@ -550,6 +580,8 @@ const handleSubmit = async (e) => {
   <CartSidebar />
   <RentalSidebar />
   <CustomizeSidebar />
+  
+      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={service} />
     </>
   );
 };

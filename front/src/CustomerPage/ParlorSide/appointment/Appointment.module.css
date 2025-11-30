@@ -347,3 +347,32 @@
   flex-wrap: wrap;
   align-items: center;
 }
+
+/* Pill-style rating button (matches product details) */
+.serviceRatingButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: linear-gradient(90deg, rgba(213,28,92,0.06), rgba(213,28,92,0.03));
+  border: 1px solid rgba(213,28,92,0.12);
+  color: #D51C5C;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .18s ease;
+  font-weight: 600;
+}
+.serviceRatingButton:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(213,28,92,0.06)}
+
+.serviceStars{display:flex;gap:4px;align-items:center}
+.serviceStar{font-size:14px}
+.serviceStarFilled{color:#ffcf2f}
+.serviceStarEmpty{color:#6c6c6c}
+.serviceReviewCount{font-size:13px;color:#6b7280;font-weight:600}
+
+:global(.darkMode) .serviceRatingButton{
+  background: rgba(40,40,40,0.9);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: #e6e6e6;
+}
+:global(.darkMode) .serviceReviewCount{color:#9ec6d9}
