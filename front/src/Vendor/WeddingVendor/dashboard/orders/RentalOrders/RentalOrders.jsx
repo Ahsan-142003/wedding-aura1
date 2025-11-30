@@ -151,8 +151,23 @@ const RentalOrders = () => {
   }, {});
 
   // Pagination: apply per product section (optional, here we show all per product)
-  const productNames = Object.keys(groupedByProduct);
+  const productNamesUnsorted = Object.keys(groupedByProduct);
+  // Order product sections by earliest booking creation date (oldest product first)
+  const productNames = productNamesUnsorted.slice().sort((a, b) => {
+    const aDates = (groupedByProduct[a] || []).map(x => new Date(x.createdAt).getTime()).filter(Boolean);
+    const bDates = (groupedByProduct[b] || []).map(x => new Date(x.createdAt).getTime()).filter(Boolean);
+    const aMin = aDates.length ? Math.min(...aDates) : Infinity;
+    const bMin = bDates.length ? Math.min(...bDates) : Infinity;
+    return aMin - bMin;
+  });
   const totalProductSections = productNames.length;
+
+  // Keep visible index within bounds if product list changes
+  useEffect(() => {
+    if (visibleProductIdx >= totalProductSections && totalProductSections > 0) {
+      setVisibleProductIdx(0);
+    }
+  }, [totalProductSections]);
 
   // NOTE: vendor should not initiate advance-payment requests. First customer should upload payment proof from booking details.
   // The UI therefore does not provide an "Advance Payment Request" action to vendors.
@@ -226,15 +241,10 @@ const RentalOrders = () => {
               {['All','Pending','Advance Payment Requested','Cancelled','Confirmed'].map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Rows</span>
-            <select value={rowsPerPage} onChange={(e)=>{ setRowsPerPage(Number(e.target.value)); setPage(1); }}>
-              {[5,10,20,50].map(n => <option key={n} value={n}>{n}</option>)}
-            </select>
-          </div>
+          {/* Rows selector removed as requested */}
           <button
             type="button"
-            onClick={() => { setSearch(''); setStatusFilter('All'); setRowsPerPage(10); setPage(1); }}
+            onClick={() => { setSearch(''); setStatusFilter('All'); setPage(1); }}
             className={styles.resetBtn}
           >
             Reset Filters
@@ -289,13 +299,39 @@ const RentalOrders = () => {
                     );
                   })()}
                 </div>
+                  <div style={{display:'flex', alignItems:'center', gap:'1rem'}}>
+                    <div className={styles.productNav}>
+                      <button
+                        className={styles.resetBtn}
+                        onClick={() => setVisibleProductIdx(idx => Math.max(0, idx - 1))}
+                        disabled={visibleProductIdx === 0}
+                        aria-label="Previous product"
+                      >
+                        Previous
+                      </button>
+
+                      <span className={styles.productIndicator} aria-live="polite">
+                        Product {Math.min(productNames.length, Math.max(1, visibleProductIdx + 1))} of {totalProductSections || productNames.length}
+                      </span>
+
+                      <button
+                        className={styles.resetBtn}
+                        onClick={() => setVisibleProductIdx(idx => Math.min(totalProductSections - 1, idx + 1))}
+                        disabled={visibleProductIdx === totalProductSections - 1}
+                        aria-label="Next product"
+                      >
+                        Next
+                      </button>
+                    </div>
+                    {(() => {/* Lines 271-290 omitted */})()}
+                  </div>
                 <table className={styles.bookingTable}>
                   <thead>
                     <tr>
                       <th>Customer</th>
-                      <th>Rental</th>
+                      
                       <th>Dates</th>
-                      <th>Qty</th>
+                      
                       <th>Price</th>
                       <th>Status</th>
                       <th>Actions</th>
@@ -308,18 +344,15 @@ const RentalOrders = () => {
                           <span className={styles.customerName}>{b.customerName || '—'}</span>
                           <span className={styles.customerContact}>{b.customerEmail || '—'} • {b.customerPhone || '—'}</span>
                         </td>
-                        <td>
-                          <button className={styles.serviceLink} title={b.rentalCategory}>{b.rentalName || '—'}</button>
-                          <div style={{fontSize:'0.75rem', color:'#6c757d'}}>{b.rentalCategory}</div>
-                        </td>
+                        {/* removed rental name/category column to match table header */}
                         <td className={styles.datetimeCell}>
                           <FiCalendar className={styles.calendarIcon} />
-                          <div style={{display:'flex', flexDirection:'column'}}>
+                          <div className={styles.datetimeColumn}>
                             <span>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
-                            <span style={{fontSize:'0.75rem', color:'#6c757d'}}>Created {formatDate(b.createdAt)}</span>
+                            <span className={styles.createdLine}>Created {formatDate(b.createdAt)}</span>
                           </div>
                         </td>
-                        <td>{b.quantity || 1}</td>
+
                         <td>Rs {b.price * (b.duration || 1)}</td>
                         <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                         <td>
