@@ -344,15 +344,15 @@ const RentalOrders = () => {
                           <span className={styles.customerName}>{b.customerName || '—'}</span>
                           <span className={styles.customerContact}>{b.customerEmail || '—'} • {b.customerPhone || '—'}</span>
                         </td>
-                        {/* removed rental name/category column to match table header */}
+                        
                         <td className={styles.datetimeCell}>
                           <FiCalendar className={styles.calendarIcon} />
-                          <div className={styles.datetimeColumn}>
+                          <div style={{display:'flex', flexDirection:'column'}}>
                             <span>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
-                            <span className={styles.createdLine}>Created {formatDate(b.createdAt)}</span>
+                            <span style={{fontSize:'0.75rem', color:'#6c757d'}}>Created {formatDate(b.createdAt)}</span>
                           </div>
                         </td>
-
+                        
                         <td>Rs {b.price * (b.duration || 1)}</td>
                         <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                         <td>
