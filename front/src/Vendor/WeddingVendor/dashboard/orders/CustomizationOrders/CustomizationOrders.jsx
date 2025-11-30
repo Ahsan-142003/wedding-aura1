@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import styles from './CustomizationOrders.module.css';
-import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaSync, FaEye, FaCheck, FaTimes, FaPenNib, FaFilter, FaTable, FaTh, FaRupeeSign } from 'react-icons/fa';
+import axios from 'axios';
 import Sidebar from '../../../sidebar/Sidebar';
 import TopLayout from '../../../sidebar/TopLayout';
+import CustomizeOrderStyle from './CustomizationOrders.module.css';
+import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaRupeeSign, FaSync, FaEye, FaCheck, FaTimes, FaShoppingBag, FaFilter, FaTable, FaTh, FaPenNib } from 'react-icons/fa';
 
-const statusClass = (status) => {
+// Resolve image paths coming from backend: absolute URLs or server-relative paths
+const getImageUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http')) return path;
+  return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+};
+
+const getStatusClass = (status) => {
   switch (status) {
-    case 'Accepted': return styles.statusAccepted;
-    case 'Rejected': return styles.statusRejected;
-    case 'Fulfilled': return styles.statusFulfilled;
-    default: return styles.statusPending;
+    case 'Accepted': return CustomizeOrderStyle.customizeStatusAccepted;
+    case 'Rejected': return CustomizeOrderStyle.customizeStatusRejected;
+    case 'Fulfilled': return CustomizeOrderStyle.customizeStatusFulfilled;
+    default: return CustomizeOrderStyle.customizeStatusPending;
   }
 };
 
-const statusIcon = (status) => {
+const getStatusIcon = (status) => {
   switch (status) {
     case 'Accepted': return '✅';
     case 'Rejected': return '❌';
@@ -23,79 +31,115 @@ const statusIcon = (status) => {
 };
 
 const CustomizationOrders = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [detailsModal, setDetailsModal] = useState(null);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [filterStatus, setFilterStatus] = useState('All');
+  const [customizeOrders, setCustomizeOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [detailsModalData, setDetailsModalData] = useState(null);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('All');
   const [viewMode, setViewMode] = useState('card');
 
-  // Replace with vendor info if needed
-  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-  const vendorId = vendorInfo ? vendorInfo._id : null;
-
-  const fetchOrders = async () => {
-    setLoading(true);
-    setError('');
+  // Dark theme state (persisted). Uses same localStorage key as TopLayout fallback
+  const [isDarkTheme, setIsDarkTheme] = useState(() => {
     try {
-      const token = localStorage.getItem('token');
-      // Correct API route for vendor's customize orders
-      const res = await fetch(`http://localhost:5000/api/customize-orders/vendor/${vendorId}`, {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+
+  const vendorData = JSON.parse(localStorage.getItem('vendorInfo'));
+  const vendorId = vendorData ? vendorData._id : null;
+
+  const fetchCustomizeOrders = async () => {
+    // Guard: ensure we have vendorId and token before calling API
+    if (!vendorId) {
+      setErrorMessage('Vendor not authenticated. Please sign in.');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setErrorMessage('Missing auth token. Please sign in.');
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await axios.get(`http://localhost:5000/api/customize-orders/vendor/${vendorId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const data = await res.json();
-      setOrders(Array.isArray(data.orders) ? data.orders : []);
+      setCustomizeOrders(response.data.orders || []);
     } catch (err) {
-      setError('Failed to load customization orders');
+      // Better error messaging for common auth/network issues
+      if (err.response) {
+        // Server responded with a status code outside 2xx
+        console.error('fetchCustomizeOrders error response:', err.response);
+        if (err.response.status === 401) {
+          setErrorMessage('Unauthorized (401). Your session may have expired — please sign in again.');
+          // Clear stale auth so user can re-login
+          try { localStorage.removeItem('token'); localStorage.removeItem('vendorInfo'); } catch(e){}
+        } else if (err.response.data && err.response.data.message) {
+          setErrorMessage(err.response.data.message);
+        } else {
+          setErrorMessage('Failed to load customization orders (server error)');
+        }
+      } else if (err.request) {
+        // Request made but no response received
+        console.error('fetchCustomizeOrders no response:', err.request);
+        setErrorMessage('No response from server. Check your network or backend server.');
+      } else {
+        console.error('fetchCustomizeOrders error:', err.message);
+        setErrorMessage('Failed to load customization orders');
+      }
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
-  useEffect(() => { fetchOrders(); }, [vendorId]);
+  useEffect(() => { 
+    fetchCustomizeOrders(); 
+  }, [vendorId]);
 
-  const handleAction = async (orderId, action) => {
-    setActionLoading(true);
+  // Sync body class + localStorage whenever theme changes
+  useEffect(() => {
+    try {
+      if (isDarkTheme) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [isDarkTheme]);
+
+  const updateOrderStatus = async (orderId, action) => {
+    setIsActionLoading(true);
     try {
       const token = localStorage.getItem('token');
-      // Correct API route for Accept/Reject
-      await fetch(`http://localhost:5000/api/customize-orders/${orderId}/${action}`, {
-        method: 'POST',
+      await axios.post(`http://localhost:5000/api/customize-orders/${orderId}/${action}`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      await fetchOrders();
-    } catch {}
-    setActionLoading(false);
+      await fetchCustomizeOrders();
+    } catch (err) {
+      alert('Failed to update order status');
+    } finally {
+      setIsActionLoading(false);
+    }
   };
 
-  const filteredOrders = orders.filter(order => {
-    if (filterStatus === 'All') return true;
-    return order.status === filterStatus;
+  const filteredOrders = customizeOrders.filter(order => {
+    if (statusFilter === 'All') return true;
+    return order.status === statusFilter;
   });
 
-  const getOrderStats = () => {
-    const stats = {
-      total: orders.length,
-      pending: 0,
-      accepted: 0,
-      rejected: 0,
-      fulfilled: 0
-    };
-    orders.forEach(order => {
-      if (order.status === 'Pending') stats.pending++;
-      if (order.status === 'Accepted') stats.accepted++;
-      if (order.status === 'Rejected') stats.rejected++;
-      if (order.status === 'Fulfilled') stats.fulfilled++;
-    });
-    return stats;
-  };
-  const stats = getOrderStats();
-
-  // For revenue stat (if needed in future)
-  const getTotalRevenue = () => {
+  const calculateTotalRevenue = () => {
     let total = 0;
-    orders.forEach(order => {
+    filteredOrders.forEach(order => {
       if (order.status === 'Accepted' && order.details?.price) {
         total += order.details.price * (order.details.quantity || 1);
       }
@@ -103,71 +147,85 @@ const CustomizationOrders = () => {
     return total;
   };
 
-  return (
-    <div className={styles.dashboardContainer}>
-      <div className={styles.sidebarSection}><Sidebar /></div>
-      <main className={styles.mainSection}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+  const getOrderStatistics = () => {
+    const statistics = {
+      total: customizeOrders.length,
+      pending: 0,
+      accepted: 0,
+      rejected: 0,
+      fulfilled: 0
+    };
 
-        {/* Stats Overview */}
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <div className={styles.statIconContainer}>
-              <div className={`${styles.statIcon} ${styles.statIconTotal}`}>
-                <FaBoxOpen />
-              </div>
+    customizeOrders.forEach(order => {
+      if (order.status === 'Pending') statistics.pending++;
+      if (order.status === 'Accepted') statistics.accepted++;
+      if (order.status === 'Rejected') statistics.rejected++;
+      if (order.status === 'Fulfilled') statistics.fulfilled++;
+    });
+
+    return statistics;
+  };
+
+  const orderStats = getOrderStatistics();
+
+  return (
+    <div className={`${CustomizeOrderStyle.customizeDashboardContainer} ${isDarkTheme ? CustomizeOrderStyle.darkTheme : ''}`}>
+      <div className={CustomizeOrderStyle.customizeSidebarSection}><Sidebar /></div>
+      
+      <main className={CustomizeOrderStyle.customizeMainSection}>
+        <TopLayout onThemeToggle={() => setIsDarkTheme(prev => !prev)} isDarkMode={isDarkTheme} />
+
+        {/* Statistics Overview */}
+        <div className={CustomizeOrderStyle.customizeStatsGrid}>
+          <div className={CustomizeOrderStyle.customizeStatCard}>
+            <div className={CustomizeOrderStyle.customizeStatIconTotal}>
+              <FaBoxOpen />
             </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>{stats.total}</span>
-              <span className={styles.statLabel}>Total Orders</span>
-            </div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statIconContainer}>
-              <div className={`${styles.statIcon} ${styles.statIconPending}`}>
-                <FaBoxOpen />
-              </div>
-            </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>{stats.pending}</span>
-              <span className={styles.statLabel}>Pending</span>
-            </div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statIconContainer}>
-              <div className={`${styles.statIcon} ${styles.statIconAccepted}`}>
-                <FaCheck />
-              </div>
-            </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>{stats.accepted}</span>
-              <span className={styles.statLabel}>Accepted</span>
+            <div className={CustomizeOrderStyle.customizeStatContent}>
+              <span className={CustomizeOrderStyle.customizeStatNumber}>{orderStats.total}</span>
+              <span className={CustomizeOrderStyle.customizeStatLabel}>Total Orders</span>
             </div>
           </div>
-          <div className={styles.statCard}>
-            <div className={styles.statIconContainer}>
-              <div className={`${styles.statIcon} ${styles.statIconRevenue}`}>
-                <span style={{fontSize: '2.1rem', fontWeight: 'bold'}}>₨</span>
-              </div>
+          
+          <div className={CustomizeOrderStyle.customizeStatCard}>
+            <div className={CustomizeOrderStyle.customizeStatIconPending}>
+              <div className={CustomizeOrderStyle.customizePendingDot}></div>
             </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>Rs {getTotalRevenue()}</span>
-              <span className={styles.statLabel}>Total Revenue</span>
+            <div className={CustomizeOrderStyle.customizeStatContent}>
+              <span className={CustomizeOrderStyle.customizeStatNumber}>{orderStats.pending}</span>
+              <span className={CustomizeOrderStyle.customizeStatLabel}>Pending</span>
+            </div>
+          </div>
+          
+          <div className={CustomizeOrderStyle.customizeStatCard}>
+            <div className={CustomizeOrderStyle.customizeStatIconAccepted}>
+              <FaCheck />
+            </div>
+            <div className={CustomizeOrderStyle.customizeStatContent}>
+              <span className={CustomizeOrderStyle.customizeStatNumber}>{orderStats.accepted}</span>
+              <span className={CustomizeOrderStyle.customizeStatLabel}>Accepted</span>
+            </div>
+          </div>
+          
+          <div className={CustomizeOrderStyle.customizeStatCard}>
+            <div className={CustomizeOrderStyle.customizeStatIconRevenue}>
+              <span className={CustomizeOrderStyle.customizeRsIcon}>Rs</span>
+            </div>
+            <div className={CustomizeOrderStyle.customizeStatContent}>
+              <span className={CustomizeOrderStyle.customizeStatNumber}>Rs {calculateTotalRevenue()}</span>
+              <span className={CustomizeOrderStyle.customizeStatLabel}>Total Revenue</span>
             </div>
           </div>
         </div>
 
-        {/* Filter Section with View Toggle */}
-        <div className={styles.filterSection}>
-          <div className={styles.filterGroup}>
-            <div className={styles.filterLabelContainer}>
-              <FaFilter className={styles.filterIcon} />
-              <span className={styles.filterLabel}>Filter by Status:</span>
-            </div>
+        {/* Filter Section */}
+        <div className={CustomizeOrderStyle.customizeFilterSection}>
+          <div className={CustomizeOrderStyle.customizeFilterGroup}>
+            <label className={CustomizeOrderStyle.customizeFilterLabel}>Filter by Status:</label>
             <select 
-              className={styles.filterSelect} 
-              value={filterStatus} 
-              onChange={(e) => setFilterStatus(e.target.value)}
+              className={CustomizeOrderStyle.customizeFilterSelect} 
+              value={statusFilter} 
+              onChange={(e) => setStatusFilter(e.target.value)}
             >
               <option value="All">All Orders</option>
               <option value="Pending">Pending</option>
@@ -176,23 +234,21 @@ const CustomizationOrders = () => {
               <option value="Fulfilled">Fulfilled</option>
             </select>
           </div>
-          <div className={styles.filterRightGroup}>
-            <div className={styles.resultsCount}>
-              Showing <span className={styles.resultsHighlight}>{filteredOrders.length}</span> of {orders.length} orders
+          <div className={CustomizeOrderStyle.customizeFilterRightGroup}>
+            <div className={CustomizeOrderStyle.customizeResultsCount}>
+              Showing {filteredOrders.length} of {customizeOrders.length} orders
             </div>
-            <div className={styles.viewToggle}>
+            <div className={CustomizeOrderStyle.customizeViewToggle}>
               <button
-                className={`${styles.viewBtn} ${viewMode === 'card' ? styles.activeViewBtn : ''}`}
+                className={viewMode === 'card' ? CustomizeOrderStyle.customizeActiveViewBtn : CustomizeOrderStyle.customizeViewBtn}
                 onClick={() => setViewMode('card')}
               >
-                <FaTh className={styles.viewIcon} />
                 Card View
               </button>
               <button
-                className={`${styles.viewBtn} ${viewMode === 'table' ? styles.activeViewBtn : ''}`}
+                className={viewMode === 'table' ? CustomizeOrderStyle.customizeActiveViewBtn : CustomizeOrderStyle.customizeViewBtn}
                 onClick={() => setViewMode('table')}
               >
-                <FaTable className={styles.viewIcon} />
                 Table View
               </button>
             </div>
@@ -200,125 +256,145 @@ const CustomizationOrders = () => {
         </div>
 
         {/* Error Message */}
-        {error && (
-          <div className={styles.errorMessage}>
-            <div className={styles.errorIcon}>⚠️</div>
-            <div className={styles.errorText}>{error}</div>
+        {errorMessage && (
+          <div className={CustomizeOrderStyle.customizeErrorMessage}>
+            <div className={CustomizeOrderStyle.customizeErrorIcon}>⚠️</div>
+            <div className={CustomizeOrderStyle.customizeErrorText}>{errorMessage}</div>
           </div>
         )}
 
-        {/* Orders Grid */}
-        {!loading && filteredOrders.length === 0 && (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}>📦</div>
-            <h3 className={styles.emptyTitle}>No Orders Found</h3>
-            <p className={styles.emptyText}>
-              {filterStatus === 'All' 
+        {/* Empty State */}
+        {!isLoading && filteredOrders.length === 0 && (
+          <div className={CustomizeOrderStyle.customizeEmptyState}>
+            <div className={CustomizeOrderStyle.customizeEmptyIcon}>🎨</div>
+            <h3 className={CustomizeOrderStyle.customizeEmptyTitle}>No Orders Found</h3>
+            <p className={CustomizeOrderStyle.customizeEmptyText}>
+              {statusFilter === 'All' 
                 ? "You don't have any customization orders yet. They will appear here when customers place orders."
-                : `No orders with ${filterStatus} status found.`
+                : `No orders with ${statusFilter} status found.`
               }
             </p>
-            <button className={styles.refreshButton} onClick={fetchOrders}>
-              <FaSync className={styles.refreshIcon} />
-              Refresh
-            </button>
           </div>
         )}
 
-        {!loading && filteredOrders.length > 0 && viewMode === 'card' && (
-          <div className={styles.ordersGrid}>
-            {filteredOrders.map(order => (
-              <div className={styles.orderCard} key={order._id}>
-                <div className={styles.orderHeader}>
-                  <div className={styles.orderInfo}>
-                    <div className={styles.orderId}>
-                      <FaBoxOpen className={styles.orderIcon} />
-                      Order #{order._id.slice(-8).toUpperCase()}
+        {/* Card View */}
+        {!isLoading && filteredOrders.length > 0 && viewMode === 'card' && (
+          <div className={CustomizeOrderStyle.customizeOrdersGrid}>
+            {filteredOrders.map((order, orderIndex) => (
+              <div className={CustomizeOrderStyle.customizeOrderCard} key={order._id}>
+                {/* Order Header */}
+                <div className={CustomizeOrderStyle.customizeOrderHeader}>
+                  <div className={CustomizeOrderStyle.customizeOrderInfo}>
+                    <div className={CustomizeOrderStyle.customizeOrderId}>
+                      <FaPenNib className={CustomizeOrderStyle.customizeOrderIcon} />
+                      {`Custom Order ${orderIndex + 1}`}
                     </div>
-                    <div className={styles.orderDate}>
-                      <FaCalendarAlt className={styles.dateIcon} />
+                    <div className={CustomizeOrderStyle.customizeOrderDate}>
+                      <FaCalendarAlt className={CustomizeOrderStyle.customizeDateIcon} />
                       {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', {
-                        day: 'numeric', month: 'short', year: 'numeric'
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
                       }) : '—'}
                     </div>
                   </div>
-                  <div className={`${styles.orderStatus} ${statusClass(order.status)}`}>
-                    {statusIcon(order.status)} {order.status}
+                  <div className={CustomizeOrderStyle.customizeOrderTotal}>
+                    <span className={CustomizeOrderStyle.customizeRsPrefix}>Rs</span>
+                    {order.details?.price || 0}
                   </div>
                 </div>
                 
-                <div className={styles.customerSection}>
-                  <div className={styles.customerAvatarContainer}>
-                    <FaUserCircle className={styles.customerAvatar} />
-                  </div>
-                  <div className={styles.customerDetails}>
-                    <div className={styles.customerName}>{order.customerName || order.userId?.fullName || 'Unknown Customer'}</div>
-                    <div className={styles.customerEmail}>{order.userId?.email || 'No email provided'}</div>
-                  </div>
-                </div>
-                
-                <div className={styles.customizationDetails}>
-                  <h4 className={styles.detailsTitle}>Customization Details</h4>
-                  <div className={styles.detailsContent}>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Title:</span>
-                      <span className={styles.detailValue}>{order.details?.title || 'Customization'}</span>
+                {/* Customer Info */}
+                <div className={CustomizeOrderStyle.customizeCustomerSection}>
+                  <FaUserCircle className={CustomizeOrderStyle.customizeCustomerAvatar} />
+                  <div className={CustomizeOrderStyle.customizeCustomerDetails}>
+                    <div className={CustomizeOrderStyle.customizeCustomerName}>
+                      {order.customerName || order.userId?.fullName || 'Unknown Customer'}
                     </div>
-                    {order.details?.description && (
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Description:</span>
-                        <span className={styles.detailValue}>{order.details.description}</span>
-                      </div>
-                    )}
-                    <div className={styles.detailsRow}>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Quantity:</span>
-                        <span className={styles.detailValue}>{order.details?.quantity || 1}</span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Price:</span>
-                        {order.details?.isOnSale && order.details?.salePercentage > 0 ? (
-                          <>
-                            <span className={styles.detailValue} style={{ textDecoration: 'line-through', color: '#f00' }}>
-                              Rs {order.details?.price}
-                            </span>
-                            <span className={styles.detailValue} style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
-                              Sale: Rs {Math.round(order.details?.price - (order.details?.price * order.details?.salePercentage / 100))}
-                            </span>
-                          </>
+                    <div className={CustomizeOrderStyle.customizeCustomerEmail}>
+                      {order.userId?.email || 'No email provided'}
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Customization Details */}
+                <div className={CustomizeOrderStyle.customizeItemsSection}>
+                  <h4 className={CustomizeOrderStyle.customizeItemsTitle}>Customization Details</h4>
+                  <div className={CustomizeOrderStyle.customizeItemsGrid}>
+                    <div className={CustomizeOrderStyle.customizeItemCard}>
+                      <div className={CustomizeOrderStyle.customizeItemImageContainer}>
+                        {order.details?.image ? (
+                          <img src={getImageUrl(order.details.image)} alt={order.details?.title} className={CustomizeOrderStyle.customizeItemImage} />
                         ) : (
-                          <span className={styles.detailValue}>Rs {order.details?.price || '-'}</span>
+                          <div className={CustomizeOrderStyle.customizeItemImagePlaceholder}>
+                            <FaPenNib />
+                          </div>
                         )}
+                        <div className={CustomizeOrderStyle.customizeItemStatusBadge}>
+                          {getStatusIcon(order.status)}
+                        </div>
+                      </div>
+                      <div className={CustomizeOrderStyle.customizeItemDetails}>
+                        <h5 className={CustomizeOrderStyle.customizeItemName}>{order.details?.title || 'Custom Order'}</h5>
+                        <div className={CustomizeOrderStyle.customizeItemMeta}>
+                          <span className={CustomizeOrderStyle.customizeItemQuantity}>Qty: {order.details?.quantity || 1}</span>
+                          <span className={CustomizeOrderStyle.customizeItemPrice}>
+                            {(() => {
+                              const baseOriginal = order.details?.price || 0;
+                              const isOnSale = !!order.details?.isOnSale;
+                              const salePercent = Number(order.details?.salePercentage) || 0;
+                              const salePrice = (isOnSale && salePercent > 0)
+                                ? Math.round(baseOriginal * (1 - salePercent / 100))
+                                : baseOriginal;
+                              return (
+                                <>
+                                  Rs {salePrice}
+                                  {baseOriginal > salePrice && (
+                                    <span className={CustomizeOrderStyle.customizeOriginalPrice}>Rs {baseOriginal}</span>
+                                  )}
+                                  {isOnSale && salePercent > 0 && (
+                                    <span className={CustomizeOrderStyle.customizeDiscountBadge}>{salePercent}% OFF</span>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </span>
+                        </div>
+                        <div className={CustomizeOrderStyle.customizeItemStatus}>
+                          Status: <span className={getStatusClass(order.status)}>{order.status}</span>
+                        </div>
+                        <div className={CustomizeOrderStyle.customizeItemActions}>
+                          {order.status === 'Pending' && (
+                            <div className={CustomizeOrderStyle.customizeActionButtons}>
+                              <button 
+                                className={CustomizeOrderStyle.customizeAcceptButton}
+                                onClick={() => updateOrderStatus(order._id, 'accept')}
+                                disabled={isActionLoading}
+                              >
+                                <FaCheck className={CustomizeOrderStyle.customizeButtonIcon} />
+                                Accept
+                              </button>
+                              <button 
+                                className={CustomizeOrderStyle.customizeRejectButton}
+                                onClick={() => updateOrderStatus(order._id, 'reject')}
+                                disabled={isActionLoading}
+                              >
+                                <FaTimes className={CustomizeOrderStyle.customizeButtonIcon} />
+                                Reject
+                              </button>
+                            </div>
+                          )}
+                          <button 
+                            className={CustomizeOrderStyle.customizeDetailsButton}
+                            onClick={() => setDetailsModalData(order)}
+                          >
+                            <FaEye className={CustomizeOrderStyle.customizeButtonIcon} />
+                            Details
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                
-                <div className={styles.orderActions}>
-                  {order.status === 'Pending' && (
-                    <div className={styles.pendingActions}>
-                      <button 
-                        className={styles.acceptButton}
-                        onClick={() => handleAction(order._id, 'accept')}
-                        disabled={actionLoading}
-                      >
-                        <FaCheck className={styles.buttonIcon} /> Accept
-                      </button>
-                      <button 
-                        className={styles.rejectButton}
-                        onClick={() => handleAction(order._id, 'reject')}
-                        disabled={actionLoading}
-                      >
-                        <FaTimes className={styles.buttonIcon} /> Reject
-                      </button>
-                    </div>
-                  )}
-                  <button 
-                    className={styles.detailsButton}
-                    onClick={() => setDetailsModal(order)}
-                  >
-                    <FaEye className={styles.buttonIcon} /> View Details
-                  </button>
                 </div>
               </div>
             ))}
@@ -326,65 +402,45 @@ const CustomizationOrders = () => {
         )}
 
         {/* Table View */}
-        {!loading && filteredOrders.length > 0 && viewMode === 'table' && (
-          <div className={styles.ordersTableWrapper}>
-            <table className={styles.ordersTable}>
+        {!isLoading && filteredOrders.length > 0 && viewMode === 'table' && (
+          <div className={CustomizeOrderStyle.customizeOrdersTableWrapper}>
+            <table className={CustomizeOrderStyle.customizeOrdersTable}>
               <thead>
                 <tr>
-                  <th>Order ID</th>
+                  <th>No.</th>
                   <th>Date</th>
                   <th>Customer</th>
-                  <th>Title</th>
+                  <th>Customization</th>
                   <th>Qty</th>
                   <th>Price</th>
                   <th>Status</th>
+                  <th>Revenue (Accepted)</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.map(order => (
+                {filteredOrders.map((order, orderIndex) => (
                   <tr key={order._id}>
-                    <td className={styles.orderIdCell}>#{order._id.slice(-8).toUpperCase()}</td>
+                    <td>{orderIndex + 1}</td>
                     <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                     <td>
-                      <div className={styles.customerCell}>
-                        <div className={styles.customerName}>{order.customerName || order.userId?.fullName || 'Unknown'}</div>
-                        <div className={styles.customerEmail}>{order.userId?.email || ''}</div>
-                      </div>
+                      <div>{order.customerName || order.userId?.fullName || 'Unknown'}</div>
+                      <div className={CustomizeOrderStyle.customizeTableEmail}>{order.userId?.email || ''}</div>
                     </td>
-                    <td>{order.details?.title || 'Customization'}</td>
+                    <td>{order.details?.title || 'Custom Order'}</td>
                     <td>{order.details?.quantity || 1}</td>
-                    <td>Rs {order.details?.price || '-'}</td>
-                    <td><span className={`${styles.statusBadge} ${statusClass(order.status)}`}>{order.status}</span></td>
+                    <td>Rs {order.details?.price || 0}</td>
+                    <td><span className={getStatusClass(order.status)}>{order.status}</span></td>
+                    <td>{order.status === 'Accepted' ? `Rs ${order.details?.price * (order.details?.quantity || 1)}` : '-'}</td>
                     <td>
-                      <div className={styles.tableActions}>
+                      <div className={CustomizeOrderStyle.customizeActionButtonsContainer}>
                         {order.status === 'Pending' && (
                           <>
-                            <button 
-                              className={styles.acceptButton} 
-                              onClick={() => handleAction(order._id, 'accept')} 
-                              disabled={actionLoading}
-                              title="Accept Order"
-                            >
-                              <FaCheck />
-                            </button>
-                            <button 
-                              className={styles.rejectButton} 
-                              onClick={() => handleAction(order._id, 'reject')} 
-                              disabled={actionLoading}
-                              title="Reject Order"
-                            >
-                              <FaTimes />
-                            </button>
+                            <button className={CustomizeOrderStyle.customizeAcceptButton} onClick={() => updateOrderStatus(order._id, 'accept')} disabled={isActionLoading}><FaCheck /></button>
+                            <button className={CustomizeOrderStyle.customizeRejectButton} onClick={() => updateOrderStatus(order._id, 'reject')} disabled={isActionLoading}><FaTimes /></button>
                           </>
                         )}
-                        <button 
-                          className={styles.detailsButton} 
-                          onClick={() => setDetailsModal(order)}
-                          title="View Details"
-                        >
-                          <FaEye />
-                        </button>
+                        <button className={CustomizeOrderStyle.customizeDetailsButton} onClick={() => setDetailsModalData(order)}><FaEye /></button>
                       </div>
                     </td>
                   </tr>
@@ -395,144 +451,139 @@ const CustomizationOrders = () => {
         )}
 
         {/* Loading State */}
-        {loading && (
-          <div className={styles.loadingState}>
-            <div className={styles.loadingSpinner}></div>
-            <p className={styles.loadingText}>Loading your orders...</p>
+        {isLoading && (
+          <div className={CustomizeOrderStyle.customizeLoadingState}>
+            <div className={CustomizeOrderStyle.customizeLoadingSpinner}></div>
+            <p className={CustomizeOrderStyle.customizeLoadingText}>Loading your orders...</p>
           </div>
         )}
 
         {/* Details Modal */}
-        {detailsModal && (
-          <div className={styles.modalOverlay} onClick={() => setDetailsModal(null)}>
-            <div className={styles.modalContainer} onClick={e => e.stopPropagation()}>
-              <div className={styles.modalHeader}>
-                <h3 className={styles.modalTitle}>Customization Order Details</h3>
+        {detailsModalData && (
+          <div className={CustomizeOrderStyle.customizeModalOverlay} onClick={() => setDetailsModalData(null)}>
+            <div className={CustomizeOrderStyle.customizeModalContainer} onClick={e => e.stopPropagation()}>
+              <div className={CustomizeOrderStyle.customizeModalHeader}>
+                <h3 className={CustomizeOrderStyle.customizeModalTitle}>Customization Order Details</h3>
                 <button 
-                  className={styles.modalClose}
-                  onClick={() => setDetailsModal(null)}
+                  className={CustomizeOrderStyle.customizeModalClose}
+                  onClick={() => setDetailsModalData(null)}
                 >
                   ×
                 </button>
               </div>
-              <div className={styles.modalContent}>
-                <div className={styles.modalSection}>
-                  <h4 className={styles.modalSectionTitle}>Order Information</h4>
-                  <div className={styles.modalInfoGrid}>
-                    <div className={styles.modalInfoItem}>
-                      <span className={styles.infoLabel}>Order ID:</span>
-                      <span className={styles.infoValue}>#{detailsModal._id.slice(-8).toUpperCase()}</span>
-                    </div>
-                    <div className={styles.modalInfoItem}>
-                      <span className={styles.infoLabel}>Date:</span>
-                      <span className={styles.infoValue}>
-                        {detailsModal.createdAt ? new Date(detailsModal.createdAt).toLocaleDateString('en-IN', {
-                          day: 'numeric', month: 'short', year: 'numeric'
-                        }) : '—'}
-                      </span>
-                    </div>
-                    <div className={styles.modalInfoItem}>
-                      <span className={styles.infoLabel}>Status:</span>
-                      <span className={`${styles.statusBadge} ${statusClass(detailsModal.status)}`}>
-                        {detailsModal.status}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className={styles.modalSection}>
-                  <h4 className={styles.modalSectionTitle}>Customer Details</h4>
-                  <div className={styles.customerInfo}>
-                    <div className={styles.customerAvatarContainer}>
-                      <FaUserCircle className={styles.customerAvatar} />
-                    </div>
-                    <div className={styles.customerDetails}>
-                      <div className={styles.customerName}>{detailsModal.customerName || detailsModal.userId?.fullName || 'Unknown Customer'}</div>
-                      <div className={styles.customerEmail}>{detailsModal.userId?.email || 'No email provided'}</div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className={styles.modalSection}>
-                  <h4 className={styles.modalSectionTitle}>Customization Details</h4>
-                  <div className={styles.customizationInfo}>
-                    <div className={styles.customizationHeader}>
-                      <div className={styles.customizationIcon}>
+              
+              <div className={CustomizeOrderStyle.customizeModalContent}>
+                <div className={CustomizeOrderStyle.customizeModalProduct}>
+                  <div className={CustomizeOrderStyle.customizeModalImageContainer}>
+                    {detailsModalData.details?.image ? (
+                      <img 
+                        src={getImageUrl(detailsModalData.details.image)} 
+                        alt={detailsModalData.details?.title} 
+                        className={CustomizeOrderStyle.customizeModalImage} 
+                      />
+                    ) : (
+                      <div className={CustomizeOrderStyle.customizeModalImagePlaceholder}>
                         <FaPenNib />
                       </div>
-                      <div className={styles.customizationTitle}>
-                        <h5>{detailsModal.details?.title || 'Customization'}</h5>
-                        <div className={styles.customizationMeta}>
-                          <span className={styles.customizationQuantity}>Quantity: {detailsModal.details?.quantity || 1}</span>
-                          <span className={styles.customizationPrice}>Rs {detailsModal.details?.price || '-'}</span>
-                                                {detailsModal.details?.isOnSale && detailsModal.details?.salePercentage > 0 ? (
-                                                  <>
-                                                    <span className={styles.customizationPrice} style={{ textDecoration: 'line-through', color: '#f00' }}>
-                                                      Rs {detailsModal.details?.price}
-                                                    </span>
-                                                    <span className={styles.customizationPrice} style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
-                                                      Sale: Rs {Math.round(detailsModal.details?.price - (detailsModal.details?.price * detailsModal.details?.salePercentage / 100))}
-                                                    </span>
-                                                  </>
-                                                ) : (
-                                                  <span className={styles.customizationPrice}>Rs {detailsModal.details?.price || '-'}</span>
-                                                )}
+                    )}
+                  </div>
+                  
+                  <div className={CustomizeOrderStyle.customizeModalDetails}>
+                    <h4 className={CustomizeOrderStyle.customizeModalProductName}>{detailsModalData.details?.title || 'Custom Order'}</h4>
+                    
+                    <div className={CustomizeOrderStyle.customizeModalInfoGrid}>
+                      <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                        <span className={CustomizeOrderStyle.customizeInfoLabel}>Quantity:</span>
+                        <span className={CustomizeOrderStyle.customizeInfoValue}>{detailsModalData.details?.quantity || 1}</span>
+                      </div>
+                      <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                        <span className={CustomizeOrderStyle.customizeInfoLabel}>Price:</span>
+                        <span className={CustomizeOrderStyle.customizeInfoValue}>
+                          {(() => {
+                            const baseOriginal = detailsModalData.details?.price || 0;
+                            const isOnSale = !!detailsModalData.details?.isOnSale;
+                            const salePercent = Number(detailsModalData.details?.salePercentage) || 0;
+                            const salePrice = (isOnSale && salePercent > 0)
+                              ? Math.round(baseOriginal * (1 - salePercent / 100))
+                              : baseOriginal;
+                            return (
+                              <>
+                                Rs {salePrice}
+                                {baseOriginal > salePrice && (
+                                  <span className={CustomizeOrderStyle.customizeOriginalPrice}>Rs {baseOriginal}</span>
+                                )}
+                                {isOnSale && salePercent > 0 && (
+                                  <span className={CustomizeOrderStyle.customizeDiscountBadge}>{salePercent}% OFF</span>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </span>
+                      </div>
+                      {detailsModalData.details?.color && (
+                        <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                          <span className={CustomizeOrderStyle.customizeInfoLabel}>Color:</span>
+                          <span className={CustomizeOrderStyle.customizeInfoValue}>
+                            <div className={CustomizeOrderStyle.customizeColorIndicator} style={{ backgroundColor: detailsModalData.details.color }}></div>
+                            {detailsModalData.details.color}
+                          </span>
                         </div>
+                      )}
+                      {detailsModalData.details?.selectedSize && (
+                        <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                          <span className={CustomizeOrderStyle.customizeInfoLabel}>Size:</span>
+                          <span className={CustomizeOrderStyle.customizeInfoValue}>{detailsModalData.details.selectedSize}</span>
+                        </div>
+                      )}
+                      {detailsModalData.details?.customMeasurements && (
+                        <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                          <span className={CustomizeOrderStyle.customizeInfoLabel}>Measurements:</span>
+                          <span className={CustomizeOrderStyle.customizeInfoValue}>{detailsModalData.details.customMeasurements}</span>
+                        </div>
+                      )}
+                      <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                        <span className={CustomizeOrderStyle.customizeInfoLabel}>Status:</span>
+                        <span className={getStatusClass(detailsModalData.status)}>
+                          {detailsModalData.status}
+                        </span>
+                      </div>
+                      <div className={CustomizeOrderStyle.customizeModalInfoItem}>
+                        <span className={CustomizeOrderStyle.customizeInfoLabel}>Total:</span>
+                        <span className={CustomizeOrderStyle.customizeInfoValue}>
+                          {(() => {
+                            const baseOriginal = detailsModalData.details?.price || 0;
+                            const isOnSale = !!detailsModalData.details?.isOnSale;
+                            const salePercent = Number(detailsModalData.details?.salePercentage) || 0;
+                            const salePrice = (isOnSale && salePercent > 0)
+                              ? Math.round(baseOriginal * (1 - salePercent / 100))
+                              : baseOriginal;
+                            const total = salePrice * (detailsModalData.details?.quantity || 1);
+                            return `Rs ${total}`;
+                          })()}
+                        </span>
                       </div>
                     </div>
-                    {/* Show all customization fields if present */}
-                    {detailsModal.details?.description && (
-                      <div className={styles.customizationDescription}>
-                        <span className={styles.descriptionLabel}>Description:</span>
-                        <p className={styles.descriptionText}>{detailsModal.details.description}</p>
+                    
+                    {detailsModalData.details?.description && (
+                      <div className={CustomizeOrderStyle.customizeModalDescription}>
+                        <span className={CustomizeOrderStyle.customizeInfoLabel}>Description:</span>
+                        <p className={CustomizeOrderStyle.customizeDescriptionText}>{detailsModalData.details.description}</p>
                       </div>
                     )}
-                    {detailsModal.details?.color && (
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Color:</span>
-                        <span className={styles.detailValue}>{detailsModal.details.color}</span>
+                    
+                    {detailsModalData.details?.customizationDetails && (
+                      <div className={CustomizeOrderStyle.customizeModalDescription}>
+                        <span className={CustomizeOrderStyle.customizeInfoLabel}>Customization Details:</span>
+                        <p className={CustomizeOrderStyle.customizeDescriptionText}>{detailsModalData.details.customizationDetails}</p>
                       </div>
-                    )}
-                    {detailsModal.details?.selectedColor && (
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Selected Color:</span>
-                        <span className={styles.detailValue}>{detailsModal.details.selectedColor}</span>
-                      </div>
-                    )}
-                    {detailsModal.details?.selectedSize && (
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Selected Size:</span>
-                        <span className={styles.detailValue}>{detailsModal.details.selectedSize}</span>
-                      </div>
-                    )}
-                    {detailsModal.details?.customMeasurements && (
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Custom Measurements:</span>
-                        <span className={styles.detailValue}>{detailsModal.details.customMeasurements}</span>
-                      </div>
-                    )}
-                    {detailsModal.details?.customizationDetails && (
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Customer Instructions:</span>
-                        <span className={styles.detailValue}>{detailsModal.details.customizationDetails}</span>
-                      </div>
-                    )}
-                    {/* Show any other options if present */}
-                    {detailsModal.details?.options && typeof detailsModal.details.options === 'object' && (
-                      Object.entries(detailsModal.details.options).map(([key, value]) => (
-                        <div className={styles.detailItem} key={key}>
-                          <span className={styles.detailLabel}>{key}:</span>
-                          <span className={styles.detailValue}>{String(value)}</span>
-                        </div>
-                      ))
                     )}
                   </div>
                 </div>
                 
-                <div className={styles.modalActions}>
+                <div className={CustomizeOrderStyle.customizeModalActions}>
                   <button 
-                    className={styles.modalCloseButton}
-                    onClick={() => setDetailsModal(null)}
+                    className={CustomizeOrderStyle.customizeModalCloseButton}
+                    onClick={() => setDetailsModalData(null)}
                   >
                     Close Details
                   </button>

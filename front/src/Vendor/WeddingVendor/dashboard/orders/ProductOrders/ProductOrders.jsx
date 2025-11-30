@@ -2,19 +2,26 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Sidebar from '../../../sidebar/Sidebar';
 import TopLayout from '../../../sidebar/TopLayout';
-import styles from './ProductOrders.module.css';
+import ProductOrderStyle from './ProductOrders.module.css';
 import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaRupeeSign, FaSync, FaEye, FaCheck, FaTimes, FaShoppingBag } from 'react-icons/fa';
 
-const statusClass = (status) => {
+// Resolve image paths coming from backend: absolute URLs or server-relative paths
+const getImageUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http')) return path;
+  return `http://localhost:5000${path.startsWith('/') ? path : '/' + path}`;
+};
+
+const getStatusClass = (status) => {
   switch (status) {
-    case 'Accepted': return styles.statusAccepted;
-    case 'Rejected': return styles.statusRejected;
-    case 'Fulfilled': return styles.statusFulfilled;
-    default: return styles.statusPending;
+    case 'Accepted': return ProductOrderStyle.productStatusAccepted;
+    case 'Rejected': return ProductOrderStyle.productStatusRejected;
+    case 'Fulfilled': return ProductOrderStyle.productStatusFulfilled;
+    default: return ProductOrderStyle.productStatusPending;
   }
 };
 
-const statusIcon = (status) => {
+const getStatusIcon = (status) => {
   switch (status) {
     case 'Accepted': return '✅';
     case 'Rejected': return '❌';
@@ -24,51 +31,77 @@ const statusIcon = (status) => {
 };
 
 const ProductOrders = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [detailsModal, setDetailsModal] = useState(null);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [filterStatus, setFilterStatus] = useState('All');
+  const [productOrders, setProductOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [detailsModalData, setDetailsModalData] = useState(null);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [viewMode, setViewMode] = useState('card');
 
-  const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
-  const vendorId = vendorInfo ? vendorInfo._id : null;
-
-  const fetchOrders = async () => {
-    if (!vendorId) return;
-    setLoading(true);
-    setError('');
+  // Dark theme state (persisted). Uses same localStorage key as TopLayout fallback
+  const [isDarkTheme, setIsDarkTheme] = useState(() => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/product-orders/vendor/${vendorId}`);
-      setOrders(res.data || []);
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+
+  const vendorData = JSON.parse(localStorage.getItem('vendorInfo'));
+  const vendorId = vendorData ? vendorData._id : null;
+
+  const fetchProductOrders = async () => {
+    if (!vendorId) return;
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await axios.get(`http://localhost:5000/api/product-orders/vendor/${vendorId}`);
+      setProductOrders(response.data || []);
     } catch (err) {
-      setError('Failed to load product orders');
+      setErrorMessage('Failed to load product orders');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
-  useEffect(() => { fetchOrders(); }, [vendorId]);
+  useEffect(() => { 
+    fetchProductOrders(); 
+  }, [vendorId]);
+
+  // Sync body class + localStorage whenever theme changes
+  useEffect(() => {
+    try {
+      if (isDarkTheme) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [isDarkTheme]);
 
   const updateItemStatus = async (orderId, itemId, vendorStatus) => {
-    setActionLoading(true);
+    setIsActionLoading(true);
     try {
       await axios.put(`http://localhost:5000/api/product-orders/item/${orderId}/${itemId}/status`, { vendorStatus });
-      await fetchOrders();
+      await fetchProductOrders();
     } catch (err) {
       alert('Failed to update status');
     } finally {
-      setActionLoading(false);
+      setIsActionLoading(false);
     }
   };
 
-  const filteredOrders = orders.filter(order => {
-    if (filterStatus === 'All') return true;
-    return order.items.some(item => item.vendorStatus === filterStatus);
+  const filteredOrders = productOrders.filter(order => {
+    if (statusFilter === 'All') return true;
+    return order.items.some(item => item.vendorStatus === statusFilter);
   });
 
-  const getTotalRevenue = () => {
-    // Only sum prices of items accepted for this vendor
+  const calculateTotalRevenue = () => {
     let total = 0;
     filteredOrders.forEach(order => {
       order.items.forEach(item => {
@@ -80,92 +113,87 @@ const ProductOrders = () => {
     return total;
   };
 
-  const getOrderStats = () => {
-    const stats = {
-      total: orders.length,
+  const getOrderStatistics = () => {
+    const statistics = {
+      total: productOrders.length,
       pending: 0,
       accepted: 0,
       rejected: 0,
       fulfilled: 0
     };
 
-    orders.forEach(order => {
+    productOrders.forEach(order => {
       order.items.forEach(item => {
-        if (item.vendorStatus === 'Pending') stats.pending++;
-        if (item.vendorStatus === 'Accepted') stats.accepted++;
-        if (item.vendorStatus === 'Rejected') stats.rejected++;
-        if (item.vendorStatus === 'Fulfilled') stats.fulfilled++;
+        if (item.vendorStatus === 'Pending') statistics.pending++;
+        if (item.vendorStatus === 'Accepted') statistics.accepted++;
+        if (item.vendorStatus === 'Rejected') statistics.rejected++;
+        if (item.vendorStatus === 'Fulfilled') statistics.fulfilled++;
       });
     });
 
-    return stats;
+    return statistics;
   };
 
-  const stats = getOrderStats();
-
-  // Toggle for view mode
-  const [viewMode, setViewMode] = useState('card'); // 'card' or 'table'
+  const orderStats = getOrderStatistics();
 
   return (
-    <div className={styles.dashboardContainer}>
-      <div className={styles.sidebarSection}><Sidebar /></div>
+    <div className={`${ProductOrderStyle.productDashboardContainer} ${isDarkTheme ? ProductOrderStyle.darkTheme : ''}`}>
+      <div className={ProductOrderStyle.productSidebarSection}><Sidebar /></div>
       
-      <main className={styles.mainSection}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+      <main className={ProductOrderStyle.productMainSection}>
+        <TopLayout onThemeToggle={() => setIsDarkTheme(prev => !prev)} isDarkMode={isDarkTheme} />
 
-
-
-        {/* Stats Overview */}
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <div className={styles.statIconTotal}>
+        {/* Statistics Overview */}
+        <div className={ProductOrderStyle.productStatsGrid}>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconTotal}>
               <FaBoxOpen />
             </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>{stats.total}</span>
-              <span className={styles.statLabel}>Total Orders</span>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{orderStats.total}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Total Orders</span>
             </div>
           </div>
           
-          <div className={styles.statCard}>
-            <div className={styles.statIconPending}>
-              <div className={styles.pendingDot}></div>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconPending}>
+              <div className={ProductOrderStyle.productPendingDot}></div>
             </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>{stats.pending}</span>
-              <span className={styles.statLabel}>Pending</span>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{orderStats.pending}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Pending</span>
             </div>
           </div>
           
-          <div className={styles.statCard}>
-            <div className={styles.statIconAccepted}>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconAccepted}>
               <FaCheck />
             </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>{stats.accepted}</span>
-              <span className={styles.statLabel}>Accepted</span>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{orderStats.accepted}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Accepted</span>
             </div>
           </div>
           
-          <div className={styles.statCard}>
-            <div className={styles.statIconRevenue}>
-              <span className={styles.rsIcon}>Rs</span>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconRevenue}>
+              <span className={ProductOrderStyle.productRsIcon}>Rs</span>
             </div>
-            <div className={styles.statContent}>
-              <span className={styles.statNumber}>Rs {getTotalRevenue()}</span>
-              <span className={styles.statLabel}>Total Revenue</span>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>Rs {calculateTotalRevenue()}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Total Revenue</span>
             </div>
           </div>
         </div>
 
-        {/* Filter Section with View Toggle */}
-        <div className={styles.filterSection}>
-          <div className={styles.filterGroup}>
-            <label className={styles.filterLabel}>Filter by Status:</label>
+        {/* Filter Section */}
+        <div className={ProductOrderStyle.productFilterSection}>
+          <div className={ProductOrderStyle.productFilterGroup}>
+            <label className={ProductOrderStyle.productFilterLabel}>Filter by Status:</label>
             <select 
-              className={styles.filterSelect} 
-              value={filterStatus} 
-              onChange={(e) => setFilterStatus(e.target.value)}
+              className={ProductOrderStyle.productFilterSelect} 
+              value={statusFilter} 
+              onChange={(e) => setStatusFilter(e.target.value)}
             >
               <option value="All">All Orders</option>
               <option value="Pending">Pending</option>
@@ -174,19 +202,19 @@ const ProductOrders = () => {
               <option value="Fulfilled">Fulfilled</option>
             </select>
           </div>
-          <div className={styles.filterRightGroup}>
-            <div className={styles.resultsCount}>
-              Showing {filteredOrders.length} of {orders.length} orders
+          <div className={ProductOrderStyle.productFilterRightGroup}>
+            <div className={ProductOrderStyle.productResultsCount}>
+              Showing {filteredOrders.length} of {productOrders.length} orders
             </div>
-            <div className={styles.viewToggle}>
+            <div className={ProductOrderStyle.productViewToggle}>
               <button
-                className={viewMode === 'card' ? styles.activeViewBtn : styles.viewBtn}
+                className={viewMode === 'card' ? ProductOrderStyle.productActiveViewBtn : ProductOrderStyle.productViewBtn}
                 onClick={() => setViewMode('card')}
               >
                 Card View
               </button>
               <button
-                className={viewMode === 'table' ? styles.activeViewBtn : styles.viewBtn}
+                className={viewMode === 'table' ? ProductOrderStyle.productActiveViewBtn : ProductOrderStyle.productViewBtn}
                 onClick={() => setViewMode('table')}
               >
                 Table View
@@ -196,42 +224,41 @@ const ProductOrders = () => {
         </div>
 
         {/* Error Message */}
-        {error && (
-          <div className={styles.errorMessage}>
-            <div className={styles.errorIcon}>⚠️</div>
-            <div className={styles.errorText}>{error}</div>
+        {errorMessage && (
+          <div className={ProductOrderStyle.productErrorMessage}>
+            <div className={ProductOrderStyle.productErrorIcon}>⚠️</div>
+            <div className={ProductOrderStyle.productErrorText}>{errorMessage}</div>
           </div>
         )}
 
-        {/* Orders Grid */}
-        {!loading && filteredOrders.length === 0 && (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}>📦</div>
-            <h3 className={styles.emptyTitle}>No Orders Found</h3>
-            <p className={styles.emptyText}>
-              {filterStatus === 'All' 
+        {/* Empty State */}
+        {!isLoading && filteredOrders.length === 0 && (
+          <div className={ProductOrderStyle.productEmptyState}>
+            <div className={ProductOrderStyle.productEmptyIcon}>📦</div>
+            <h3 className={ProductOrderStyle.productEmptyTitle}>No Orders Found</h3>
+            <p className={ProductOrderStyle.productEmptyText}>
+              {statusFilter === 'All' 
                 ? "You don't have any product orders yet. They will appear here when customers place orders."
-                : `No orders with ${filterStatus} status found.`
+                : `No orders with ${statusFilter} status found.`
               }
             </p>
           </div>
         )}
 
-        {!loading && filteredOrders.length > 0 && viewMode === 'card' && (
-          <div className={styles.ordersGrid}>
-            {filteredOrders.map(order => (
-              // ...existing card view code...
-              <div className={styles.orderCard} key={order._id}>
-                {/* ...existing card content... */}
+        {/* Card View */}
+        {!isLoading && filteredOrders.length > 0 && viewMode === 'card' && (
+          <div className={ProductOrderStyle.productOrdersGrid}>
+            {filteredOrders.map((order, orderIndex) => (
+              <div className={ProductOrderStyle.productOrderCard} key={order._id}>
                 {/* Order Header */}
-                <div className={styles.orderHeader}>
-                  <div className={styles.orderInfo}>
-                    <div className={styles.orderId}>
-                      <FaBoxOpen className={styles.orderIcon} />
-                      Order #{order._id.slice(-8).toUpperCase()}
+                <div className={ProductOrderStyle.productOrderHeader}>
+                  <div className={ProductOrderStyle.productOrderInfo}>
+                    <div className={ProductOrderStyle.productOrderId}>
+                      <FaBoxOpen className={ProductOrderStyle.productOrderIcon} />
+                      {`Order ${orderIndex + 1}`}
                     </div>
-                    <div className={styles.orderDate}>
-                      <FaCalendarAlt className={styles.dateIcon} />
+                    <div className={ProductOrderStyle.productOrderDate}>
+                      <FaCalendarAlt className={ProductOrderStyle.productDateIcon} />
                       {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -239,46 +266,48 @@ const ProductOrders = () => {
                       }) : '—'}
                     </div>
                   </div>
-                  <div className={styles.orderTotal}>
-                    <span className={styles.rsPrefix}>Rs</span>
+                  <div className={ProductOrderStyle.productOrderTotal}>
+                    <span className={ProductOrderStyle.productRsPrefix}>Rs</span>
                     {order.totalPrice || order.grandTotal || 0}
                   </div>
                 </div>
+                
                 {/* Customer Info */}
-                <div className={styles.customerSection}>
-                  <FaUserCircle className={styles.customerAvatar} />
-                  <div className={styles.customerDetails}>
-                    <div className={styles.customerName}>
+                <div className={ProductOrderStyle.productCustomerSection}>
+                  <FaUserCircle className={ProductOrderStyle.productCustomerAvatar} />
+                  <div className={ProductOrderStyle.productCustomerDetails}>
+                    <div className={ProductOrderStyle.productCustomerName}>
                       {order.userId?.fullName || 'Unknown Customer'}
                     </div>
-                    <div className={styles.customerEmail}>
+                    <div className={ProductOrderStyle.productCustomerEmail}>
                       {order.userId?.email || 'No email provided'}
                     </div>
                   </div>
                 </div>
+                
                 {/* Order Items */}
-                <div className={styles.itemsSection}>
-                  <h4 className={styles.itemsTitle}>Order Items</h4>
-                  <div className={styles.itemsGrid}>
+                <div className={ProductOrderStyle.productItemsSection}>
+                  <h4 className={ProductOrderStyle.productItemsTitle}>Order Items</h4>
+                  <div className={ProductOrderStyle.productItemsGrid}>
                     {order.items.map(item => (
-                      <div className={styles.itemCard} key={item._id}>
-                        <div className={styles.itemImageContainer}>
+                      <div className={ProductOrderStyle.productItemCard} key={item._id}>
+                        <div className={ProductOrderStyle.productItemImageContainer}>
                           {item.image ? (
-                            <img src={item.image} alt={item.name} className={styles.itemImage} />
+                            <img src={getImageUrl(item.image)} alt={item.name} className={ProductOrderStyle.productItemImage} />
                           ) : (
-                            <div className={styles.itemImagePlaceholder}>
+                            <div className={ProductOrderStyle.productItemImagePlaceholder}>
                               <FaBoxOpen />
                             </div>
                           )}
-                          <div className={styles.itemStatusBadge}>
-                            {statusIcon(item.vendorStatus)}
+                          <div className={ProductOrderStyle.productItemStatusBadge}>
+                            {getStatusIcon(item.vendorStatus)}
                           </div>
                         </div>
-                        <div className={styles.itemDetails}>
-                          <h5 className={styles.itemName}>{item.name}</h5>
-                          <div className={styles.itemMeta}>
-                            <span className={styles.itemQuantity}>Qty: {item.quantity}</span>
-                            <span className={styles.itemPrice}>
+                        <div className={ProductOrderStyle.productItemDetails}>
+                          <h5 className={ProductOrderStyle.productItemName}>{item.name}</h5>
+                          <div className={ProductOrderStyle.productItemMeta}>
+                            <span className={ProductOrderStyle.productItemQuantity}>Qty: {item.quantity}</span>
+                            <span className={ProductOrderStyle.productItemPrice}>
                               {(() => {
                                 const baseOriginal = item.basePrice || item.price || 0;
                                 const isOnSale = !!item.isOnSale;
@@ -290,45 +319,45 @@ const ProductOrders = () => {
                                   <>
                                     Rs {salePrice}
                                     {baseOriginal > salePrice && (
-                                      <span style={{marginLeft:8, textDecoration:'line-through', color:'#888'}}>Rs {baseOriginal}</span>
+                                      <span className={ProductOrderStyle.productOriginalPrice}>Rs {baseOriginal}</span>
                                     )}
                                     {isOnSale && salePercent > 0 && (
-                                      <span style={{marginLeft:8, background:'#FFD700', color:'#333', fontWeight:700, padding:'2px 6px', borderRadius:4}}>{salePercent}% OFF</span>
+                                      <span className={ProductOrderStyle.productDiscountBadge}>{salePercent}% OFF</span>
                                     )}
                                   </>
                                 );
                               })()}
                             </span>
                           </div>
-                          <div className={styles.itemStatus}>
-                            Status: <span className={statusClass(item.vendorStatus)}>{item.vendorStatus}</span>
+                          <div className={ProductOrderStyle.productItemStatus}>
+                            Status: <span className={getStatusClass(item.vendorStatus)}>{item.vendorStatus}</span>
                           </div>
-                          <div className={styles.itemActions}>
+                          <div className={ProductOrderStyle.productItemActions}>
                             {item.vendorStatus === 'Pending' && (
-                              <div className={styles.actionButtons}>
+                              <div className={ProductOrderStyle.productActionButtons}>
                                 <button 
-                                  className={styles.acceptButton}
+                                  className={ProductOrderStyle.productAcceptButton}
                                   onClick={() => updateItemStatus(order._id, item._id, 'Accepted')}
-                                  disabled={actionLoading}
+                                  disabled={isActionLoading}
                                 >
-                                  <FaCheck className={styles.buttonIcon} />
+                                  <FaCheck className={ProductOrderStyle.productButtonIcon} />
                                   Accept
                                 </button>
                                 <button 
-                                  className={styles.rejectButton}
+                                  className={ProductOrderStyle.productRejectButton}
                                   onClick={() => updateItemStatus(order._id, item._id, 'Rejected')}
-                                  disabled={actionLoading}
+                                  disabled={isActionLoading}
                                 >
-                                  <FaTimes className={styles.buttonIcon} />
+                                  <FaTimes className={ProductOrderStyle.productButtonIcon} />
                                   Reject
                                 </button>
                               </div>
                             )}
                             <button 
-                              className={styles.detailsButton}
-                              onClick={() => setDetailsModal({ order, item })}
+                              className={ProductOrderStyle.productDetailsButton}
+                              onClick={() => setDetailsModalData({ order, item })}
                             >
-                              <FaEye className={styles.buttonIcon} />
+                              <FaEye className={ProductOrderStyle.productButtonIcon} />
                               Details
                             </button>
                           </div>
@@ -343,12 +372,12 @@ const ProductOrders = () => {
         )}
 
         {/* Table View */}
-        {!loading && filteredOrders.length > 0 && viewMode === 'table' && (
-          <div className={styles.ordersTableWrapper}>
-            <table className={styles.ordersTable}>
+        {!isLoading && filteredOrders.length > 0 && viewMode === 'table' && (
+          <div className={ProductOrderStyle.productOrdersTableWrapper}>
+            <table className={ProductOrderStyle.productOrdersTable}>
               <thead>
                 <tr>
-                  <th>Order ID</th>
+                  <th>No.</th>
                   <th>Date</th>
                   <th>Customer</th>
                   <th>Product</th>
@@ -360,28 +389,28 @@ const ProductOrders = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.map(order => (
+                {filteredOrders.map((order, orderIndex) => (
                   order.items.map(item => (
                     <tr key={order._id + '-' + item._id}>
-                      <td>#{order._id.slice(-8).toUpperCase()}</td>
+                      <td>{orderIndex + 1}</td>
                       <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                       <td>
                         <div>{order.userId?.fullName || 'Unknown'}</div>
-                        <div className={styles.tableEmail}>{order.userId?.email || ''}</div>
+                        <div className={ProductOrderStyle.productTableEmail}>{order.userId?.email || ''}</div>
                       </td>
                       <td>{item.name}</td>
                       <td>{item.quantity}</td>
                       <td>Rs {item.price}</td>
-                      <td><span className={statusClass(item.vendorStatus)}>{item.vendorStatus}</span></td>
+                      <td><span className={getStatusClass(item.vendorStatus)}>{item.vendorStatus}</span></td>
                       <td>{item.vendorStatus === 'Accepted' ? `Rs ${item.lineTotal || (item.price * item.quantity)}` : '-'}</td>
                       <td>
                         {item.vendorStatus === 'Pending' && (
                           <>
-                            <button className={styles.acceptButton} onClick={() => updateItemStatus(order._id, item._id, 'Accepted')} disabled={actionLoading}><FaCheck /></button>
-                            <button className={styles.rejectButton} onClick={() => updateItemStatus(order._id, item._id, 'Rejected')} disabled={actionLoading}><FaTimes /></button>
+                            <button className={ProductOrderStyle.productAcceptButton} onClick={() => updateItemStatus(order._id, item._id, 'Accepted')} disabled={isActionLoading}><FaCheck /></button>
+                            <button className={ProductOrderStyle.productRejectButton} onClick={() => updateItemStatus(order._id, item._id, 'Rejected')} disabled={isActionLoading}><FaTimes /></button>
                           </>
                         )}
-                        <button className={styles.detailsButton} onClick={() => setDetailsModal({ order, item })}><FaEye /></button>
+                        <button className={ProductOrderStyle.productDetailsButton} onClick={() => setDetailsModalData({ order, item })}><FaEye /></button>
                       </td>
                     </tr>
                   ))
@@ -392,58 +421,58 @@ const ProductOrders = () => {
         )}
 
         {/* Loading State */}
-        {loading && (
-          <div className={styles.loadingState}>
-            <div className={styles.loadingSpinner}></div>
-            <p className={styles.loadingText}>Loading your orders...</p>
+        {isLoading && (
+          <div className={ProductOrderStyle.productLoadingState}>
+            <div className={ProductOrderStyle.productLoadingSpinner}></div>
+            <p className={ProductOrderStyle.productLoadingText}>Loading your orders...</p>
           </div>
         )}
 
         {/* Details Modal */}
-        {detailsModal && (
-          <div className={styles.modalOverlay} onClick={() => setDetailsModal(null)}>
-            <div className={styles.modalContainer} onClick={e => e.stopPropagation()}>
-              <div className={styles.modalHeader}>
-                <h3 className={styles.modalTitle}>Order Item Details</h3>
+        {detailsModalData && (
+          <div className={ProductOrderStyle.productModalOverlay} onClick={() => setDetailsModalData(null)}>
+            <div className={ProductOrderStyle.productModalContainer} onClick={e => e.stopPropagation()}>
+              <div className={ProductOrderStyle.productModalHeader}>
+                <h3 className={ProductOrderStyle.productModalTitle}>Order Item Details</h3>
                 <button 
-                  className={styles.modalClose}
-                  onClick={() => setDetailsModal(null)}
+                  className={ProductOrderStyle.productModalClose}
+                  onClick={() => setDetailsModalData(null)}
                 >
                   ×
                 </button>
               </div>
               
-              <div className={styles.modalContent}>
-                <div className={styles.modalProduct}>
-                  <div className={styles.modalImageContainer}>
-                    {detailsModal.item.image ? (
+              <div className={ProductOrderStyle.productModalContent}>
+                <div className={ProductOrderStyle.productModalProduct}>
+                  <div className={ProductOrderStyle.productModalImageContainer}>
+                    {detailsModalData.item.image ? (
                       <img 
-                        src={detailsModal.item.image} 
-                        alt={detailsModal.item.name} 
-                        className={styles.modalImage} 
+                        src={getImageUrl(detailsModalData.item.image)} 
+                        alt={detailsModalData.item.name} 
+                        className={ProductOrderStyle.productModalImage} 
                       />
                     ) : (
-                      <div className={styles.modalImagePlaceholder}>
+                      <div className={ProductOrderStyle.productModalImagePlaceholder}>
                         <FaBoxOpen />
                       </div>
                     )}
                   </div>
                   
-                  <div className={styles.modalDetails}>
-                    <h4 className={styles.modalProductName}>{detailsModal.item.name}</h4>
+                  <div className={ProductOrderStyle.productModalDetails}>
+                    <h4 className={ProductOrderStyle.productModalProductName}>{detailsModalData.item.name}</h4>
                     
-                    <div className={styles.modalInfoGrid}>
-                      <div className={styles.modalInfoItem}>
-                        <span className={styles.infoLabel}>Quantity:</span>
-                        <span className={styles.infoValue}>{detailsModal.item.quantity}</span>
+                    <div className={ProductOrderStyle.productModalInfoGrid}>
+                      <div className={ProductOrderStyle.productModalInfoItem}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Quantity:</span>
+                        <span className={ProductOrderStyle.productInfoValue}>{detailsModalData.item.quantity}</span>
                       </div>
-                      <div className={styles.modalInfoItem}>
-                        <span className={styles.infoLabel}>Price:</span>
-                        <span className={styles.infoValue}>
+                      <div className={ProductOrderStyle.productModalInfoItem}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Price:</span>
+                        <span className={ProductOrderStyle.productInfoValue}>
                           {(() => {
-                            const baseOriginal = detailsModal.item.basePrice || detailsModal.item.price || 0;
-                            const isOnSale = !!detailsModal.item.isOnSale;
-                            const salePercent = Number(detailsModal.item.salePercentage) || 0;
+                            const baseOriginal = detailsModalData.item.basePrice || detailsModalData.item.price || 0;
+                            const isOnSale = !!detailsModalData.item.isOnSale;
+                            const salePercent = Number(detailsModalData.item.salePercentage) || 0;
                             const salePrice = (isOnSale && salePercent > 0)
                               ? Math.round(baseOriginal * (1 - salePercent / 100))
                               : baseOriginal;
@@ -451,73 +480,73 @@ const ProductOrders = () => {
                               <>
                                 Rs {salePrice}
                                 {baseOriginal > salePrice && (
-                                  <span style={{marginLeft:8, textDecoration:'line-through', color:'#888'}}>Rs {baseOriginal}</span>
+                                  <span className={ProductOrderStyle.productOriginalPrice}>Rs {baseOriginal}</span>
                                 )}
                                 {isOnSale && salePercent > 0 && (
-                                  <span style={{marginLeft:8, background:'#FFD700', color:'#333', fontWeight:700, padding:'2px 6px', borderRadius:4}}>{salePercent}% OFF</span>
+                                  <span className={ProductOrderStyle.productDiscountBadge}>{salePercent}% OFF</span>
                                 )}
                               </>
                             );
                           })()}
                         </span>
                       </div>
-                        {detailsModal.item.color && (
-                          <div className={styles.modalInfoItem}>
-                            <span className={styles.infoLabel}>Color:</span>
-                            <span className={styles.infoValue}>
-                              <span style={{display:'inline-block', width:18, height:18, borderRadius:'50%', background:detailsModal.item.color, border:'1px solid #ccc', marginRight:8, verticalAlign:'middle'}}></span>
-                              {detailsModal.item.color}
-                            </span>
-                          </div>
-                        )}
-                        {detailsModal.item.size && (
-                          <div className={styles.modalInfoItem}>
-                            <span className={styles.infoLabel}>Size:</span>
-                            <span className={styles.infoValue}>{detailsModal.item.size}</span>
-                          </div>
-                        )}
-                        {detailsModal.item.careInstructions && (
-                          <div className={styles.modalInfoItem}>
-                            <span className={styles.infoLabel}>Care Instructions:</span>
-                            <span className={styles.infoValue}>{detailsModal.item.careInstructions}</span>
-                          </div>
-                        )}
-                      <div className={styles.modalInfoItem}>
-                        <span className={styles.infoLabel}>Status:</span>
-                        <span className={statusClass(detailsModal.item.vendorStatus)}>
-                          {detailsModal.item.vendorStatus}
+                      {detailsModalData.item.color && (
+                        <div className={ProductOrderStyle.productModalInfoItem}>
+                          <span className={ProductOrderStyle.productInfoLabel}>Color:</span>
+                          <span className={ProductOrderStyle.productInfoValue}>
+                            <span className={ProductOrderStyle.productColorIndicator} style={{ backgroundColor: detailsModalData.item.color }}></span>
+                            {detailsModalData.item.color}
+                          </span>
+                        </div>
+                      )}
+                      {detailsModalData.item.size && (
+                        <div className={ProductOrderStyle.productModalInfoItem}>
+                          <span className={ProductOrderStyle.productInfoLabel}>Size:</span>
+                          <span className={ProductOrderStyle.productInfoValue}>{detailsModalData.item.size}</span>
+                        </div>
+                      )}
+                      {detailsModalData.item.careInstructions && (
+                        <div className={ProductOrderStyle.productModalInfoItem}>
+                          <span className={ProductOrderStyle.productInfoLabel}>Care Instructions:</span>
+                          <span className={ProductOrderStyle.productInfoValue}>{detailsModalData.item.careInstructions}</span>
+                        </div>
+                      )}
+                      <div className={ProductOrderStyle.productModalInfoItem}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Status:</span>
+                        <span className={getStatusClass(detailsModalData.item.vendorStatus)}>
+                          {detailsModalData.item.vendorStatus}
                         </span>
                       </div>
-                      <div className={styles.modalInfoItem}>
-                        <span className={styles.infoLabel}>Total:</span>
-                        <span className={styles.infoValue}>
+                      <div className={ProductOrderStyle.productModalInfoItem}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Total:</span>
+                        <span className={ProductOrderStyle.productInfoValue}>
                           {(() => {
-                            const baseOriginal = detailsModal.item.basePrice || detailsModal.item.price || 0;
-                            const isOnSale = !!detailsModal.item.isOnSale;
-                            const salePercent = Number(detailsModal.item.salePercentage) || 0;
+                            const baseOriginal = detailsModalData.item.basePrice || detailsModalData.item.price || 0;
+                            const isOnSale = !!detailsModalData.item.isOnSale;
+                            const salePercent = Number(detailsModalData.item.salePercentage) || 0;
                             const salePrice = (isOnSale && salePercent > 0)
                               ? Math.round(baseOriginal * (1 - salePercent / 100))
                               : baseOriginal;
-                            const total = salePrice * detailsModal.item.quantity;
+                            const total = salePrice * detailsModalData.item.quantity;
                             return `Rs ${total}`;
                           })()}
                         </span>
                       </div>
                     </div>
                     
-                    {detailsModal.item.description && (
-                      <div className={styles.modalDescription}>
-                        <span className={styles.infoLabel}>Description:</span>
-                        <p className={styles.descriptionText}>{detailsModal.item.description}</p>
+                    {detailsModalData.item.description && (
+                      <div className={ProductOrderStyle.productModalDescription}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Description:</span>
+                        <p className={ProductOrderStyle.productDescriptionText}>{detailsModalData.item.description}</p>
                       </div>
                     )}
                   </div>
                 </div>
                 
-                <div className={styles.modalActions}>
+                <div className={ProductOrderStyle.productModalActions}>
                   <button 
-                    className={styles.modalCloseButton}
-                    onClick={() => setDetailsModal(null)}
+                    className={ProductOrderStyle.productModalCloseButton}
+                    onClick={() => setDetailsModalData(null)}
                   >
                     Close Details
                   </button>
