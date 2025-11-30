@@ -478,7 +478,9 @@ router.post('/create-order-from-cart', verifyToken, async (req, res) => {
           deliveryFee: ci.deliveryFee,
           customizationDetails: ci.customizationDetails
         }
-      };
+          ,
+          image: ci.image || '' // Pass image from cart item to order details
+        };
 
       const order = new CustomizeOrder({
         userId,
