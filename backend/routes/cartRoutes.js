@@ -33,7 +33,29 @@ router.get('/', verifyToken, async (req, res) => {
 	try {
 	const userId = req.userId;
 	if (!userId) return res.status(401).json({ error: 'Login required' });
-		const items = await Cart.find({ userId, status: 'Active' }).sort({ createdAt: -1 });
+		let items = await Cart.find({ userId, status: 'Active' }).sort({ createdAt: -1 });
+		// Attach current stock for each item
+		items = await Promise.all(items.map(async (item) => {
+			const Product = require('../models/Product');
+			const product = await Product.findById(item.productId);
+			let availableStock = 0;
+			if (product) {
+				if (product.stockType === 'simple') {
+					const colorEntry = product.simpleColors.find(c => String(c.name) === String(item.color) || String(c.code) === String(item.color));
+					availableStock = colorEntry ? colorEntry.stock : 0;
+				} else if (product.stockType === 'variations') {
+					const variation = product.variations.find(v => String(v.size) === String(item.size));
+					if (variation) {
+						const colorEntry = variation.colors.find(c => String(c.name) === String(item.color) || String(c.code) === String(item.color));
+						availableStock = colorEntry ? colorEntry.stock : 0;
+					}
+				}
+			}
+			return {
+				...item.toObject(),
+				stock: availableStock
+			};
+		}));
 		res.json(items);
 	} catch (err) {
 		console.error('Cart GET error:', err);
@@ -132,14 +154,32 @@ router.post('/add', verifyToken, async (req, res) => {
 		if (size) criteria.size = size;
 		if (color) criteria.color = color;
 		let line = await Cart.findOne(criteria);
+		let availableStock = 0;
+		if (product.stockType === 'simple') {
+			const colorEntry = product.simpleColors.find(c => String(c.name) === String(color) || String(c.code) === String(color));
+			availableStock = colorEntry ? colorEntry.stock : 0;
+		} else if (product.stockType === 'variations') {
+			const variation = product.variations.find(v => String(v.size) === String(size));
+			if (variation) {
+				const colorEntry = variation.colors.find(c => String(c.name) === String(color) || String(c.code) === String(color));
+				availableStock = colorEntry ? colorEntry.stock : 0;
+			}
+		}
 		if (line) {
-			line.quantity += Number(quantity) || 1;
+			const newQuantity = line.quantity + (Number(quantity) || 1);
+			if (newQuantity > availableStock) {
+				return res.status(400).json({ error: `Not enough stock. Only ${availableStock} available.` });
+			}
+			line.quantity = newQuantity;
 			// update price to selectedPrice in case selection changed
 			if (selectedPrice !== undefined && selectedPrice !== null) line.price = selectedPrice;
 			await line.save();
 			return res.json({ message: 'Cart updated', item: line });
 		}
 
+			if ((Number(quantity) || 1) > availableStock) {
+				return res.status(400).json({ error: `Not enough stock. Only ${availableStock} available.` });
+			}
 			line = new Cart({
 				userId,
 				productId,

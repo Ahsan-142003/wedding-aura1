@@ -83,7 +83,9 @@ const CartSidebar = () => {
   }, [isOpen]);
 
   const updateQuantity = async (itemId, newQuantity) => {
+    const item = cartItems.find(i => i._id === itemId);
     if (newQuantity < 1) return;
+    if (item && newQuantity > (item.stock || 1)) return;
     
     try {
       const token = localStorage.getItem('token');
@@ -359,6 +361,7 @@ const CartSidebar = () => {
                               <button 
                                 className={styles.quantityBtn}
                                 onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                                disabled={item.quantity >= (item.stock || 1)}
                               >
                                 <FiPlus />
                               </button>
