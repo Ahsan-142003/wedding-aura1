@@ -25,13 +25,14 @@ function verifyToken(req, res, next) {
 router.post('/place', verifyToken, async (req, res) => {
   try {
     const { vendorId, details } = req.body;
-    if (!vendorId || !details || !details.price) {
+    if (!vendorId || !details || !details.price || !details.customizeId) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
+    // Ensure customizeId is present in details
     const order = new CustomizeOrder({
       userId: req.userId,
       vendorId,
-      details,
+      details: { ...details, customizeId: details.customizeId },
       status: 'Pending'
     });
     await order.save();
@@ -62,6 +63,23 @@ router.post('/:orderId/:action', verifyToken, async (req, res) => {
     }
     const order = await CustomizeOrder.findById(orderId);
     if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    // --- STOCK DECREMENT ON ACCEPTANCE ---
+    if (action === 'accept') {
+      const Customize = require('../models/Customize');
+      let customizeProduct = null;
+      if (order.details.customizeId) {
+        customizeProduct = await Customize.findById(order.details.customizeId);
+      } else if (order.details.title) {
+        customizeProduct = await Customize.findOne({ name: order.details.title });
+      }
+      if (customizeProduct) {
+        customizeProduct.stock -= order.details.quantity;
+        if (customizeProduct.stock < 0) customizeProduct.stock = 0;
+        await customizeProduct.save();
+      }
+    }
+
     order.status = action === 'accept' ? 'Accepted' : 'Rejected';
     order.updatedAt = Date.now();
     await order.save();
