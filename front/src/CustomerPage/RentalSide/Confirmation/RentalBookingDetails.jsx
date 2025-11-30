@@ -4,6 +4,10 @@ import axios from 'axios';
 import { FiCalendar, FiUser, FiPhone, FiMail, FiCreditCard, FiPackage, FiArrowLeft, FiClock, FiUpload, FiDollarSign } from 'react-icons/fi';
 import { Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
+import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
+import RentalSidebar from '../rental sidebar/RentalSidebar';
 import styles from './RentalBookingDetails.module.css';
 
 const RentalBookingDetails = () => {
@@ -16,6 +20,7 @@ const RentalBookingDetails = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [canceling, setCanceling] = useState(false);
 
   useEffect(() => {
     fetchBookingDetails();
@@ -174,6 +179,11 @@ const RentalBookingDetails = () => {
   return (
     <>
       <Navbar />
+      {/* global/customer floating sidebars (cart, customize, appointments, rental) */}
+      <CartSidebar />
+      <CustomizeSidebar />
+      <AppointmentsSidebar />
+      <RentalSidebar />
       <div className={styles.container}>
         <div className={styles.header}>
           <button onClick={() => navigate(-1)} className={styles.backButton}>
@@ -343,6 +353,30 @@ const RentalBookingDetails = () => {
                           {uploading ? 'Uploading...' : 'Submit Payment Proof'}
                         </button>
                       )}
+                      {/* Cancel booking button - customer can cancel their advance/pending booking */}
+                      <button
+                        onClick={async () => {
+                          if (!window.confirm('Are you sure you want to cancel this booking?')) return;
+                          try {
+                            setCanceling(true);
+                            const token = localStorage.getItem('token');
+                            await axios.put(`http://localhost:5000/api/bookings/rental/${bookingId}/status`, { status: 'Cancelled' }, {
+                              headers: { Authorization: `Bearer ${token}` }
+                            });
+                            alert('Booking cancelled. The next booking (if any) will be promoted for advance payment.');
+                            fetchBookingDetails();
+                          } catch (err) {
+                            console.error('Cancel booking error:', err);
+                            alert('Failed to cancel booking. Please try again.');
+                          } finally {
+                            setCanceling(false);
+                          }
+                        }}
+                        disabled={canceling}
+                        className={styles.cancelBtn}
+                      >
+                        {canceling ? 'Cancelling...' : 'Cancel Booking'}
+                      </button>
                     </>
                   )}
                 </div>

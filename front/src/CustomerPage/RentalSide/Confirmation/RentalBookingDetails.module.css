@@ -392,6 +392,30 @@
   background: rgba(185, 28, 28, 1);
 }
 
+/* Cancel button style (red, high contrast) */
+.cancelBtn {
+  padding: 0.75rem 1.25rem;
+  background: linear-gradient(180deg,#ef4444,#dc2626);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+  align-self: flex-start;
+}
+
+.cancelBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.22);
+}
+
+.cancelBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .uploadBtn {
   padding: 0.75rem 1.5rem;
   background: #ec4899;
