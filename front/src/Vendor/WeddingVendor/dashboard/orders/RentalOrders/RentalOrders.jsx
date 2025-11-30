@@ -275,21 +275,7 @@ const RentalOrders = () => {
           <div>
             {totalProductSections > 0 && (
               <div key={productNames[visibleProductIdx]} className={styles.tableContainer} style={{marginBottom:'2rem'}}>
-                <div className={styles.productHeaderRow}>
-                  <h2 className={styles.productTitle}>{productNames[visibleProductIdx]}</h2>
-                  {(() => {
-                    const bookingsForProduct = groupedByProduct[productNames[visibleProductIdx]];
-                    const hasConfirmed = bookingsForProduct.some(b => b.status === 'Confirmed');
-                    return (
-                      <button
-                        className={hasConfirmed ? styles.confirmBtnActive : styles.confirmBtnDisabled}
-                        disabled={!hasConfirmed || actionLoading}
-                        title={hasConfirmed ? 'Mark all confirmed orders as returned' : 'No confirmed orders to return'}
-                        onClick={handleMarkAsReturned}
-                      >{actionLoading ? 'Processing...' : 'Mark as Returned'}</button>
-                    );
-                  })()}
-                </div>
+                {/* Move navigation above product name */}
                 <div className={styles.productNavRow}>
                   <div className={styles.productNav}>
                     <button
@@ -313,13 +299,26 @@ const RentalOrders = () => {
                     </button>
                   </div>
                 </div>
+                <div className={styles.productHeaderRow}>
+                  <h2 className={styles.productTitle}>{productNames[visibleProductIdx]}</h2>
+                  {(() => {
+                    const bookingsForProduct = groupedByProduct[productNames[visibleProductIdx]];
+                    const hasConfirmed = bookingsForProduct.some(b => b.status === 'Confirmed');
+                    return (
+                      <button
+                        className={hasConfirmed ? styles.confirmBtnActive : styles.confirmBtnDisabled}
+                        disabled={!hasConfirmed || actionLoading}
+                        title={hasConfirmed ? 'Mark all confirmed orders as returned' : 'No confirmed orders to return'}
+                        onClick={handleMarkAsReturned}
+                      >{actionLoading ? 'Processing...' : 'Mark as Returned'}</button>
+                    );
+                  })()}
+                </div>
                 <table className={styles.bookingTable}>
                   <thead>
                     <tr>
                       <th>Customer</th>
-                      
                       <th>Dates</th>
-                      
                       <th>Price</th>
                       <th>Status</th>
                       <th>Actions</th>
@@ -385,18 +384,7 @@ const RentalOrders = () => {
                     ))}
                   </tbody>
                 </table>
-                <div style={{display:'flex', justifyContent:'center', gap:'1rem', marginTop:'1.5rem'}}>
-                  <button
-                    className={styles.resetBtn}
-                    onClick={() => setVisibleProductIdx(idx => Math.max(0, idx - 1))}
-                    disabled={visibleProductIdx === 0}
-                  >Previous Product</button>
-                  <button
-                    className={styles.resetBtn}
-                    onClick={() => setVisibleProductIdx(idx => Math.min(totalProductSections - 1, idx + 1))}
-                    disabled={visibleProductIdx === totalProductSections - 1}
-                  >Next Product</button>
-                </div>
+                {/* Remove duplicate navigation below table */}
               </div>
             )}
           </div>
