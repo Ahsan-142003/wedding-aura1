@@ -185,7 +185,7 @@ const ParlorVendorUpdateProfile = () => {
         
         // Redirect after 2 seconds
         setTimeout(() => {
-          navigate('/vendor/profile');
+          navigate('/parlor/profile');
         }, 2000);
       } else {
         setMessage({ type: 'error', text: result.error || 'Failed to update profile' });
