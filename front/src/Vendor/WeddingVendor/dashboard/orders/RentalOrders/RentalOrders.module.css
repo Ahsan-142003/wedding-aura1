@@ -326,12 +326,16 @@
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  overflow: hidden;
+  /* allow horizontal scrolling when table is wider than container */
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
 .bookingTable {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed; /* keep columns stable */
+  min-width: 900px; /* allow horizontal scroll on small screens */
 }
 
 .bookingTable th {
@@ -345,11 +349,16 @@
 
 .bookingTable td {
   padding: 1rem;
-  border-bottom: 1px solid #e9ecef;
   vertical-align: middle;
+  border-bottom: none; /* use row borders for consistent separators */
+  word-wrap: break-word;
 }
 
-.bookingTable tr:last-child td {
+/* single border line between rows for consistent appearance */
+.bookingTable tbody tr {
+  border-bottom: 1px solid #e9ecef;
+}
+.bookingTable tbody tr:last-child {
   border-bottom: none;
 }
 
@@ -547,6 +556,27 @@
   cursor: not-allowed;
 }
 
+/* Product navigation in header */
+.productNav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.productIndicator {
+  font-size: 0.95rem;
+  color: #6c757d;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(88,73,192,0.06);
+}
+
+:global(.vendorDarkMode) .productIndicator {
+  background: rgba(236,72,153,0.08);
+  color: #f1f1f1;
+}
+
 /* Confirmation Dialog */
 .confirmationDialog {
   position: fixed;
@@ -726,13 +756,20 @@
 }
 
 :global(.vendorDarkMode) .bookingTable td {
-  border-bottom-color: #4a4a4a;
+  /* per-cell border removed in favor of row borders */
+}
+
+:global(.vendorDarkMode) .bookingTable tbody tr {
+  border-bottom: 1px solid #4a4a4a;
+}
+
+:global(.vendorDarkMode) .bookingTable tbody tr:last-child {
+  border-bottom: none;
 }
 
 :global(.vendorDarkMode) .bookingTable tr:hover {
   background-color: #3d3d3d;
 }
-
 :global(.vendorDarkMode) .customerName {
   color: #f1f1f1;
 }
