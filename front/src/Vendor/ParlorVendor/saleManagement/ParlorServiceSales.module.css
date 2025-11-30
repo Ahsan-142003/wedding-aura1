@@ -1,23 +1,4 @@
-/* Reused styles from ProductSales.module.css adapted for parlor services */
-.headerRow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.backButton{background:#fff;border:1px solid #e2e8f0;padding:6px 10px;border-radius:6px;cursor:pointer}
-.title{font-size:1.25rem;color:#2d6a4f;margin:0}
-.loadingState{display:flex;flex-direction:column;align-items:center;padding:2rem}
-.loadingSpinner{width:36px;height:36px;border:4px solid #e2e8f0;border-top-color:#2d6a4f;border-radius:50%;animation:spinnerRotate 1s linear infinite;margin-bottom:8px}
-@keyframes spinnerRotate{to{transform:rotate(360deg)}}
-.message{padding:10px 12px;border-radius:8px;background:#fef6f6;color:#742a2a;margin-bottom:12px}
-.filterSection{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:12px 16px;border:1px solid #e2e8f0;gap:12px;flex-wrap:wrap}
-.filterControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.filterLabel{font-weight:600;color:#4a5568}
-.filterDropdown,.filterField,.bulkInput,.tableInput,.percentageInput{background:#fbfdfe;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px}
-.filterDropdown:focus,.filterField:focus,.bulkInput:focus,.tableInput:focus,.percentageInput:focus{border-color:#2d6a4f}
-.priceFilter{display:flex;align-items:center;gap:6px}
-.priceSeparator{color:#b0b6bc}
-.filterApply{background:linear-gradient(135deg,#2d6a4f,#1b4332);color:#fff;border:none;border-radius:8px;padding:8px 12px}
-.filterReset{background:#718096;color:#fff;border:none;border-radius:8px;padding:8px 12px}
-.viewOptions{display:flex;align-items:center;gap:10px}
-.viewToggle{display:flex;gap:8px}
-.viewButton{width:40px;height:40px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* This file was merged into ParlorManageSales.module.css. Leave empty to avoid duplicate CSS. */
 .viewButtonActive{background:#2d6a4f;color:#fff;border:none}
 .selectAll{display:flex;align-items:center;gap:8px;color:#4a5568;font-weight:600}
 .checkboxInput{width:16px;height:16px}
