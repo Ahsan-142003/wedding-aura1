@@ -29,6 +29,7 @@ import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
 import AppointmentsSidebar from '../../ParlorSide/appointment/AppointmentsSidebar';
 import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../customize sidebar/CustomizeSidebar';
+import ViewRating from '../../Review and Rating/ViewRating';
 
 const getImageUrl = (path) => {
   if (!path) return '';
@@ -56,6 +57,7 @@ const ViewCustomizeDetails = () => {
   const [relatedWishlistStatus, setRelatedWishlistStatus] = useState({});
   // Image preview state for uploaded images
   const [imagePreviews, setImagePreviews] = useState({});
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
 
   // Ensure customizationOptions is always defined, after item is available
   const customizationOptions = item?.customizationOptions || [];
@@ -433,17 +435,24 @@ const ViewCustomizeDetails = () => {
                   <h1 className={styles.productTitle}>{item.name}</h1>
                   
                   {/* Rating */}
-                  <div className={styles.ratingSection}>
-                    <div className={styles.stars}>
-                      {[1,2,3,4,5].map((star) => (
-                        <FontAwesomeIcon 
-                          key={star}
-                          icon={faStar} 
-                          className={star <= 4 ? styles.filledStar : styles.emptyStar}
-                        />
-                      ))}
-                    </div>
-                    <span className={styles.ratingText}>4.2/5 (128 reviews)</span>
+                  <div>
+                    <button
+                      type="button"
+                      className={styles.ratingButton}
+                      onClick={() => setIsRatingOpen(true)}
+                      aria-label="View product reviews"
+                    >
+                      <div className={styles.stars}>
+                        {[1,2,3,4,5].map((star) => (
+                          <FontAwesomeIcon 
+                            key={star}
+                            icon={faStar} 
+                            className={star <= 4 ? styles.filledStar : styles.emptyStar}
+                          />
+                        ))}
+                      </div>
+                      <span className={styles.ratingText}>4.2/5 (128 reviews)</span>
+                    </button>
                   </div>
 
                   {/* Price */}
@@ -879,8 +888,10 @@ const ViewCustomizeDetails = () => {
   <CustomizeSidebar />
 
       <Footer />
+      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={item} />
     </>
   );
 };
 
 export default ViewCustomizeDetails;
+      

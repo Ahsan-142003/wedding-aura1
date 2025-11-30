@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye } from '@fortawesome/free-solid-svg-icons';
 import { motion } from 'framer-motion';
 import styles from './ViewProductDetails.module.css';
+import ViewRating from '../../Review and Rating/ViewRating';
 import prodStyle from '../../WeddingSide/home/Gigs.module.css';
 import { AppNavbar as Navbar } from '../../MainPage/Navbar';
 import { Footer } from '../../MainPage/Footer';
@@ -43,6 +44,7 @@ const ViewProductDetails = () => {
   const [showCartPopup, setShowCartPopup] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
   // Sync with global theme (Navbar dispatches a 'themeChange' event and adds 'darkMode' class)
   useEffect(() => {
     const read = () => {
@@ -518,14 +520,21 @@ const ViewProductDetails = () => {
               <h1 className={styles.productTitle}>{product.name}</h1>
               
               <div className={styles.productRatingSection}>
-                <div className={styles.productStars}>
-                  {[...Array(5)].map((_, i) => (
-                    <FiStar key={i} className={styles.productStar} />
-                  ))}
-                </div>
-                <span className={styles.productReviewCount}>
-                  ({product.ratedBy || 120} reviews)
-                </span>
+                <button
+                  type="button"
+                  className={styles.productRatingButton}
+                  onClick={() => setIsRatingOpen(true)}
+                  aria-label="View product reviews"
+                >
+                  <div className={styles.productStars}>
+                    {[...Array(5)].map((_, i) => (
+                      <FiStar key={i} className={styles.productStar} />
+                    ))}
+                  </div>
+                  <span className={styles.productReviewCount}>
+                    ({product.ratedBy || 120} reviews)
+                  </span>
+                </button>
                 <div className={styles.productLocation}>
                   <FaMapMarkerAlt className={styles.productLocationIcon} />
                   {product.location || 'Wah Cantt'}
@@ -770,6 +779,8 @@ const ViewProductDetails = () => {
       <CartSidebar />
       <RentalSidebar />
       <CustomizeSidebar />
+
+      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={product} />
 
       <PopUpAddToCart
         isOpen={showCartPopup}

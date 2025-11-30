@@ -344,6 +344,29 @@
   gap: 12px;
 }
 
+/* Rating button (matches wedding product style) */
+.ratingButton{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 12px;
+  background: linear-gradient(90deg, rgba(213,28,92,0.06), rgba(213,28,92,0.03));
+  border:1px solid rgba(213,28,92,0.12);
+  color:#D51C5C;
+  border-radius:999px;
+  cursor:pointer;
+  transition:all .18s ease;
+  font-weight:600;
+}
+.ratingButton:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(213,28,92,0.08)}
+.ratingButton:active{transform:translateY(0)}
+.ratingButton .stars{margin:0;display:flex;align-items:center}
+.ratingButton .filledStar{color:var(--ratingAccent, #ffc107)}
+.ratingButton .ratingText{font-size:13px;color:#666666}
+
+.darkTheme .ratingButton{background:linear-gradient(90deg, rgba(255,77,141,0.04), rgba(255,77,141,0.02));border:1px solid rgba(255,77,141,0.08);color:#ff4d8d}
+.darkTheme .ratingButton .ratingText{color:#aaaaaa}
+
 .stars {
   display: flex;
   gap: 4px;
