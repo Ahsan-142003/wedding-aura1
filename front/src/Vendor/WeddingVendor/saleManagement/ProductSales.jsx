@@ -3,7 +3,7 @@ import axios from 'axios';
 import styles from './ProductSales.module.css';
 import TopLayout from '../sidebar/TopLayout';
 
-const ProductSales = ({ onBack }) => {
+const ProductSales = ({ onBack, showTopLayout }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -18,6 +18,15 @@ const ProductSales = ({ onBack }) => {
 
   const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
   const vendorId = vendorInfo ? vendorInfo._id : null;
+
+  const getImageUrl = (image) => {
+    if (!image) return 'https://i.pravatar.cc/80';
+    let img = image;
+    if (Array.isArray(img)) img = img[0];
+    if (typeof img !== 'string') return 'https://i.pravatar.cc/80';
+    if (img.startsWith('http') || img.startsWith('data:')) return img;
+    return img.startsWith('/') ? `http://localhost:5000${img}` : `http://localhost:5000/${img}`;
+  };
 
   useEffect(() => { fetchProducts(); }, []);
   useEffect(() => { setFilteredProducts(products); }, [products]);
@@ -120,6 +129,9 @@ const ProductSales = ({ onBack }) => {
 
   return (
     <div>
+      {showTopLayout !== false && (
+        <TopLayout title="Product Sales" subtitle="Boost your revenue with strategic discounts and promotions" />
+      )}
       {message && <div className={styles.message}>{message}</div>}
 
       <div className={styles.filterSection}>
@@ -196,7 +208,7 @@ const ProductSales = ({ onBack }) => {
             <div key={product._id} className={styles.productCard}>
               <input type="checkbox" className={styles.cardCheckbox} checked={!!selectedItems[product._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[product._id] = true; else delete copy[product._id]; return copy; })} />
               <div className={styles.cardImageContainer}>
-                <img src={`http://localhost:5000${product.image}`} alt={product.name} className={styles.cardImage} />
+                 <img src={getImageUrl(product.image)} alt={product.name} className={styles.cardImage} />
                 {product.isOnSale && <span className={styles.saleTag}>{product.salePercentage}% OFF</span>}
               </div>
               <div className={styles.cardContent}>
@@ -248,7 +260,7 @@ const ProductSales = ({ onBack }) => {
                 {filteredProducts.map(product => (
                   <tr key={product._id}>
                     <td><input type="checkbox" checked={!!selectedItems[product._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[product._id] = true; else delete copy[product._id]; return copy; })} /></td>
-                    <td><img src={`http://localhost:5000${product.image}`} alt={product.name} className={styles.tableImage} /></td>
+                    <td><img src={getImageUrl(product.image)} alt={product.name} className={styles.tableImage} /></td>
                     <td>{product.name}</td>
                     <td>{product.category}</td>
                     <td>Rs.{product.basePrice ?? product.price ?? 0}</td>

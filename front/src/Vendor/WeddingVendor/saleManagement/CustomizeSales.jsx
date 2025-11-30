@@ -3,7 +3,7 @@ import axios from 'axios';
 import styles from './CustomizeSales.module.css';
 import TopLayout from '../sidebar/TopLayout';
 
-const CustomizeSales = ({ onBack }) => {
+const CustomizeSales = ({ onBack, showTopLayout }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -18,6 +18,15 @@ const CustomizeSales = ({ onBack }) => {
 
   const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
   const vendorId = vendorInfo ? vendorInfo._id : null;
+
+  const getImageUrl = (image) => {
+    if (!image) return 'https://i.pravatar.cc/80';
+    let img = image;
+    if (Array.isArray(img)) img = img[0];
+    if (typeof img !== 'string') return 'https://i.pravatar.cc/80';
+    if (img.startsWith('http') || img.startsWith('data:')) return img;
+    return img.startsWith('/') ? `http://localhost:5000${img}` : `http://localhost:5000/${img}`;
+  };
 
   useEffect(() => { fetchItems(); }, []);
   useEffect(() => { setFilteredItems(items); }, [items]);
@@ -116,6 +125,9 @@ const CustomizeSales = ({ onBack }) => {
 
   return (
     <div>
+      {showTopLayout !== false && (
+        <TopLayout title="Customization Sales" subtitle="Manage customization items, offers and pricing" />
+      )}
       {message && <div className={styles.message}>{message}</div>}
 
       <div className={styles.filterSection}>
@@ -192,7 +204,7 @@ const CustomizeSales = ({ onBack }) => {
             <div key={item._id} className={styles.productCard}>
               <input type="checkbox" className={styles.cardCheckbox} checked={!!selectedItems[item._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[item._id] = true; else delete copy[item._id]; return copy; })} />
               <div className={styles.cardImageContainer}>
-                <img src={`http://localhost:5000${item.image}`} alt={item.name} className={styles.cardImage} />
+                <img src={getImageUrl(item.image)} alt={item.name} className={styles.cardImage} />
                 {item.isOnSale && <span className={styles.saleTag}>{item.salePercentage}% OFF</span>}
               </div>
               <div className={styles.cardContent}>
@@ -244,7 +256,7 @@ const CustomizeSales = ({ onBack }) => {
                 {filteredItems.map(item => (
                   <tr key={item._id}>
                     <td><input type="checkbox" checked={!!selectedItems[item._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[item._id] = true; else delete copy[item._id]; return copy; })} /></td>
-                    <td><img src={`http://localhost:5000${item.image}`} alt={item.name} className={styles.tableImage} /></td>
+                    <td><img src={getImageUrl(item.image)} alt={item.name} className={styles.tableImage} /></td>
                     <td>{item.name}</td>
                     <td>{item.category}</td>
                     <td>Rs.{item.basePrice ?? item.price ?? 0}</td>

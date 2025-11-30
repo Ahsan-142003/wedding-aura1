@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import styles from './ManageSales.module.css';
+import ProductOrderStyle from '../dashboard/orders/ProductOrders/ProductOrders.module.css'; // Reusing styles
 import Sidebar from '../sidebar/Sidebar';
 import TopLayout from '../sidebar/TopLayout';
 import RentalSales from './RentalSales';
@@ -9,70 +9,77 @@ import CustomizeSales from './CustomizeSales';
 
 const ManageSales = () => {
   const location = useLocation();
-  const [page, setPage] = useState(location.state?.page === 'landing' ? null : (location.state?.page ?? null)); // null | 'product' | 'rental' | 'customize'
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [page, setPage] = useState(location.state?.page === 'landing' ? null : (location.state?.page ?? null));
+  
+  // Dark theme state management
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    if (location && location.state && Object.prototype.hasOwnProperty.call(location.state, 'page')) {
+    if (location.state?.page) {
       setPage(location.state.page === 'landing' ? null : location.state.page);
     }
-  }, [location]);
+  }, [location.state]);
 
-  // Apply vendor dark mode on mount
+  // Effect to sync body class and localStorage with theme state
   useEffect(() => {
-    const saved = localStorage.getItem('vendorDarkMode');
-    if (saved === 'true') {
-      setIsDarkMode(true);
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      setIsDarkMode(false);
-      document.body.classList.remove('vendorDarkMode');
+    try {
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    } catch (error) {
+      console.error("Failed to update dark mode:", error);
     }
-  }, []);
+  }, [isDarkMode]);
 
-  const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
-  };
+  const toggleDarkMode = () => setIsDarkMode(prevMode => !prevMode);
 
   const topTitle = page === 'product' ? 'Product Sales' : page === 'rental' ? 'Rental Sales' : page === 'customize' ? 'Customization Sales' : 'Manage Sales';
 
   return (
-    <div className={styles.salesDashboard}>
-      <Sidebar />
-      <div className={styles.salesContent}>
-        <TopLayout title={topTitle} subtitle="Boost your revenue with strategic discounts and promotions" onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
+    <div className={`${ProductOrderStyle.productDashboardContainer} ${isDarkMode ? ProductOrderStyle.darkTheme : ''}`}>
+      <div className={ProductOrderStyle.productSidebarSection}><Sidebar /></div>
+      
+      <main className={ProductOrderStyle.productMainSection}>
+        <TopLayout 
+          title={topTitle} 
+          subtitle="Boost your revenue with strategic discounts and promotions" 
+          onThemeToggle={toggleDarkMode} 
+          isDarkMode={isDarkMode} 
+        />
 
-        {/* Big navigation buttons to separate pages */}
-        {!page && (
-          <div className={styles.salesTabs}>
-            <button className={`${styles.salesTab}`} onClick={() => setPage('product')}>
-              <span className={styles.tabEmoji}>📦</span>
+        {!page ? (
+          <div className={ProductOrderStyle.productFilterSection}>
+            <button className={ProductOrderStyle.productViewBtn} onClick={() => setPage('product')}>
+              <span style={{ marginRight: '8px' }}>📦</span>
               Product Sales
             </button>
-            <button className={`${styles.salesTab}`} onClick={() => setPage('rental')}>
-              <span className={styles.tabEmoji}>🏠</span>
+            <button className={ProductOrderStyle.productViewBtn} onClick={() => setPage('rental')}>
+              <span style={{ marginRight: '8px' }}>🏠</span>
               Rental Sales
             </button>
-            <button className={`${styles.salesTab}`} onClick={() => setPage('customize')}>
-              <span className={styles.tabEmoji}>🎨</span>
+            <button className={ProductOrderStyle.productViewBtn} onClick={() => setPage('customize')}>
+              <span style={{ marginRight: '8px' }}>🎨</span>
               Customization Sales
             </button>
           </div>
+        ) : (
+          <>
+            {page === 'rental' && <RentalSales onBack={() => setPage(null)} showTopLayout={false} />}
+            {page === 'product' && <ProductSales onBack={() => setPage(null)} showTopLayout={false} />}
+            {page === 'customize' && <CustomizeSales onBack={() => setPage(null)} showTopLayout={false} />}
+          </>
         )}
-
-        {/* Render selected page component (each page is in its own file) */}
-        {page === 'rental' && <RentalSales onBack={() => setPage(null)} />}
-        {page === 'product' && <ProductSales onBack={() => setPage(null)} />}
-        {page === 'customize' && <CustomizeSales onBack={() => setPage(null)} />}
-
-      </div>
+      </main>
     </div>
   );
 };
