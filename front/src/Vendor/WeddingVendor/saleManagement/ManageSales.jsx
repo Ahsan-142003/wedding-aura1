@@ -51,8 +51,8 @@ const ManageSales = () => {
       
       <main className={ProductOrderStyle.productMainSection}>
         <TopLayout 
-          title={topTitle} 
-          subtitle="Boost your revenue with strategic discounts and promotions" 
+          title="Manage Sales" 
+          subtitle="" 
           onThemeToggle={toggleDarkMode} 
           isDarkMode={isDarkMode} 
         />
@@ -74,9 +74,9 @@ const ManageSales = () => {
           </div>
         ) : (
           <>
-            {page === 'rental' && <RentalSales onBack={() => setPage(null)} showTopLayout={false} />}
-            {page === 'product' && <ProductSales onBack={() => setPage(null)} showTopLayout={false} />}
-            {page === 'customize' && <CustomizeSales onBack={() => setPage(null)} showTopLayout={false} />}
+            {page === 'rental' && <RentalSales onBack={() => setPage(null)} onSwitch={(p) => setPage(p)} />}
+            {page === 'product' && <ProductSales onBack={() => setPage(null)} onSwitch={(p) => setPage(p)} />}
+            {page === 'customize' && <CustomizeSales onBack={() => setPage(null)} onSwitch={(p) => setPage(p)} />}
           </>
         )}
       </main>

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './RentalSales.module.css';
-import TopLayout from '../sidebar/TopLayout';
+import SalesNav from './SalesNav';
 
-const RentalSales = ({ onBack, showTopLayout }) => {
+const RentalSales = ({ onBack, onSwitch }) => {
   const [rentals, setRentals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -18,15 +18,6 @@ const RentalSales = ({ onBack, showTopLayout }) => {
 
   const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
   const vendorId = vendorInfo ? vendorInfo._id : null;
-
-  const getImageUrl = (image) => {
-    if (!image) return 'https://i.pravatar.cc/80';
-    let img = image;
-    if (Array.isArray(img)) img = img[0];
-    if (typeof img !== 'string') return 'https://i.pravatar.cc/80';
-    if (img.startsWith('http') || img.startsWith('data:')) return img;
-    return img.startsWith('/') ? `http://localhost:5000${img}` : `http://localhost:5000/${img}`;
-  };
 
   useEffect(() => { fetchRentals(); }, []);
   useEffect(() => { setFilteredRentals(rentals); }, [rentals]);
@@ -129,10 +120,7 @@ const RentalSales = ({ onBack, showTopLayout }) => {
 
   return (
     <div>
-      {showTopLayout !== false && (
-        <TopLayout title="Rental Sales" subtitle="Manage rental inventory and seasonal discounts" />
-      )}
-
+      <SalesNav onSwitch={onSwitch} />
       {message && <div className={styles.message}>{message}</div>}
 
       <div className={styles.filterSection}>
@@ -221,7 +209,7 @@ const RentalSales = ({ onBack, showTopLayout }) => {
             <div key={rental._id} className={styles.productCard}>
               <input type="checkbox" className={styles.cardCheckbox} checked={!!selectedItems[rental._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[rental._id] = true; else delete copy[rental._id]; return copy; })} />
               <div className={styles.cardImageContainer}>
-                <img src={getImageUrl(rental.image)} alt={rental.name} className={styles.cardImage} />
+                <img src={`http://localhost:5000${rental.image}`} alt={rental.name} className={styles.cardImage} />
                 {rental.isOnSale && <span className={styles.saleTag}>{rental.salePercentage}% OFF</span>}
               </div>
               <div className={styles.cardContent}>
@@ -273,7 +261,7 @@ const RentalSales = ({ onBack, showTopLayout }) => {
                 {filteredRentals.map(rental => (
                   <tr key={rental._id}>
                     <td><input type="checkbox" checked={!!selectedItems[rental._id]} onChange={e => setSelectedItems(prev => { const copy = { ...prev }; if (e.target.checked) copy[rental._id] = true; else delete copy[rental._id]; return copy; })} /></td>
-                    <td><img src={getImageUrl(rental.image)} alt={rental.name} className={styles.tableImage} /></td>
+                    <td><img src={`http://localhost:5000${rental.image}`} alt={rental.name} className={styles.tableImage} /></td>
                     <td>{rental.name}</td>
                     <td>{rental.category}</td>
                     <td>Rs.{rental.price}</td>
