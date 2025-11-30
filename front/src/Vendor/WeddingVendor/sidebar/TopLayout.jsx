@@ -82,7 +82,7 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       <div className={styles.headerLeft}>
         <h1 className={styles.pageTitle}>{currentPage}</h1>
         <p className={styles.pageSubtitle}>
-          {subtitle ? (
+          {subtitle !== undefined ? (
             subtitle
           ) : (
             <>

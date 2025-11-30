@@ -1,10 +1,9 @@
-import TopLayout from '../sidebar/TopLayout';
-
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './RentalSales.module.css';
+import SalesNav from './SalesNav';
 
-const RentalSales = ({ onBack }) => {
+const RentalSales = ({ onBack, onSwitch }) => {
   const [rentals, setRentals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -121,7 +120,7 @@ const RentalSales = ({ onBack }) => {
 
   return (
     <div>
-
+      <SalesNav onSwitch={onSwitch} />
       {message && <div className={styles.message}>{message}</div>}
 
       <div className={styles.filterSection}>

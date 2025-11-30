@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './CustomizeSales.module.css';
-import TopLayout from '../sidebar/TopLayout';
+import SalesNav from './SalesNav';
 
-const CustomizeSales = ({ onBack }) => {
+const CustomizeSales = ({ onBack, onSwitch }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -116,6 +116,7 @@ const CustomizeSales = ({ onBack }) => {
 
   return (
     <div>
+      <SalesNav onSwitch={onSwitch} />
       {message && <div className={styles.message}>{message}</div>}
 
       <div className={styles.filterSection}>
