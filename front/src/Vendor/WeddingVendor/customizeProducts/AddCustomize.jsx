@@ -16,6 +16,21 @@ const STANDARD_SIZES = [
 ];
 
 const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
+    const [vendorCity, setVendorCity] = useState('');
+    useEffect(() => {
+      // Fetch vendor details from backend using vendor email from localStorage
+      const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+      if (vendorInfo && vendorInfo.email) {
+        axios.get(`http://localhost:5000/api/vendor/details/${vendorInfo.email}`)
+          .then(res => {
+            if (res.data && res.data.city) {
+              setVendorCity(res.data.city);
+              setCustomization(prev => ({ ...prev, location: res.data.city }));
+            }
+          })
+          .catch(() => {});
+      }
+    }, []);
   const navigate = useNavigate();
   
   // Ensure vendor dark mode applies based on saved preference
@@ -415,14 +430,14 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
 
                 <div className={customizeStyles.inputGroup}>
                   <label className={customizeStyles.inputLabel}>Location*</label>
-                  <input 
-                    type="text" 
-                    className={customizeStyles.formInput} 
-                    name="location" 
-                    value={customization.location} 
-                    onChange={handleChange} 
-                    required 
-                    placeholder="e.g. Main Branch, Gulshan" 
+                  <input
+                    type="text"
+                    className={customizeStyles.formInput}
+                    name="location"
+                    value={vendorCity || customization.location}
+                    readOnly
+                    required
+                    placeholder="Vendor City"
                   />
                 </div>
               </div>

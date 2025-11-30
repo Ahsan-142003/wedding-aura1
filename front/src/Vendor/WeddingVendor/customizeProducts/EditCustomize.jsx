@@ -22,6 +22,21 @@ const getImageUrl = (path) => {
 };
 
 const EditCustomize = () => {
+    const [vendorCity, setVendorCity] = useState('');
+    useEffect(() => {
+      // Fetch vendor details from backend using vendor email from localStorage
+      const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+      if (vendorInfo && vendorInfo.email) {
+        axios.get(`http://localhost:5000/api/vendor/details/${vendorInfo.email}`)
+          .then(res => {
+            if (res.data && res.data.city) {
+              setVendorCity(res.data.city);
+              setFormData(prev => ({ ...prev, location: res.data.city }));
+            }
+          })
+          .catch(() => {});
+      }
+    }, []);
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -505,21 +520,21 @@ const EditCustomize = () => {
               />
             </div>
 
-            <div className={styles.formGroup}>
-              <label className={styles.label}>
-                <FiMapPin className={styles.labelIcon} />
-                Location*
-              </label>
-              <input 
-                type="text" 
-                className={styles.input} 
-                name="location" 
-                value={formData.location} 
-                onChange={handleChange} 
-                required 
-                placeholder="e.g. Model Town Branch" 
-              />
-            </div>
+              <div className={styles.formGroup}>
+                <label className={styles.label}>
+                  <FiMapPin className={styles.labelIcon} />
+                  Location*
+                </label>
+                <input
+                  type="text"
+                  className={styles.input}
+                  name="location"
+                  value={vendorCity || formData.location}
+                  readOnly
+                  required
+                  placeholder="Vendor City"
+                />
+              </div>
           </div>
 
           {/* Customization Options Section */}
