@@ -8,6 +8,7 @@ const CustomizeOrderSchema = new mongoose.Schema({
     description: String,
     quantity: { type: Number, default: 1 },
     price: { type: Number, required: true },
+    image: { type: String, default: '' }, // image path for customization
     options: Object // for any extra customization fields
   },
   status: {

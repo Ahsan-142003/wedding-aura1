@@ -463,17 +463,32 @@ const OrderHistory = () => {
                 return (
                   <div key={item._id} className={styles.card}>
                     <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
-                    <div className={styles.items}>
+                    <div className={styles.rentalInfo}>
                       <div className={styles.itemRow}>
+                        {(item.details?.image || item.image) && typeof (item.details?.image || item.image) === 'string' && (item.details?.image || item.image).trim() && (item.details?.image || item.image) !== 'null' && (item.details?.image || item.image) !== 'undefined' ? (
+                          <img 
+                            src={(item.details?.image || item.image).startsWith('/')? `http://localhost:5000${item.details?.image || item.image}`: (item.details?.image || item.image)} 
+                            alt={item.details?.title || 'Customization'} 
+                            className={styles.thumb} 
+                            onError={e => { e.target.src = '/api/placeholder/80/80'; }}
+                          />
+                        ) : (
+                          <img 
+                            src={'/api/placeholder/80/80'} 
+                            alt="No image" 
+                            className={styles.thumb}
+                          />
+                        )}
                         <div className={styles.itemInfo}>
-                          <div className={styles.name}><strong>Title:</strong> {item.details?.title || '-'}</div>
-                          <div className={styles.meta}><strong>Description:</strong> {item.details?.description || '-'}</div>
-                          <div className={styles.meta}><strong>Quantity:</strong> {item.details?.quantity || 1}</div>
-                          <div className={styles.meta}><strong>Price:</strong> Rs. {item.details?.price ? item.details.price.toLocaleString() : '-'}</div>
-                          <div className={styles.meta}><strong>Status:</strong> {item.status}</div>
-                          <div className={styles.meta}><strong>Date:</strong> {dateStr}</div>
+                          <div className={styles.rentalTitle}>{item.details?.title || '-'}</div>
+                          <div className={styles.rentalMeta}>{item.details?.description || '-'}</div>
+                          <div className={styles.rentalDates}><strong>Quantity:</strong> {item.details?.quantity || 1}</div>
+                          <div className={styles.rentalCustomer}><strong>Price:</strong> <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>Rs. {item.details?.price ? item.details.price.toLocaleString() : '-'}</span></div>
                         </div>
                       </div>
+                    </div>
+                    <div className={styles.footer}>
+                      <div className={styles.date}>{dateStr}</div>
                     </div>
                   </div>
                 );
