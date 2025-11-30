@@ -78,7 +78,7 @@ const OrderHistory = () => {
       // Fetch customization orders (from CustomizeOrder model)
       try {
         const token = localStorage.getItem('token');
-        const customizeRes = await axios.get(`http://localhost:5000/api/customize-order/customer/${userId}`, {
+        const customizeRes = await axios.get(`http://localhost:5000/api/customize-orders/customer/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const customizeData = Array.isArray(customizeRes.data?.orders) ? customizeRes.data.orders : [];
