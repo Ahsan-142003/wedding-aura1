@@ -1,3 +1,58 @@
+/* Responsive horizontal scroll for table */
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+  padding-top: 1rem;
+  padding-bottom: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #ec4899 #222;
+  position: relative;
+  /* Show scrollbar at top using a pseudo element */
+}
+
+.tableContainer::-webkit-scrollbar {
+  height: 8px;
+  background: #222;
+  position: absolute;
+  top: 0;
+}
+.tableContainer::-webkit-scrollbar-thumb {
+  background: #ec4899;
+  border-radius: 8px;
+}
+
+.bookingTable {
+  min-width: 700px;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+@media (max-width: 900px) {
+  .tableContainer {
+    overflow-x: auto;
+    padding-bottom: 1rem;
+  }
+  .bookingTable {
+    min-width: 600px;
+    font-size: 0.95rem;
+  }
+  .customerCell, .datesCell, .priceCell, .statusCell, .actionCell {
+    min-width: 180px;
+    padding: 8px 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .bookingTable {
+    min-width: 500px;
+    font-size: 0.9rem;
+  }
+  .customerCell, .datesCell, .priceCell, .statusCell, .actionCell {
+    min-width: 140px;
+    padding: 6px 4px;
+  }
+}
 .filterLabel {
   font-size: 0.95rem;
   color: #5649c0;

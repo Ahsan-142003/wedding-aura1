@@ -275,23 +275,14 @@ const RentalOrders = () => {
           <div>
             {totalProductSections > 0 && (
               <div key={productNames[visibleProductIdx]} className={styles.tableContainer} style={{marginBottom:'2rem'}}>
-                <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', margin:'1rem 0'}}>
-                  <h2 style={{color:'#ec4899', margin:0}}>{productNames[visibleProductIdx]}</h2>
+                <div className={styles.productHeaderRow}>
+                  <h2 className={styles.productTitle}>{productNames[visibleProductIdx]}</h2>
                   {(() => {
                     const bookingsForProduct = groupedByProduct[productNames[visibleProductIdx]];
                     const hasConfirmed = bookingsForProduct.some(b => b.status === 'Confirmed');
                     return (
                       <button
-                        className={styles.confirmBtn}
-                        style={{
-                          minWidth: '140px',
-                          fontWeight: 'bold',
-                          backgroundColor: hasConfirmed ? '#22c55e' : '#6c757d',
-                          color: '#fff',
-                          cursor: hasConfirmed ? 'pointer' : 'not-allowed',
-                          border: 'none',
-                          opacity: hasConfirmed ? 1 : 0.7
-                        }}
+                        className={hasConfirmed ? styles.confirmBtnActive : styles.confirmBtnDisabled}
                         disabled={!hasConfirmed || actionLoading}
                         title={hasConfirmed ? 'Mark all confirmed orders as returned' : 'No confirmed orders to return'}
                         onClick={handleMarkAsReturned}
@@ -299,32 +290,29 @@ const RentalOrders = () => {
                     );
                   })()}
                 </div>
-                  <div style={{display:'flex', alignItems:'center', gap:'1rem'}}>
-                    <div className={styles.productNav}>
-                      <button
-                        className={styles.resetBtn}
-                        onClick={() => setVisibleProductIdx(idx => Math.max(0, idx - 1))}
-                        disabled={visibleProductIdx === 0}
-                        aria-label="Previous product"
-                      >
-                        Previous
-                      </button>
-
-                      <span className={styles.productIndicator} aria-live="polite">
-                        Product {Math.min(productNames.length, Math.max(1, visibleProductIdx + 1))} of {totalProductSections || productNames.length}
-                      </span>
-
-                      <button
-                        className={styles.resetBtn}
-                        onClick={() => setVisibleProductIdx(idx => Math.min(totalProductSections - 1, idx + 1))}
-                        disabled={visibleProductIdx === totalProductSections - 1}
-                        aria-label="Next product"
-                      >
-                        Next
-                      </button>
-                    </div>
-                    {(() => {/* Lines 271-290 omitted */})()}
+                <div className={styles.productNavRow}>
+                  <div className={styles.productNav}>
+                    <button
+                      className={styles.resetBtn}
+                      onClick={() => setVisibleProductIdx(idx => Math.max(0, idx - 1))}
+                      disabled={visibleProductIdx === 0}
+                      aria-label="Previous product"
+                    >
+                      Previous
+                    </button>
+                    <span className={styles.productIndicator} aria-live="polite">
+                      Product {Math.min(productNames.length, Math.max(1, visibleProductIdx + 1))} of {totalProductSections || productNames.length}
+                    </span>
+                    <button
+                      className={styles.resetBtn}
+                      onClick={() => setVisibleProductIdx(idx => Math.min(totalProductSections - 1, idx + 1))}
+                      disabled={visibleProductIdx === totalProductSections - 1}
+                      aria-label="Next product"
+                    >
+                      Next
+                    </button>
                   </div>
+                </div>
                 <table className={styles.bookingTable}>
                   <thead>
                     <tr>
@@ -344,23 +332,29 @@ const RentalOrders = () => {
                           <span className={styles.customerName}>{b.customerName || '—'}</span>
                           <span className={styles.customerContact}>{b.customerEmail || '—'} • {b.customerPhone || '—'}</span>
                         </td>
-                        
-                        <td className={styles.datetimeCell}>
-                          <FiCalendar className={styles.calendarIcon} />
-                          <div style={{display:'flex', flexDirection:'column'}}>
-                            <span>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
-                            <span style={{fontSize:'0.75rem', color:'#6c757d'}}>Created {formatDate(b.createdAt)}</span>
+                        <td className={styles.datesCell}>
+                          <div className={styles.dateBlock}>
+                            <FiCalendar className={styles.calendarIcon} />
+                            <span className={styles.dateLabel}>Dates:</span>
+                            <span className={styles.dateValue}>{formatDate(b.startDate)} → {formatDate(b.endDate)}</span>
+                          </div>
+                          <div className={styles.createdBlock}>
+                            <span className={styles.createdLabel}>Created:</span>
+                            <span className={styles.createdValue}>{formatDate(b.createdAt)}</span>
                           </div>
                         </td>
-                        
-                        <td>Rs {b.price * (b.duration || 1)}</td>
-                        <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
-                        <td>
+                        <td className={styles.priceCell}>
+                          <span className={styles.priceLabel}>Price:</span>
+                          <span className={styles.priceValue}>Rs {b.price * (b.duration || 1)}</span>
+                        </td>
+                        <td className={styles.statusCell}>
+                          <span className={statusClass(b.status)}>{statusLabel(b.status)}</span>
+                        </td>
+                        <td className={styles.actionCell}>
                           <div className={styles.actionButtons}>
                             <button className={styles.viewBtn} onClick={()=>openDetailsModal(b)} disabled={actionLoading}>View Details</button>
                             {b.status === 'Pending' && (
                               <>
-                                {/* Vendors should not request advance payments. First customer will upload proof from booking details. */}
                                 <button className={styles.cancelBtn} onClick={()=>openDialog(b._id,'cancel')} disabled={actionLoading}>Cancel</button>
                               </>
                             )}
