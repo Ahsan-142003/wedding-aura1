@@ -17,6 +17,17 @@ import CustomizeSidebar from '../../Customization Side/customize sidebar/Customi
 import PopUpAddToCart from '../pop up add  to cart/PopUpAddToCart';
 
 const ViewProductDetails = () => {
+    // Refetch product after order to update stock
+    const refetchProduct = async () => {
+      try {
+        setLoading(true);
+        const response = await axios.get(`${API_BASE}/api/products/${id}`);
+        setProduct(response.data);
+        setLoading(false);
+      } catch (err) {
+        setLoading(false);
+      }
+    };
   const { id } = useParams();
   const navigate = useNavigate();
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000';
@@ -298,13 +309,15 @@ const ViewProductDetails = () => {
         return;
       }
 
+      // Always send color and size as backend expects for stock decrement
       const cartItem = {
         productId: product._id,
         quantity,
-        selectedColor: selectedColor.name,
-        selectedColorCode: selectedColor.code,
-        selectedSize: selectedSize || null,
-        price: getCurrentPrice()
+        color: selectedColor.name, // backend expects 'color' field
+        size: selectedSize || null, // backend expects 'size' field
+        price: getCurrentPrice(),
+        // Optionally send colorCode for reference
+        colorCode: selectedColor.code
       };
 
       await axios.post(`${API_BASE}/api/cart/add`, cartItem, {
@@ -313,6 +326,7 @@ const ViewProductDetails = () => {
 
       window.dispatchEvent(new Event('cart:updated'));
       setShowCartPopup(true);
+      await refetchProduct(); // Refetch product after add to cart
       setTimeout(() => setShowCartPopup(false), 5000);
     } catch (err) {
       const msg = err?.response?.data?.error || err.message;
@@ -337,17 +351,20 @@ const ViewProductDetails = () => {
   };
 
   // Handle popup actions
-  const handleViewCart = () => {
+  const handleViewCart = async () => {
     window.dispatchEvent(new Event('cart:open'));
     setShowCartPopup(false);
+    await refetchProduct(); // Refetch product after cart action
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     navigate('/checkout');
+    await refetchProduct(); // Refetch product after checkout
   };
 
-  const handleContinueShopping = () => {
+  const handleContinueShopping = async () => {
     setShowCartPopup(false);
+    await refetchProduct(); // Refetch product after continue shopping
   };
 
   // Format price

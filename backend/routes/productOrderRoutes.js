@@ -8,6 +8,83 @@ const ProductOrder = require('../models/ProductOrders');
 
 // Create a ProductOrder from the current user's active cart items
 router.post('/create-from-cart', async (req, res) => {
+    const auth = req.headers.authorization;
+    if (!auth || !auth.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
+    const token = auth.split(' ')[1];
+    let payload;
+    try {
+      payload = jwt.verify(token, SECRET_KEY);
+    } catch (err) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+
+    const userId = payload.id;
+    // Fetch active cart items for user
+    const cartItems = await Cart.find({ userId, status: 'Active' });
+    if (!cartItems || cartItems.length === 0) {
+      return res.status(400).json({ error: 'No active cart items to create order from' });
+    }
+
+    const Product = require('../models/Product');
+    const items = [];
+    for (const ci of cartItems) {
+      let product = null;
+      try {
+        product = await Product.findById(ci.productId);
+      } catch (e) {}
+      if (!product || !product.vendorId) {
+        continue;
+      }
+      let colorIdx = -1, varIdx = -1;
+      let stockOk = false;
+      if (product.stockType === 'simple') {
+        colorIdx = product.simpleColors.findIndex(c => c.name === ci.color);
+        if (colorIdx === -1) {
+          colorIdx = product.simpleColors.findIndex(c => c.code === ci.color);
+        }
+        if (colorIdx !== -1) {
+          const colorEntry = product.simpleColors[colorIdx];
+          if (colorEntry.stock >= ci.quantity) {
+            stockOk = true;
+          }
+        }
+      } else if (product.stockType === 'variations') {
+        varIdx = product.variations.findIndex(v => v.size === ci.size);
+        if (varIdx !== -1) {
+          colorIdx = product.variations[varIdx].colors.findIndex(c => c.name === ci.color);
+          if (colorIdx === -1) {
+            colorIdx = product.variations[varIdx].colors.findIndex(c => c.code === ci.color);
+          }
+          if (colorIdx !== -1) {
+            const colorEntry = product.variations[varIdx].colors[colorIdx];
+            if (colorEntry.stock >= ci.quantity) {
+              stockOk = true;
+            }
+          }
+        }
+      }
+      if (!stockOk) {
+        continue;
+      }
+      items.push({
+        productId: ci.productId,
+        vendorId: product.vendorId,
+        name: ci.name,
+        image: ci.image,
+        price: ci.price,
+        quantity: ci.quantity,
+        size: ci.size,
+        color: ci.color,
+        deliveryFee: ci.deliveryFee,
+        description: ci.description,
+        location: ci.location,
+        lineTotal: (ci.price * ci.quantity) + (ci.deliveryFee || 0),
+        vendorStatus: 'Pending',
+        isOnSale: ci.isOnSale || false,
+        salePercentage: ci.salePercentage || 0,
+        basePrice: ci.basePrice || ci.price || 0,
+      });
+    }
   try {
     const auth = req.headers.authorization;
     if (!auth || !auth.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
@@ -38,13 +115,52 @@ router.post('/create-from-cart', async (req, res) => {
         product = await Product.findById(ci.productId);
       } catch (e) {}
       if (!product || !product.vendorId) {
-        // Optionally: return res.status(400).json({ error: `Product not found for cart item: ${ci.productId}` });
-        continue; // skip this cart item
+        continue;
       }
       const price = ci.price;
       const quantity = ci.quantity || 1;
       const deliveryFee = ci.deliveryFee || 0;
       const lineTotal = (price * quantity) + deliveryFee;
+
+      // --- STOCK VALIDATION & UPDATE ---
+      let stockOk = false;
+      if (product.stockType === 'simple') {
+        // Try to match by name, then by code
+        let colorIdx = product.simpleColors.findIndex(c => c.name === ci.color);
+        console.log('Simple color match by name:', colorIdx);
+        if (colorIdx === -1) {
+          colorIdx = product.simpleColors.findIndex(c => c.code === ci.color);
+          console.log('Simple color match by code:', colorIdx);
+        }
+        if (colorIdx !== -1) {
+          const colorEntry = product.simpleColors[colorIdx];
+          if (colorEntry.stock >= quantity) {
+            stockOk = true;
+          }
+        }
+      } else if (product.stockType === 'variations') {
+        // Find variation by size, then color (try name, then code)
+        const varIdx = product.variations.findIndex(v => v.size === ci.size);
+        console.log('Variation match by size:', varIdx);
+        if (varIdx !== -1) {
+          let colorIdx = product.variations[varIdx].colors.findIndex(c => c.name === ci.color);
+          console.log('Variation color match by name:', colorIdx);
+          if (colorIdx === -1) {
+            colorIdx = product.variations[varIdx].colors.findIndex(c => c.code === ci.color);
+            console.log('Variation color match by code:', colorIdx);
+          }
+          if (colorIdx !== -1) {
+            const colorEntry = product.variations[varIdx].colors[colorIdx];
+            if (colorEntry.stock >= quantity) {
+              stockOk = true;
+            }
+          }
+        }
+      }
+      if (!stockOk) {
+        return res.status(400).json({ error: `Not enough stock for product: ${product.name} (${ci.color}${ci.size ? ', ' + ci.size : ''})` });
+      }
+
       items.push({
         productId: ci.productId,
         vendorId: product.vendorId,
@@ -72,10 +188,6 @@ router.post('/create-from-cart', async (req, res) => {
     // Calculate total price for the order
     const totalPrice = items.reduce((sum, item) => sum + (item.lineTotal || 0), 0);
 
-    // Compute basic totals (model will recompute lineSubtotal and grandTotal on save)
-    const subtotal = items.reduce((s, it) => s + ((Number(it.price) || 0) * (Number(it.quantity) || 1)), 0);
-    const deliveryTotal = items.reduce((s, it) => s + (Number(it.deliveryFee) || 0), 0);
-
     const order = new ProductOrder({
       userId,
       items,
@@ -85,10 +197,7 @@ router.post('/create-from-cart', async (req, res) => {
     });
 
     await order.save();
-
-    // Remove cart items after creating the order
     await Cart.deleteMany({ userId, status: 'Active' });
-
     return res.status(201).json({ message: 'Order created from cart', order });
   } catch (err) {
     console.error('Create order from cart error:', err);
@@ -138,6 +247,37 @@ router.put('/item/:orderId/:itemId/status', async (req, res) => {
     item.vendorStatus = vendorStatus;
     if (vendorMessage !== undefined) item.vendorMessage = vendorMessage;
     item.vendorRespondedAt = new Date();
+
+    // --- STOCK DECREMENT ON ACCEPTANCE ---
+    if (vendorStatus === 'Accepted') {
+      const Product = require('../models/Product');
+      const product = await Product.findById(item.productId);
+      if (product) {
+        if (product.stockType === 'simple') {
+          let colorIdx = product.simpleColors.findIndex(c => c.name === item.color);
+          if (colorIdx === -1) {
+            colorIdx = product.simpleColors.findIndex(c => c.code === item.color);
+          }
+          if (colorIdx !== -1) {
+            product.simpleColors[colorIdx].stock -= item.quantity;
+            if (product.simpleColors[colorIdx].stock < 0) product.simpleColors[colorIdx].stock = 0;
+          }
+        } else if (product.stockType === 'variations') {
+          const varIdx = product.variations.findIndex(v => v.size === item.size);
+          if (varIdx !== -1) {
+            let colorIdx = product.variations[varIdx].colors.findIndex(c => c.name === item.color);
+            if (colorIdx === -1) {
+              colorIdx = product.variations[varIdx].colors.findIndex(c => c.code === item.color);
+            }
+            if (colorIdx !== -1) {
+              product.variations[varIdx].colors[colorIdx].stock -= item.quantity;
+              if (product.variations[varIdx].colors[colorIdx].stock < 0) product.variations[varIdx].colors[colorIdx].stock = 0;
+            }
+          }
+        }
+        await product.save();
+      }
+    }
 
     // Check if all items are accepted or all rejected
     const allAccepted = order.items.every(it => it.vendorStatus === 'Accepted');

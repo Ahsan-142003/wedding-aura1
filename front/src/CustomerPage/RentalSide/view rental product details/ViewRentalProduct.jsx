@@ -24,6 +24,20 @@ const ViewRentalProduct = () => {
   const [relatedRentals, setRelatedRentals] = useState([]);
   const [showBookingPopup, setShowBookingPopup] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
+    // Refetch product after booking to update stock
+    useEffect(() => {
+      if (createdBooking) {
+        const fetchRental = async () => {
+          try {
+            const response = await axios.get(`http://localhost:5000/api/rentals/${id}`);
+            setRental(response.data);
+          } catch (err) {
+            // silent fail
+          }
+        };
+        fetchRental();
+      }
+    }, [createdBooking, id]);
   const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
   const [email, setEmail] = useState(storedUser.email || '');
   const [cnic, setCnic] = useState('');
