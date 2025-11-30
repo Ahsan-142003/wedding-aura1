@@ -381,6 +381,8 @@ router.put('/:id/status', async (req, res) => {
         return res.status(409).json({ error: 'Cannot confirm: This rental is already confirmed for another customer during these dates.', conflicts });
       }
       booking.status = 'Confirmed';
+      // Ensure quantity is set (if not already)
+      if (!booking.quantity) booking.quantity = 1;
       await booking.save();
       // Send confirmation email to customer
       try {
@@ -388,7 +390,7 @@ router.put('/:id/status', async (req, res) => {
         await emailService.sendEmail({
           to: booking.customerEmail,
           subject: 'Your Rental Booking is Confirmed',
-          text: `Dear ${booking.customerName},\n\nCongratulations! Your rental booking has been confirmed.\nProduct: ${booking.rentalName}\nPrice: Rs ${booking.price}\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nYou can now visit the shop to pick up your order.\n\nThank you for choosing Wedding Aura!\nWedding Aura Team`
+          text: `Dear ${booking.customerName},\n\nCongratulations! Your rental booking has been confirmed.\nProduct: ${booking.rentalName}\nQuantity: ${booking.quantity}\nPrice: Rs ${booking.price}\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nYou can now visit the shop to pick up your order.\n\nImportant: If you do not return the rental product according to your commitment/duration, a penalty/late fine will be charged equal to the per day rent.\n\nThank you for choosing Wedding Aura!\nWedding Aura Team`
         });
       } catch (e) {
         console.error('Failed to send confirmation email:', e);
