@@ -78,7 +78,9 @@ const CustomizeSidebar = () => {
   }, [isOpen]);
 
   const updateQuantity = async (itemId, newQuantity) => {
+    const item = customizeItems.find(i => i._id === itemId);
     if (newQuantity < 1) return;
+    if (item && newQuantity > item.stock) return;
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE}/api/customize/cart/item/${itemId}`, {
@@ -333,6 +335,7 @@ const CustomizeSidebar = () => {
                               <button
                                 className={styles.quantityBtn}
                                 onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                                disabled={item.quantity >= (item.stock || 1)}
                               >
                                 <FiPlus />
                               </button>

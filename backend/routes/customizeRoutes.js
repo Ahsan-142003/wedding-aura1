@@ -272,7 +272,15 @@ router.get('/cart', verifyToken, async (req, res) => {
   try {
     const userId = req.userId;
     if (!userId) return res.status(401).json({ error: 'Login required' });
-    const items = await CustomizeCart.find({ userId, status: 'Active' }).sort({ createdAt: -1 });
+    let items = await CustomizeCart.find({ userId, status: 'Active' }).sort({ createdAt: -1 });
+    // Attach current stock for each item
+    items = await Promise.all(items.map(async (item) => {
+      const customize = await require('../models/Customize').findById(item.customizeId);
+      return {
+        ...item.toObject(),
+        stock: customize ? customize.stock : 0
+      };
+    }));
     res.json(items);
   } catch (err) {
     console.error('CustomizeCart GET error:', err);
