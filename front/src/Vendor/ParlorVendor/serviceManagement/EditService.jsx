@@ -431,7 +431,7 @@ const EditService = () => {
             </div>
             
             {/* Location */}
-            <div className={styles.formGroup}>
+            {/* <div className={styles.formGroup}>
               <label className={styles.label}><FiMapPin className={styles.labelIcon} />Location*</label>
               <input
                 type="text"
@@ -442,7 +442,7 @@ const EditService = () => {
                 required
                 placeholder="Vendor City"
               />
-            </div>
+            </div> */}
             
             {/* Cover Image */}
             <div className={styles.formGroup}>

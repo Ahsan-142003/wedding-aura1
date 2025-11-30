@@ -271,7 +271,7 @@ const EditRental = () => {
                   <option value="Male">Male</option>
                 </select>
               </div>
-              <div className={styles.formGroup}>
+              {/* <div className={styles.formGroup}>
                 <label className={styles.label}><FiMapPin className={styles.labelIcon} />Location*</label>
                 <input
                   type="text"
@@ -282,7 +282,7 @@ const EditRental = () => {
                   required
                   placeholder="Vendor City"
                 />
-              </div>
+              </div> */}
               <div className={styles.formGroup}>
                 <label className={styles.label}>Color</label>
                 <input

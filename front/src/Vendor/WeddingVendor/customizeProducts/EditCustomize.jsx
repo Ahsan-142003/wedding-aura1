@@ -520,7 +520,7 @@ const EditCustomize = () => {
               />
             </div>
 
-              <div className={styles.formGroup}>
+              {/* <div className={styles.formGroup}>
                 <label className={styles.label}>
                   <FiMapPin className={styles.labelIcon} />
                   Location*
@@ -534,7 +534,7 @@ const EditCustomize = () => {
                   required
                   placeholder="Vendor City"
                 />
-              </div>
+              </div> */}
           </div>
 
           {/* Customization Options Section */}

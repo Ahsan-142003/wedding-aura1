@@ -161,7 +161,8 @@ router.post(
 				stockType: stockType,
 				materials: materials,
 				productionType: incomingProductionType,
-				brand: req.body.brand || ''
+				brand: req.body.brand || '',
+				location: req.body.location || 'Wah Cantt' // frontend now sends vendor city
 			};
 
 			// Only include relevant stock fields based on stockType

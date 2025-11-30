@@ -398,7 +398,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
             </div>
 
             {/* Location */}
-            <div className={style.formGroup}>
+            {/* <div className={style.formGroup}>
               <label className={style.label}>
                 Location*
               </label>
@@ -411,7 +411,7 @@ const AddServices = ({ onServiceAdded = () => {} }) => {
                 required
                 placeholder="Vendor City"
               />
-            </div>
+            </div> */}
 
             {/* Cover Image */}
             <div className={style.formGroup}>

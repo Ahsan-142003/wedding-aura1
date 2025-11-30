@@ -67,8 +67,23 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
     
     materials: [''],
     productionType: 'Not Applicable',
-    brand: ''
+    brand: '',
+    location: '' // will be set to vendor city
   });
+  // Fetch vendor city from VendorDetails
+  useEffect(() => {
+    const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+    if (vendorInfo && vendorInfo.email) {
+      axios.get(`http://localhost:5000/api/vendor/details/${vendorInfo.email}`)
+        .then(res => {
+          const city = res.data.city || '';
+          setProduct(prev => ({ ...prev, location: city }));
+        })
+        .catch(() => {
+          setProduct(prev => ({ ...prev, location: '' }));
+        });
+    }
+  }, []);
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState([]);
@@ -388,6 +403,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       formData.append('description', product.description);
       formData.append('careInstructions', product.careInstructions);
       formData.append('vendorId', vendorId);
+      formData.append('location', product.location);
       formData.append('productionType', product.productionType);
       formData.append('stockType', product.stockType);
       
@@ -522,6 +538,20 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
                   placeholder="e.g. Sana Safinaz, Khaadi"
                 />
               </div>
+              {/*
+              <div className={style.formGroup}>
+                <label className={style.label}>Location (Auto-filled)</label>
+                <input
+                  type="text"
+                  className={style.input}
+                  name="location"
+                  value={product.location}
+                  readOnly
+                  disabled
+                  placeholder="Vendor City"
+                />
+              </div>
+              */}
             </div>
 
             <div className={style.formSection}>

@@ -225,7 +225,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
                   <option value="Male">Male</option>
                 </select>
               </div>
-              <div className={style.formGroup}>
+              {/* <div className={style.formGroup}>
                 <label className={style.label}>Location*</label>
                 <input
                   type="text"
@@ -236,7 +236,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
                   required
                   placeholder="Vendor City"
                 />
-              </div>
+              </div> */}
 
               <div className={style.formGroup}>
                 <label className={style.label}>Color</label>

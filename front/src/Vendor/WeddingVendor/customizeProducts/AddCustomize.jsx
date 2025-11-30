@@ -428,7 +428,7 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
                   </select>
                 </div>
 
-                <div className={customizeStyles.inputGroup}>
+                {/* <div className={customizeStyles.inputGroup}>
                   <label className={customizeStyles.inputLabel}>Location*</label>
                   <input
                     type="text"
@@ -439,7 +439,7 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
                     required
                     placeholder="Vendor City"
                   />
-                </div>
+                </div> */}
               </div>
             </div>
 
