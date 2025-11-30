@@ -527,12 +527,23 @@ const ViewProductDetails = () => {
                   aria-label="View product reviews"
                 >
                   <div className={styles.productStars}>
-                    {[...Array(5)].map((_, i) => (
-                      <FiStar key={i} className={styles.productStar} />
-                    ))}
+                    {(() => {
+                      const rating = Number(product?.rating) || Number(product?.avgRating) || 4.2;
+                      const filled = Math.round(Math.max(0, Math.min(5, rating)));
+                      return [...Array(5)].map((_, i) => (
+                        <FiStar
+                          key={i}
+                          className={
+                            i < filled
+                              ? `${styles.productStar} ${styles.productStarFilled}`
+                              : `${styles.productStar} ${styles.productStarEmpty}`
+                          }
+                        />
+                      ));
+                    })()}
                   </div>
                   <span className={styles.productReviewCount}>
-                    ({product.ratedBy || 120} reviews)
+                    {`${(product?.rating || product?.avgRating || 4.2)}/5 (${product.ratedBy || 128} reviews)`}
                   </span>
                 </button>
                 <div className={styles.productLocation}>

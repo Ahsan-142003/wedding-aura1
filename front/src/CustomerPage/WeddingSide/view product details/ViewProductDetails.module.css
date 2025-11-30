@@ -198,8 +198,21 @@
 .productRatingButton .productStar{color:var(--ratingAccent, #ffc107);font-size:16px}
 .productRatingButton .productReviewCount{font-size:13px;color:#6c757d}
 
-.dark .productRatingButton{background:linear-gradient(90deg, rgba(255,77,141,0.04), rgba(255,77,141,0.02));border:1px solid rgba(255,77,141,0.08);color:#ff4d8d}
-.dark .productRatingButton .productReviewCount{color:#b0b0b0}
+.dark .productRatingButton{
+  background: rgba(40,40,40,0.9);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: #e6e6e6;
+  padding: 6px 14px;
+}
+.dark .productRatingButton .productReviewCount{color:#9ec6d9;font-size:13px;font-weight:600}
+
+/* Filled / Empty star variants for rating display */
+.productStarFilled{color: #ffcf2f}
+.productStarEmpty{color: #6c6c6c}
+
+/* Compact pill appearance in both themes */
+.productRatingButton{padding:6px 14px;border-radius:999px;gap:8px}
+.productRatingButton .productStar{font-size:16px}
 
 .productStars {
   display: flex;
