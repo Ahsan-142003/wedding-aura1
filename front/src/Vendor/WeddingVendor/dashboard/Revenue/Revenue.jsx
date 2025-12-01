@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '../../sidebar/Sidebar';
 import TopLayout from '../../sidebar/TopLayout';
 import styles from './Revenue.module.css';
@@ -8,34 +8,103 @@ function Revenue() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const handleThemeToggle = () => setIsDarkMode((prev) => !prev);
 
+  // Fetch rental and product revenue from backend
+  const [rentalRevenue, setRentalRevenue] = useState(0);
+  const [productRevenue, setProductRevenue] = useState(0);
+  const [customizationRevenue, setCustomizationRevenue] = useState(0);
+  
+  useEffect(() => {
+    async function fetchRevenues() {
+      try {
+        // Get vendorId from localStorage (assuming vendorInfo is stored)
+        const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+        const vendorId = vendorInfo?._id;
+        if (!vendorId) {
+          console.log('No vendorId found');
+          return;
+        }
+        
+        console.log('Fetching revenues for vendorId:', vendorId);
+        
+        // Fetch rental revenue
+        const rentalRes = await fetch(`http://localhost:5000/api/bookings/rental/all?vendorId=${vendorId}`);
+        const rentalBookings = await rentalRes.json();
+        console.log('Rental Bookings:', rentalBookings);
+        const rentalTotal = rentalBookings
+          .filter(b => b.status === 'Confirmed')
+          .reduce((sum, b) => sum + (b.price || 0), 0);
+        console.log('Rental Total:', rentalTotal);
+        setRentalRevenue(rentalTotal);
+
+        // Fetch product revenue (only accepted AND delivered items to match ProductOrders page)
+        const productRes = await fetch(`http://localhost:5000/api/product-orders/vendor/${vendorId}`);
+        const productOrders = await productRes.json();
+        console.log('Product Orders Response:', productOrders);
+        let productTotal = 0;
+        productOrders.forEach(order => {
+          console.log('Processing order:', order);
+          order.items.forEach(item => {
+            console.log('Item check:', {
+              vendorStatus: item.vendorStatus,
+              isDelivered: item.isDelivered,
+              lineTotal: item.lineTotal,
+              price: item.price,
+              quantity: item.quantity
+            });
+            if (item.vendorStatus === 'Accepted' && item.isDelivered) {
+              const itemAmount = item.lineTotal || (item.price * item.quantity);
+              console.log('Adding to productTotal:', itemAmount);
+              productTotal += itemAmount;
+            }
+          });
+        });
+        console.log('Final Product Total:', productTotal);
+        setProductRevenue(productTotal);
+
+        // Fetch customization revenue (only accepted AND delivered orders)
+        const customizeRes = await fetch(`http://localhost:5000/api/customize-orders/vendor/${vendorId}`);
+        const customizeData = await customizeRes.json();
+        console.log('Customization Orders Response:', customizeData);
+        const customizeOrders = customizeData.orders || [];
+        const customizeTotal = customizeOrders
+          .filter(order => order.status === 'Accepted' && order.isDelivered)
+          .reduce((sum, order) => {
+            const price = order.details?.price || 0;
+            const quantity = order.details?.quantity || 1;
+            return sum + (price * quantity);
+          }, 0);
+        console.log('Customization Total:', customizeTotal);
+        setCustomizationRevenue(customizeTotal);
+      } catch (err) {
+        console.error('Error fetching revenues:', err);
+        setRentalRevenue(0);
+        setProductRevenue(0);
+        setCustomizationRevenue(0);
+      }
+    }
+    fetchRevenues();
+  }, []);
+
   const stats = [
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
       label: 'Total Revenue',
-      value: 'Rs. 125,430',
-      change: '+12.5%',
-      changeType: 'increase',
+      value: (rentalRevenue + productRevenue + customizationRevenue).toLocaleString(),
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
       label: 'Rental Revenue',
-      value: 'Rs. 45,000',
-      change: '+8.2%',
-      changeType: 'increase',
+      value: rentalRevenue.toLocaleString(),
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
       label: 'Product Revenue',
-      value: 'Rs. 55,000',
-      change: '+15.0%',
-      changeType: 'increase',
+      value: productRevenue.toLocaleString(),
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
       label: 'Customization Revenue',
-      value: 'Rs. 25,430',
-      change: '-1.5%',
-      changeType: 'decrease',
+      value: customizationRevenue.toLocaleString(),
     },
   ];
 
@@ -63,8 +132,6 @@ function Revenue() {
         <TopLayout title="Wedding Revenue" onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode} />
 
         <div className={styles.revenuePage}>
-         
-
           <div className={styles.statsGrid}>
             {stats.map((stat, index) => (
               <div key={index} className={styles.statCard}>
@@ -72,7 +139,6 @@ function Revenue() {
                 <div className={styles.statInfo}>
                   <p className={styles.statLabel}>{stat.label}</p>
                   <h3 className={styles.statValue}>{stat.value}</h3>
-                  <p className={`${styles.statChange} ${styles[stat.changeType]}`}>{stat.change}</p>
                 </div>
               </div>
             ))}
