@@ -113,14 +113,18 @@ const ProductOrders = () => {
     });
     return total;
   };
-  // Mark item as delivered
-  const markItemDelivered = async (orderId, itemId) => {
+  // Toggle delivery status
+  const toggleItemDelivered = async (orderId, itemId, isDelivered) => {
     setIsActionLoading(true);
     try {
-      await axios.put(`http://localhost:5000/api/product-orders/item/${orderId}/${itemId}/delivered`);
+      if (!isDelivered) {
+        await axios.put(`http://localhost:5000/api/product-orders/item/${orderId}/${itemId}/delivered`);
+      } else {
+        await axios.put(`http://localhost:5000/api/product-orders/item/${orderId}/${itemId}/undelivered`);
+      }
       await fetchProductOrders();
     } catch (err) {
-      alert('Failed to mark as delivered');
+      alert('Failed to update delivery status');
     } finally {
       setIsActionLoading(false);
     }
@@ -369,7 +373,7 @@ const ProductOrders = () => {
                             {item.vendorStatus === 'Accepted' && !item.isDelivered && (
                               <button
                                 className={ProductOrderStyle.productDeliveredButton}
-                                onClick={() => markItemDelivered(order._id, item._id)}
+                                onClick={() => toggleItemDelivered(order._id, item._id, false)}
                                 disabled={isActionLoading}
                               >
                                 Mark as Delivered
@@ -378,10 +382,11 @@ const ProductOrders = () => {
                             {item.vendorStatus === 'Accepted' && item.isDelivered && (
                               <button
                                 className={ProductOrderStyle.productDeliveredButton}
-                                disabled
-                                style={{ background: '#28a745', color: '#fff', opacity: 0.7 }}
+                                onClick={() => toggleItemDelivered(order._id, item._id, true)}
+                                disabled={isActionLoading}
+                                style={{ background: '#dc3545', color: '#fff', opacity: 0.95 }}
                               >
-                                Delivered
+                                Cancel Delivered
                               </button>
                             )}
                             <button 
@@ -415,7 +420,7 @@ const ProductOrders = () => {
                   <th>Qty</th>
                   <th>Price</th>
                   <th>Status</th>
-                  <th>Revenue (Accepted)</th>
+                  <th>Revenue</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -440,6 +445,25 @@ const ProductOrders = () => {
                             <button className={ProductOrderStyle.productAcceptButton} onClick={() => updateItemStatus(order._id, item._id, 'Accepted')} disabled={isActionLoading}><FaCheck /></button>
                             <button className={ProductOrderStyle.productRejectButton} onClick={() => updateItemStatus(order._id, item._id, 'Rejected')} disabled={isActionLoading}><FaTimes /></button>
                           </>
+                        )}
+                        {item.vendorStatus === 'Accepted' && !item.isDelivered && (
+                          <button
+                            className={ProductOrderStyle.productDeliveredButton}
+                            onClick={() => toggleItemDelivered(order._id, item._id, false)}
+                            disabled={isActionLoading}
+                          >
+                            Mark as Delivered
+                          </button>
+                        )}
+                        {item.vendorStatus === 'Accepted' && item.isDelivered && (
+                          <button
+                            className={ProductOrderStyle.productDeliveredButton}
+                            onClick={() => toggleItemDelivered(order._id, item._id, true)}
+                            disabled={isActionLoading}
+                            style={{ background: '#dc3545', color: '#fff', opacity: 0.95 }}
+                          >
+                            Cancel Delivered
+                          </button>
                         )}
                         <button className={ProductOrderStyle.productDetailsButton} onClick={() => setDetailsModalData({ order, item })}><FaEye /></button>
                       </td>

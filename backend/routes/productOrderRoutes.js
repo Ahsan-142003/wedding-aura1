@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
@@ -226,6 +225,24 @@ router.put('/item/:orderId/:itemId/delivered', async (req, res) => {
   }
 });
 
+// Mark an order item as undelivered (vendor action)
+router.put('/item/:orderId/:itemId/undelivered', async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const order = await ProductOrder.findById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    const item = order.items.id(itemId);
+    if (!item) return res.status(404).json({ error: 'Order item not found' });
+    if (!item.isDelivered) return res.status(400).json({ error: 'Item is not marked as delivered' });
+    if (item.vendorStatus !== 'Accepted') return res.status(400).json({ error: 'Can only update accepted items' });
+    item.isDelivered = false;
+    await order.save();
+    res.json({ message: 'Item marked as undelivered', item });
+  } catch (err) {
+    console.error('Error marking item undelivered:', err);
+    res.status(500).json({ error: 'Server error marking item undelivered' });
+  }
+});
 
 
 
