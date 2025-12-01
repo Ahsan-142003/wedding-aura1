@@ -2,51 +2,40 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import TopLayout from '../sidebar/TopLayout';
 import styles from './RevenuePage.module.css';
-import { FaDollarSign, FaCalendarAlt, FaClipboardList, FaRegChartBar } from 'react-icons/fa';
+import { FaDollarSign, FaCalendarAlt, FaClipboardList, FaRegChartBar, FaMoneyBillWave } from 'react-icons/fa';
 
-const RevenuePage = () => {
+function RevenuePage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const handleThemeToggle = () => setIsDarkMode((prev) => !prev);
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    setIsDarkMode(savedTheme === 'true');
-  }, []);
-
-  const handleThemeToggle = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    localStorage.setItem('vendorDarkMode', newDarkMode);
-  };
-
-  // Dummy data for demonstration
   const stats = [
     {
-      icon: <FaDollarSign />,
+      icon: <span className={styles.rsIcon}>Rs</span>,
       label: 'Total Revenue',
       value: 'Rs. 125,430',
       change: '+12.5%',
       changeType: 'increase',
     },
     {
-      icon: <FaCalendarAlt />,
-      label: 'Monthly Revenue',
-      value: 'Rs. 15,200',
-      change: '-2.1%',
+      icon: <span className={styles.rsIcon}>Rs</span>,
+      label: 'Rental Revenue',
+      value: 'Rs. 45,000',
+      change: '+8.2%',
+      changeType: 'increase',
+    },
+    {
+      icon: <span className={styles.rsIcon}>Rs</span>,
+      label: 'Product Revenue',
+      value: 'Rs. 55,000',
+      change: '+15.0%',
+      changeType: 'increase',
+    },
+    {
+      icon: <span className={styles.rsIcon}>Rs</span>,
+      label: 'Customization Revenue',
+      value: 'Rs. 25,430',
+      change: '-1.5%',
       changeType: 'decrease',
-    },
-    {
-      icon: <FaClipboardList />,
-      label: 'Total Bookings',
-      value: '210',
-      change: '+5',
-      changeType: 'increase',
-    },
-    {
-      icon: <FaRegChartBar />,
-      label: 'Avg. Booking Value',
-      value: 'Rs. 597',
-      change: '+1.8%',
-      changeType: 'increase',
     },
   ];
 
@@ -74,10 +63,7 @@ const RevenuePage = () => {
         <TopLayout title="Parlor Revenue" onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode} />
 
         <div className={styles.revenuePage}>
-          <div className={styles.header}>
-            <h1>Parlor Revenue</h1>
-            <p>Welcome to your revenue dashboard.</p>
-          </div>
+          
 
           <div className={styles.statsGrid}>
             {stats.map((stat, index) => (
