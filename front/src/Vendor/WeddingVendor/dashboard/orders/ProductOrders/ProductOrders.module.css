@@ -1,3 +1,34 @@
+/* Delivered Button */
+.productDeliveredButton {
+  background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+  color: #fff;
+  border: none;
+  border-radius: 22px;
+  padding: 0.5rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(67, 233, 123, 0.12);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.productDeliveredButton:hover:not(:disabled) {
+  background: linear-gradient(90deg, #38f9d7 0%, #43e97b 100%);
+  box-shadow: 0 4px 16px rgba(67, 233, 123, 0.18);
+  transform: translateY(-2px) scale(1.03);
+}
+.productDeliveredButton:disabled {
+  background: #28a745;
+  color: #fff;
+  opacity: 0.7;
+  cursor: not-allowed;
+  box-shadow: none;
+}
 /* ProductOrders.module.css */
 
 /* Main Layout */
