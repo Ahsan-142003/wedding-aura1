@@ -24,9 +24,9 @@ export const Footer = () => {
     
             <div className={style.footerContact}>
               <h4>Contact Us</h4>
-              <p>Email: <a href="mailto:support@weddingaura.com">support@weddingaura.com</a></p>
-              <p>Phone: <a href="tel:+1234567890">+1 234 567 890</a></p>
-              <p>Location: Wedding Aura HQ, City Center</p>
+              <p>Email: <a href="mailto:support@weddingaura.com">weddingaura636@gmail.com</a></p>
+              <p>Phone: <a href="tel:+1234567890">033345678910</a></p>
+              <p>Location: Wedding Aura HQ, Wah Cantt</p>
             </div>
     
             <div className={style.footerSocial}>
