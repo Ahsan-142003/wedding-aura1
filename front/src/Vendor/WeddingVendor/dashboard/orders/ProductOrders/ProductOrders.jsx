@@ -101,16 +101,29 @@ const ProductOrders = () => {
     return order.items.some(item => item.vendorStatus === statusFilter);
   });
 
+  // Only count delivered items for revenue
   const calculateTotalRevenue = () => {
     let total = 0;
     filteredOrders.forEach(order => {
       order.items.forEach(item => {
-        if (item.vendorStatus === 'Accepted') {
+        if (item.vendorStatus === 'Accepted' && item.isDelivered) {
           total += (item.lineTotal || (item.price * item.quantity) || 0);
         }
       });
     });
     return total;
+  };
+  // Mark item as delivered
+  const markItemDelivered = async (orderId, itemId) => {
+    setIsActionLoading(true);
+    try {
+      await axios.put(`http://localhost:5000/api/product-orders/item/${orderId}/${itemId}/delivered`);
+      await fetchProductOrders();
+    } catch (err) {
+      alert('Failed to mark as delivered');
+    } finally {
+      setIsActionLoading(false);
+    }
   };
 
   const getOrderStatistics = () => {
@@ -352,6 +365,24 @@ const ProductOrders = () => {
                                   Reject
                                 </button>
                               </div>
+                            )}
+                            {item.vendorStatus === 'Accepted' && !item.isDelivered && (
+                              <button
+                                className={ProductOrderStyle.productDeliveredButton}
+                                onClick={() => markItemDelivered(order._id, item._id)}
+                                disabled={isActionLoading}
+                              >
+                                Mark as Delivered
+                              </button>
+                            )}
+                            {item.vendorStatus === 'Accepted' && item.isDelivered && (
+                              <button
+                                className={ProductOrderStyle.productDeliveredButton}
+                                disabled
+                                style={{ background: '#28a745', color: '#fff', opacity: 0.7 }}
+                              >
+                                Delivered
+                              </button>
                             )}
                             <button 
                               className={ProductOrderStyle.productDetailsButton}
