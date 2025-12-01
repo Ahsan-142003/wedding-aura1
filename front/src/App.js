@@ -8,7 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 import Home from './CustomerPage/MainPage/Home';
 import Wishlist from './CustomerPage/MainPage/Wishlist';
-import OrderHistory from './CustomerPage/Customization Side/profile/OrderHistory';
+import OrderHistory from './CustomerPage/MainPage/profile/OrderHistory';
 import SearchResults from './CustomerPage/MainPage/SearchResults';
 import FollowingShops from './CustomerPage/MainPage/FollowingShops/FollowingShops';
 import { ParlorHome } from './CustomerPage/ParlorSide/home/ParlorHome';
@@ -44,7 +44,7 @@ import Signup from './CustomerPage/authentication/Signup';
 
 
 import  Profile  from './CustomerPage/Customization Side/profile/Profile';
-import {UpdateProfile} from './CustomerPage/Customization Side/profile/UpdateProfile';
+import UpdateProfile from './CustomerPage/MainPage/profile/UpdateProfile';
 
 
 

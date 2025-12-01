@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import styles from './OrderHistory.module.css';
 import axios from 'axios';
-import { Navbar } from '../../MainPage/Navbar';
+import { Navbar } from '../Navbar';
 import { FaShoppingBag, FaCalendarAlt, FaTshirt, FaPalette } from 'react-icons/fa';
 
 const statusClassMap = {
@@ -149,25 +149,6 @@ const OrderHistory = () => {
           <button className={styles.refreshBtn} onClick={fetchOrders}>Refresh</button>
         </div>
 
-        {/* Summary Bar */}
-        <div className={styles.summaryBar}>
-          <div className={styles.summaryCard} onClick={() => setActiveSection('products')} role="button" aria-label="Products summary">
-            <div className={styles.summaryLabel}>Products</div>
-            <div className={styles.summaryValue}>{orders.length}</div>
-          </div>
-          <div className={styles.summaryCard} onClick={() => setActiveSection('rentals')} role="button" aria-label="Rentals summary">
-            <div className={styles.summaryLabel}>Rentals</div>
-            <div className={styles.summaryValue}>{rentalBookings.length}</div>
-          </div>
-          <div className={styles.summaryCard} onClick={() => setActiveSection('appointments')} role="button" aria-label="Appointments summary">
-            <div className={styles.summaryLabel}>Appointments</div>
-            <div className={styles.summaryValue}>{appointments.length}</div>
-          </div>
-          <div className={styles.summaryCard} onClick={() => setActiveSection('customizations')} role="button" aria-label="Customizations summary">
-            <div className={styles.summaryLabel}>Customizations</div>
-            <div className={styles.summaryValue}>{customizations.length}</div>
-          </div>
-        </div>
 
         {/* Section Tabs - Like Wishlist */}
         <div className={styles.sectionTabs}>
@@ -196,18 +177,8 @@ const OrderHistory = () => {
             <FaPalette /> Customizations ({customizations.length})
           </button>
         </div>
-        {/* Filters */}
+        {/* Filters: Only status chips, search bar removed */}
         <div className={styles.filtersRow}>
-          <div className={styles.searchWrap}>
-            <input 
-              type="text" 
-              placeholder="Search name, category..." 
-              value={searchQuery} 
-              onChange={e => setSearchQuery(e.target.value)}
-              className={styles.searchInput}
-              aria-label="Search orders"
-            />
-          </div>
           <div className={styles.statusChips}>
             {sectionStatuses.map(st => {
               // Display label (handle special casing)

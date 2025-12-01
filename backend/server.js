@@ -56,6 +56,10 @@ app.use('/api/bookings/rental', bookingRentalRoutes);
 const productRoutes = require('./routes/productRoutes');
 app.use('/api/products', productRoutes);
 
+// Ratings (reviews) routes
+const ratingRoutes = require('./routes/RatingRoutes');
+app.use('/api/ratings', ratingRoutes);
+
 // Customize routes
 const customizeRoutes = require('./routes/customizeRoutes');
 app.use('/api/customize', customizeRoutes);

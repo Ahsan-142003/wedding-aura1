@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import styles from './ViewRating.module.css';
+import GiveRating from './GiveRating';
 
-const ViewRating = ({ isOpen, onClose }) => {
+const ViewRating = ({ isOpen, onClose, product, itemType = 'product' }) => {
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const [isGiveOpen, setIsGiveOpen] = useState(false);
   
   if (!isOpen) return null;
 
@@ -93,7 +95,31 @@ const ViewRating = ({ isOpen, onClose }) => {
         
         <div className={styles.popupFooter}>
           <button className={styles.seeAllButton}>See all reviews</button>
+          <button
+            className={styles.giveRatingButton}
+            onClick={() => setIsGiveOpen(true)}
+            style={{ marginLeft: '12px' }}
+          >
+            Give Rating
+          </button>
         </div>
+
+        <GiveRating
+          isOpen={isGiveOpen}
+          onClose={() => setIsGiveOpen(false)}
+          itemId={product?._id || product?.id}
+          itemType={itemType}
+          vendorId={(() => {
+            const raw = product?.vendorId || product?.vendor;
+            if (!raw) return null;
+            return (typeof raw === 'object') ? (raw._id || raw) : raw;
+          })()}
+          userId={(JSON.parse(localStorage.getItem('user') || '{}'))._id || null}
+          onSubmitted={() => {
+            // Close the GiveRating modal; callers can refresh listings if needed
+            setIsGiveOpen(false);
+          }}
+        />
       </div>
     </div>
   );

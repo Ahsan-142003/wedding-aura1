@@ -29,7 +29,8 @@ const orderItemSchema = new mongoose.Schema({
     default: 'Pending'
   },
   vendorMessage: { type: String },
-  vendorRespondedAt: { type: Date }
+  vendorRespondedAt: { type: Date },
+  isDelivered: { type: Boolean, default: false }
 }, { _id: true });
 
 

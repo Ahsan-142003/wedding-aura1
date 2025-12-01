@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiUpload, FiEdit, FiCalendar, FiUser, FiMapPin, FiMail, FiPhone, FiHash, FiMap, FiX, FiShield, FiKey } from 'react-icons/fi';
-import { Navbar as MainNavbar } from '../../MainPage/Navbar';
+import { Navbar as MainNavbar } from '../Navbar';
 import styles from './UpdateProfile.module.css';
 import profileImage from '../../ParlorSide/assets/images/profile.avif';
 
-export const UpdateProfile = () => {
+const UpdateProfile = () => {
+  
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({
     fullName: '',
@@ -439,5 +440,6 @@ export const UpdateProfile = () => {
     </>
   );
 };
+export default UpdateProfile;
 
 // Removed placeholder export; modal rendered inline.

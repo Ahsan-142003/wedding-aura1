@@ -1,3 +1,21 @@
+// Mark an order item as delivered (vendor action)
+router.put('/item/:orderId/:itemId/delivered', async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const order = await ProductOrder.findById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    const item = order.items.id(itemId);
+    if (!item) return res.status(404).json({ error: 'Order item not found' });
+    if (item.isDelivered) return res.status(400).json({ error: 'Already marked as delivered' });
+    if (item.vendorStatus !== 'Accepted') return res.status(400).json({ error: 'Can only deliver accepted items' });
+    item.isDelivered = true;
+    await order.save();
+    res.json({ message: 'Item marked as delivered', item });
+  } catch (err) {
+    console.error('Error marking item delivered:', err);
+    res.status(500).json({ error: 'Server error marking item delivered' });
+  }
+});
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
