@@ -45,6 +45,7 @@ const OrderHistory = () => {
         const parsed = JSON.parse(rawUser); 
         userId = parsed?._id || parsed.id || ''; 
         userEmail = parsed?.email || '';
+        console.log('User data for appointments:', { userId, userEmail });
       } catch { /* ignore */ }
       if (!userId) { setError('User ID missing'); setLoading(false); return; }
       
@@ -73,12 +74,16 @@ const OrderHistory = () => {
       // Fetch appointments (service bookings)
       if (userEmail) {
         try {
+          console.log('Fetching appointments for email:', userEmail);
           const appointmentsRes = await axios.get(`http://localhost:5000/api/bookings/user/${encodeURIComponent(userEmail)}`);
+          console.log('Appointments API response:', appointmentsRes.data);
           setAppointments(Array.isArray(appointmentsRes.data) ? appointmentsRes.data : []);
         } catch (e) {
           console.warn('Failed to fetch appointments:', e);
           setAppointments([]);
         }
+      } else {
+        console.log('No user email found for appointments fetch');
       }
 
       // Fetch customization orders (from CustomizeOrder model)
@@ -173,7 +178,7 @@ const OrderHistory = () => {
       products: ['Pending','Accepted','Delivered','Cancelled'],
       customizations: ['Pending','Accepted','Delivered','Cancelled'],
       rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
-      appointments: ['Pending','Confirmed','Completed','Cancelled'],
+      appointments: ['Pending', 'Confirmed', 'Cancelled', 'Completed'],
       
     };
     
@@ -431,12 +436,12 @@ const OrderHistory = () => {
                     </div>
                     <div className={styles.footer}>
                       <div className={styles.date}>{dateStr}</div>
-                      {/* Give Rating for customization (order-level status) */}
-                      {item.status === 'Delivered' && (
+                      {/* Give Rating for rentals */}
+                      {(item.status === 'Delivered' || item.status === 'Completed') && (
                         <div>
                           <button
                             className={styles.giveRatingPill}
-                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'customize', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'rental', vendorId: item.vendorId }); setIsRatingOpen(true); }}
                           >
                             <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
                             Give Rating
@@ -493,9 +498,11 @@ const OrderHistory = () => {
                           <div className={styles.rentalCustomer}>
                             <strong>Name:</strong> {item.customerName}
                           </div>
-                          <div className={styles.rentalCustomer}>
-                            <strong>Phone:</strong> {item.customerPhone}
-                          </div>
+                          {item.customerPhone && (
+                            <div className={styles.rentalCustomer}>
+                              <strong>Phone:</strong> {item.customerPhone}
+                            </div>
+                          )}
                           {typeof bookingPrice !== 'undefined' && (
                             <div className={styles.rentalCustomer}>
                               <strong>Price:</strong>
