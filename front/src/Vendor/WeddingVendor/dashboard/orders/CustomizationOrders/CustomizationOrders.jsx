@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import ProductOrderStyle from '../ProductOrders/ProductOrders.module.css'; // Using shared styles
 import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaEye, FaCheck, FaTimes, FaPenNib } from 'react-icons/fa';
@@ -32,6 +33,7 @@ const getStatusIcon = (status) => {
 };
 
 const CustomizationOrders = () => {
+  const navigate = useNavigate();
   const [customizationOrders, setCustomizationOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -133,8 +135,31 @@ const CustomizationOrders = () => {
   return (
     <div className={`${ProductOrderStyle.productDashboardContainer} ${isDarkTheme ? ProductOrderStyle.darkTheme : ''}`}>
       <div className={ProductOrderStyle.productSidebarSection}><Sidebar /></div>
-      
+
       <main className={ProductOrderStyle.productMainSection}>
+        {/* Back Button */}
+        <button
+          style={{
+            marginBottom: '1.2rem',
+            background: '#6f42c1',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '0.5rem 1.2rem',
+            fontWeight: 600,
+            fontSize: '1rem',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(111,66,193,0.08)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+          onClick={() => navigate('/vendor/orders')}
+        >
+          <span style={{fontSize: '1.2rem', lineHeight: 1, display: 'inline-block', transform: 'translateY(1px)'}}>&larr;</span>
+          Back to Orders
+        </button>
+
         <TopLayout onThemeToggle={() => setIsDarkTheme(prev => !prev)} isDarkMode={isDarkTheme} />
 
         <div className={ProductOrderStyle.productStatsGrid}>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Sidebar from '../../../sidebar/Sidebar';
 import TopLayout from '../../../sidebar/TopLayout';
@@ -29,6 +30,7 @@ const getStatusIcon = (status) => {
 };
 
 const ProductOrders = () => {
+  const navigate = useNavigate();
   const [productOrders, setProductOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -152,8 +154,31 @@ const ProductOrders = () => {
   return (
     <div className={`${ProductOrderStyle.productDashboardContainer} ${isDarkTheme ? ProductOrderStyle.darkTheme : ''}`}>
       <div className={ProductOrderStyle.productSidebarSection}><Sidebar /></div>
-      
+
       <main className={ProductOrderStyle.productMainSection}>
+        {/* Back Button */}
+        <button
+          style={{
+            marginBottom: '1.2rem',
+            background: '#6f42c1',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '0.5rem 1.2rem',
+            fontWeight: 600,
+            fontSize: '1rem',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(111,66,193,0.08)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+          onClick={() => navigate('/wedding/orders')}
+        >
+          <span style={{fontSize: '1.2rem', lineHeight: 1, display: 'inline-block', transform: 'translateY(1px)'}}>&larr;</span>
+          Back to Orders
+        </button>
+
         <TopLayout onThemeToggle={() => setIsDarkTheme(prev => !prev)} isDarkMode={isDarkTheme} />
 
         {/* Statistics Overview */}
