@@ -2191,7 +2191,7 @@
 }
 
 :global(.vendorDarkMode) .stockInfo {
-  background: linear-gradient(135deg, rgba(30, 34, 48, 0.85), rgba(17, 19, 28, 0.9));
+  /* background: linear-gradient(135deg, rgba(30, 34, 48, 0.85), rgba(17, 19, 28, 0.9)); */
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   -webkit-backdrop-filter: blur(12px);
