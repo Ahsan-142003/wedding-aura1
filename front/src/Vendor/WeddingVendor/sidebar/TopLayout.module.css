@@ -96,6 +96,12 @@
   border: 1px solid transparent;
 }
 
+:global(.vendorDarkMode) .userInfo {
+  background: #181818 !important;
+  border-color: #222 !important;
+  box-shadow: none;
+}
+
 .userInfo:hover {
   border-color: #6c5ce7;
   box-shadow: 0 4px 8px rgba(108, 92, 231, 0.1);

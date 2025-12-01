@@ -6,7 +6,7 @@
 }
 
 .darkMode.revenuePageContainer {
-  background-color: #1a1a1a;
+  background-color: #181818 !important;
 }
 
 .mainContent {
@@ -31,6 +31,92 @@
   background-color: transparent;
   color: #f1f1f1;
 }
+
+.darkMode .mainContent h2,
+.darkMode .mainContent h1,
+.darkMode .mainContent .header h1 {
+  color: #fff !important;
+}
+
+.darkMode .statCard {
+  background-color: #2a2a2a;
+  border-color: #4a4a4a;
+  box-shadow: none;
+}
+
+.darkMode .statCard:hover {
+  box-shadow: 0 8px 20px rgba(214, 51, 132, 0.2);
+  border-color: #d63384;
+}
+
+.darkMode .statInfo .statLabel {
+  color: #cfcfcf;
+}
+
+.darkMode .statInfo .statValue {
+  color: #f1f1f1;
+}
+
+.darkMode .chartContainer {
+  background-color: #2a2a2a;
+  border-color: #4a4a4a;
+  box-shadow: none;
+}
+
+.darkMode .chartContainer h2 {
+  color: #f1f1f1;
+}
+
+.darkMode .chart {
+  border-left-color: #4a4a4a;
+  border-bottom-color: #4a4a4a;
+}
+
+.darkMode .barLabel {
+  color: #cfcfcf;
+}
+
+.darkMode .transactionsContainer {
+  background-color: #2a2a2a;
+  border-color: #4a4a4a;
+  box-shadow: none;
+}
+
+.darkMode .transactionsContainer h2 {
+  color: #f1f1f1;
+}
+
+.darkMode .transactionsTable th {
+  background-color: #3d3d3d;
+  color: #f1f1f1;
+}
+
+.darkMode .transactionsTable th, .darkMode .transactionsTable td {
+  border-bottom-color: #4a4a4a;
+}
+
+.darkMode .statusBadge.completed {
+  background-color: #2a4b37;
+  color: #34d399;
+}
+
+.darkMode .statusBadge.refunded {
+  background-color: #5a2e33;
+  color: #f87171;
+}
+
+.darkMode .statusBadge.pending {
+  background-color: #5a4a2e;
+  color: #fbbF24;
+}
+
+
+.darkMode .mainContent h2,
+.darkMode .mainContent h1,
+.darkMode .mainContent .header h1 {
+  color: #fff !important;
+}
+
 
 .header {
   margin-bottom: 2rem;

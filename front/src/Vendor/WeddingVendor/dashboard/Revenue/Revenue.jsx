@@ -4,7 +4,8 @@ import TopLayout from '../../sidebar/TopLayout';
 import styles from './Revenue.module.css';
 
 function Revenue() {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  // Always start in dark mode for wedding revenue page
+  const [isDarkMode, setIsDarkMode] = useState(true);
   const handleThemeToggle = () => setIsDarkMode((prev) => !prev);
 
   const stats = [
