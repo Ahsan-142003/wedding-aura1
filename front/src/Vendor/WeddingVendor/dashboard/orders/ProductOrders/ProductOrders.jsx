@@ -16,7 +16,6 @@ const getStatusClass = (status) => {
   switch (status) {
     case 'Accepted': return ProductOrderStyle.productStatusAccepted;
     case 'Rejected': return ProductOrderStyle.productStatusRejected;
-    case 'Fulfilled': return ProductOrderStyle.productStatusFulfilled;
     default: return ProductOrderStyle.productStatusPending;
   }
 };
@@ -25,7 +24,6 @@ const getStatusIcon = (status) => {
   switch (status) {
     case 'Accepted': return '✅';
     case 'Rejected': return '❌';
-    case 'Fulfilled': return '🚀';
     default: return '⏳';
   }
 };
@@ -135,8 +133,7 @@ const ProductOrders = () => {
       total: productOrders.length,
       pending: 0,
       accepted: 0,
-      rejected: 0,
-      fulfilled: 0
+      rejected: 0
     };
 
     productOrders.forEach(order => {
@@ -144,7 +141,6 @@ const ProductOrders = () => {
         if (item.vendorStatus === 'Pending') statistics.pending++;
         if (item.vendorStatus === 'Accepted') statistics.accepted++;
         if (item.vendorStatus === 'Rejected') statistics.rejected++;
-        if (item.vendorStatus === 'Fulfilled') statistics.fulfilled++;
       });
     });
 
@@ -216,7 +212,7 @@ const ProductOrders = () => {
               <option value="Pending">Pending</option>
               <option value="Accepted">Accepted</option>
               <option value="Rejected">Rejected</option>
-              <option value="Fulfilled">Fulfilled</option>
+              {/* Fulfilled removed */}
             </select>
           </div>
           <div className={ProductOrderStyle.productFilterRightGroup}>

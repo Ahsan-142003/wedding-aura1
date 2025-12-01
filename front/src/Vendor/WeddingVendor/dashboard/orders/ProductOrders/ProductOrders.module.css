@@ -1,3 +1,6 @@
+.productDashboardContainer.darkTheme .productModalTitle {
+  color: #fff !important;
+}
 /* Delivered Button */
 .productDeliveredButton {
   background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
@@ -1027,7 +1030,7 @@
 .productDashboardContainer.darkTheme .productViewToggle,
 .productDashboardContainer.darkTheme .productModalContent,
 .productDashboardContainer.darkTheme .productModalHeader {
-  background-color: #2b2e33 !important;
+  /* background-color: #2b2e33 !important; */
   color: #e9eef6 !important;
   border-color: #3a3e46 !important;
   box-shadow: none !important;
