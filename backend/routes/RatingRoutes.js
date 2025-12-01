@@ -23,7 +23,7 @@ router.post('/upload', upload.array('images', 5), (req, res) => {
 // Create or update a rating by a user for an item
 router.post('/', async (req, res) => {
   try {
-    const { itemId, itemType, vendorId, userId, stars, title, comment, images } = req.body;
+    const { itemId, itemType, vendorId, userId, stars, review, images } = req.body;
     if (!itemId || !itemType || !userId || !stars) {
       return res.status(400).json({ message: 'itemId, itemType, userId and stars are required' });
     }
@@ -42,13 +42,14 @@ router.post('/', async (req, res) => {
       const order = await CustomizeOrder.findOne({ _id: itemId, userId, isDelivered: true }).lean();
       if (!order) return res.status(403).json({ message: 'Customization order has not been marked delivered for this user' });
     }
+    // For rental and service types, we don't need delivery verification
+    // as they are based on booking status completion
 
     // If user already rated this item, update; otherwise create
     const existing = await Rating.findOne({ itemId, itemType, userId });
     if (existing) {
       existing.stars = stars;
-      existing.title = title || existing.title;
-      existing.comment = comment || existing.comment;
+      existing.review = review || existing.review;
       existing.images = Array.isArray(images) ? images : existing.images;
       existing.vendorId = vendorId || existing.vendorId;
       await existing.save();
@@ -56,7 +57,7 @@ router.post('/', async (req, res) => {
     }
 
     // images should be array of URLs (relative to /uploads/rating)
-    const rating = new Rating({ itemId, itemType, vendorId, userId, stars, title, comment, images });
+    const rating = new Rating({ itemId, itemType, vendorId, userId, stars, review, images });
     await rating.save();
     res.status(201).json({ message: 'Rating created', rating });
   } catch (err) {
@@ -84,8 +85,9 @@ router.get('/product/:type/:id', async (req, res) => {
 router.get('/product/:type/:id/summary', async (req, res) => {
   try {
     const { type, id } = req.params;
+    const mongoose = require('mongoose');
     const agg = await Rating.aggregate([
-      { $match: { itemType: type, itemId: require('mongoose').Types.ObjectId(id) } },
+      { $match: { itemType: type, itemId: new mongoose.Types.ObjectId(id) } },
       { $group: { _id: '$itemId', avgStars: { $avg: '$stars' }, count: { $sum: 1 } } }
     ]);
     if (!agg || agg.length === 0) return res.json({ avgStars: 0, count: 0 });

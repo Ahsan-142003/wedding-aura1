@@ -1,10 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from './ViewRating.module.css';
 import GiveRating from './GiveRating';
 
 const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive = false }) => {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [isGiveOpen, setIsGiveOpen] = useState(false);
+  const [ratings, setRatings] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [summary, setSummary] = useState({ avgStars: 0, count: 0 });
+  
+  useEffect(() => {
+    if (isOpen && product && (product._id || product.id)) {
+      fetchRatings();
+    }
+  }, [isOpen, product, itemType]);
+
+  const fetchRatings = async () => {
+    setLoading(true);
+    try {
+      const productId = product._id || product.id;
+      
+      // Fetch ratings for this product
+      const ratingsResponse = await fetch(`http://localhost:5000/api/ratings/product/${itemType}/${productId}`);
+      if (ratingsResponse.ok) {
+        const ratingsData = await ratingsResponse.json();
+        setRatings(ratingsData.ratings || []);
+      }
+
+      // Fetch summary (average stars and count)
+      const summaryResponse = await fetch(`http://localhost:5000/api/ratings/product/${itemType}/${productId}/summary`);
+      if (summaryResponse.ok) {
+        const summaryData = await summaryResponse.json();
+        setSummary(summaryData);
+      }
+    } catch (error) {
+      console.warn('Failed to fetch ratings:', error);
+      setRatings([]);
+      setSummary({ avgStars: 0, count: 0 });
+    } finally {
+      setLoading(false);
+    }
+  };
   
   if (!isOpen) return null;
 
@@ -16,31 +52,84 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
           <button className={styles.closeButton} onClick={onClose}>×</button>
         </div>
         
-        {/* Overall rating summary removed per request; keep individual reviews only */}
-        
-        {/* Removed Recommended and Tag sections per request */}
-        
-        <div className={styles.reviewsList}>
-          <div className={styles.reviewItem}>
-            <div className={styles.reviewHeader}>
-              <div className={styles.reviewerInfo}>
-                <span className={styles.reviewerName}>ew****7</span>
-                <span className={styles.reviewDate}>on Nov 27, 2025</span>
+        {/* Overall rating summary */}
+        {summary.count > 0 && (
+          <div className={styles.ratingSummary}>
+            <div className={styles.averageRating}>
+              <span className={styles.avgStars}>{summary.avgStars}</span>
+              <div className={styles.summaryStars}>
+                {[1,2,3,4,5].map(star => (
+                  <span key={star} className={star <= Math.round(summary.avgStars) ? styles.starFilled : styles.starEmpty}>★</span>
+                ))}
               </div>
-              <div className={styles.reviewRating}>
-                <span className={styles.starFilled}>★</span>
-                <span className={styles.starFilled}>★</span>
-                <span className={styles.starFilled}>★</span>
-                <span className={styles.starFilled}>★</span>
-                <span className={styles.starFilled}>★</span>
-              </div>
-            </div>
-            <div className={styles.reviewDetails}>
-              <div className={styles.purchaseInfo}>Purchased: 500</div>
-              <p className={styles.reviewText}>The product matches the description I recommend it</p>
-              <div className={styles.originalText}>Review before translation: produkt.zgodny.z opisem_polecam</div>
+              <span className={styles.reviewCount}>({summary.count} reviews)</span>
             </div>
           </div>
+        )}
+        
+        <div className={styles.reviewsList}>
+          {loading && (
+            <div className={styles.loadingMessage}>Loading reviews...</div>
+          )}
+          
+          {!loading && ratings.length === 0 && (
+            <div className={styles.noReviews}>
+              <p>No reviews yet for this {itemType}.</p>
+              <p>Be the first to leave a review!</p>
+            </div>
+          )}
+          
+          {!loading && ratings.map((rating, index) => (
+            <div key={rating._id || index} className={styles.reviewItem}>
+              <div className={styles.reviewHeader}>
+                <div className={styles.reviewerInfo}>
+                  <span className={styles.reviewerName}>Customer {index + 1}</span>
+                  <span className={styles.reviewDate}>
+                    on {new Date(rating.createdAt).toLocaleDateString('en-US', { 
+                      year: 'numeric', 
+                      month: 'short', 
+                      day: 'numeric' 
+                    })}
+                  </span>
+                </div>
+                <div className={styles.reviewRating}>
+                  {[1,2,3,4,5].map(star => (
+                    <span key={star} className={star <= rating.stars ? styles.starFilled : styles.starEmpty}>★</span>
+                  ))}
+                </div>
+              </div>
+              <div className={styles.reviewDetails}>
+                {rating.review && (
+                  <div className={styles.reviewSection}>
+                    <strong>Review: </strong>
+                    <p className={styles.reviewText}>{rating.review}</p>
+                  </div>
+                )}
+                {rating.images && rating.images.length > 0 && (
+                  <div className={styles.reviewImages}>
+                    {rating.images.map((image, imgIndex) => (
+                      <img 
+                        key={imgIndex} 
+                        src={image.startsWith('/') ? `http://localhost:5000${image}` : image} 
+                        alt={`Review image ${imgIndex + 1}`}
+                        className={styles.reviewImage}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    ))}
+                  </div>
+                )}
+                {rating.vendorReply && (
+                  <div className={styles.vendorReply}>
+                    <strong>Vendor Reply:</strong>
+                    <p>{rating.vendorReply.text}</p>
+                    <span className={styles.replyDate}>
+                      {new Date(rating.vendorReply.repliedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
         
         <div className={styles.popupFooter}>
@@ -68,8 +157,9 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
           })()}
           userId={(JSON.parse(localStorage.getItem('user') || '{}'))._id || null}
           onSubmitted={() => {
-            // Close the GiveRating modal; callers can refresh listings if needed
+            // Close the GiveRating modal and refresh ratings
             setIsGiveOpen(false);
+            fetchRatings(); // Refresh the ratings list
           }}
         />
       </div>

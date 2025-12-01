@@ -13,8 +13,7 @@ const RatingSchema = new Schema({
   vendorId: { type: Schema.Types.ObjectId, ref: 'Vendor', index: true },
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   stars: { type: Number, required: true, min: 1, max: 5 },
-  title: { type: String },
-  comment: { type: String },
+  review: { type: String },
   images: [{ type: String }], // store URLs to uploaded images
   vendorReply: VendorReplySchema,
 }, { timestamps: true });

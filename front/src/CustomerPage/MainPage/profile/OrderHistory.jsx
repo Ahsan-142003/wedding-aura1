@@ -45,7 +45,6 @@ const OrderHistory = () => {
         const parsed = JSON.parse(rawUser); 
         userId = parsed?._id || parsed.id || ''; 
         userEmail = parsed?.email || '';
-        console.log('User data for appointments:', { userId, userEmail });
       } catch { /* ignore */ }
       if (!userId) { setError('User ID missing'); setLoading(false); return; }
       
@@ -74,16 +73,12 @@ const OrderHistory = () => {
       // Fetch appointments (service bookings)
       if (userEmail) {
         try {
-          console.log('Fetching appointments for email:', userEmail);
           const appointmentsRes = await axios.get(`http://localhost:5000/api/bookings/user/${encodeURIComponent(userEmail)}`);
-          console.log('Appointments API response:', appointmentsRes.data);
           setAppointments(Array.isArray(appointmentsRes.data) ? appointmentsRes.data : []);
         } catch (e) {
           console.warn('Failed to fetch appointments:', e);
           setAppointments([]);
         }
-      } else {
-        console.log('No user email found for appointments fetch');
       }
 
       // Fetch customization orders (from CustomizeOrder model)
@@ -93,7 +88,6 @@ const OrderHistory = () => {
           headers: { Authorization: `Bearer ${token}` }
         });
         const customizeData = Array.isArray(customizeRes.data?.orders) ? customizeRes.data.orders : [];
-        console.log('CUSTOMIZATION API RESPONSE:', customizeData);
         setCustomizations(customizeData.map(item => ({ ...item, status: item.status })));
       } catch (e) {
         console.warn('Failed to fetch customizations:', e);

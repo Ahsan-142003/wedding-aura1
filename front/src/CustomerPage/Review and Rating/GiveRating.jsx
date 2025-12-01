@@ -10,8 +10,7 @@ const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
 
 const GiveRating = ({ isOpen, onClose, itemId, itemType, vendorId, userId, onSubmitted }) => {
   const [stars, setStars] = useState(5);
-  const [title, setTitle] = useState('');
-  const [comment, setComment] = useState('');
+  const [review, setReview] = useState('');
   const [images, setImages] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,8 +28,8 @@ const GiveRating = ({ isOpen, onClose, itemId, itemType, vendorId, userId, onSub
     if (!userId) return alert('User not signed in');
     setSubmitting(true);
     try {
-      const payload = { itemId, itemType, vendorId, userId, stars, title, comment, images };
-      const res = await fetch('/api/ratings', {
+      const payload = { itemId, itemType, vendorId, userId, stars, review, images };
+      const res = await fetch('http://localhost:5000/api/ratings', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const data = await res.json();
@@ -60,8 +59,7 @@ const GiveRating = ({ isOpen, onClose, itemId, itemType, vendorId, userId, onSub
             <span className={styles.starLabel}>{stars} / 5</span>
           </div>
 
-          <input className={styles.titleInput} placeholder="Title (optional)" value={title} onChange={e => setTitle(e.target.value)} />
-          <textarea className={styles.commentInput} placeholder="Write your review..." value={comment} onChange={e => setComment(e.target.value)} />
+          <textarea className={styles.commentInput} placeholder="Write your review..." value={review} onChange={e => setReview(e.target.value)} />
 
           <div className={styles.uploadRow}>
             <input type="file" accept="image/*" multiple onChange={e => onFiles(e.target.files)} />
