@@ -194,10 +194,6 @@ export const WeddingHome = () => {
             <div className={styles.bannerContent}>
               <h1 className={styles.bannerHeading}>Elevate Your Wedding Style</h1>
               <p className={styles.bannerText}>Exclusive collections for the modern bride and groom</p>
-              <div className={styles.bannerButtons}>
-                <Button className={`${parlorStyles['cta-button']} ${styles.mainActionButton}`}>Shop Bridal</Button>
-                <Button className={styles.secondaryActionButton}>Shop Groom</Button>
-              </div>
             </div>
           </Container>
         </div>

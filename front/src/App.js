@@ -56,7 +56,7 @@ import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
 import ParlorVendorProfile from './Vendor/ParlorVendor/dashboard/profile/ParlorVendorProfile';
 import ParlorVendorUpdateProfile from './Vendor/ParlorVendor/dashboard/profile/ParlorVendorUpdateProfile';
-import RevenuePage from './Vendor/ParlorVendor/Revenue/RevenuePage';
+import RevenuePage from './Vendor/ParlorVendor/dashboard/Revenue/RevenuePage';
 
 
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../sidebar/Sidebar';
-import TopLayout from '../sidebar/TopLayout';
+import Sidebar from '../../sidebar/Sidebar';
+import TopLayout from '../../sidebar/TopLayout';
 import styles from './RevenuePage.module.css';
 import { FaDollarSign, FaCalendarAlt, FaClipboardList, FaRegChartBar, FaMoneyBillWave } from 'react-icons/fa';
 
@@ -18,21 +18,21 @@ function RevenuePage() {
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
-      label: 'Rental Revenue',
+      label: 'today Revenue',
       value: 'Rs. 45,000',
       change: '+8.2%',
       changeType: 'increase',
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
-      label: 'Product Revenue',
+      label: 'monthly Revenue',
       value: 'Rs. 55,000',
       change: '+15.0%',
       changeType: 'increase',
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
-      label: 'Customization Revenue',
+      label: 'yearly Revenue',
       value: 'Rs. 25,430',
       change: '-1.5%',
       changeType: 'decrease',

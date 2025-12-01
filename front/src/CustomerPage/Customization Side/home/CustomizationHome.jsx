@@ -175,10 +175,6 @@ const CustomizationHome = () => {
             <div className={styles.bannerContent}>
               <h1 className={styles.bannerHeading}>Design Your Perfect Custom Piece</h1>
               <p className={styles.bannerText}>Bespoke designs for every style and budget</p>
-              <div className={styles.bannerButtons}>
-                <Button className={`${parlorStyles['cta-button']} ${styles.mainActionButton}`}>Start Customizing</Button>
-                <Button className={styles.secondaryActionButton}>Browse Templates</Button>
-              </div>
             </div>
           </Container>
         </div>

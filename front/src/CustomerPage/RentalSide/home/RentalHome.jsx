@@ -154,10 +154,6 @@ const RentalHome = () => {
 						<div className={styles.bannerContent}>
 							<h1 className={styles.bannerHeading}>Rentals for Every Occasion</h1>
 							<p className={styles.bannerText}>Browse curated rental collections for weddings, events and shoots</p>
-							<div className={styles.bannerButtons}>
-								<Button className={`${styles['cta-button']} ${styles.mainActionButton}`}>Browse Rentals</Button>
-								<Button className={styles.secondaryActionButton}>List Your Rental</Button>
-							</div>
 						</div>
 					</Container>
 				</div>

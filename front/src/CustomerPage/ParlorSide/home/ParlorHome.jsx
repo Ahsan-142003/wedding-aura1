@@ -172,9 +172,6 @@ export const ParlorHome = () => {
         <section className={`${styles.hero} ${styles['hero-main']}`}>
           <h1>Transform Your Beauty</h1>
           <p>Discover premium beauty services for your special day</p>
-          <button type="button" className={styles['cta-button']}>
-            Book Appointment
-          </button>
         </section>
 
         {/* Parlor Services */}
