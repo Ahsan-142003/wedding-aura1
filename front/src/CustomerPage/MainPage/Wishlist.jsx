@@ -662,7 +662,7 @@ const Wishlist = () => {
                               className={styles.customizeNowBtn}
                               onClick={() => navigate(`/customize-details/${customize._id}`)}
                             >
-                              <RiRulerLine /> Customize
+                              <RiRulerLine /> Customize Now
                             </button>
                           </div>
                         </div>
