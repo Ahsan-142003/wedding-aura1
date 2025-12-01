@@ -56,6 +56,7 @@ import EditService from './Vendor/ParlorVendor/serviceManagement/EditService';
 import ViewService from './Vendor/ParlorVendor/serviceManagement/ViewService';
 import ParlorVendorProfile from './Vendor/ParlorVendor/dashboard/profile/ParlorVendorProfile';
 import ParlorVendorUpdateProfile from './Vendor/ParlorVendor/dashboard/profile/ParlorVendorUpdateProfile';
+import RevenuePage from './Vendor/ParlorVendor/Revenue/RevenuePage';
 
 
 
@@ -314,6 +315,7 @@ const AppContent = () => {
           <Route path="/parlor/update-profile" element={<ParlorVendorUpdateProfile />} />
           <Route path="/parlor/appointments" element={<AppointmentPage />} />
           <Route path="/parlor/services" element={<MyService />} /> 
+          <Route path="/parlor/revenue" element={<RevenuePage />} />
           <Route path="/add-service" element={<AddServices />} /> 
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />

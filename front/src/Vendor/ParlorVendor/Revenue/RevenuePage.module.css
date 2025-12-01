@@ -1,0 +1,281 @@
+.revenuePageContainer {
+  display: flex;
+  min-height: 100vh;
+  background-color: #ffffff;
+  transition: background-color 0.3s ease;
+}
+
+.darkMode.revenuePageContainer {
+  background-color: #1a1a1a;
+}
+
+.mainContent {
+  margin-left: 280px; /* From ParlorDashboard.module.css */
+  flex: 1;
+  padding: 30px;
+  transition: background-color 0.3s ease;
+}
+
+.darkMode .mainContent {
+  background-color: #1a1a1a;
+}
+
+.revenuePage {
+  padding: 2rem;
+  background-color: transparent; /* Changed from #ffffff to transparent */
+  font-family: 'Segoe UI', sans-serif;
+  transition: background-color 0.3s ease;
+}
+
+.darkMode .revenuePage {
+  background-color: transparent; /* Changed from #1a1a1a to transparent */
+  color: #f1f1f1;
+}
+
+.header {
+  margin-bottom: 2rem;
+}
+
+.header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.darkMode .header h1 {
+  color: #f1f1f1;
+}
+
+.header p {
+  font-size: 1.1rem;
+  color: #6c757d;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.statCard {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid #f0f0f0;
+}
+
+.darkMode .statCard {
+  background-color: #2a2a2a;
+  border-color: #4a4a4a;
+  box-shadow: none;
+}
+
+.statCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.darkMode .statCard:hover {
+  box-shadow: 0 8px 20px rgba(214, 51, 132, 0.2);
+  border-color: #d63384;
+}
+
+.statIcon {
+  font-size: 2.5rem;
+  margin-right: 1rem;
+  color: #d63384;
+}
+
+.statInfo .statLabel {
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin: 0;
+}
+
+.darkMode .statInfo .statLabel {
+  color: #cfcfcf;
+}
+
+.statInfo .statValue {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #333;
+  margin: 0.25rem 0;
+}
+
+.darkMode .statInfo .statValue {
+  color: #f1f1f1;
+}
+
+.statInfo .statChange {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.statChange.increase {
+  color: #28a745;
+}
+
+.statChange.decrease {
+  color: #dc3545;
+}
+
+.chartContainer {
+  background-color: #ffffff;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  margin-bottom: 2.5rem;
+  border: 1px solid #f0f0f0;
+}
+
+.darkMode .chartContainer {
+  background-color: #2a2a2a;
+  border-color: #4a4a4a;
+  box-shadow: none;
+}
+
+.chartContainer h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+.darkMode .chartContainer h2 {
+  color: #f1f1f1;
+}
+
+.chart {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 250px;
+  border-left: 1px solid #e9ecef;
+  border-bottom: 1px solid #e9ecef;
+  padding-left: 1rem;
+}
+
+.darkMode .chart {
+  border-left-color: #4a4a4a;
+  border-bottom-color: #4a4a4a;
+}
+
+.bar {
+  width: 10%;
+  background: linear-gradient(135deg, #d63384, #a6266a);
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.bar:hover {
+  background: linear-gradient(135deg, #a6266a, #d63384);
+}
+
+.barLabel {
+  position: absolute;
+  bottom: -2rem;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.darkMode .barLabel {
+    color: #cfcfcf;
+}
+
+.transactionsContainer {
+  background-color: #ffffff;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+   border: 1px solid #f0f0f0;
+}
+
+.darkMode .transactionsContainer {
+    background-color: #2a2a2a;
+    border-color: #4a4a4a;
+    box-shadow: none;
+}
+
+.transactionsContainer h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+.darkMode .transactionsContainer h2 {
+    color: #f1f1f1;
+}
+
+.transactionsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.transactionsTable th, .transactionsTable td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.darkMode .transactionsTable th, .darkMode .transactionsTable td {
+    border-bottom-color: #4a4a4a;
+}
+
+.transactionsTable th {
+  background-color: #f9f2f5;
+  font-weight: bold;
+  color: #495057;
+}
+
+.darkMode .transactionsTable th {
+    background-color: #3d3d3d;
+    color: #f1f1f1;
+}
+
+.statusBadge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.statusBadge.completed {
+  background-color: #eaf6ec;
+  color: #28a745;
+}
+
+.darkMode .statusBadge.completed {
+    background-color: #2a4b37;
+    color: #34d399;
+}
+
+.statusBadge.refunded {
+  background-color: #fdf0f1;
+  color: #dc3545;
+}
+
+.darkMode .statusBadge.refunded {
+    background-color: #5a2e33;
+    color: #f87171;
+}
+
+.statusBadge.pending {
+  background-color: #fff4e5;
+  color: #ff9800;
+}
+
+.darkMode .statusBadge.pending {
+    background-color: #5a4a2e;
+    color: #fbbF24;
+}

@@ -23,7 +23,7 @@ const Sidebar = ({ isDarkMode }) => {
 
       <nav id="vendorSidebarNav" className={`${styles.navLinks} ${styles.sidebarScrollbar}`}>
          <Link to="/parlor/dashboard" className={styles.link}>Dashboard</Link>
-         <Link to="/revenue" className={styles.link}>Revenue</Link>
+         <Link to="/parlor/revenue" className={styles.link}>Revenue</Link>
         
         <Link to="/parlor/services" className={styles.link}>Services</Link>
         <Link to="/parlor/manage-sales" state={{ page: 'service' }} className={styles.link}>Manage Sales</Link>
