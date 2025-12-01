@@ -43,7 +43,7 @@ import Login from './CustomerPage/authentication/Login';
 import Signup from './CustomerPage/authentication/Signup';
 
 
-import  Profile  from './CustomerPage/Customization Side/profile/Profile';
+import Profile from './CustomerPage/MainPage/profile/Profile';
 import UpdateProfile from './CustomerPage/MainPage/profile/UpdateProfile';
 
 

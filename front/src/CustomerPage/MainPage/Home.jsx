@@ -392,6 +392,32 @@ const Home = () => {
   }
 };
 
+  // Add this near the top of the Home component
+  const [salesData, setSalesData] = useState({ weddingProducts: [] });
+
+  useEffect(() => {
+    // Fetch sale products from backend
+    fetch('http://localhost:5000/api/sales')
+      .then(res => res.json())
+      .then(data => setSalesData(data))
+      .catch(() => setSalesData({ weddingProducts: [] }));
+  }, []);
+
+  // Helper to get 5 random sale products from all categories
+function getRandomSaleProductsFromAll(salesData, count = 5) {
+  const all = [
+    ...(salesData.parlorAppointments || []),
+    ...(salesData.rentalProducts || []),
+    ...(salesData.customizeProducts || []),
+    ...(salesData.weddingProducts || [])
+  ];
+  if (!Array.isArray(all) || all.length === 0) return [];
+  const shuffled = all.slice().sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count);
+}
+
+const randomSaleProducts = getRandomSaleProductsFromAll(salesData, 5);
+
   return (
   <>
   {/* Navbar */}
@@ -449,54 +475,100 @@ const Home = () => {
             <p className={styles.saleSubtitle}>Limited time offers - Don't miss out!</p>
           </div>
 
-          <div className={styles.saleProductsGrid}>
-            {saleProducts.map((item) => (
-              <div key={item._id} className={`${styles.saleProductCard} ${styles.pulseAnimation}`}>
-                  <div className={styles.saleRibbon}>
-                    <span>{item.discount}% OFF</span>
-                  </div>
-                  
-                  <div className={styles.saleProductImageWrapper}>
-                    <img
-                      src={getImageUrl(item.image)}
-                      alt={item.name}
-                      className={styles.saleProductImage}
-                    />
-                  </div>
-                  
-                  <div className={styles.saleProductInfo}>
-                    <h4 className={styles.saleProductTitle}>{item.name}</h4>
-                    
-                    <div className={styles.salePriceWrapper}>
-                      <span className={styles.saleCurrentPrice}>Rs.{item.salePrice}</span>
-                      <span className={styles.saleOriginalPrice}>Rs.{item.price}</span>
-                    </div>
-                    
-                    <div className={styles.saleCountdown}>
-                      <div className={styles.countdownItem}>
-                        <span className={styles.countdownValue}>02</span>
-                        <span className={styles.countdownLabel}>Days</span>
-                      </div>
-                      <div className={styles.countdownItem}>
-                        <span className={styles.countdownValue}>12</span>
-                        <span className={styles.countdownLabel}>Hours</span>
-                      </div>
-                      <div className={styles.countdownItem}>
-                        <span className={styles.countdownValue}>45</span>
-                        <span className={styles.countdownLabel}>Mins</span>
-                      </div>
-                    </div>
-                    
-                    <button className={styles.saleProductBtn}>
-                      <i className="fas fa-bolt"></i> Grab Deal Now
-                    </button>
+          <div className={styles.productsGrid}>
+            {randomSaleProducts.map((item) => (
+              <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
+                {/* Wishlist Button */}
+                <button
+                  type="button"
+                  className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
+                  onClick={() => toggleWithType(item._id, item._type)}
+                >
+                  <i className="fas fa-heart"></i>
+                </button>
+
+                {/* Image */}
+                <div className={styles.productImageWrapper}>
+                  <img
+                    src={getImageUrl(item.image)}
+                    alt={item.name}
+                    className={styles.productImage}
+                    loading="lazy"
+                  />
+                  {/* Quick View Overlay */}
+                  <div className={styles.quickViewOverlay}>
+                    <Button
+                      variant="light"
+                      className={styles.quickViewBtn}
+                      onClick={() => {
+                        if (item._type === 'product') {
+                          navigate(`/wedding/view-product/${item._id}`);
+                        } else if (item._type === 'service') {
+                          if (item._id) {
+                            navigate(`/appointment/${item._id}`, { state: { gig: item } });
+                          } else {
+                            const cat = encodeURIComponent(item.category || item.name || 'service');
+                            navigate(`/services/${cat}`);
+                          }
+                        } else if (item._type === 'rental') {
+                          navigate(`/rental/view-product/${item._id}`);
+                        } else if (item._type === 'customize') {
+                          navigate(`/customize-details/${item._id}`);
+                        }
+                      }}
+                    >
+                      <i className="fas fa-eye"></i> Quick View
+                    </Button>
                   </div>
                 </div>
+
+                {/* Info */}
+                <div className={styles.productInfo}>
+                  <h4 className={styles.productTitle}>{item.name}</h4>
+
+                  {/* Price Section */}
+                  <div className={styles.priceWrapper}>
+                    <span className={styles.currentPrice}>Rs.{item.price || item.salePrice}</span>
+                    {item.originalPrice && <span className={styles.originalPrice}>Rs.{item.originalPrice}</span>}
+                    {(item.salePercentage || item.discount) && (
+                      <span className={styles.discountBadge}>{item.salePercentage || item.discount}% OFF</span>
+                    )}
+                  </div>
+
+                  {/* Location + Rating */}
+                  <div className={styles.ratingWrapper}>
+                    <span className={styles.locationInline}>
+                      <i className="fas fa-map-marker-alt"></i> {item.location || '—'}
+                    </span>
+                    <span className={styles.inlineDivider}></span>
+                    <div className={styles.starRating}>
+                      {[...Array(5)].map((_, i) => (
+                        <span key={i} className={styles.emptyStar}>★</span>
+                      ))}
+                    </div>
+                    <span className={styles.reviewCount}>({item.ratedBy || 0})</span>
+                  </div>
+
+                  {/* Action Button */}
+                  <div className={styles.cartBtnContainer}>
+                    <Button
+                      variant="primary"
+                      className={styles.addToCartBtn}
+                      onClick={async () => {
+                        // This is a simplified action; in a real app, you'd handle each item type
+                        alert(`Viewing ${item.name}`);
+                      }}
+                    >
+                      <i className="fas fa-shopping-cart"></i> View Details
+                    </Button>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
           
           <div className={styles.showMoreContainer}>
-            <button className={styles.showMoreBtn}>
+            <button className={styles.showMoreBtn} onClick={() => navigate('/sale')}>
               Show More Sale Products <i className="fas fa-arrow-right"></i>
             </button>
           </div>
