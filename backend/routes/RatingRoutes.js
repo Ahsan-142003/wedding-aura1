@@ -23,20 +23,30 @@ router.post('/upload', upload.array('images', 5), (req, res) => {
 // Create or update a rating by a user for an item
 router.post('/', async (req, res) => {
   try {
-    const { itemId, itemType, vendorId, userId, stars, review, images } = req.body;
+    const { itemId, itemType, vendorId, userId, stars, review, images, orderId } = req.body;
     if (!itemId || !itemType || !userId || !stars) {
       return res.status(400).json({ message: 'itemId, itemType, userId and stars are required' });
     }
 
     // Verify delivery eligibility for products and customize orders
-    // Only allow rating if the user actually received (isDelivered === true)
+    // Only allow rating if the user actually received (vendorStatus === 'Delivered' for products, isDelivered for customize)
     if (itemType === 'product') {
-      // Look for a product order item that matches this user and product and is delivered
-      const hasDelivered = await ProductOrder.findOne({
-        userId,
-        items: { $elemMatch: { productId: itemId, isDelivered: true } }
-      }).lean();
-      if (!hasDelivered) return res.status(403).json({ message: 'Product has not been marked delivered for this user' });
+      // If orderId is provided, check that specific order; otherwise check any order
+      if (orderId) {
+        const hasDelivered = await ProductOrder.findOne({
+          _id: orderId,
+          userId,
+          items: { $elemMatch: { productId: itemId, vendorStatus: 'Delivered' } }
+        }).lean();
+        if (!hasDelivered) return res.status(403).json({ message: 'Product has not been marked delivered for this order' });
+      } else {
+        // Fallback: check if product is delivered in any order
+        const hasDelivered = await ProductOrder.findOne({
+          userId,
+          items: { $elemMatch: { productId: itemId, vendorStatus: 'Delivered' } }
+        }).lean();
+        if (!hasDelivered) return res.status(403).json({ message: 'Product has not been marked delivered for this user' });
+      }
     } else if (itemType === 'customize') {
       // For customize orders the order id should match and isDelivered must be true
       const order = await CustomizeOrder.findOne({ _id: itemId, userId, isDelivered: true }).lean();
@@ -45,8 +55,16 @@ router.post('/', async (req, res) => {
     // For rental and service types, we don't need delivery verification
     // as they are based on booking status completion
 
-    // If user already rated this item, update; otherwise create
-    const existing = await Rating.findOne({ itemId, itemType, userId });
+    // Check for existing rating - use orderId for products/customizations to allow multiple ratings per item
+    // For products and customizations with orderId, check by orderId+itemId+userId
+    // For rentals/services without orderId, check by itemId+userId (old behavior)
+    let existing;
+    if (orderId && (itemType === 'product' || itemType === 'customize')) {
+      existing = await Rating.findOne({ orderId, itemId, userId });
+    } else {
+      existing = await Rating.findOne({ itemId, itemType, userId });
+    }
+    
     if (existing) {
       existing.stars = stars;
       existing.review = review || existing.review;
@@ -56,8 +74,8 @@ router.post('/', async (req, res) => {
       return res.json({ message: 'Rating updated', rating: existing });
     }
 
-    // images should be array of URLs (relative to /uploads/rating)
-    const rating = new Rating({ itemId, itemType, vendorId, userId, stars, review, images });
+    // Create new rating with orderId if provided
+    const rating = new Rating({ itemId, itemType, vendorId, userId, stars, review, images, orderId });
     await rating.save();
     res.status(201).json({ message: 'Rating created', rating });
   } catch (err) {
@@ -72,7 +90,12 @@ router.get('/product/:type/:id', async (req, res) => {
     const { type, id } = req.params;
     const { page = 1, limit = 20 } = req.query;
     const query = { itemType: type, itemId: id };
-    const ratings = await Rating.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit)).lean();
+    const ratings = await Rating.find(query)
+      .populate('userId', 'fullName email')
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(Number(limit))
+      .lean();
     const total = await Rating.countDocuments(query);
     res.json({ total, page: Number(page), limit: Number(limit), ratings });
   } catch (err) {

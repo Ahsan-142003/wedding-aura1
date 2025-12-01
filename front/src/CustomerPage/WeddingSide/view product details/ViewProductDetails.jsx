@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { FiShoppingCart, FiStar, FiChevronLeft, FiChevronRight, FiHeart } from 'react-icons/fi';
-import { FaMapMarkerAlt, FaStore, FaHeart } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaStore, FaHeart, FaStar } from 'react-icons/fa';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye } from '@fortawesome/free-solid-svg-icons';
 import { motion } from 'framer-motion';
@@ -45,6 +45,7 @@ const ViewProductDetails = () => {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [ratingSummary, setRatingSummary] = useState({ avgStars: 0, count: 0 });
   // Sync with global theme (Navbar dispatches a 'themeChange' event and adds 'darkMode' class)
   useEffect(() => {
     const read = () => {
@@ -117,6 +118,16 @@ const ViewProductDetails = () => {
           if (firstVariation.colors?.length > 0) {
             setSelectedColor(firstVariation.colors[0]);
           }
+        }
+
+        // Fetch rating summary
+        try {
+          const summaryResponse = await axios.get(`${API_BASE}/api/ratings/product/product/${id}/summary`);
+          console.log('Rating Summary Response:', summaryResponse.data);
+          setRatingSummary(summaryResponse.data || { avgStars: 0, count: 0 });
+        } catch (err) {
+          console.warn('Failed to fetch rating summary:', err);
+          setRatingSummary({ avgStars: 0, count: 0 });
         }
 
         setLoading(false);
@@ -528,22 +539,22 @@ const ViewProductDetails = () => {
                 >
                   <div className={styles.productStars}>
                     {(() => {
-                      const rating = Number(product?.rating) || Number(product?.avgRating) || 4.2;
-                      const filled = Math.round(Math.max(0, Math.min(5, rating)));
-                      return [...Array(5)].map((_, i) => (
-                        <FiStar
-                          key={i}
-                          className={
-                            i < filled
-                              ? `${styles.productStar} ${styles.productStarFilled}`
-                              : `${styles.productStar} ${styles.productStarEmpty}`
-                          }
-                        />
-                      ));
+                      const rating = ratingSummary.avgStars || 0;
+                      const filled = Math.floor(rating);
+                      return [...Array(5)].map((_, i) => {
+                        if (i < filled) {
+                          return <FaStar key={i} className={`${styles.productStar} ${styles.productStarFilled}`} />;
+                        } else {
+                          return <FiStar key={i} className={`${styles.productStar} ${styles.productStarEmpty}`} />;
+                        }
+                      });
                     })()}
                   </div>
                   <span className={styles.productReviewCount}>
-                    {`${(product?.rating || product?.avgRating || 4.2)}/5 (${product.ratedBy || 128} reviews)`}
+                    {ratingSummary.count > 0 
+                      ? `${ratingSummary.avgStars}/5 (${ratingSummary.count} reviews)`
+                      : 'No reviews yet'
+                    }
                   </span>
                 </button>
                 <div className={styles.productLocation}>
@@ -791,7 +802,22 @@ const ViewProductDetails = () => {
       <RentalSidebar />
       <CustomizeSidebar />
 
-      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={product} />
+      <ViewRating 
+        isOpen={isRatingOpen} 
+        onClose={() => {
+          setIsRatingOpen(false);
+          // Refresh rating summary after modal closes
+          if (product && product._id) {
+            axios.get(`${API_BASE}/api/ratings/product/product/${product._id}/summary`)
+              .then(res => {
+                console.log('Refreshed Rating Summary:', res.data);
+                setRatingSummary(res.data || { avgStars: 0, count: 0 });
+              })
+              .catch(err => console.warn('Failed to refresh rating summary:', err));
+          }
+        }} 
+        product={product} 
+      />
 
       <PopUpAddToCart
         isOpen={showCartPopup}

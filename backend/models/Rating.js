@@ -10,6 +10,7 @@ const VendorReplySchema = new Schema({
 const RatingSchema = new Schema({
   itemId: { type: Schema.Types.ObjectId, required: true, index: true },
   itemType: { type: String, required: true, enum: ['product', 'customize', 'rental', 'service'], index: true },
+  orderId: { type: Schema.Types.ObjectId, index: true }, // Track which order this rating belongs to
   vendorId: { type: Schema.Types.ObjectId, ref: 'Vendor', index: true },
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   stars: { type: Number, required: true, min: 1, max: 5 },
@@ -18,7 +19,9 @@ const RatingSchema = new Schema({
   vendorReply: VendorReplySchema,
 }, { timestamps: true });
 
-// optional: ensure a user can have only one rating per item (enforce at application level)
-RatingSchema.index({ itemId: 1, itemType: 1, userId: 1 }, { unique: false });
+// Ensure a user can have only one rating per order+item combination
+// For products/customizations: orderId is required, so ratings are unique per order
+// For rentals/services: orderId may be null, so they use the old behavior (one rating per item)
+RatingSchema.index({ orderId: 1, itemId: 1, userId: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('Rating', RatingSchema);

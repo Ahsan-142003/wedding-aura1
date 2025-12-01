@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from './GiveRating.module.css';
 
 const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
@@ -8,11 +8,20 @@ const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
-const GiveRating = ({ isOpen, onClose, itemId, itemType, vendorId, userId, onSubmitted }) => {
+const GiveRating = ({ isOpen, onClose, itemId, itemType, vendorId, userId, orderId, onSubmitted }) => {
   const [stars, setStars] = useState(5);
   const [review, setReview] = useState('');
   const [images, setImages] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+
+  // Reset form when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setStars(5);
+      setReview('');
+      setImages([]);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -28,7 +37,7 @@ const GiveRating = ({ isOpen, onClose, itemId, itemType, vendorId, userId, onSub
     if (!userId) return alert('User not signed in');
     setSubmitting(true);
     try {
-      const payload = { itemId, itemType, vendorId, userId, stars, review, images };
+      const payload = { itemId, itemType, vendorId, userId, stars, review, images, orderId };
       const res = await fetch('http://localhost:5000/api/ratings', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });

@@ -347,7 +347,7 @@ const OrderHistory = () => {
                         <div>
                           <button
                             className={styles.giveRatingPill}
-                            onClick={() => { setRatingTarget({ itemId: item.productId || item.product || item._id, itemType: 'product', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                            onClick={() => { setRatingTarget({ itemId: item.productId || item.product || item._id, itemType: 'product', vendorId: item.vendorId, orderId: item.orderId }); setIsRatingOpen(true); }}
                           >
                             <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
                             Give Rating
@@ -597,7 +597,7 @@ const OrderHistory = () => {
                         <div>
                           <button
                             className={styles.giveRatingPill}
-                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'customize', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'customize', vendorId: item.vendorId, orderId: item._id }); setIsRatingOpen(true); }}
                           >
                             <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
                             Give Rating
@@ -620,6 +620,7 @@ const OrderHistory = () => {
           itemId={ratingTarget?.itemId}
           itemType={ratingTarget?.itemType}
           vendorId={ratingTarget?.vendorId}
+          orderId={ratingTarget?.orderId}
           userId={JSON.parse(localStorage.getItem('user') || 'null')?._id}
           onSubmitted={() => { fetchOrders(); }}
         />

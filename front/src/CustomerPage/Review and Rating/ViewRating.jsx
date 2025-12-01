@@ -83,7 +83,7 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
             <div key={rating._id || index} className={styles.reviewItem}>
               <div className={styles.reviewHeader}>
                 <div className={styles.reviewerInfo}>
-                  <span className={styles.reviewerName}>Customer {index + 1}</span>
+                  <span className={styles.reviewerName}>{rating.userId?.fullName || rating.userId?.email || `Customer ${index + 1}`}</span>
                   <span className={styles.reviewDate}>
                     on {new Date(rating.createdAt).toLocaleDateString('en-US', { 
                       year: 'numeric', 
