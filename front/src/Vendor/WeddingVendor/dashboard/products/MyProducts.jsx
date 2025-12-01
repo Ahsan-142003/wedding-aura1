@@ -260,15 +260,7 @@ const MyProducts = () => {
               <p>Categories</p>
             </div>
           </div>
-          <div className={styles.statCard}>
-            <div className={styles.statIcon}>
-              <FiDollarSign />
-            </div>
-            <div className={styles.statInfo}>
-              <h3>{formatPrice(products.reduce((sum, product) => sum + (parseFloat(product.basePriceDisplay) || 0), 0))}</h3>
-              <p>Total Value</p>
-            </div>
-          </div>
+          
         </div>
 
         {/* Filters Section */}
