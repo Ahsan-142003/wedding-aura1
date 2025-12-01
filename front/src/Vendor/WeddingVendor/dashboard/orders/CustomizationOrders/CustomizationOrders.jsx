@@ -109,8 +109,9 @@ const CustomizationOrders = () => {
     return order.status === statusFilter;
   });
 
+  // Revenue should NOT be affected by filter; always use all accepted orders
   const calculateTotalRevenue = () => {
-    return filteredOrders.reduce((total, order) => {
+    return customizationOrders.reduce((total, order) => {
       if (order.status === 'Accepted' && order.details?.price) {
         const price = order.details.price || 0;
         const quantity = order.details.quantity || 1;
