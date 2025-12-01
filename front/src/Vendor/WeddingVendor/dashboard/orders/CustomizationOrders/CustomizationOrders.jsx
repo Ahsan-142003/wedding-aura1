@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import ProductOrderStyle from '../ProductOrders/ProductOrders.module.css'; // Using shared styles
+import CustomizationOrder from './CustomizationOrder.module.css';
 import { FaUserCircle, FaBoxOpen, FaCalendarAlt, FaEye, FaCheck, FaTimes, FaPenNib } from 'react-icons/fa';
 import Sidebar from '../../../sidebar/Sidebar';
 import TopLayout from '../../../sidebar/TopLayout';
@@ -154,7 +155,7 @@ const CustomizationOrders = () => {
             alignItems: 'center',
             gap: '0.5rem',
           }}
-          onClick={() => navigate('/vendor/orders')}
+          onClick={() => navigate('/wedding/orders')}
         >
           <span style={{fontSize: '1.2rem', lineHeight: 1, display: 'inline-block', transform: 'translateY(1px)'}}>&larr;</span>
           Back to Orders

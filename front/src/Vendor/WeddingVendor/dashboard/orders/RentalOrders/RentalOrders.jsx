@@ -242,7 +242,7 @@ const RentalOrders = () => {
             alignItems: 'center',
             gap: '0.5rem',
           }}
-          onClick={() => navigate('/vendor/orders')}
+          onClick={() => navigate('/wedding/orders')}
         >
           <span style={{fontSize: '1.2rem', lineHeight: 1, display: 'inline-block', transform: 'translateY(1px)'}}>&larr;</span>
           Back to Orders

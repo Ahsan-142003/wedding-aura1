@@ -104,10 +104,10 @@ const ProductOrders = () => {
   // Only count delivered items for revenue
   const calculateTotalRevenue = () => {
     let total = 0;
-    filteredOrders.forEach(order => {
+    productOrders.forEach(order => {
       order.items.forEach(item => {
         if (item.vendorStatus === 'Accepted' && item.isDelivered) {
-          total += (item.lineTotal || (item.price * item.quantity) || 0);
+          total += item.lineTotal || (item.price * item.quantity);
         }
       });
     });
