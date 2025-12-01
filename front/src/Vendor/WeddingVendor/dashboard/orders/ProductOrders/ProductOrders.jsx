@@ -135,6 +135,7 @@ const ProductOrders = () => {
       total: productOrders.length,
       pending: 0,
       accepted: 0,
+      delivered: 0,
       rejected: 0
     };
 
@@ -142,6 +143,7 @@ const ProductOrders = () => {
       order.items.forEach(item => {
         if (item.vendorStatus === 'Pending') statistics.pending++;
         if (item.vendorStatus === 'Accepted') statistics.accepted++;
+        if (item.vendorStatus === 'Delivered') statistics.delivered++;
         if (item.vendorStatus === 'Rejected') statistics.rejected++;
       });
     });
@@ -214,6 +216,16 @@ const ProductOrders = () => {
           </div>
           
           <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconAccepted}>
+              <FaCheck />
+            </div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{orderStats.delivered}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Delivered</span>
+            </div>
+          </div>
+          
+          <div className={ProductOrderStyle.productStatCard}>
             <div className={ProductOrderStyle.productStatIconRevenue}>
               <span className={ProductOrderStyle.productRsIcon}>Rs</span>
             </div>
@@ -236,6 +248,7 @@ const ProductOrders = () => {
               <option value="All">All Orders</option>
               <option value="Pending">Pending</option>
               <option value="Accepted">Accepted</option>
+              <option value="Delivered">Delivered</option>
               <option value="Rejected">Rejected</option>
               {/* Fulfilled removed */}
             </select>

@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { FiRefreshCw, FiSearch, FiAlertCircle, FiCalendar, FiClock } from 'react-icons/fi';
-import { FaMoon, FaSun } from 'react-icons/fa';
+import { FaMoon, FaSun, FaBoxOpen, FaCheck } from 'react-icons/fa';
 import Sidebar from '../../../sidebar/Sidebar';
 import TopLayout from '../../../sidebar/TopLayout';
 import styles from './RentalOrders.module.css';
+import ProductOrderStyle from '../ProductOrders/ProductOrders.module.css'; // Import for stats styling
 
 // Map status semantics: backend now stores friendly labels directly
 const statusClass = (status) => {
@@ -66,6 +67,27 @@ const RentalOrders = () => {
   const [detailsModal, setDetailsModal] = useState(null); // booking object to show in modal
   const [imageModal, setImageModal] = useState(null); // full-size image URL
   const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Statistics calculation
+  const getOrderStatistics = () => {
+    return bookings.reduce((stats, booking) => {
+      stats.total++;
+      if (booking.status === 'Pending') stats.pending++;
+      if (booking.status === 'Advance Payment Requested' || booking.status === 'Advance Requested') stats.accepted++;
+      if (booking.status === 'Confirmed') stats.delivered++;
+      if (booking.status === 'Completed') stats.completed++;
+      return stats;
+    }, { total: 0, pending: 0, accepted: 0, delivered: 0, completed: 0 });
+  };
+
+  const calculateTotalRevenue = () => {
+    return bookings.reduce((total, booking) => {
+      if (booking.status === 'Completed') {
+        return total + (booking.price * (booking.duration || 1));
+      }
+      return total;
+    }, 0);
+  };
 
   // We need vendor rentals first to map vendorId
   const fetchVendorRentalBookings = useCallback(async () => {
@@ -225,6 +247,46 @@ const RentalOrders = () => {
       <main className={styles.mainContent}>
         <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
+        {/* Statistics Section */}
+        <div className={ProductOrderStyle.productStatsGrid}>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconTotal}><FaBoxOpen /></div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{getOrderStatistics().total}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Total Orders</span>
+            </div>
+          </div>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconPending}><div className={ProductOrderStyle.productPendingDot}></div></div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{getOrderStatistics().pending}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Pending</span>
+            </div>
+          </div>
+          
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconAccepted}><FaCheck /></div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{getOrderStatistics().delivered}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Confirmed</span>
+            </div>
+          </div>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconAccepted}><FaCheck /></div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{getOrderStatistics().completed}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Completed</span>
+            </div>
+          </div>
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconRevenue}><span className={ProductOrderStyle.productRsIcon}>Rs</span></div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>Rs {calculateTotalRevenue()}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Total Revenue</span>
+            </div>
+          </div>
+        </div>
+
         <div className={styles.filtersContainer}>
           <div className={styles.searchBox}>
             <FiSearch className={styles.searchIcon} />
@@ -238,7 +300,7 @@ const RentalOrders = () => {
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Status</span>
             <select value={statusFilter} onChange={(e)=>{ setStatusFilter(e.target.value); setPage(1); }}>
-              {['All','Pending','Advance Payment Requested','Cancelled','Confirmed'].map(s => <option key={s} value={s}>{s}</option>)}
+              {['All','Pending','Advance Payment Requested','Cancelled','Confirmed','Completed'].map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
           {/* Rows selector removed as requested */}
