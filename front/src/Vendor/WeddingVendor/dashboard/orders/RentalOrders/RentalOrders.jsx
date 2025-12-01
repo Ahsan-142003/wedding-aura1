@@ -76,8 +76,9 @@ const RentalOrders = () => {
       if (booking.status === 'Advance Payment Requested' || booking.status === 'Advance Requested') stats.accepted++;
       if (booking.status === 'Confirmed') stats.delivered++;
       if (booking.status === 'Completed') stats.completed++;
+      if (booking.status === 'Cancelled') stats.cancelled++;
       return stats;
-    }, { total: 0, pending: 0, accepted: 0, delivered: 0, completed: 0 });
+    }, { total: 0, pending: 0, accepted: 0, delivered: 0, completed: 0, cancelled: 0 });
   };
 
   const calculateTotalRevenue = () => {
@@ -242,9 +243,9 @@ const RentalOrders = () => {
   };
 
   return (
-    <div className={styles.containerGrid}>
-      <div className={styles.sidebarWrapper}><Sidebar /></div>
-      <main className={styles.mainContent}>
+    <div className={`${ProductOrderStyle.productDashboardContainer} ${isDarkMode ? ProductOrderStyle.darkTheme : ''}`}>
+      <div className={ProductOrderStyle.productSidebarSection}><Sidebar /></div>
+      <main className={ProductOrderStyle.productMainSection}>
         <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         {/* Statistics Section */}
@@ -264,6 +265,13 @@ const RentalOrders = () => {
             </div>
           </div>
           
+          <div className={ProductOrderStyle.productStatCard}>
+            <div className={ProductOrderStyle.productStatIconAccepted}><FaCheck /></div>
+            <div className={ProductOrderStyle.productStatContent}>
+              <span className={ProductOrderStyle.productStatNumber}>{getOrderStatistics().accepted}</span>
+              <span className={ProductOrderStyle.productStatLabel}>Adbance Payment Request</span>
+            </div>
+          </div>
           <div className={ProductOrderStyle.productStatCard}>
             <div className={ProductOrderStyle.productStatIconAccepted}><FaCheck /></div>
             <div className={ProductOrderStyle.productStatContent}>

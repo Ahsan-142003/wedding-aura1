@@ -4,14 +4,52 @@ import TopLayout from '../../sidebar/TopLayout';
 import styles from './Revenue.module.css';
 
 function Revenue() {
-  // Always start in dark mode for wedding revenue page
-  const [isDarkMode, setIsDarkMode] = useState(true);
-  const handleThemeToggle = () => setIsDarkMode((prev) => !prev);
+  // Sync with vendor dark mode from localStorage
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+
+  const handleThemeToggle = () => {
+    setIsDarkMode((prev) => {
+      const newMode = !prev;
+      try {
+        if (newMode) {
+          document.body.classList.add('vendorDarkMode');
+          localStorage.setItem('vendorDarkMode', 'true');
+        } else {
+          document.body.classList.remove('vendorDarkMode');
+          localStorage.setItem('vendorDarkMode', 'false');
+        }
+      } catch (e) {
+        // ignore
+      }
+      return newMode;
+    });
+  };
 
   // Fetch rental and product revenue from backend
   const [rentalRevenue, setRentalRevenue] = useState(0);
   const [productRevenue, setProductRevenue] = useState(0);
   const [customizationRevenue, setCustomizationRevenue] = useState(0);
+
+  // Sync body class with dark mode on component mount and theme changes
+  useEffect(() => {
+    try {
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [isDarkMode]);
   
   useEffect(() => {
     async function fetchRevenues() {
@@ -26,13 +64,13 @@ function Revenue() {
         
         console.log('Fetching revenues for vendorId:', vendorId);
         
-        // Fetch rental revenue
+        // Fetch rental revenue (only count completed rentals)
         const rentalRes = await fetch(`http://localhost:5000/api/bookings/rental/all?vendorId=${vendorId}`);
         const rentalBookings = await rentalRes.json();
         console.log('Rental Bookings:', rentalBookings);
         const rentalTotal = rentalBookings
-          .filter(b => b.status === 'Confirmed')
-          .reduce((sum, b) => sum + (b.price || 0), 0);
+          .filter(b => b.status === 'Completed')
+          .reduce((sum, b) => sum + (b.price * (b.duration || 1)), 0);
         console.log('Rental Total:', rentalTotal);
         setRentalRevenue(rentalTotal);
 

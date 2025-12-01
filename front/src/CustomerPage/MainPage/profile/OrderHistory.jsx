@@ -15,9 +15,10 @@ const statusClassMap = {
   'Advance Requested': styles.statusAdvance,
   'Advance Payment Requested': styles.statusAdvance,
   Confirmed: styles.statusConfirmed,
-  Accepted: styles.statusConfirmed,
+  Accepted: styles.statusAccepted,
   Rejected: styles.statusCancelled,
-  Completed: styles.statusDelivered
+  Completed: styles.statusDelivered,
+  Ordered: styles.statusPending
 };
 
 const OrderHistory = () => {
@@ -113,31 +114,67 @@ const OrderHistory = () => {
   };
 
   const currentData = getCurrentData();
-  const sortedData = [...currentData]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .filter(item => {
-      if (statusFilter && item.status !== statusFilter) return false;
-      if (!searchQuery) return true;
-      const q = searchQuery.toLowerCase();
-      const fields = [
-        item.name,
-        item.serviceName,
-        item.rentalName,
-        item.customerName,
-        item.rentalCategory,
-        item.serviceCategory
-      ].filter(Boolean).map(v => String(v).toLowerCase());
-      return fields.some(f => f.includes(q));
+  
+  // Special handling for products - flatten items into individual products
+  let sortedData = [];
+  if (activeSection === 'products') {
+    // Flatten all items from all orders
+    const allItems = [];
+    (currentData || []).forEach(order => {
+      (order.items || []).forEach(it => {
+        allItems.push({
+          ...it,
+          orderId: order._id,
+          orderDate: order.createdAt,
+          vendorId: it.vendorId || order.vendorId
+        });
+      });
     });
+
+    // Filter and sort the flattened items
+    sortedData = allItems
+      .filter(item => {
+        if (statusFilter) {
+          const s = item.vendorStatus || item.status || 'Pending';
+          if (s !== statusFilter) return false;
+        }
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        const fields = [
+          item.name
+        ].filter(Boolean).map(v => String(v).toLowerCase());
+        return fields.some(f => f.includes(q));
+      })
+      .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+  } else {
+    // For other sections, use the original logic
+    sortedData = [...currentData]
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .filter(item => {
+        if (statusFilter && item.status !== statusFilter) return false;
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        const fields = [
+          item.name,
+          item.serviceName,
+          item.rentalName,
+          item.customerName,
+          item.rentalCategory,
+          item.serviceCategory
+        ].filter(Boolean).map(v => String(v).toLowerCase());
+        return fields.some(f => f.includes(q));
+      });
+  }
 
   // Dynamic status list for active section (data-derived or defaults)
   const sectionStatuses = React.useMemo(() => {
     // Default status sets per section (used if current data has no statuses yet)
     const defaultStatuses = {
-      products: ['Pending','Confirmed','Accepted','Rejected'],
+      products: ['Pending','Accepted','Delivered','Cancelled'],
+      customizations: ['Pending','Accepted','Delivered','Cancelled'],
       rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
       appointments: ['Pending','Confirmed','Completed','Cancelled'],
-      customizations: ['Ordered','Completed','Cancelled']
+      
     };
     
     let dataStatuses = [];
@@ -154,8 +191,11 @@ const OrderHistory = () => {
     } else {
       dataStatuses = Array.from(new Set(currentData.map(d => d.status).filter(Boolean)));
     }
-    const base = dataStatuses.length ? dataStatuses : (defaultStatuses[activeSection] || []);
-    return [''].concat(base); // prepend empty for 'All'
+    
+    // Always include default statuses, then add any additional data statuses
+    const defaults = defaultStatuses[activeSection] || [];
+    const allStatuses = [...new Set([...defaults, ...dataStatuses])];
+    return [''].concat(allStatuses); // prepend empty for 'All'
   }, [currentData, activeSection]);
 
   return (
@@ -251,84 +291,79 @@ const OrderHistory = () => {
         )}
         {!loading && !error && sortedData.length > 0 && (
           <div className={styles.grid}>
-            {sortedData.map(item => {
-              const badgeClass = statusClassMap[item.status] || styles.statusPlaced;
-              const created = new Date(item.createdAt);
-              const dateStr = created.toLocaleDateString(undefined,{ year:'numeric', month:'short', day:'numeric' });
-              
-              // Product Orders
+            {sortedData.map((item, index) => {
+              // Product Orders - Show each product as separate card
               if (activeSection === 'products') {
-                // when a status filter is active, show only items within the order
-                // that match the selected status. If no items match, skip the order.
-                const visibleItems = (item.items || []).filter(it => {
-                  if (!statusFilter) return true;
-                  const s = it.vendorStatus || it.status || 'Pending';
-                  return s === statusFilter;
-                });
-                if (!visibleItems.length) return null;
+                // Sale price logic
+                const baseOriginal = item.basePrice || item.price || 0;
+                const isOnSale = !!item.isOnSale;
+                const salePercent = Number(item.salePercentage) || 0;
+                const salePrice = (isOnSale && salePercent > 0)
+                  ? Math.round(baseOriginal * (1 - salePercent / 100))
+                  : baseOriginal;
+                const subtotal = (salePrice * item.quantity) + (item.deliveryFee || 0);
+                const itemCreated = new Date(item.orderDate);
+                const itemDateStr = itemCreated.toLocaleDateString(undefined,{ year:'numeric', month:'short', day:'numeric' });
 
                 return (
-                  <div key={item._id} className={styles.card}>
-                    <div className={styles.items}>
-                      {visibleItems.map((it, idx) => {
-                        // Sale price logic
-                        const baseOriginal = it.basePrice || it.price || 0;
-                        const isOnSale = !!it.isOnSale;
-                        const salePercent = Number(it.salePercentage) || 0;
-                        const salePrice = (isOnSale && salePercent > 0)
-                          ? Math.round(baseOriginal * (1 - salePercent / 100))
-                          : baseOriginal;
-                        const subtotal = (salePrice * it.quantity) + (it.deliveryFee || 0);
-                        return (
-                          <div key={idx} className={styles.itemRow}>
-                            {/* per-item status badge */}
-                            <div className={`${styles.itemStatusBadge} ${statusClassMap[it.vendorStatus || it.status || 'Pending'] || ''}`}>
-                              {it.vendorStatus || it.status || 'Pending'}
-                            </div>
-                            {it.image ? (
-                              <img src={it.image.startsWith('/')? `http://localhost:5000${it.image}`: it.image} alt={it.name} className={styles.thumb} />
-                            ) : <div className={styles.thumb} />}
-                            <div className={styles.itemInfo}>
-                              <div className={styles.name}>{it.name}</div>
-                              <div className={styles.meta}>Qty: {it.quantity}</div>
-                              {it.selectedColor && <div className={styles.meta}>Color: {it.selectedColor}</div>}
-                              {it.selectedSize && <div className={styles.meta}>Size: {it.selectedSize}</div>}
-                              <div className={styles.meta}>
-                                Price: <span style={{ color: '#28a745', fontWeight: 'bold' }}>Rs. {salePrice.toLocaleString()}</span>
-                                {baseOriginal > salePrice && (
-                                  <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: 8 }}>Rs. {baseOriginal.toLocaleString()}</span>
-                                )}
-                                {isOnSale && salePercent > 0 && (
-                                  <span style={{ background: '#FFD700', color: '#333', fontWeight: 700, padding: '2px 6px', borderRadius: 4, marginLeft: 8 }}>{salePercent}% OFF</span>
-                                )}
-                              </div>
-                              {it.deliveryFee > 0 && (
-                                <div className={styles.meta}>Delivery: Rs. {it.deliveryFee.toLocaleString()}</div>
-                              )}
-                              <div className={styles.meta}>Subtotal: Rs. {subtotal.toLocaleString()}</div>
-                              {/* Give Rating pill (visible when delivered) */}
-                              {it.vendorStatus === 'Delivered' && (
-                                <div style={{ marginTop: 8 }}>
-                                  <button
-                                    className={styles.giveRatingPill}
-                                    onClick={() => { setRatingTarget({ itemId: it.productId || it.product || it._id, itemType: 'product', vendorId: it.vendorId || item.vendorId }); setIsRatingOpen(true); }}
-                                  >
-                                    <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
-                                    Give Rating
-                                  </button>
-                                </div>
-                              )}
-                            </div>
+                  <div key={`${item.orderId}-${index}`} className={styles.card}>
+                    <div className={`${styles.badge} ${statusClassMap[item.vendorStatus || item.status || 'Pending'] || ''}`}>
+                      {item.vendorStatus || item.status || 'Pending'}
+                    </div>
+                    <div className={styles.rentalInfo}>
+                      <div className={styles.itemRow}>
+                        {item.image ? (
+                          <img src={item.image.startsWith('/')? `http://localhost:5000${item.image}`: item.image} alt={item.name} className={styles.thumb} />
+                        ) : <div className={styles.thumb} />}
+                        <div className={styles.itemInfo}>
+                          <div className={styles.rentalTitle}>{item.name}</div>
+                          <div className={styles.rentalMeta}>Qty: {item.quantity}</div>
+                          {item.selectedColor && <div className={styles.rentalMeta}>Color: {item.selectedColor}</div>}
+                          {item.selectedSize && <div className={styles.rentalMeta}>Size: {item.selectedSize}</div>}
+                          <div className={styles.rentalCustomer}>
+                            <strong>Price:</strong>
+                            <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>Rs. {salePrice.toLocaleString()}</span>
+                            {baseOriginal > salePrice && (
+                              <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: 8 }}>Rs. {baseOriginal.toLocaleString()}</span>
+                            )}
+                            {isOnSale && salePercent > 0 && (
+                              <span style={{ background: '#FFD700', color: '#333', fontWeight: 700, padding: '2px 6px', borderRadius: 4, marginLeft: 8 }}>{salePercent}% OFF</span>
+                            )}
                           </div>
-                        );
-                      })}
+                          {item.deliveryFee > 0 && (
+                            <div className={styles.rentalCustomer}>
+                              <strong>Delivery:</strong> Rs. {item.deliveryFee.toLocaleString()}
+                            </div>
+                          )}
+                          <div className={styles.rentalCustomer}>
+                            <strong>Subtotal:</strong> Rs. {subtotal.toLocaleString()}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                     <div className={styles.footer}>
-                      <div className={styles.date}>{dateStr}</div>
+                      <div className={styles.date}>{itemDateStr}</div>
+                      {/* Give Rating pill (visible when delivered) */}
+                      {item.vendorStatus === 'Delivered' && (
+                        <div>
+                          <button
+                            className={styles.giveRatingPill}
+                            onClick={() => { setRatingTarget({ itemId: item.productId || item.product || item._id, itemType: 'product', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                          >
+                            <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
+                            Give Rating
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
               }
+              
+              // For other sections, use the original logic with item data
+              const badgeClass = statusClassMap[item.status] || styles.statusPlaced;
+              const created = new Date(item.createdAt);
+              const dateStr = created.toLocaleDateString(undefined,{ year:'numeric', month:'short', day:'numeric' });
               
               // Rental Bookings
               if (activeSection === 'rentals') {
@@ -505,15 +540,57 @@ const OrderHistory = () => {
                           />
                         )}
                         <div className={styles.itemInfo}>
-                          <div className={styles.rentalTitle}>{item.details?.title || '-'}</div>
-                          <div className={styles.rentalMeta}>{item.details?.description || '-'}</div>
-                          <div className={styles.rentalDates}><strong>Quantity:</strong> {item.details?.quantity || 1}</div>
-                          <div className={styles.rentalCustomer}><strong>Price:</strong> <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>Rs. {item.details?.price ? item.details.price.toLocaleString() : '-'}</span></div>
+                          <div className={styles.rentalTitle}>{item.details?.title || 'Custom Order'}</div>
+                          <div className={styles.rentalMeta}>Qty: {item.details?.quantity || 1}</div>
+                          {(() => {
+                            // Parse and display customization details properly
+                            let customDetails = null;
+                            try {
+                              if (item.details?.description && typeof item.details.description === 'string' && item.details.description !== '{}') {
+                                customDetails = JSON.parse(item.details.description);
+                              }
+                            } catch (e) {
+                              // If parsing fails, treat as regular text
+                              if (item.details?.description && item.details.description !== '{}') {
+                                return <div className={styles.rentalMeta}>Description: {item.details.description}</div>;
+                              }
+                            }
+                            
+                            if (customDetails && typeof customDetails === 'object') {
+                              return Object.entries(customDetails).map(([key, value], idx) => (
+                                <div key={idx} className={styles.rentalMeta}>
+                                  <strong>{key}:</strong> {value}
+                                </div>
+                              ));
+                            }
+                            return null;
+                          })()}
+                          <div className={styles.rentalCustomer}>
+                            <strong>Price:</strong>
+                            <span style={{ color: '#28a745', fontWeight: 'bold', marginLeft: 8 }}>
+                              Rs. {item.details?.price ? item.details.price.toLocaleString() : '0'}
+                            </span>
+                          </div>
+                          <div className={styles.rentalCustomer}>
+                            <strong>Subtotal:</strong> Rs. {item.details?.price ? (item.details.price * (item.details?.quantity || 1)).toLocaleString() : '0'}
+                          </div>
                         </div>
                       </div>
                     </div>
                     <div className={styles.footer}>
                       <div className={styles.date}>{dateStr}</div>
+                      {/* Give Rating for delivered customizations */}
+                      {item.status === 'Delivered' && (
+                        <div>
+                          <button
+                            className={styles.giveRatingPill}
+                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'customize', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                          >
+                            <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
+                            Give Rating
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );

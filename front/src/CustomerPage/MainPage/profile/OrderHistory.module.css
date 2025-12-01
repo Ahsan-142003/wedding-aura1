@@ -220,6 +220,7 @@
 .statusPending { background: linear-gradient(135deg, #fdcb6e, #e17055); }
 .statusAdvance { background: linear-gradient(135deg, #ff5d84, #d51c5c); }
 .statusConfirmed { background: linear-gradient(135deg, #00b894, #00cec9); }
+.statusAccepted { background: linear-gradient(135deg, #74b9ff, #0984e3); }
 
 .items {
   margin-top: 20px;
