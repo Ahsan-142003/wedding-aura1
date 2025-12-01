@@ -59,10 +59,8 @@ const CustomizationOrders = () => {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`http://localhost:5000/api/customize-orders/vendor/${vendorId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      // Do NOT send Authorization header for this GET request
+      const response = await axios.get(`http://localhost:5000/api/customize-orders/vendor/${vendorId}`);
       setCustomizationOrders(Array.isArray(response.data.orders) ? response.data.orders : []);
     } catch (err) {
       setErrorMessage('Failed to load customization orders.');
@@ -109,10 +107,10 @@ const CustomizationOrders = () => {
     return order.status === statusFilter;
   });
 
-  // Revenue should NOT be affected by filter; always use all accepted orders
+  // Revenue should NOT be affected by filter; only count delivered accepted orders
   const calculateTotalRevenue = () => {
     return customizationOrders.reduce((total, order) => {
-      if (order.status === 'Accepted' && order.details?.price) {
+      if (order.status === 'Accepted' && order.isDelivered && order.details?.price) {
         const price = order.details.price || 0;
         const quantity = order.details.quantity || 1;
         return total + (price * quantity);
@@ -130,6 +128,22 @@ const CustomizationOrders = () => {
       if (order.status === 'Fulfilled') stats.fulfilled++;
       return stats;
     }, { total: 0, pending: 0, accepted: 0, rejected: 0, fulfilled: 0 });
+  };
+
+
+  // Mark as delivered/undelivered
+  const toggleDelivered = async (orderId, isDelivered) => {
+    setIsActionLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(`http://localhost:5000/api/customize-orders/${orderId}/${isDelivered ? 'undelivered' : 'delivered'}`,
+        {}, { headers: { Authorization: `Bearer ${token}` } });
+      await fetchCustomizationOrders();
+    } catch (err) {
+      alert('Failed to update delivery status.');
+    } finally {
+      setIsActionLoading(false);
+    }
   };
 
   const orderStats = getOrderStatistics();
@@ -181,7 +195,7 @@ const CustomizationOrders = () => {
               <option value="Pending">Pending</option>
               <option value="Accepted">Accepted</option>
               <option value="Rejected">Rejected</option>
-              <option value="Fulfilled">Fulfilled</option>
+              {/* <option value="Fulfilled">Fulfilled</option> */}
             </select>
           </div>
           <div className={ProductOrderStyle.productFilterRightGroup}>
@@ -206,25 +220,37 @@ const CustomizationOrders = () => {
         {/* Card View */}
         {!isLoading && viewMode === 'card' && (
           <div className={ProductOrderStyle.productOrdersGrid}>
-            {filteredOrders.map((order, index) => (
+            {filteredOrders.map((order, index) => {
+              const isDelivered = !!order.isDelivered;
+              return (
               <div className={ProductOrderStyle.productOrderCard} key={order._id}>
                 <div className={ProductOrderStyle.productOrderHeader}>
                   <div className={ProductOrderStyle.productOrderInfo}>
                     <div className={ProductOrderStyle.productOrderId}><FaBoxOpen className={ProductOrderStyle.productOrderIcon} />{`Order ${index + 1}`}</div>
                     <div className={ProductOrderStyle.productOrderDate}><FaCalendarAlt className={ProductOrderStyle.productDateIcon} />{new Date(order.createdAt).toLocaleDateString('en-IN')}</div>
                   </div>
-                  <div className={ProductOrderStyle.productOrderTotal}><span className={ProductOrderStyle.productRsPrefix}>Rs</span>{order.details?.price || 0}</div>
+                  <div className={ProductOrderStyle.productOrderTotal}><span className={ProductOrderStyle.productRsPrefix}>Rs</span>{(order.details?.price || 0) * (order.details?.quantity || 1)}</div>
                 </div>
                 
                 <div className={ProductOrderStyle.productCustomerSection}><FaUserCircle className={ProductOrderStyle.productCustomerAvatar} /><div className={ProductOrderStyle.productCustomerDetails}><div className={ProductOrderStyle.productCustomerName}>{order.userId?.fullName || 'Unknown'}</div><div className={ProductOrderStyle.productCustomerEmail}>{order.userId?.email}</div></div></div>
                 
                 <div className={ProductOrderStyle.productItemsSection}>
-                  <h4 className={ProductOrderStyle.productItemsTitle}>Customization Details</h4>
+                  <h4 className={ProductOrderStyle.productItemsTitle}>Order Items</h4>
                   <div className={ProductOrderStyle.productItemsGrid}>
                     <div className={ProductOrderStyle.productItemCard}>
                       <div className={ProductOrderStyle.productItemImageContainer}>
+                        {/* Show actual image if available, else fallback to icon */}
+                        {order.details?.image ? (
+                          <img
+                            src={getImageUrl(order.details.image)}
+                            alt={order.details?.title || 'Product'}
+                            className={ProductOrderStyle.productItemImage}
+                            style={{ width: 56, height: 56, borderRadius: 8, objectFit: 'cover', background: '#222' }}
+                          />
+                        ) : (
                           <div className={ProductOrderStyle.productItemImagePlaceholder}><FaPenNib /></div>
-                          <div className={ProductOrderStyle.productItemStatusBadge}>{getStatusIcon(order.status)}</div>
+                        )}
+                        <div className={ProductOrderStyle.productItemStatusBadge}>{getStatusIcon(order.status)}</div>
                       </div>
                       <div className={ProductOrderStyle.productItemDetails}>
                         <h5 className={ProductOrderStyle.productItemName}>{order.details?.title || 'No Title'}</h5>
@@ -237,6 +263,21 @@ const CustomizationOrders = () => {
                               <button className={ProductOrderStyle.productRejectButton} onClick={() => updateOrderStatus(order._id, 'reject')} disabled={isActionLoading}><FaTimes className={ProductOrderStyle.productButtonIcon} />Reject</button>
                             </div>
                           )}
+                          {order.status === 'Accepted' && !isDelivered && (
+                            <button
+                              className={ProductOrderStyle.productDeliveredButton}
+                              onClick={() => toggleDelivered(order._id, false)}
+                              disabled={isActionLoading}
+                            >Mark as Delivered</button>
+                          )}
+                          {order.status === 'Accepted' && isDelivered && (
+                            <button
+                              className={ProductOrderStyle.productDeliveredButton}
+                              onClick={() => toggleDelivered(order._id, true)}
+                              disabled={isActionLoading}
+                              style={{ background: '#dc3545', color: '#fff', opacity: 0.95 }}
+                            >Cancel Delivered</button>
+                          )}
                           <button className={ProductOrderStyle.productDetailsButton} onClick={() => setDetailsModalData(order)}><FaEye className={ProductOrderStyle.productButtonIcon} />Details</button>
                         </div>
                       </div>
@@ -244,7 +285,8 @@ const CustomizationOrders = () => {
                   </div>
                 </div>
               </div>
-            ))}
+            );
+            })}
           </div>
         )}
 
@@ -252,22 +294,37 @@ const CustomizationOrders = () => {
         {!isLoading && viewMode === 'table' && (
           <div className={ProductOrderStyle.productOrdersTableWrapper}>
             <table className={ProductOrderStyle.productOrdersTable}>
-              <thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Title</th><th>Qty</th><th>Price</th><th>Status</th><th>Revenue (Accepted)</th><th>Actions</th></tr></thead>
+              <thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Title</th><th>Qty</th><th>Price</th><th>Status</th><th>Revenue (Delivered)</th><th>Actions</th></tr></thead>
               <tbody>
                 {filteredOrders.map((order, index) => (
                   <tr key={order._id}>
                     <td>{index + 1}</td>
-                    <td>{new Date(order.createdAt).toLocaleDateString('en-IN')}</td>
+                    <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                     <td><div>{order.userId?.fullName || 'Unknown'}</div><div className={ProductOrderStyle.productTableEmail}>{order.userId?.email}</div></td>
                     <td>{order.details?.title || 'No Title'}</td>
                     <td>{order.details?.quantity || 1}</td>
                     <td>Rs {order.details?.price || 0}</td>
                     <td><span className={getStatusClass(order.status)}>{order.status}</span></td>
-                    <td>{order.status === 'Accepted' ? `Rs ${(order.details?.price || 0) * (order.details?.quantity || 1)}` : '-'}</td>
+                    <td>{order.status === 'Accepted' && order.isDelivered ? `Rs ${(order.details?.price || 0) * (order.details?.quantity || 1)}` : '-'}</td>
                     <td>
                       {order.status === 'Pending' && (
                         <><button className={ProductOrderStyle.productAcceptButton} onClick={() => updateOrderStatus(order._id, 'accept')} disabled={isActionLoading}><FaCheck /></button>
                         <button className={ProductOrderStyle.productRejectButton} onClick={() => updateOrderStatus(order._id, 'reject')} disabled={isActionLoading}><FaTimes /></button></>
+                      )}
+                      {order.status === 'Accepted' && !order.isDelivered && (
+                        <button
+                          className={ProductOrderStyle.productDeliveredButton}
+                          onClick={() => toggleDelivered(order._id, false)}
+                          disabled={isActionLoading}
+                        >Mark as Delivered</button>
+                      )}
+                      {order.status === 'Accepted' && order.isDelivered && (
+                        <button
+                          className={ProductOrderStyle.productDeliveredButton}
+                          onClick={() => toggleDelivered(order._id, true)}
+                          disabled={isActionLoading}
+                          style={{ background: '#dc3545', color: '#fff', opacity: 0.95 }}
+                        >Cancel Delivered</button>
                       )}
                       <button className={ProductOrderStyle.productDetailsButton} onClick={() => setDetailsModalData(order)}><FaEye /></button>
                     </td>
@@ -289,24 +346,84 @@ const CustomizationOrders = () => {
                 <button className={ProductOrderStyle.productModalClose} onClick={() => setDetailsModalData(null)}>×</button>
               </div>
               <div className={ProductOrderStyle.productModalContent}>
-                  <div className={ProductOrderStyle.productModalDetails}>
-                    <h4 className={ProductOrderStyle.productModalProductName}>{detailsModalData.details?.title}</h4>
-                    <div className={ProductOrderStyle.productModalInfoGrid}>
-                      {detailsModalData.details && Object.entries(detailsModalData.details).map(([key, value]) => (
-                          <div className={ProductOrderStyle.productModalInfoItem} key={key}>
-                              <span className={ProductOrderStyle.productInfoLabel}>{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</span>
-                              <span className={ProductOrderStyle.productInfoValue}>{String(value)}</span>
-                          </div>
-                      ))}
-                      <div className={ProductOrderStyle.productModalInfoItem}>
-                          <span className={ProductOrderStyle.productInfoLabel}>Status:</span>
-                          <span className={getStatusClass(detailsModalData.status)}>{detailsModalData.status}</span>
+                <div className={ProductOrderStyle.productModalDetails}>
+                  <h4 className={ProductOrderStyle.productModalProductName}>{detailsModalData.details?.title}</h4>
+                  <div className={ProductOrderStyle.productModalInfoGrid}>
+                    {/* Title */}
+                    <div className={ProductOrderStyle.productModalInfoItem}>
+                      <span className={ProductOrderStyle.productInfoLabel}>Title:</span>
+                      <span className={ProductOrderStyle.productInfoValue}>{detailsModalData.details?.title || '-'}</span>
+                    </div>
+                    {/* Quantity */}
+                    <div className={ProductOrderStyle.productModalInfoItem}>
+                      <span className={ProductOrderStyle.productInfoLabel}>Quantity:</span>
+                      <span className={ProductOrderStyle.productInfoValue}>{detailsModalData.details?.quantity || 1}</span>
+                    </div>
+                    {/* Price per unit */}
+                    <div className={ProductOrderStyle.productModalInfoItem}>
+                      <span className={ProductOrderStyle.productInfoLabel}>Price per unit:</span>
+                      <span className={ProductOrderStyle.productInfoValue}>{detailsModalData.details?.price || '-'}</span>
+                    </div>
+                    {/* Total price */}
+                    <div className={ProductOrderStyle.productModalInfoItem}>
+                      <span className={ProductOrderStyle.productInfoLabel}>Total price:</span>
+                      <span className={ProductOrderStyle.productInfoValue}>{(detailsModalData.details?.price && detailsModalData.details?.quantity) ? (detailsModalData.details.price * detailsModalData.details.quantity) : detailsModalData.details?.price || '-'}</span>
+                    </div>
+                    {/* Image */}
+                    {detailsModalData.details?.image && (
+                      <div className={ProductOrderStyle.productModalInfoItem} style={{gridColumn:'1/3'}}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Image:</span>
+                        <img src={getImageUrl(detailsModalData.details.image)} alt="Product" style={{maxWidth:'80px',maxHeight:'80px',borderRadius:'8px',marginLeft:'0.5rem',background:'#222'}} />
                       </div>
+                    )}
+                    {/* Options (without deliveryFee, pretty customizationDetails) */}
+                    {detailsModalData.details?.options && typeof detailsModalData.details.options === 'object' && !Array.isArray(detailsModalData.details.options) ? (
+                      <div className={ProductOrderStyle.productModalInfoItem} style={{gridColumn:'1/3'}}>
+                        <span className={ProductOrderStyle.productInfoLabel}>Options:</span>
+                        <span className={ProductOrderStyle.productInfoValue}>
+                          {Object.entries(detailsModalData.details.options).filter(([k]) => k !== 'deliveryFee').length === 0 ? '-' : (
+                            <ul style={{margin:0,paddingLeft:'1.1em'}}>
+                              {Object.entries(detailsModalData.details.options)
+                                .filter(([k]) => k !== 'deliveryFee')
+                                .map(([k,v]) => {
+                                  if (k === 'customizationDetails') {
+                                    // Try to parse and show as simple text
+                                    let text = '';
+                                    if (typeof v === 'string') {
+                                      try {
+                                        const parsed = JSON.parse(v);
+                                        if (typeof parsed === 'object' && parsed !== null) {
+                                          text = Object.entries(parsed).map(([pk, pv]) => `${pk}: ${pv}`).join(', ');
+                                        } else {
+                                          text = String(parsed);
+                                        }
+                                      } catch (e) {
+                                        text = v.replace(/[{}\[\]"]+/g, '');
+                                      }
+                                    } else if (typeof v === 'object' && v !== null) {
+                                      text = Object.entries(v).map(([pk, pv]) => `${pk}: ${pv}`).join(', ');
+                                    } else {
+                                      text = String(v).replace(/[{}\[\]"]+/g, '');
+                                    }
+                                    return <li key={k}><b>{k}:</b> {text || '-'}</li>;
+                                  }
+                                  return <li key={k}><b>{k}:</b> {String(v)}</li>;
+                                })}
+                            </ul>
+                          )}
+                        </span>
+                      </div>
+                    ) : null}
+                    {/* Status */}
+                    <div className={ProductOrderStyle.productModalInfoItem} style={{gridColumn:'1/3'}}>
+                      <span className={ProductOrderStyle.productInfoLabel}>Status:</span>
+                      <span className={getStatusClass(detailsModalData.status)}>{detailsModalData.status}</span>
                     </div>
                   </div>
+                </div>
               </div>
               <div className={ProductOrderStyle.productModalActions}>
-                  <button className={ProductOrderStyle.productModalCloseButton} onClick={() => setDetailsModalData(null)}>Close</button>
+                <button className={ProductOrderStyle.productModalCloseButton} onClick={() => setDetailsModalData(null)}>Close</button>
               </div>
             </div>
           </div>

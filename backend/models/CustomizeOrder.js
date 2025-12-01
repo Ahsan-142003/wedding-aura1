@@ -16,6 +16,10 @@ const CustomizeOrderSchema = new mongoose.Schema({
     enum: ['Pending', 'Accepted', 'Rejected', 'Fulfilled'],
     default: 'Pending'
   },
+  isDelivered: {
+    type: Boolean,
+    default: false
+  },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

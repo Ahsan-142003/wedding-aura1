@@ -5,6 +5,40 @@ const CustomizeOrder = require('../models/CustomizeOrder');
 const User = require('../models/User');
 const Vendor = require('../models/Vendor');
 
+// Mark a customization order as delivered (vendor action)
+router.put('/:orderId/delivered', async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const order = await CustomizeOrder.findById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    // Only update isDelivered, do not change status
+    if (order.status !== 'Accepted') return res.status(400).json({ error: 'Can only deliver accepted orders' });
+    if (order.isDelivered) return res.status(400).json({ error: 'Already marked as delivered' });
+    order.isDelivered = true;
+    await order.save();
+    res.json({ message: 'Order marked as delivered', order });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error marking order delivered' });
+  }
+});
+
+// Mark a customization order as undelivered (vendor action)
+router.put('/:orderId/undelivered', async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const order = await CustomizeOrder.findById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    // Only update isDelivered, do not change status
+    if (order.status !== 'Accepted') return res.status(400).json({ error: 'Can only update accepted orders' });
+    if (!order.isDelivered) return res.status(400).json({ error: 'Order is not marked as delivered' });
+    order.isDelivered = false;
+    await order.save();
+    res.json({ message: 'Order marked as undelivered', order });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error marking order undelivered' });
+  }
+});
+
 const SECRET_KEY = process.env.JWT_SECRET || 'weddingAura';
 function verifyToken(req, res, next) {
   try {
@@ -42,8 +76,8 @@ router.post('/place', verifyToken, async (req, res) => {
   }
 });
 
-// Get all orders for a vendor
-router.get('/vendor/:vendorId', verifyToken, async (req, res) => {
+// Get all orders for a vendor (no auth)
+router.get('/vendor/:vendorId', async (req, res) => {
   try {
     const orders = await CustomizeOrder.find({ vendorId: req.params.vendorId })
       .populate('userId', 'fullName email')
