@@ -520,6 +520,18 @@ const OrderHistory = () => {
                     </div>
                     <div className={styles.footer}>
                       <div className={styles.date}>{dateStr}</div>
+                      {/* Give Rating for completed appointments */}
+                      {item.status === 'Completed' && (
+                        <div>
+                          <button
+                            className={styles.giveRatingPill}
+                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'service', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                          >
+                            <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
+                            Give Rating
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
