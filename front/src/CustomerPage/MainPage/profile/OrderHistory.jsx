@@ -178,7 +178,7 @@ const OrderHistory = () => {
       products: ['Pending','Accepted','Delivered','Cancelled'],
       customizations: ['Pending','Accepted','Delivered','Cancelled'],
       rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
-      appointments: ['Pending', 'Confirmed', 'Cancelled', 'Completed'],
+      appointments: ['Pending', 'Confirmed', 'Completed' , 'Cancelled'],
       
     };
     
