@@ -61,6 +61,7 @@ import RevenuePage from './Vendor/ParlorVendor/Revenue/RevenuePage';
 
 
 import WeddingDashboard from './Vendor/WeddingVendor/dashboard/WeddingDashboard';
+import Revenue from './Vendor/WeddingVendor/dashboard/Revenue/Revenue';
 import MyProducts from './Vendor/WeddingVendor/dashboard/products/MyProducts';
 import Orders from './Vendor/WeddingVendor/dashboard/orders/Orders';
 import AddProducts from './Vendor/WeddingVendor/productManagement/AddProducts';
@@ -319,10 +320,13 @@ const AppContent = () => {
           <Route path="/add-service" element={<AddServices />} /> 
           <Route path="/edit-service/:serviceId" element={<EditService />} />
           <Route path="/view-service/:id" element={<ViewService />} />
+            <Route path="/parlor/revenue" element={<RevenuePage />} />
+            <Route path="/wedding/revenue" element={<Revenue />} />
           <Route path='/parlor/manage-sales' element={<ParlorManageSales />} />
 
           {/* Wedding Dashboard Routes */} 
           <Route path="/wedding/dashboard" element={<WeddingDashboard />} />
+          <Route path="/wedding/revenue" element={<Revenue />} />
           <Route path='/wedding/orders' element={<Orders />} />
           <Route path='/rental-orders' element={<RentalOrders />} />
             <Route path='/product-orders' element={<ProductOrders />} />
