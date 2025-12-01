@@ -135,11 +135,51 @@ router.put('/:id/status', async (req, res) => {
       // Update slot availability
       slot.maxBookings -= 1;
       await service.save();
+
+      // Send confirmation email to customer
+      try {
+        const { sendEmail } = require('../utils/emailService');
+        await sendEmail({
+          to: booking.customerEmail,
+          subject: 'Your Appointment is Confirmed - Wedding Aura',
+          html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #4A90E2;">Appointment Confirmed</h2>
+            <p>Hello ${booking.customerName},</p>
+            <p>Your appointment for <strong>${service.name}</strong> (${service.category}) on <strong>${booking.date}</strong> at <strong>${booking.timeSlot}</strong> has been <span style='color:green;font-weight:bold;'>confirmed</span>.</p>
+            <p>Price: <strong>Rs. ${booking.price}</strong></p>
+            <hr style="border: 1px solid #eee; margin: 20px 0;">
+            <p style="color: #999; font-size: 12px;">This is an automated message from Wedding Aura. Please do not reply to this email.</p>
+          </div>`
+        });
+      } catch (err) {
+        console.error('Error sending confirmation email:', err);
+      }
     }
 
     // Update booking status
     booking.status = status;
     await booking.save();
+
+    // Send cancellation email if status is Cancelled
+    if (status === 'Cancelled') {
+      try {
+        const { sendEmail } = require('../utils/emailService');
+        await sendEmail({
+          to: booking.customerEmail,
+          subject: 'Your Appointment is Cancelled - Wedding Aura',
+          html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #dc3545;">Appointment Cancelled</h2>
+            <p>Hello ${booking.customerName},</p>
+            <p>Your appointment for <strong>${booking.serviceName}</strong> (${booking.serviceCategory}) on <strong>${booking.date}</strong> at <strong>${booking.timeSlot}</strong> has been <span style='color:#dc3545;font-weight:bold;'>cancelled</span>.</p>
+            <p>If you have any questions or wish to reschedule, please contact us.</p>
+            <hr style="border: 1px solid #eee; margin: 20px 0;">
+            <p style="color: #999; font-size: 12px;">This is an automated message from Wedding Aura. Please do not reply to this email.</p>
+          </div>`
+        });
+      } catch (err) {
+        console.error('Error sending cancellation email:', err);
+      }
+    }
 
     res.json({ 
       success: true,
