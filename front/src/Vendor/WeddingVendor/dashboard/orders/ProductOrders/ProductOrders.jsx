@@ -106,7 +106,7 @@ const ProductOrders = () => {
     let total = 0;
     productOrders.forEach(order => {
       order.items.forEach(item => {
-        if (item.vendorStatus === 'Accepted' && item.isDelivered) {
+        if (item.vendorStatus === 'Delivered') {
           total += item.lineTotal || (item.price * item.quantity);
         }
       });
@@ -391,7 +391,7 @@ const ProductOrders = () => {
                                 </button>
                               </div>
                             )}
-                            {item.vendorStatus === 'Accepted' && !item.isDelivered && (
+                            {item.vendorStatus === 'Accepted' && (
                               <button
                                 className={ProductOrderStyle.productDeliveredButton}
                                 onClick={() => toggleItemDelivered(order._id, item._id, false)}
@@ -400,7 +400,7 @@ const ProductOrders = () => {
                                 Mark as Delivered
                               </button>
                             )}
-                            {item.vendorStatus === 'Accepted' && item.isDelivered && (
+                            {item.vendorStatus === 'Delivered' && (
                               <button
                                 className={ProductOrderStyle.productDeliveredButton}
                                 onClick={() => toggleItemDelivered(order._id, item._id, true)}
@@ -459,7 +459,7 @@ const ProductOrders = () => {
                       <td>{item.quantity}</td>
                       <td>Rs {item.price}</td>
                       <td><span className={getStatusClass(item.vendorStatus)}>{item.vendorStatus}</span></td>
-                      <td>{item.vendorStatus === 'Accepted' ? `Rs ${item.lineTotal || (item.price * item.quantity)}` : '-'}</td>
+                      <td>{item.vendorStatus === 'Delivered' ? `Rs ${item.lineTotal || (item.price * item.quantity)}` : '-'}</td>
                       <td>
                         {item.vendorStatus === 'Pending' && (
                           <>
@@ -467,7 +467,7 @@ const ProductOrders = () => {
                             <button className={ProductOrderStyle.productRejectButton} onClick={() => updateItemStatus(order._id, item._id, 'Rejected')} disabled={isActionLoading}><FaTimes /></button>
                           </>
                         )}
-                        {item.vendorStatus === 'Accepted' && !item.isDelivered && (
+                        {item.vendorStatus === 'Accepted' && (
                           <button
                             className={ProductOrderStyle.productDeliveredButton}
                             onClick={() => toggleItemDelivered(order._id, item._id, false)}
@@ -476,7 +476,7 @@ const ProductOrders = () => {
                             Mark as Delivered
                           </button>
                         )}
-                        {item.vendorStatus === 'Accepted' && item.isDelivered && (
+                        {item.vendorStatus === 'Delivered' && (
                           <button
                             className={ProductOrderStyle.productDeliveredButton}
                             onClick={() => toggleItemDelivered(order._id, item._id, true)}

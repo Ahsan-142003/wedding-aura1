@@ -51,7 +51,7 @@ function Revenue() {
               price: item.price,
               quantity: item.quantity
             });
-            if (item.vendorStatus === 'Accepted' && item.isDelivered) {
+            if (item.vendorStatus === 'Delivered') {
               const itemAmount = item.lineTotal || (item.price * item.quantity);
               console.log('Adding to productTotal:', itemAmount);
               productTotal += itemAmount;
@@ -67,7 +67,7 @@ function Revenue() {
         console.log('Customization Orders Response:', customizeData);
         const customizeOrders = customizeData.orders || [];
         const customizeTotal = customizeOrders
-          .filter(order => order.status === 'Accepted' && order.isDelivered)
+          .filter(order => order.status === 'Delivered')
           .reduce((sum, order) => {
             const price = order.details?.price || 0;
             const quantity = order.details?.quantity || 1;

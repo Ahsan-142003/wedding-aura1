@@ -107,10 +107,10 @@ const CustomizationOrders = () => {
     return order.status === statusFilter;
   });
 
-  // Revenue should NOT be affected by filter; only count delivered accepted orders
+  // Revenue should NOT be affected by filter; only count delivered orders
   const calculateTotalRevenue = () => {
     return customizationOrders.reduce((total, order) => {
-      if (order.status === 'Accepted' && order.isDelivered && order.details?.price) {
+      if (order.status === 'Delivered' && order.details?.price) {
         const price = order.details.price || 0;
         const quantity = order.details.quantity || 1;
         return total + (price * quantity);
@@ -124,10 +124,11 @@ const CustomizationOrders = () => {
       stats.total++;
       if (order.status === 'Pending') stats.pending++;
       if (order.status === 'Accepted') stats.accepted++;
+      if (order.status === 'Delivered') stats.delivered++;
       if (order.status === 'Rejected') stats.rejected++;
       if (order.status === 'Fulfilled') stats.fulfilled++;
       return stats;
-    }, { total: 0, pending: 0, accepted: 0, rejected: 0, fulfilled: 0 });
+    }, { total: 0, pending: 0, accepted: 0, delivered: 0, rejected: 0, fulfilled: 0 });
   };
 
 
@@ -183,6 +184,7 @@ const CustomizationOrders = () => {
           <div className={ProductOrderStyle.productStatCard}><div className={ProductOrderStyle.productStatIconTotal}><FaBoxOpen /></div><div className={ProductOrderStyle.productStatContent}><span className={ProductOrderStyle.productStatNumber}>{orderStats.total}</span><span className={ProductOrderStyle.productStatLabel}>Total Orders</span></div></div>
           <div className={ProductOrderStyle.productStatCard}><div className={ProductOrderStyle.productStatIconPending}><div className={ProductOrderStyle.productPendingDot}></div></div><div className={ProductOrderStyle.productStatContent}><span className={ProductOrderStyle.productStatNumber}>{orderStats.pending}</span><span className={ProductOrderStyle.productStatLabel}>Pending</span></div></div>
           <div className={ProductOrderStyle.productStatCard}><div className={ProductOrderStyle.productStatIconAccepted}><FaCheck /></div><div className={ProductOrderStyle.productStatContent}><span className={ProductOrderStyle.productStatNumber}>{orderStats.accepted}</span><span className={ProductOrderStyle.productStatLabel}>Accepted</span></div></div>
+          <div className={ProductOrderStyle.productStatCard}><div className={ProductOrderStyle.productStatIconAccepted}><FaCheck /></div><div className={ProductOrderStyle.productStatContent}><span className={ProductOrderStyle.productStatNumber}>{orderStats.delivered}</span><span className={ProductOrderStyle.productStatLabel}>Delivered</span></div></div>
           <div className={ProductOrderStyle.productStatCard}><div className={ProductOrderStyle.productStatIconRevenue}><span className={ProductOrderStyle.productRsIcon}>Rs</span></div><div className={ProductOrderStyle.productStatContent}><span className={ProductOrderStyle.productStatNumber}>Rs {calculateTotalRevenue()}</span><span className={ProductOrderStyle.productStatLabel}>Total Revenue</span></div></div>
         </div>
 
@@ -194,6 +196,7 @@ const CustomizationOrders = () => {
               <option value="All">All Orders</option>
               <option value="Pending">Pending</option>
               <option value="Accepted">Accepted</option>
+              <option value="Delivered">Delivered</option>
               <option value="Rejected">Rejected</option>
               {/* <option value="Fulfilled">Fulfilled</option> */}
             </select>
@@ -221,7 +224,7 @@ const CustomizationOrders = () => {
         {!isLoading && viewMode === 'card' && (
           <div className={ProductOrderStyle.productOrdersGrid}>
             {filteredOrders.map((order, index) => {
-              const isDelivered = !!order.isDelivered;
+              const isDelivered = order.status === 'Delivered';
               return (
               <div className={ProductOrderStyle.productOrderCard} key={order._id}>
                 <div className={ProductOrderStyle.productOrderHeader}>
@@ -270,7 +273,7 @@ const CustomizationOrders = () => {
                               disabled={isActionLoading}
                             >Mark as Delivered</button>
                           )}
-                          {order.status === 'Accepted' && isDelivered && (
+                          {order.status === 'Delivered' && (
                             <button
                               className={ProductOrderStyle.productDeliveredButton}
                               onClick={() => toggleDelivered(order._id, true)}
@@ -305,20 +308,20 @@ const CustomizationOrders = () => {
                     <td>{order.details?.quantity || 1}</td>
                     <td>Rs {order.details?.price || 0}</td>
                     <td><span className={getStatusClass(order.status)}>{order.status}</span></td>
-                    <td>{order.status === 'Accepted' && order.isDelivered ? `Rs ${(order.details?.price || 0) * (order.details?.quantity || 1)}` : '-'}</td>
+                    <td>{order.status === 'Delivered' ? `Rs ${(order.details?.price || 0) * (order.details?.quantity || 1)}` : '-'}</td>
                     <td>
                       {order.status === 'Pending' && (
                         <><button className={ProductOrderStyle.productAcceptButton} onClick={() => updateOrderStatus(order._id, 'accept')} disabled={isActionLoading}><FaCheck /></button>
                         <button className={ProductOrderStyle.productRejectButton} onClick={() => updateOrderStatus(order._id, 'reject')} disabled={isActionLoading}><FaTimes /></button></>
                       )}
-                      {order.status === 'Accepted' && !order.isDelivered && (
+                      {order.status === 'Accepted' && (
                         <button
                           className={ProductOrderStyle.productDeliveredButton}
                           onClick={() => toggleDelivered(order._id, false)}
                           disabled={isActionLoading}
                         >Mark as Delivered</button>
                       )}
-                      {order.status === 'Accepted' && order.isDelivered && (
+                      {order.status === 'Delivered' && (
                         <button
                           className={ProductOrderStyle.productDeliveredButton}
                           onClick={() => toggleDelivered(order._id, true)}

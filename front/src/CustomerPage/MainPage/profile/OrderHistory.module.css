@@ -238,6 +238,17 @@
   transition: all 0.3s ease;
 }
 
+/* per-item small status badge */
+.itemStatusBadge{
+  margin-right: 12px;
+  padding:6px 10px;
+  border-radius:18px;
+  font-weight:700;
+  font-size:0.75rem;
+  white-space:nowrap;
+  align-self:flex-start;
+}
+
 .itemRow:hover {
   background: rgba(213, 28, 92, 0.05);
   transform: translateX(5px);
@@ -397,6 +408,28 @@
   margin-bottom: 8px;
   color: #2d3436;
   line-height: 1.3;
+}
+
+/* Give Rating pill (compact) */
+.giveRatingPill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 12px;
+  background: linear-gradient(90deg, rgba(213,28,92,0.06), rgba(213,28,92,0.03));
+  border:1px solid rgba(213,28,92,0.12);
+  color:#D51C5C;
+  border-radius:999px;
+  cursor:pointer;
+  transition:all .18s ease;
+  font-weight:600;
+  font-size:0.85rem;
+}
+.giveRatingPill:hover{ transform:translateY(-2px); box-shadow:0 6px 18px rgba(213,28,92,0.08) }
+:global(body.darkMode) .giveRatingPill{
+  background: rgba(40,40,40,0.9);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: #e6e6e6;
 }
 
 :global(body.darkMode) .rentalTitle {

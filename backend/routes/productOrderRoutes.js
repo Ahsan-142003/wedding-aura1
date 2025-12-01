@@ -214,11 +214,21 @@ router.put('/item/:orderId/:itemId/delivered', async (req, res) => {
     if (!order) return res.status(404).json({ error: 'Order not found' });
     const item = order.items.id(itemId);
     if (!item) return res.status(404).json({ error: 'Order item not found' });
-    if (item.isDelivered) return res.status(400).json({ error: 'Already marked as delivered' });
-    if (item.vendorStatus !== 'Accepted') return res.status(400).json({ error: 'Can only deliver accepted items' });
-    item.isDelivered = true;
+    if (item.vendorStatus === 'Delivered') return res.status(400).json({ error: 'Already marked as delivered' });
+    // Only allow marking delivered for previously accepted items
+    if (item.vendorStatus !== 'Accepted') return res.status(400).json({ error: 'Only accepted items can be marked delivered' });
+
+    // update vendorStatus to Delivered
+    item.vendorStatus = 'Delivered';
+
+    // if all items are delivered, mark the order as Delivered
+    const allDelivered = order.items.every(it => it.vendorStatus === 'Delivered');
+    if (allDelivered) {
+      order.status = 'Delivered';
+    }
+
     await order.save();
-    res.json({ message: 'Item marked as delivered', item });
+    res.json({ message: 'Item marked as delivered', item, orderStatus: order.status });
   } catch (err) {
     console.error('Error marking item delivered:', err);
     res.status(500).json({ error: 'Server error marking item delivered' });
@@ -233,11 +243,20 @@ router.put('/item/:orderId/:itemId/undelivered', async (req, res) => {
     if (!order) return res.status(404).json({ error: 'Order not found' });
     const item = order.items.id(itemId);
     if (!item) return res.status(404).json({ error: 'Order item not found' });
-    if (!item.isDelivered) return res.status(400).json({ error: 'Item is not marked as delivered' });
-    if (item.vendorStatus !== 'Accepted') return res.status(400).json({ error: 'Can only update accepted items' });
-    item.isDelivered = false;
+    if (item.vendorStatus !== 'Delivered') return res.status(400).json({ error: 'Item is not marked as delivered' });
+    // Allow undelivering if item was Delivered
+
+    // revert vendorStatus back to Accepted when undelivering
+    item.vendorStatus = 'Accepted';
+
+    // if order was marked Delivered but now not all items are delivered, revert order.status
+    const allDelivered = order.items.every(it => it.vendorStatus === 'Delivered');
+    if (!allDelivered && order.status === 'Delivered') {
+      order.status = 'Accepted';
+    }
+
     await order.save();
-    res.json({ message: 'Item marked as undelivered', item });
+    res.json({ message: 'Item marked as undelivered', item, orderStatus: order.status });
   } catch (err) {
     console.error('Error marking item undelivered:', err);
     res.status(500).json({ error: 'Server error marking item undelivered' });

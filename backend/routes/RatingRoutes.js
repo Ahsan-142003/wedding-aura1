@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 
 const Rating = require('../models/Rating');
+const ProductOrder = require('../models/ProductOrders');
+const CustomizeOrder = require('../models/CustomizeOrder');
 const path = require('path');
 const upload = require('../middleware/uploadRatingImage');
 // Upload rating image(s)
@@ -24,6 +26,21 @@ router.post('/', async (req, res) => {
     const { itemId, itemType, vendorId, userId, stars, title, comment, images } = req.body;
     if (!itemId || !itemType || !userId || !stars) {
       return res.status(400).json({ message: 'itemId, itemType, userId and stars are required' });
+    }
+
+    // Verify delivery eligibility for products and customize orders
+    // Only allow rating if the user actually received (isDelivered === true)
+    if (itemType === 'product') {
+      // Look for a product order item that matches this user and product and is delivered
+      const hasDelivered = await ProductOrder.findOne({
+        userId,
+        items: { $elemMatch: { productId: itemId, isDelivered: true } }
+      }).lean();
+      if (!hasDelivered) return res.status(403).json({ message: 'Product has not been marked delivered for this user' });
+    } else if (itemType === 'customize') {
+      // For customize orders the order id should match and isDelivered must be true
+      const order = await CustomizeOrder.findOne({ _id: itemId, userId, isDelivered: true }).lean();
+      if (!order) return res.status(403).json({ message: 'Customization order has not been marked delivered for this user' });
     }
 
     // If user already rated this item, update; otherwise create

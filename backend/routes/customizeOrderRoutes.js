@@ -11,10 +11,13 @@ router.put('/:orderId/delivered', async (req, res) => {
     const { orderId } = req.params;
     const order = await CustomizeOrder.findById(orderId);
     if (!order) return res.status(404).json({ error: 'Order not found' });
-    // Only update isDelivered, do not change status
+    // Only allow delivering accepted orders
     if (order.status !== 'Accepted') return res.status(400).json({ error: 'Can only deliver accepted orders' });
-    if (order.isDelivered) return res.status(400).json({ error: 'Already marked as delivered' });
-    order.isDelivered = true;
+    if (order.status === 'Delivered') return res.status(400).json({ error: 'Already marked as delivered' });
+
+    // set the order status to Delivered
+    order.status = 'Delivered';
+
     await order.save();
     res.json({ message: 'Order marked as delivered', order });
   } catch (err) {
@@ -28,10 +31,11 @@ router.put('/:orderId/undelivered', async (req, res) => {
     const { orderId } = req.params;
     const order = await CustomizeOrder.findById(orderId);
     if (!order) return res.status(404).json({ error: 'Order not found' });
-    // Only update isDelivered, do not change status
-    if (order.status !== 'Accepted') return res.status(400).json({ error: 'Can only update accepted orders' });
-    if (!order.isDelivered) return res.status(400).json({ error: 'Order is not marked as delivered' });
-    order.isDelivered = false;
+    // Allow reverting delivered flag. If order was Delivered, revert status back to Accepted.
+    if (order.status !== 'Delivered') return res.status(400).json({ error: 'Order is not marked as delivered' });
+
+    order.status = 'Accepted';
+
     await order.save();
     res.json({ message: 'Order marked as undelivered', order });
   } catch (err) {

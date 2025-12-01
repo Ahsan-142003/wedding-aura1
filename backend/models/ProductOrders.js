@@ -25,12 +25,11 @@ const orderItemSchema = new mongoose.Schema({
   basePrice: { type: Number, default: 0 },
   vendorStatus: {
     type: String,
-    enum: ['Pending', 'Accepted', 'Rejected', 'Cancelled'],
+    enum: ['Pending', 'Accepted', 'Rejected', 'Cancelled', 'Delivered'],
     default: 'Pending'
   },
   vendorMessage: { type: String },
-  vendorRespondedAt: { type: Date },
-  isDelivered: { type: Boolean, default: false }
+  vendorRespondedAt: { type: Date }
 }, { _id: true });
 
 
@@ -38,7 +37,7 @@ const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   items: { type: [orderItemSchema], default: [] },
   totalPrice: { type: Number, default: 0 }, // sum of all item lineTotals
-  status: { type: String, enum: ['Pending', 'Confirmed', 'Accepted', 'Rejected'], default: 'Pending' },
+  status: { type: String, enum: ['Pending', 'Confirmed', 'Accepted', 'Rejected','Delivered'], default: 'Pending' },
   notes: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

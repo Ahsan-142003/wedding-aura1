@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import styles from './ViewRating.module.css';
 import GiveRating from './GiveRating';
 
-const ViewRating = ({ isOpen, onClose, product, itemType = 'product' }) => {
+const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive = false }) => {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [isGiveOpen, setIsGiveOpen] = useState(false);
   
@@ -16,57 +16,7 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product' }) => {
           <button className={styles.closeButton} onClick={onClose}>×</button>
         </div>
         
-        <div className={styles.ratingSummary}>
-          <div className={styles.overallRating}>
-            <div className={styles.ratingScore}>4.6</div>
-            <div className={styles.starsContainer}>
-              <span className={styles.starFilled}>★</span>
-              <span className={styles.starFilled}>★</span>
-              <span className={styles.starFilled}>★</span>
-              <span className={styles.starFilled}>★</span>
-              <span className={styles.starHalf}>★</span>
-            </div>
-            <div className={styles.reviewCount}>Based on 152 reviews</div>
-          </div>
-          
-          <div className={styles.ratingBreakdown}>
-            <div className={styles.ratingBar}>
-              <span className={styles.ratingLabel}>5 stars</span>
-              <div className={styles.barContainer}>
-                <div className={styles.barFilled} style={{width: '81.6%'}}></div>
-              </div>
-              <span className={styles.ratingPercent}>81.6%</span>
-            </div>
-            <div className={styles.ratingBar}>
-              <span className={styles.ratingLabel}>4 stars</span>
-              <div className={styles.barContainer}>
-                <div className={styles.barFilled} style={{width: '8.8%'}}></div>
-              </div>
-              <span className={styles.ratingPercent}>8.8%</span>
-            </div>
-            <div className={styles.ratingBar}>
-              <span className={styles.ratingLabel}>3 stars</span>
-              <div className={styles.barContainer}>
-                <div className={styles.barFilled} style={{width: '4.4%'}}></div>
-              </div>
-              <span className={styles.ratingPercent}>4.4%</span>
-            </div>
-            <div className={styles.ratingBar}>
-              <span className={styles.ratingLabel}>2 stars</span>
-              <div className={styles.barContainer}>
-                <div className={styles.barFilled} style={{width: '2.2%'}}></div>
-              </div>
-              <span className={styles.ratingPercent}>2.2%</span>
-            </div>
-            <div className={styles.ratingBar}>
-              <span className={styles.ratingLabel}>1 star</span>
-              <div className={styles.barContainer}>
-                <div className={styles.barFilled} style={{width: '2.9%'}}></div>
-              </div>
-              <span className={styles.ratingPercent}>2.9%</span>
-            </div>
-          </div>
-        </div>
+        {/* Overall rating summary removed per request; keep individual reviews only */}
         
         {/* Removed Recommended and Tag sections per request */}
         
@@ -94,14 +44,16 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product' }) => {
         </div>
         
         <div className={styles.popupFooter}>
-          <button className={styles.seeAllButton}>See all reviews</button>
-          <button
-            className={styles.giveRatingButton}
-            onClick={() => setIsGiveOpen(true)}
-            style={{ marginLeft: '12px' }}
-          >
-            Give Rating
-          </button>
+          {/* Show Give Rating only when allowed or the product indicates delivery to this user */}
+          {(allowGive || product?.vendorStatus === 'Delivered' || product?.status === 'Delivered') && (
+            <button
+              className={styles.giveRatingButton}
+              onClick={() => setIsGiveOpen(true)}
+              style={{ marginLeft: '12px' }}
+            >
+              Give Rating
+            </button>
+          )}
         </div>
 
         <GiveRating

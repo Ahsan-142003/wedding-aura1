@@ -64,26 +64,10 @@
 .closeButton{background:transparent;border:none;font-size:26px;cursor:pointer;color:var(--muted);line-height:1;padding:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background-color .12s}
 .closeButton:hover{background:var(--hover-bg)}
 
-.ratingSummary{display:flex;padding:18px 20px;gap:28px;border-bottom:1px solid var(--card-border)}
-
-.overallRating{display:flex;flex-direction:column;align-items:center;min-width:120px}
-
-.ratingScore{font-size:44px;font-weight:700;color:var(--text);line-height:1}
-
-.starsContainer{display:flex;margin:6px 0;font-size:18px}
+/* Overall rating summary removed; keep classes for individual review stars and layout */
 .starFilled{color:var(--accent)}
 .starHalf{position:relative;overflow:hidden;color:var(--accent)}
 .starHalf::before{content:'★';position:absolute;left:0;width:50%;overflow:hidden;color:var(--accent)}
-
-.reviewCount{font-size:13px;color:var(--muted);margin-top:6px}
-
-.ratingBreakdown{flex:1;display:flex;flex-direction:column;gap:8px}
-
-.ratingBar{display:flex;align-items:center;gap:12px}
-.ratingLabel{font-size:14px;color:var(--muted);width:50px}
-.barContainer{flex:1;height:8px;background-color:var(--bar-bg);border-radius:4px;overflow:hidden}
-.barFilled{height:100%;background:linear-gradient(90deg,var(--accent),#d18b1f);border-radius:4px}
-.ratingPercent{font-size:13px;color:var(--muted);width:40px;text-align:right}
 
 .recommendedSection{padding:20px 24px;border-bottom:1px solid var(--card-border)}
 .sectionTitle{margin:0 0 16px 0;font-size:18px;font-weight:600;color:var(--text)}

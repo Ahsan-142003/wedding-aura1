@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import styles from './OrderHistory.module.css';
 import axios from 'axios';
 import { Navbar } from '../Navbar';
+import GiveRating from '../../Review and Rating/GiveRating';
 import { FaShoppingBag, FaCalendarAlt, FaTshirt, FaPalette } from 'react-icons/fa';
 
 const statusClassMap = {
@@ -14,6 +15,8 @@ const statusClassMap = {
   'Advance Requested': styles.statusAdvance,
   'Advance Payment Requested': styles.statusAdvance,
   Confirmed: styles.statusConfirmed,
+  Accepted: styles.statusConfirmed,
+  Rejected: styles.statusCancelled,
   Completed: styles.statusDelivered
 };
 
@@ -25,6 +28,8 @@ const OrderHistory = () => {
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState('products'); // products, rentals, appointments, customizations
   const [error, setError] = useState('');
+  const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [ratingTarget, setRatingTarget] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
@@ -129,13 +134,26 @@ const OrderHistory = () => {
   const sectionStatuses = React.useMemo(() => {
     // Default status sets per section (used if current data has no statuses yet)
     const defaultStatuses = {
-      products: ['Placed','Processing','Shipped','Delivered','Cancelled'],
+      products: ['Pending','Confirmed','Accepted','Rejected'],
       rentals: ['Pending','Advance Payment Requested','Confirmed','Completed','Cancelled'],
       appointments: ['Pending','Confirmed','Completed','Cancelled'],
       customizations: ['Ordered','Completed','Cancelled']
     };
     
-    const dataStatuses = Array.from(new Set(currentData.map(d => d.status).filter(Boolean)));
+    let dataStatuses = [];
+    if (activeSection === 'products') {
+      // collect item-level statuses from order items (vendorStatus / isDelivered)
+      const set = new Set();
+      (currentData || []).forEach(order => {
+        (order.items || []).forEach(it => {
+          const s = it.isDelivered ? 'Delivered' : (it.vendorStatus || it.status || 'Pending');
+          if (s) set.add(s);
+        });
+      });
+      dataStatuses = Array.from(set);
+    } else {
+      dataStatuses = Array.from(new Set(currentData.map(d => d.status).filter(Boolean)));
+    }
     const base = dataStatuses.length ? dataStatuses : (defaultStatuses[activeSection] || []);
     return [''].concat(base); // prepend empty for 'All'
   }, [currentData, activeSection]);
@@ -240,11 +258,19 @@ const OrderHistory = () => {
               
               // Product Orders
               if (activeSection === 'products') {
+                // when a status filter is active, show only items within the order
+                // that match the selected status. If no items match, skip the order.
+                const visibleItems = (item.items || []).filter(it => {
+                  if (!statusFilter) return true;
+                  const s = it.vendorStatus || it.status || 'Pending';
+                  return s === statusFilter;
+                });
+                if (!visibleItems.length) return null;
+
                 return (
                   <div key={item._id} className={styles.card}>
-                    <div className={`${styles.badge} ${badgeClass}`}>{item.status}</div>
                     <div className={styles.items}>
-                      {item.items && item.items.map((it, idx) => {
+                      {visibleItems.map((it, idx) => {
                         // Sale price logic
                         const baseOriginal = it.basePrice || it.price || 0;
                         const isOnSale = !!it.isOnSale;
@@ -255,6 +281,10 @@ const OrderHistory = () => {
                         const subtotal = (salePrice * it.quantity) + (it.deliveryFee || 0);
                         return (
                           <div key={idx} className={styles.itemRow}>
+                            {/* per-item status badge */}
+                            <div className={`${styles.itemStatusBadge} ${statusClassMap[it.vendorStatus || it.status || 'Pending'] || ''}`}>
+                              {it.vendorStatus || it.status || 'Pending'}
+                            </div>
                             {it.image ? (
                               <img src={it.image.startsWith('/')? `http://localhost:5000${it.image}`: it.image} alt={it.name} className={styles.thumb} />
                             ) : <div className={styles.thumb} />}
@@ -276,6 +306,18 @@ const OrderHistory = () => {
                                 <div className={styles.meta}>Delivery: Rs. {it.deliveryFee.toLocaleString()}</div>
                               )}
                               <div className={styles.meta}>Subtotal: Rs. {subtotal.toLocaleString()}</div>
+                              {/* Give Rating pill (visible when delivered) */}
+                              {it.vendorStatus === 'Delivered' && (
+                                <div style={{ marginTop: 8 }}>
+                                  <button
+                                    className={styles.giveRatingPill}
+                                    onClick={() => { setRatingTarget({ itemId: it.productId || it.product || it._id, itemType: 'product', vendorId: it.vendorId || item.vendorId }); setIsRatingOpen(true); }}
+                                  >
+                                    <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
+                                    Give Rating
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
@@ -354,6 +396,18 @@ const OrderHistory = () => {
                     </div>
                     <div className={styles.footer}>
                       <div className={styles.date}>{dateStr}</div>
+                      {/* Give Rating for customization (order-level status) */}
+                      {item.status === 'Delivered' && (
+                        <div>
+                          <button
+                            className={styles.giveRatingPill}
+                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'customize', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                          >
+                            <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
+                            Give Rating
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -469,6 +523,16 @@ const OrderHistory = () => {
             })}
           </div>
         )}
+        {/* Rating modal */}
+        <GiveRating
+          isOpen={isRatingOpen}
+          onClose={() => { setIsRatingOpen(false); setRatingTarget(null); }}
+          itemId={ratingTarget?.itemId}
+          itemType={ratingTarget?.itemType}
+          vendorId={ratingTarget?.vendorId}
+          userId={JSON.parse(localStorage.getItem('user') || 'null')?._id}
+          onSubmitted={() => { fetchOrders(); }}
+        />
       </div>
     </>
   );
