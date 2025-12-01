@@ -476,95 +476,151 @@ const randomSaleProducts = getRandomSaleProductsFromAll(salesData, 5);
           </div>
 
           <div className={styles.productsGrid}>
-            {randomSaleProducts.map((item) => (
-              <div key={item._id} className={`${styles.productCard} ${styles.hoverEffect}`}>
-                {/* Wishlist Button */}
-                <button
-                  type="button"
-                  className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
-                  onClick={() => toggleWithType(item._id, item._type)}
-                >
-                  <i className="fas fa-heart"></i>
-                </button>
+            {randomSaleProducts.map((item) => {
+              const isRental = item._type === 'rental' || (item.category && item.category.toLowerCase().includes('rental'));
+              const isCustomize = item._type === 'customize' || (item.category && item.category.toLowerCase().includes('customize'));
+              const isProduct = item._type === 'product' || item._type === 'wedding';
+              const isService = item._type === 'service';
+              return (
+                <div key={item._id} className={styles.productCard}>
+                  {/* Wishlist Button */}
+                  <button
+                    type="button"
+                    className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
+                    onClick={() => toggleWithType(item._id, item._type)}
+                  >
+                    <i className="fas fa-heart"></i>
+                  </button>
 
-                {/* Image */}
-                <div className={styles.productImageWrapper}>
-                  <img
-                    src={getImageUrl(item.image)}
-                    alt={item.name}
-                    className={styles.productImage}
-                    loading="lazy"
-                  />
-                  {/* Quick View Overlay */}
-                  <div className={styles.quickViewOverlay}>
-                    <Button
-                      variant="light"
-                      className={styles.quickViewBtn}
-                      onClick={() => {
-                        if (item._type === 'product') {
-                          navigate(`/wedding/view-product/${item._id}`);
-                        } else if (item._type === 'service') {
-                          if (item._id) {
-                            navigate(`/appointment/${item._id}`, { state: { gig: item } });
-                          } else {
-                            const cat = encodeURIComponent(item.category || item.name || 'service');
-                            navigate(`/services/${cat}`);
+                  {/* Image */}
+                  <div className={styles.productImageWrapper}>
+                    <img
+                      src={getImageUrl(item.image)}
+                      alt={item.name}
+                      className={styles.productImage}
+                      loading="lazy"
+                    />
+                    {/* Quick View Overlay */}
+                    <div className={styles.quickViewOverlay}>
+                      <Button
+                        variant="light"
+                        className={styles.quickViewBtn}
+                        onClick={() => {
+                          if (item._type === 'product') {
+                            navigate(`/wedding/view-product/${item._id}`);
+                          } else if (item._type === 'service') {
+                            if (item._id) {
+                              navigate(`/appointment/${item._id}`, { state: { gig: item } });
+                            } else {
+                              const cat = encodeURIComponent(item.category || item.name || 'service');
+                              navigate(`/services/${cat}`);
+                            }
+                          } else if (item._type === 'rental') {
+                            navigate(`/rental/view-product/${item._id}`);
+                          } else if (item._type === 'customize') {
+                            navigate(`/customize-details/${item._id}`);
                           }
-                        } else if (item._type === 'rental') {
-                          navigate(`/rental/view-product/${item._id}`);
-                        } else if (item._type === 'customize') {
-                          navigate(`/customize-details/${item._id}`);
-                        }
-                      }}
-                    >
-                      <i className="fas fa-eye"></i> Quick View
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className={styles.productInfo}>
-                  <h4 className={styles.productTitle}>{item.name}</h4>
-
-                  {/* Price Section */}
-                  <div className={styles.priceWrapper}>
-                    <span className={styles.currentPrice}>Rs.{item.price || item.salePrice}</span>
-                    {item.originalPrice && <span className={styles.originalPrice}>Rs.{item.originalPrice}</span>}
-                    {(item.salePercentage || item.discount) && (
-                      <span className={styles.discountBadge}>{item.salePercentage || item.discount}% OFF</span>
-                    )}
-                  </div>
-
-                  {/* Location + Rating */}
-                  <div className={styles.ratingWrapper}>
-                    <span className={styles.locationInline}>
-                      <i className="fas fa-map-marker-alt"></i> {item.location || '—'}
-                    </span>
-                    <span className={styles.inlineDivider}></span>
-                    <div className={styles.starRating}>
-                      {[...Array(5)].map((_, i) => (
-                        <span key={i} className={styles.emptyStar}>★</span>
-                      ))}
+                        }}
+                      >
+                        <i className="fas fa-eye"></i> Quick View
+                      </Button>
                     </div>
-                    <span className={styles.reviewCount}>({item.ratedBy || 0})</span>
                   </div>
 
-                  {/* Action Button */}
-                  <div className={styles.cartBtnContainer}>
-                    <Button
-                      variant="primary"
-                      className={styles.addToCartBtn}
-                      onClick={async () => {
-                        // This is a simplified action; in a real app, you'd handle each item type
-                        alert(`Viewing ${item.name}`);
-                      }}
-                    >
-                      <i className="fas fa-shopping-cart"></i> View Details
-                    </Button>
+                  {/* Info */}
+                  <div className={styles.productInfo}>
+                    <h4 className={styles.productTitle}>{item.name}</h4>
+
+                    {/* Price Section */}
+                    <div className={styles.priceWrapper}>
+                      <span className={styles.currentPrice}>Rs.{item.price || item.salePrice}</span>
+                      {item.originalPrice && <span className={styles.originalPrice}>Rs.{item.originalPrice}</span>}
+                      {(item.salePercentage || item.discount) && (
+                        <span className={styles.discountBadge}>{item.salePercentage || item.discount}% OFF</span>
+                      )}
+                    </div>
+
+                    {/* Location + Rating */}
+                    <div className={styles.ratingWrapper}>
+                      <span className={styles.locationInline}>
+                        <i className="fas fa-map-marker-alt"></i> {item.location || '—'}
+                      </span>
+                      <span className={styles.inlineDivider}></span>
+                      <div className={styles.starRating}>
+                        {[...Array(5)].map((_, i) => (
+                          <span key={i} className={styles.emptyStar}>★</span>
+                        ))}
+                      </div>
+                      <span className={styles.reviewCount}>({item.ratedBy || 0})</span>
+                    </div>
+
+                    {/* Action Button */}
+                    <div className={styles.cartBtnContainer}>
+                      {isRental ? (
+                        <Button
+                          variant="warning"
+                          className={styles.addToCartBtn}
+                          onClick={() => navigate(`/rental/view-product/${item._id}`)}
+                        >
+                          <i className="fas fa-briefcase"></i> Rent Now
+                        </Button>
+                      ) : isCustomize ? (
+                        <Button
+                          variant="info"
+                          className={styles.addToCartBtn}
+                          onClick={() => navigate(`/customize-details/${item._id}`)}
+                        >
+                        <i className="fas fa-paint-brush"></i> Customize Now
+                        </Button>
+                      ) : isService ? (
+                        <Button
+                          variant="success"
+                          className={styles.addToCartBtn}
+                          onClick={() => navigate(`/appointment/${item._id}`, { state: { gig: item } })}
+                        >
+                          <i className="fas fa-calendar-check"></i> Book Appointment
+                        </Button>
+                      ) : isProduct ? (
+                        <Button
+                          variant="primary"
+                          className={styles.addToCartBtn}
+                          onClick={async () => {
+                            try {
+                              const token = localStorage.getItem('token');
+                              if (!token) {
+                                window.location.href = '/login';
+                                return;
+                              }
+                              const API_BASE = 'http://localhost:5000';
+                              await axios.post(
+                                `${API_BASE}/api/cart/add`,
+                                { productId: item._id, quantity: 1 },
+                                { headers: { Authorization: `Bearer ${token}` } }
+                              );
+                              window.dispatchEvent(new Event('cart:updated'));
+                              window.dispatchEvent(new Event('cart:open'));
+                            } catch (err) {
+                              const msg = err?.response?.data?.error || err.message;
+                              alert(`Add to cart failed: ${msg}`);
+                            }
+                          }}
+                        >
+                          <i className="fas fa-shopping-cart"></i> Add to Cart
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          className={styles.addToCartBtn}
+                          onClick={() => {}}
+                        >
+                          <i className="fas fa-shopping-cart"></i> Add to Cart
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           
           <div className={styles.showMoreContainer}>
@@ -1050,7 +1106,7 @@ const randomSaleProducts = getRandomSaleProductsFromAll(salesData, 5);
                         className={styles.addToCartBtn}
                         onClick={() => navigate(`/customize-details/${item._id}`)}
                       >
-                        <i className="fas fa-paint-brush"></i> Customize Now
+                        <i className="fas fa-paint-brush"></i> Customize
                       </Button>
                     ) : null}
                   </div>
