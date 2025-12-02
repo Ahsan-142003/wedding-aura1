@@ -69,29 +69,23 @@ router.post('/', async (req, res) => {
     if (itemType === 'customize' && orderId) {
       try {
         const customizeOrder = await CustomizeOrder.findById(orderId).select('vendorId customizeId');
-        console.log('CustomizeOrder found for rating:', customizeOrder);
         
         // Get vendorId from order or original customize item
         if (customizeOrder && customizeOrder.vendorId) {
           finalVendorId = customizeOrder.vendorId;
-          console.log('Using vendorId from CustomizeOrder:', finalVendorId);
         }
         
         // For itemId, use customizeId if available, otherwise keep the provided itemId
         if (customizeOrder && customizeOrder.customizeId) {
           finalItemId = customizeOrder.customizeId;
-          console.log('Using customizeId as itemId:', finalItemId);
           
           // If still no vendorId, get it from the original customize item
           if (!finalVendorId) {
             const originalCustomize = await Customize.findById(customizeOrder.customizeId).select('vendorId');
             if (originalCustomize && originalCustomize.vendorId) {
               finalVendorId = originalCustomize.vendorId;
-              console.log('Using vendorId from original Customize item:', finalVendorId);
             }
           }
-        } else {
-          console.log('No customizeId found, using provided itemId:', finalItemId);
         }
       } catch (error) {
         console.warn('Failed to fetch details from CustomizeOrder:', error);
@@ -151,7 +145,6 @@ router.get('/product/:type/:id', async (req, res) => {
           ]
         };
       }
-      console.log('Customize ratings query:', JSON.stringify(query));
     }
     
     const ratings = await Rating.find(query)
@@ -161,7 +154,6 @@ router.get('/product/:type/:id', async (req, res) => {
       .limit(Number(limit))
       .lean();
     const total = await Rating.countDocuments(query);
-    console.log(`Found ${total} ratings for ${type} ${id}`);
     res.json({ total, page: Number(page), limit: Number(limit), ratings });
   } catch (err) {
     console.error('Fetch ratings error', err);
@@ -191,7 +183,6 @@ router.get('/product/:type/:id/summary', async (req, res) => {
           ]
         };
       }
-      console.log('Customize summary query:', JSON.stringify(matchCondition));
     }
     
     const agg = await Rating.aggregate([
@@ -200,7 +191,6 @@ router.get('/product/:type/:id/summary', async (req, res) => {
     ]);
     
     if (!agg || agg.length === 0) return res.json({ avgStars: 0, count: 0 });
-    console.log(`Summary for ${type} ${id}:`, agg[0]);
     res.json({ avgStars: Number(agg[0].avgStars.toFixed(2)), count: agg[0].count });
   } catch (err) {
     console.error('Rating summary error', err);
