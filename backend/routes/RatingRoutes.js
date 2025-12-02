@@ -78,23 +78,33 @@ router.post('/', async (req, res) => {
         if (!hasCompleted) return res.status(403).json({ message: 'Rental booking has not been completed yet' });
       }
     } else if (itemType === 'service') {
-      // For service bookings, only allow rating if status is 'Completed'
+      // For service ratings, allow all users to rate (like products on e-commerce sites)
+      // This makes it easier for customers to share their experiences
+      console.log(`Service rating requested for service ${itemId} by user ${userId}`);
+      
+      // Optional: Still check for bookings but don't block if none found
       const Booking = require('../models/Booking');
       if (orderId) {
-        const hasCompleted = await Booking.findOne({
+        const hasBooking = await Booking.findOne({
           _id: orderId,
           userId,
-          status: 'Completed'
+          status: { $in: ['Completed', 'Confirmed'] }
         }).lean();
-        if (!hasCompleted) return res.status(403).json({ message: 'Service booking has not been completed yet' });
+        if (!hasBooking) {
+          console.log(`Specific booking ${orderId} not found, but allowing service rating anyway`);
+        }
       } else {
-        // Check if service is completed in any booking
-        const hasCompleted = await Booking.findOne({
+        // Check if service has any booking (optional verification)
+        const hasBooking = await Booking.findOne({
           userId,
           serviceId: itemId,
-          status: 'Completed'
+          status: { $in: ['Completed', 'Confirmed', 'Pending'] }
         }).lean();
-        if (!hasCompleted) return res.status(403).json({ message: 'Service booking has not been completed yet' });
+        if (hasBooking) {
+          console.log(`Found booking for user ${userId} and service ${itemId}: ${hasBooking.status}`);
+        } else {
+          console.log(`No booking found for user ${userId} and service ${itemId}, but allowing rating (services allow public ratings)`);
+        }
       }
     }
 

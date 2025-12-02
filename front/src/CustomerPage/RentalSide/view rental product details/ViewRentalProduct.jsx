@@ -26,6 +26,8 @@ const ViewRentalProduct = () => {
   const [showBookingPopup, setShowBookingPopup] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
   const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [ratingData, setRatingData] = useState({ avgStars: 0, count: 0 });
+  const [loadingRating, setLoadingRating] = useState(false);
     // Refetch product after booking to update stock
     useEffect(() => {
       if (createdBooking) {
@@ -106,6 +108,33 @@ const ViewRentalProduct = () => {
     };
     fetchRental();
   }, [id]);
+
+  // Fetch rating data when rental is loaded
+  useEffect(() => {
+    if (!rental || !rental._id) return;
+    
+    const fetchRatingData = async () => {
+      setLoadingRating(true);
+      try {
+        const response = await fetch(`http://localhost:5000/api/ratings/product/rental/${rental._id}/summary`);
+        if (response.ok) {
+          const data = await response.json();
+          console.log('Rental rating data fetched:', data);
+          setRatingData(data);
+        } else {
+          console.warn('Failed to fetch rental rating summary:', response.status);
+          setRatingData({ avgStars: 0, count: 0 });
+        }
+      } catch (error) {
+        console.error('Error fetching rental rating data:', error);
+        setRatingData({ avgStars: 0, count: 0 });
+      } finally {
+        setLoadingRating(false);
+      }
+    };
+
+    fetchRatingData();
+  }, [rental]);
 
   // Fetch vendor summary when rental loads
   useEffect(() => {
@@ -432,7 +461,7 @@ const ViewRentalProduct = () => {
                     >
                       <div className={styles.rentalStars}>
                         {(() => {
-                          const rating = Number(rental?.rating) || Number(rental?.avgRating) || 4;
+                          const rating = loadingRating ? 0 : (ratingData.avgStars || 0);
                           const filled = Math.round(Math.max(0, Math.min(5, rating)));
                           return [...Array(5)].map((_, i) => (
                             <FiStar
@@ -444,9 +473,16 @@ const ViewRentalProduct = () => {
                               }
                             />
                           ));
-                        })()}
+                        })()} 
                       </div>
-                      <span className={styles.rentalReviewCount}>{`${(rental?.rating || rental?.avgRating || 4)}/5 (${rental?.ratedBy || 45} reviews)`}</span>
+                      <span className={styles.rentalReviewCount}>
+                        {loadingRating 
+                          ? 'Loading ratings...' 
+                          : ratingData.count > 0 
+                            ? `${ratingData.avgStars}/5 (${ratingData.count} reviews)`
+                            : 'No reviews yet'
+                        }
+                      </span>
                     </button>
                   </div>
                   {(vendorInfo || rental.vendorId) && (

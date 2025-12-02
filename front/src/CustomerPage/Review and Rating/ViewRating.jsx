@@ -25,27 +25,62 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
       const ratingsUrl = `http://localhost:5000/api/ratings/product/${itemType}/${productId}`;
       console.log('ViewRating - Ratings URL:', ratingsUrl);
       const ratingsResponse = await fetch(ratingsUrl);
+      
       if (ratingsResponse.ok) {
         const ratingsData = await ratingsResponse.json();
         console.log('ViewRating - Ratings response:', ratingsData);
+        console.log('ViewRating - Found ratings count:', ratingsData.ratings?.length || 0);
+        
+        if (ratingsData.ratings && ratingsData.ratings.length > 0) {
+          console.log('ViewRating - First rating sample:', ratingsData.ratings[0]);
+        }
+        
         setRatings(ratingsData.ratings || []);
       } else {
-        console.warn('ViewRating - Failed to fetch ratings:', ratingsResponse.status, ratingsResponse.statusText);
+        const errorText = await ratingsResponse.text();
+        console.warn('ViewRating - Failed to fetch ratings:', {
+          status: ratingsResponse.status,
+          statusText: ratingsResponse.statusText,
+          error: errorText,
+          url: ratingsUrl,
+          productId,
+          itemType
+        });
+        
+        // Try to parse error response
+        let parsedError = errorText;
+        try {
+          const errorJson = JSON.parse(errorText);
+          parsedError = errorJson.message || errorText;
+        } catch (e) {
+          // errorText is not JSON, use as is
+        }
+        console.log('ViewRating - Parsed error:', parsedError);
+        
+        setRatings([]);
       }
 
       // Fetch summary (average stars and count)
       const summaryUrl = `http://localhost:5000/api/ratings/product/${itemType}/${productId}/summary`;
       console.log('ViewRating - Summary URL:', summaryUrl);
       const summaryResponse = await fetch(summaryUrl);
+      
       if (summaryResponse.ok) {
         const summaryData = await summaryResponse.json();
         console.log('ViewRating - Summary response:', summaryData);
         setSummary(summaryData);
       } else {
-        console.warn('ViewRating - Failed to fetch summary:', summaryResponse.status, summaryResponse.statusText);
+        const errorText = await summaryResponse.text();
+        console.warn('ViewRating - Failed to fetch summary:', {
+          status: summaryResponse.status,
+          statusText: summaryResponse.statusText,
+          error: errorText,
+          url: summaryUrl
+        });
+        setSummary({ avgStars: 0, count: 0 });
       }
     } catch (error) {
-      console.warn('Failed to fetch ratings:', error);
+      console.error('ViewRating - Error fetching ratings:', error);
       setRatings([]);
       setSummary({ avgStars: 0, count: 0 });
     } finally {
@@ -87,6 +122,19 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
             <div className={styles.noReviews}>
               <p>No reviews yet for this {itemType}.</p>
               <p>Be the first to leave a review!</p>
+              {itemType === 'service' && (
+                <div style={{ marginTop: '10px', padding: '10px', backgroundColor: '#f0f0f0', borderRadius: '5px' }}>
+                  <p><strong>Note:</strong> Service ratings are available to all customers.</p>
+                  <p>Share your experience to help others!</p>
+                </div>
+              )}
+              {product && (
+                <div style={{ marginTop: '10px', fontSize: '0.9em', color: '#666' }}>
+                  <p>Service: {product.name}</p>
+                  <p>ID: {product._id || product.id}</p>
+                  <p>Type: {itemType}</p>
+                </div>
+              )}
             </div>
           )}
           
@@ -144,16 +192,7 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
         </div>
         
         <div className={styles.popupFooter}>
-          {/* Show Give Rating only when allowed or the product indicates delivery to this user */}
-          {(allowGive || product?.vendorStatus === 'Delivered' || product?.status === 'Delivered') && (
-            <button
-              className={styles.giveRatingButton}
-              onClick={() => setIsGiveOpen(true)}
-              style={{ marginLeft: '12px' }}
-            >
-              Give Rating
-            </button>
-          )}
+          {/* Give Rating button removed as requested */}
         </div>
 
         <GiveRating

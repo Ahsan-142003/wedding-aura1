@@ -72,6 +72,8 @@ const Appointment = () => {
   const [relatedServices, setRelatedServices] = useState([]);
   const [vendorInfo, setVendorInfo] = useState(null);
   const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [ratingData, setRatingData] = useState({ avgStars: 0, count: 0 });
+  const [loadingRating, setLoadingRating] = useState(false);
 
   useEffect(() => {
     const fetchService = async () => {
@@ -93,6 +95,57 @@ const Appointment = () => {
     fetchService();
   }, [id]);
 
+  // Fetch rating data when service is loaded
+  useEffect(() => {
+    if (!service || !service._id) return;
+    
+    const fetchRatingData = async () => {
+      setLoadingRating(true);
+      try {
+        const response = await fetch(`http://localhost:5000/api/ratings/product/service/${service._id}/summary`);
+        if (response.ok) {
+          const data = await response.json();
+          console.log('Rating data fetched:', data);
+          setRatingData(data);
+        } else {
+          console.warn('Failed to fetch rating summary:', response.status);
+          setRatingData({ avgStars: 0, count: 0 });
+        }
+      } catch (error) {
+        console.error('Error fetching rating data:', error);
+        setRatingData({ avgStars: 0, count: 0 });
+      } finally {
+        setLoadingRating(false);
+      }
+    };
+
+    fetchRatingData();
+  }, [service]);
+  useEffect(() => {
+    if (!service || !service._id) return;
+    
+    const fetchRatingData = async () => {
+      setLoadingRating(true);
+      try {
+        const response = await fetch(`http://localhost:5000/api/ratings/product/service/${service._id}/summary`);
+        if (response.ok) {
+          const data = await response.json();
+          setRatingData(data);
+        } else {
+          console.warn('Failed to fetch rating summary:', response.status);
+          setRatingData({ avgStars: 0, count: 0 });
+        }
+      } catch (error) {
+        console.error('Error fetching rating data:', error);
+        setRatingData({ avgStars: 0, count: 0 });
+      } finally {
+        setLoadingRating(false);
+      }
+    };
+
+    fetchRatingData();
+  }, [service]);
+
   // Resolve vendor/shop name once service is loaded. This is robust to different shapes
   // of vendor references: Service.vendorId may point to Vendor._id or VendorDetails._id.
   useEffect(() => {
@@ -111,9 +164,11 @@ const Appointment = () => {
               setVendorInfo(json.vendor);
               return;
             }
+          } else {
+            console.log('Helper endpoint not available (404), falling back to direct vendor lookup');
           }
         } catch (e) {
-          // helper may not exist; continue
+          console.log('Helper endpoint failed, falling back to direct vendor lookup:', e.message);
         }
 
         // 2) Fall back to resolving by vendorId stored on service
@@ -156,9 +211,29 @@ const Appointment = () => {
             }
           } catch (e) { /* ignore */ }
         }
+        
+        // 3) If still no vendor info, create fallback from service data
+        if (!vendorInfo && mounted) {
+          const fallbackVendor = {
+            _id: vendorId,
+            name: service.vendorName || 'Unknown Vendor',
+            shopName: service.shopName || service.vendorName || 'Beauty Parlor',
+            email: service.vendorEmail || email
+          };
+          setVendorInfo(fallbackVendor);
+        }
 
       } catch (err) {
         console.error('Failed to resolve vendor for service:', err);
+        // Create minimal fallback vendor info
+        if (mounted && !vendorInfo) {
+          const fallbackVendor = {
+            _id: service.vendorId || 'unknown',
+            name: service.vendorName || 'Beauty Parlor',
+            shopName: service.shopName || service.vendorName || 'Beauty Parlor'
+          };
+          setVendorInfo(fallbackVendor);
+        }
       }
     };
 
@@ -382,7 +457,7 @@ const handleSubmit = async (e) => {
             </div>
 
             <div className={styles.serviceInfo}>
-              <div style={{display:'flex', alignItems:'center', gap:12}}>
+              <div style={{display:'flex', alignItems:'center', gap:12, flexWrap: 'wrap'}}>
                 <h2 style={{margin:0}}>{service.name}</h2>
                 <button
                   type="button"
@@ -392,7 +467,7 @@ const handleSubmit = async (e) => {
                 >
                   <div className={styles.serviceStars}>
                     {(() => {
-                      const rating = Number(service?.rating) || Number(service?.avgRating) || 4;
+                      const rating = loadingRating ? 0 : (ratingData.avgStars || 0);
                       const filled = Math.round(Math.max(0, Math.min(5, rating)));
                       return [...Array(5)].map((_, i) => (
                         <FiStar
@@ -407,7 +482,12 @@ const handleSubmit = async (e) => {
                     })()}
                   </div>
                   <span className={styles.serviceReviewCount}>
-                    {`${(service?.rating || service?.avgRating || 4)}/5 (${service?.ratedBy || service?.reviewsCount || 45} reviews)`}
+                    {loadingRating 
+                      ? 'Loading ratings...' 
+                      : ratingData.count > 0 
+                        ? `${ratingData.avgStars}/5 (${ratingData.count} reviews)`
+                        : 'No reviews yet'
+                    }
                   </span>
                 </button>
               </div>

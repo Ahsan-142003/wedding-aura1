@@ -355,5 +355,95 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Test endpoint - Create a completed booking for rating testing
+router.post('/test-completed/:serviceId', verifyToken, async (req, res) => {
+  try {
+    const { serviceId } = req.params;
+    
+    const service = await Service.findById(serviceId);
+    if (!service) {
+      return res.status(404).json({ message: 'Service not found' });
+    }
+
+    // Get user info
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Create a test completed booking
+    const testBooking = new Booking({
+      userId: req.userId,
+      serviceId,
+      vendorId: service.vendorId,
+      customerName: user.fullName || 'Test Customer',
+      customerEmail: user.email || 'test@example.com',
+      customerPhone: user.phone || '03001234567',
+      date: new Date().toISOString().split('T')[0], // Today's date
+      timeSlot: '10:00 AM - 11:00 AM',
+      price: service.price,
+      serviceName: service.name,
+      serviceCategory: service.category,
+      status: 'Completed' // Set as completed for rating testing
+    });
+
+    await testBooking.save();
+
+    res.json({ 
+      message: 'Test completed booking created successfully',
+      booking: testBooking 
+    });
+  } catch (error) {
+    console.error('Test booking creation error:', error);
+    res.status(500).json({ message: 'Server error while creating test booking' });
+  }
+});
+
+// Get vendor information for a service
+router.get('/service/:serviceId/vendor', async (req, res) => {
+  try {
+    const { serviceId } = req.params;
+    
+    // Find the service and get vendor info
+    const service = await Service.findById(serviceId);
+    if (!service) {
+      return res.status(404).json({ message: 'Service not found' });
+    }
+    
+    // Try to get vendor details
+    const Vendor = require('../models/Vendor');
+    const VendorDetails = require('../models/VendorDetails');
+    
+    let vendor = null;
+    
+    // First try to get detailed vendor info
+    try {
+      const vendorDetails = await VendorDetails.findOne({ vendorId: service.vendorId });
+      if (vendorDetails) {
+        vendor = vendorDetails;
+      }
+    } catch (err) {
+      console.warn('Could not fetch vendor details:', err.message);
+    }
+    
+    // If no detailed info, get basic vendor info
+    if (!vendor) {
+      try {
+        vendor = await Vendor.findById(service.vendorId);
+      } catch (err) {
+        console.warn('Could not fetch basic vendor info:', err.message);
+      }
+    }
+    
+    if (!vendor) {
+      return res.status(404).json({ message: 'Vendor not found' });
+    }
+    
+    res.json({ vendor });
+  } catch (err) {
+    console.error('Error fetching service vendor:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
 module.exports = router;
