@@ -61,7 +61,7 @@ function RevenuePage() {
         console.log('Vendor Bookings:', vendorBookings);
         
         const serviceTotal = vendorBookings
-          .filter(b => b.status === 'Confirmed')
+          .filter(b => b.status === 'Completed')
           .reduce((sum, b) => sum + (b.price || 0), 0);
         console.log('Service Total:', serviceTotal);
         setServiceRevenue(serviceTotal);
@@ -70,9 +70,9 @@ function RevenuePage() {
         const allTransactions = [];
         let txnIdCounter = 1;
 
-        // Add service transactions (confirmed)
+        // Add service transactions (completed)
         vendorBookings
-          .filter(b => b.status === 'Confirmed')
+          .filter(b => b.status === 'Completed')
           .forEach(booking => {
             // Find the service name for this booking
             const service = vendorServices.find(s => s._id === booking.serviceId);
@@ -84,7 +84,7 @@ function RevenuePage() {
               date: new Date(booking.createdAt).toLocaleDateString('en-CA'), // YYYY-MM-DD format
               customer: booking.customerName || 'N/A',
               amount: `Rs. ${(booking.price || 0).toLocaleString()}`,
-              status: 'Confirmed',
+              status: 'Completed',
               type: 'Service',
               orderId: booking._id
             });
@@ -102,13 +102,13 @@ function RevenuePage() {
         const currentYear = today.getFullYear();
 
         const todayRevenue = vendorBookings
-          .filter(b => b.status === 'Confirmed' && new Date(b.createdAt).toLocaleDateString('en-CA') === todayStr)
+          .filter(b => b.status === 'Completed' && new Date(b.createdAt).toLocaleDateString('en-CA') === todayStr)
           .reduce((sum, b) => sum + (b.price || 0), 0);
 
         const monthlyRevenue = vendorBookings
           .filter(b => {
             const bookingDate = new Date(b.createdAt);
-            return b.status === 'Confirmed' && 
+            return b.status === 'Completed' && 
                    bookingDate.getMonth() === currentMonth && 
                    bookingDate.getFullYear() === currentYear;
           })
@@ -117,7 +117,7 @@ function RevenuePage() {
         const yearlyRevenue = vendorBookings
           .filter(b => {
             const bookingDate = new Date(b.createdAt);
-            return b.status === 'Confirmed' && bookingDate.getFullYear() === currentYear;
+            return b.status === 'Completed' && bookingDate.getFullYear() === currentYear;
           })
           .reduce((sum, b) => sum + (b.price || 0), 0);
 
