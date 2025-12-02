@@ -23,45 +23,185 @@
 :global(.vendorDarkMode) .header h2 { color: #f1f1f1; }
 :global(.vendorDarkMode) .userName { color: #cfcfcf; }
 :global(.vendorDarkMode) .filters {
-  background: #3d3d3d;
+  background: #2d2d2d;
   box-shadow: none;
-  border: 1px solid #4a4a4a;
+  border: 1px solid #444;
 }
 :global(.vendorDarkMode) .select,
 :global(.vendorDarkMode) .input,
 :global(.vendorDarkMode) .viewToggleBtn {
-  background: #2a2a2a;
-  border-color: #4a4a4a;
-  color: #f1f1f1;
+  background: #333;
+  border-color: #555;
+  color: #e0e0e0;
 }
-:global(.vendorDarkMode) .viewToggleBtn:hover { background: #333333; color:#ffffff; }
-:global(.vendorDarkMode) .viewToggleBtn.active { background:#d51c5c; border-color:#d51c5c; color:#fff; }
+:global(.vendorDarkMode) .select:focus,
+:global(.vendorDarkMode) .input:focus {
+  border-color: #5a67d8;
+}
+:global(.vendorDarkMode) .select::placeholder,
+:global(.vendorDarkMode) .input::placeholder {
+  color: #888;
+}
+:global(.vendorDarkMode) .viewToggleBtn:hover { 
+  background: #444; 
+  color: #ffffff; 
+}
+:global(.vendorDarkMode) .viewToggleBtn.active { 
+  background: #5a67d8; 
+  border-color: #5a67d8; 
+  color: #fff; 
+}
 :global(.vendorDarkMode) .addBtn,
 :global(.vendorDarkMode) .applyBtn,
 :global(.vendorDarkMode) .refreshBtn,
 :global(.vendorDarkMode) .retryBtn {
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
-  color:#ffffff;
+  background: linear-gradient(135deg, #5a67d8, #7c3aed);
+  color: #ffffff;
 }
 :global(.vendorDarkMode) .addBtn:hover,
 :global(.vendorDarkMode) .applyBtn:hover,
 :global(.vendorDarkMode) .refreshBtn:hover,
-:global(.vendorDarkMode) .retryBtn:hover { filter:brightness(1.05); }
-:global(.vendorDarkMode) .resetBtn { background:#555555; color:#f1f1f1; }
-:global(.vendorDarkMode) .resetBtn:hover { background:#666666; }
-:global(.vendorDarkMode) .serviceCard { background:#3d3d3d; box-shadow:none; border:1px solid #4a4a4a; }
-:global(.vendorDarkMode) .serviceTitle { color:#f1f1f1; }
-:global(.vendorDarkMode) .servicePrice { background: rgba(213,28,92,0.15); color:#ff7a9d; }
-:global(.vendorDarkMode) .serviceLocation { color:#c0c0c0; }
-:global(.vendorDarkMode) .dateRange { color: #c0c0c0; }
-:global(.vendorDarkMode) .tableContainer { background:#3d3d3d; box-shadow:none; border:1px solid #4a4a4a; }
-:global(.vendorDarkMode) .serviceTable th { background:#2a2a2a; color:#e6edf3; }
-:global(.vendorDarkMode) .serviceTable td { color:#f1f1f1; border-bottom-color:#4a4a4a; }
-:global(.vendorDarkMode) .serviceTable tr:hover td { background:#2a2a2a; }
-:global(.vendorDarkMode) .emptyStateIconWrap { background:#2a2a2a; box-shadow:none; }
-:global(.vendorDarkMode) .emptyState h3 { color:#f1f1f1; }
-:global(.vendorDarkMode) .emptyState p { color:#c0c0c0; }
-:global(.vendorDarkMode) .loadingSpinner { border-color:#2a2a2a; border-top-color:#ff4d7a; }
+:global(.vendorDarkMode) .retryBtn:hover { 
+  filter: brightness(1.1); 
+}
+:global(.vendorDarkMode) .resetBtn { 
+  background: #444; 
+  color: #e0e0e0; 
+  border: 1px solid #666;
+}
+:global(.vendorDarkMode) .resetBtn:hover { 
+  background: #555; 
+}
+:global(.vendorDarkMode) .serviceCard { 
+  background: #2d2d2d; 
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3); 
+  border: 1px solid #444; 
+}
+:global(.vendorDarkMode) .serviceCard:hover {
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+}
+:global(.vendorDarkMode) .serviceTitle { 
+  color: #e0e0e0; 
+}
+:global(.vendorDarkMode) .servicePrice { 
+  background: rgba(90,103,216,0.2); 
+  color: #a5b4fc; 
+}
+:global(.vendorDarkMode) .serviceCategory {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+:global(.vendorDarkMode) .serviceMeta {
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .serviceDuration {
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .serviceLocation { 
+  color: #e0e0e0; 
+}
+:global(.vendorDarkMode) .dateRange { 
+  color: #e0e0e0; 
+}
+:global(.vendorDarkMode) .cardContent {
+  background: #2d2d2d;
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .cardHeader {
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .slotInfo {
+  background: #333;
+  color: #e0e0e0;
+  border: 1px solid #555;
+}
+:global(.vendorDarkMode) .slotRow {
+  border-top-color: #555;
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .slotRow span {
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .tableContainer { 
+  background: #2d2d2d; 
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3); 
+  border: 1px solid #444; 
+}
+:global(.vendorDarkMode) .serviceTable th { 
+  background: #333; 
+  color: #e0e0e0; 
+}
+:global(.vendorDarkMode) .serviceTable td { 
+  color: #e0e0e0; 
+  border-bottom-color: #444; 
+}
+:global(.vendorDarkMode) .serviceTable tr:hover td { 
+  background: #333; 
+}
+:global(.vendorDarkMode) .tableImagePlaceholder {
+  background: #333;
+  color: #888;
+}
+:global(.vendorDarkMode) .imagePlaceholder {
+  background: #333;
+  color: #888;
+}
+:global(.vendorDarkMode) .emptyStateIconWrap { 
+  background: #333; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
+}
+:global(.vendorDarkMode) .emptyState h3 { 
+  color: #e0e0e0; 
+}
+:global(.vendorDarkMode) .emptyState p { 
+  color: #b0b0b0; 
+}
+:global(.vendorDarkMode) .loadingContainer p {
+  color: #e0e0e0;
+}
+:global(.vendorDarkMode) .loadingSpinner { 
+  border-color: #333; 
+  border-top-color: #5a67d8; 
+}
+:global(.vendorDarkMode) .errorText {
+  color: #ff6b6b;
+}
+:global(.vendorDarkMode) .cardActions {
+  border-top-color: #444;
+}
+:global(.vendorDarkMode) .viewBtn {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+:global(.vendorDarkMode) .viewBtn:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+:global(.vendorDarkMode) .editBtn {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+:global(.vendorDarkMode) .editBtn:hover {
+  background: rgba(245, 158, 11, 0.3);
+}
+:global(.vendorDarkMode) .deleteBtn {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+:global(.vendorDarkMode) .deleteBtn:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+:global(.vendorDarkMode) .tableActions .viewBtn {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+:global(.vendorDarkMode) .tableActions .editBtn {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+:global(.vendorDarkMode) .tableActions .deleteBtn {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
 
 /* Header Styles */
 .header {

@@ -9,7 +9,6 @@ import
 	FiEye, FiEdit, FiTrash2, FiMapPin, 
 	FiGrid, FiList, FiInbox
 } from 'react-icons/fi';
-import { FaMoon, FaSun } from 'react-icons/fa';
 
 import styles from './RentalPage.module.css';
 
@@ -29,7 +28,6 @@ const RentalPage = () => {
 	const [maxPrice, setMaxPrice] = useState('');
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [viewMode, setViewMode] = useState('card');
-	const [isDarkMode, setIsDarkMode] = useState(false);
 	const navigate = useNavigate();
 	// Dynamic rental categories from admin (type: rental)
 	const [rentalCategories, setRentalCategories] = useState([]);
@@ -78,13 +76,11 @@ const RentalPage = () => {
 	};
 
 	useEffect(() => {
-		// Apply vendor dark mode
-		const saved = localStorage.getItem('vendorDarkMode');
-		if (saved === 'true') {
-			setIsDarkMode(true);
+		// Dark theme initialization
+		const isDarkMode = localStorage.getItem('isDarkMode') === 'true';
+		if (isDarkMode) {
 			document.body.classList.add('vendorDarkMode');
 		} else {
-			setIsDarkMode(false);
 			document.body.classList.remove('vendorDarkMode');
 		}
 
@@ -101,17 +97,6 @@ const RentalPage = () => {
 	fetchRentalCategories();
 		// eslint-disable-next-line
 	}, []);
-
-	const toggleDarkMode = () => {
-		setIsDarkMode(!isDarkMode);
-		if (!isDarkMode) {
-			document.body.classList.add('vendorDarkMode');
-			localStorage.setItem('vendorDarkMode', 'true');
-		} else {
-			document.body.classList.remove('vendorDarkMode');
-			localStorage.setItem('vendorDarkMode', 'false');
-		}
-	};
 
 	const applyFilters = () => {
 	let filtered = [...products];
@@ -170,7 +155,7 @@ const RentalPage = () => {
 			</div>
       
 			<main className={styles.mainContent}>
-			<TopLayout title="Rental Products" onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
+			<TopLayout />
 
 				<div className={styles.filters}>
 					<button 
