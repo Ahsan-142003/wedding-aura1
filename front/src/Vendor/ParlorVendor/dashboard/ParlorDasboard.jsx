@@ -30,7 +30,7 @@ const ParlorDashboard = () => {
     appointments: 0,
     bookings: 0,
     followers: 0,
-    revenue: 125430
+    revenue: 0
   });
 
   // Theme management
@@ -114,10 +114,16 @@ const ParlorDashboard = () => {
           b.status === 'Done' || b.status === 'Confirmed' || b.status === 'confirmed'
         );
         
+        // Calculate revenue from confirmed bookings
+        const totalRevenue = vendorBookings
+          .filter(b => b.status === 'Confirmed')
+          .reduce((sum, b) => sum + (b.price || 0), 0);
+        
         setCounts(prevCounts => ({
           ...prevCounts,
           appointments: pendingBookings.length,
-          bookings: completedBookings.length
+          bookings: completedBookings.length,
+          revenue: totalRevenue
         }));
         
         // Unique clients by customerPhone
@@ -272,48 +278,6 @@ const ParlorDashboard = () => {
               <p>View business insights</p>
             </button>
           </div>
-        </div>
-
-        {/* Bookings Section */}
-        <div className={styles.bookings}>
-          <h3>Upcoming Bookings</h3>
-          {bookings.length === 0 ? (
-            <p className={styles.noBookings}>No upcoming bookings.</p>
-          ) : (
-            <table className={styles.bookingTable}>
-              <thead>
-                <tr>
-                  <th>Client ID</th>
-                  <th>Service</th>
-                  <th>Date</th>
-                  <th>Time</th>
-                  <th>Manage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bookings.map((b, i) => (
-                  <tr key={b._id || i}>
-                    <td>{b.userId?._id || "Unknown"}</td>
-                    <td>{b.serviceId?.name || "N/A"}</td>
-                    <td>{new Date(b.date).toLocaleDateString()}</td>
-                    <td>{b.timeSlot}</td>
-                    <td>
-                      {b.status === 'Booked' ? (
-                        <>
-                          <button className={styles.editBtn} onClick={() => updateBookingStatus(b._id, 'Done')}>✔</button>
-                          <button className={styles.cancelBtn} onClick={() => updateBookingStatus(b._id, 'Cancelled')}>✖</button>
-                        </>
-                      ) : (
-                        <span style={{ color: b.status === 'Done' ? 'green' : 'red' }}>
-                          {b.status.toUpperCase()}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
         </div>
       </main>
     </div>

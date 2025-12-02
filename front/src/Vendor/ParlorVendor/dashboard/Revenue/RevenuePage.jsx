@@ -74,8 +74,13 @@ function RevenuePage() {
         vendorBookings
           .filter(b => b.status === 'Confirmed')
           .forEach(booking => {
+            // Find the service name for this booking
+            const service = vendorServices.find(s => s._id === booking.serviceId);
+            const serviceName = service ? service.name : 'N/A';
+            
             allTransactions.push({
               id: `SRV${String(txnIdCounter++).padStart(5, '0')}`,
+              serviceName: serviceName,
               date: new Date(booking.createdAt).toLocaleDateString('en-CA'), // YYYY-MM-DD format
               customer: booking.customerName || 'N/A',
               amount: `Rs. ${(booking.price || 0).toLocaleString()}`,
@@ -221,7 +226,7 @@ function RevenuePage() {
             <table className={styles.transactionsTable}>
               <thead>
                 <tr>
-                  <th>Transaction ID</th>
+                  <th>Service Name</th>
                   <th>Date</th>
                   <th>Customer</th>
                   <th>Type</th>
@@ -233,7 +238,7 @@ function RevenuePage() {
                 {transactions.length > 0 ? (
                   transactions.map((txn) => (
                     <tr key={txn.id}>
-                      <td>{txn.id}</td>
+                      <td><strong>{txn.serviceName}</strong></td>
                       <td>{txn.date}</td>
                       <td>{txn.customer}</td>
                       <td><span className={styles.typeBadge}>{txn.type}</span></td>
