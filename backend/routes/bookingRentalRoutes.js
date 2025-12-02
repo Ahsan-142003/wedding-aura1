@@ -26,13 +26,13 @@ function verifyToken(req, res, next) {
 // Helper function to process the rental booking queue (auto-cancel expired requests and advance next in line)
 async function processRentalBookingQueue() {
   try {
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000); // 1 hour ago
+    const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000); // 2 minutes ago
 
-    // Find bookings with Advance Payment Requested but no payment proof (null or empty) and older than 1 hour
+    // Find bookings with Advance Payment Requested but no payment proof (null or empty) and older than 2 minutes
     const expiredBookings = await BookingRental.find({
       status: { $in: ['Advance Payment Requested', 'Advance Requested'] },
       paymentProofImage: { $in: [null, ''] },
-      advanceRequestedAt: { $lt: oneHourAgo }
+      advanceRequestedAt: { $lt: twoMinutesAgo }
     });
 
     const cancelledIds = [];
@@ -190,7 +190,7 @@ router.post('/', verifyToken, async (req, res) => {
         await emailService.sendEmail({
           to: booking.customerEmail,
           subject: 'Advance Payment Required for Your Rental Booking',
-          text: `Dear ${booking.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+          text: `Dear ${booking.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 2 minutes, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
         });
       } catch (e) {
         console.error('Failed to send advance payment email:', e);
@@ -356,7 +356,7 @@ router.put('/:id/status', async (req, res) => {
         await emailService.sendEmail({
             to: booking.customerEmail,
             subject: 'Advance Payment Required for Your Rental Booking',
-            text: `Dear ${booking.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+            text: `Dear ${booking.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${booking.startDate} to ${booking.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 2 minutes, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
           });
       } catch (e) {
         console.error('Failed to send advance payment email:', e);
@@ -442,7 +442,7 @@ router.put('/:id/status', async (req, res) => {
           await emailService.sendEmail({
             to: nextPending.customerEmail,
             subject: 'Advance Payment Required for Your Rental Booking',
-            text: `Dear ${nextPending.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${nextPending.startDate} to ${nextPending.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+            text: `Dear ${nextPending.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${nextPending.startDate} to ${nextPending.endDate}\nAdvance Payment Required: Rs 1000\nPlease upload your payment proof within 2 minutes, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
           });
         } catch (e) {
           console.error('Failed to send advance payment email:', e);
@@ -475,7 +475,7 @@ router.put('/:id/status', async (req, res) => {
             await emailService.sendEmail({
                 to: nextPending.customerEmail,
                 subject: 'Advance Payment Required for Your Rental Booking',
-                text: `Dear ${nextPending.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${nextPending.startDate} to ${nextPending.endDate}\nPlease upload your payment proof within 1 hour, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
+                text: `Dear ${nextPending.customerName},\n\nYour rental booking is now in Advance Payment Requested status.\nBooking Dates: ${nextPending.startDate} to ${nextPending.endDate}\nPlease upload your payment proof within 2 minutes, otherwise your booking will be cancelled and the next customer will be promoted.\n\nThank you!\nWedding Aura Team`
               });
           } catch (e) {
             console.error('Failed to send advance payment email:', e);
@@ -518,7 +518,7 @@ router.put('/:id/return', async (req, res) => {
   }
 });
 
-// Auto-cancel bookings where advance was requested but no payment proof uploaded within 5 hours
+// Auto-cancel bookings where advance was requested but no payment proof uploaded within 2 minutes
 // Auto-cancel bookings where advance was requested but no payment proof uploaded within 2 minutes
 router.post('/auto-cancel-expired', async (req, res) => {
   try {
