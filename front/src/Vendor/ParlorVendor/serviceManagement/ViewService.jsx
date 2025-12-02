@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fa';
 
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import styles from './ViewService.module.css';
 
 const daysMap = {
@@ -44,6 +45,11 @@ const ViewService = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
+    // Apply vendor dark mode preference
+    const saved = localStorage.getItem('vendorDarkMode');
+    if (saved === 'true') document.body.classList.add('vendorDarkMode');
+    else document.body.classList.remove('vendorDarkMode');
+
     const fetchService = async () => {
       try {
         const res = await axios.get(`http://localhost:5000/api/services/${id}`);
@@ -104,6 +110,7 @@ const ViewService = () => {
       </div>
 
       <div className={styles.mainContent}>
+        <TopLayout />
         <div className={styles.header}>
           <button className={styles.backButton} onClick={() => navigate(-1)}>
             <FaArrowLeft /> Back to Services

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FiArrowLeft, FiUpload, FiPlus, FiTrash2, FiClock, FiMapPin, FiDollarSign, FiEdit, FiCalendar } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditService.module.css';
 
@@ -24,6 +25,17 @@ const getImageUrl = (path) => {
 
 const EditService = () => {
     const [vendorCity, setVendorCity] = useState('');
+
+    // Dark theme initialization
+    useEffect(() => {
+      const isDarkMode = localStorage.getItem('isDarkMode') === 'true';
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    }, []);
+
     useEffect(() => {
       // Fetch vendor details from backend using vendor email from localStorage
       const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
@@ -380,6 +392,7 @@ const EditService = () => {
         <Sidebar />
       </div>
       <div className={styles.mainContent}>
+        <TopLayout />
         <div className={styles.header}>
           <button onClick={() => navigate('/parlor/services')} className={styles.backButton}>
             <FiArrowLeft className={styles.backIcon} /> Back to My Services

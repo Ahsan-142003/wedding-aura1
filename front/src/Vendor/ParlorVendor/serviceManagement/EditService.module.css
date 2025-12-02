@@ -486,3 +486,298 @@
     padding: 1.5rem;
   }
 }
+
+/* Dark Theme Styles */
+:global(.vendorDarkMode) .container {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .mainContent {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .header {
+  background-color: #2d2d2d;
+  border-bottom: 1px solid #444;
+}
+
+:global(.vendorDarkMode) .heading {
+  color: #ffffff;
+}
+
+:global(.vendorDarkMode) .backButton {
+  background: linear-gradient(135deg, #5a67d8, #7c3aed);
+  color: #ffffff;
+  border: 1px solid #5a67d8;
+}
+
+:global(.vendorDarkMode) .backButton:hover {
+  background: linear-gradient(135deg, #4c51bf, #6b46c1);
+  border-color: #4c51bf;
+}
+
+:global(.vendorDarkMode) .editForm {
+  background-color: #2d2d2d;
+  border: 1px solid #444;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+:global(.vendorDarkMode) .formLeft,
+:global(.vendorDarkMode) .formRight {
+  background-color: #2d2d2d;
+}
+
+:global(.vendorDarkMode) .label {
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .subLabel {
+  color: #b0b0b0;
+}
+
+:global(.vendorDarkMode) .input,
+:global(.vendorDarkMode) .select,
+:global(.vendorDarkMode) .textarea {
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .input:focus,
+:global(.vendorDarkMode) .select:focus,
+:global(.vendorDarkMode) .textarea:focus {
+  border-color: #5a67d8;
+  background-color: #404040;
+  box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.2);
+}
+
+:global(.vendorDarkMode) .input::placeholder,
+:global(.vendorDarkMode) .textarea::placeholder {
+  color: #888;
+}
+
+:global(.vendorDarkMode) .uploadLabel {
+  background-color: #444;
+  border: 1px dashed #666;
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .uploadLabel:hover {
+  background-color: #555;
+}
+
+:global(.vendorDarkMode) .fileName {
+  color: #b0b0b0;
+}
+
+:global(.vendorDarkMode) .imagePreview {
+  border: 1px solid #555;
+  background-color: #3a3a3a;
+}
+
+:global(.vendorDarkMode) .imagePreview img {
+  border: 1px solid #555;
+}
+
+:global(.vendorDarkMode) .removeImageBtn {
+  background-color: rgba(255, 82, 82, 0.9);
+}
+
+:global(.vendorDarkMode) .removeImageBtn:hover {
+  background-color: rgba(255, 82, 82, 1);
+}
+
+:global(.vendorDarkMode) .galleryPreview {
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+}
+
+:global(.vendorDarkMode) .galleryImage {
+  border: 1px solid #555;
+  background-color: #404040;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+:global(.vendorDarkMode) .galleryDeleteBtn {
+  background-color: rgba(255, 82, 82, 0.9);
+}
+
+:global(.vendorDarkMode) .galleryDeleteBtn:hover {
+  background-color: rgba(255, 82, 82, 1);
+}
+
+:global(.vendorDarkMode) .clearGalleryBtn {
+  background-color: #dc3545;
+  color: #ffffff;
+  border: 1px solid #dc3545;
+}
+
+:global(.vendorDarkMode) .clearGalleryBtn:hover {
+  background-color: #c82333;
+  border-color: #c82333;
+}
+
+:global(.vendorDarkMode) .commonSlotsSection,
+:global(.vendorDarkMode) .customSlotsSection {
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+}
+
+:global(.vendorDarkMode) .commonSlotsSection h4,
+:global(.vendorDarkMode) .customSlotsSection h4 {
+  color: #ffffff;
+}
+
+:global(.vendorDarkMode) .customSlotsSection p {
+  color: #b0b0b0;
+}
+
+:global(.vendorDarkMode) .commonDaysSelection label {
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .daysCheckboxGroup {
+  background-color: #404040;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+:global(.vendorDarkMode) .dayCheckbox {
+  background-color: #4a4a4a;
+  border: 1px solid #666;
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .dayCheckbox:hover {
+  background-color: #555;
+}
+
+:global(.vendorDarkMode) .dayCheckbox input:checked + span {
+  color: #5a67d8;
+}
+
+:global(.vendorDarkMode) .slotRow {
+  background-color: #404040;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+:global(.vendorDarkMode) .slotInput {
+  background-color: #3a3a3a;
+  border: 1px solid #666;
+  color: #e0e0e0;
+}
+
+:global(.vendorDarkMode) .slotInput:focus {
+  border-color: #5a67d8;
+  background-color: #404040;
+}
+
+:global(.vendorDarkMode) .slotInput::placeholder {
+  color: #888;
+}
+
+:global(.vendorDarkMode) .removeSlotBtn {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+:global(.vendorDarkMode) .removeSlotBtn:hover {
+  background-color: #c82333;
+}
+
+:global(.vendorDarkMode) .addSlotBtn {
+  background: linear-gradient(135deg, #5a67d8, #7c3aed);
+  color: #ffffff;
+  border: 1px solid #5a67d8;
+}
+
+:global(.vendorDarkMode) .addSlotBtn:hover {
+  background: linear-gradient(135deg, #4c51bf, #6b46c1);
+  border-color: #4c51bf;
+}
+
+:global(.vendorDarkMode) .addCustomSlotBtn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  border: 1px solid #10b981;
+}
+
+:global(.vendorDarkMode) .addCustomSlotBtn:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  border-color: #059669;
+}
+
+:global(.vendorDarkMode) .daySlotSection {
+  background-color: #404040;
+  border: 1px solid #555;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+:global(.vendorDarkMode) .daySlotSection h5 {
+  color: #ffffff;
+  border-bottom: 1px solid #666;
+  padding-bottom: 8px;
+}
+
+:global(.vendorDarkMode) .noSlotsMessage {
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+  color: #b0b0b0;
+}
+
+:global(.vendorDarkMode) .dateRangeInputs {
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+:global(.vendorDarkMode) .formFooter {
+  background-color: #2d2d2d;
+  border-top: 1px solid #444;
+}
+
+:global(.vendorDarkMode) .submitButton {
+  background: linear-gradient(135deg, #5a67d8, #7c3aed);
+  color: #ffffff;
+  border: 1px solid #5a67d8;
+  box-shadow: 0 4px 15px rgba(90, 103, 216, 0.4);
+}
+
+:global(.vendorDarkMode) .submitButton:hover {
+  background: linear-gradient(135deg, #4c51bf, #6b46c1);
+  border-color: #4c51bf;
+  box-shadow: 0 6px 20px rgba(90, 103, 216, 0.5);
+}
+
+:global(.vendorDarkMode) .formHint {
+  color: #b0b0b0;
+}
+
+:global(.vendorDarkMode) .loading {
+  background-color: #2d2d2d;
+  color: #5a67d8;
+  border: 1px solid #555;
+}
+
+:global(.vendorDarkMode) .error {
+  background-color: rgba(220, 53, 69, 0.15);
+  color: #ff6b6b;
+  border: 1px solid #dc3545;
+}
+
+:global(.vendorDarkMode) .labelIcon,
+:global(.vendorDarkMode) .headingIcon,
+:global(.vendorDarkMode) .backIcon {
+  color: #5a67d8;
+}
+
+:global(.vendorDarkMode) .galleryActionsRow {
+  background-color: #404040;
+  border-top: 1px solid #555;
+}

@@ -60,11 +60,12 @@ const ParlorVendorProfile = () => {
       navigate('/vendor/login');
     }
 
-    // Load dark mode preference from localStorage
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    if (savedTheme === 'true') {
-      setIsDarkMode(true);
+    // Dark theme initialization
+    const isDarkMode = localStorage.getItem('isDarkMode') === 'true';
+    if (isDarkMode) {
       document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
     }
   }, [navigate]);
 
@@ -77,17 +78,6 @@ const ParlorVendorProfile = () => {
       }
     } catch (error) {
       console.error('Error fetching vendor details:', error);
-    }
-  };
-
-  const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
     }
   };
 
@@ -229,11 +219,11 @@ const ParlorVendorProfile = () => {
     <>
     
    
-    <div className={`${vendorProfileStyle.vendorProfileContainer} ${isDarkMode ? vendorProfileStyle.darkMode : ''}`}>
+    <div className={vendorProfileStyle.vendorProfileContainer}>
       <Sidebar />
       
       <div className={vendorProfileStyle.mainContent}>
-        <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
+        <TopLayout />
         {/* Premium Header Section */}
         <div className={vendorProfileStyle.premiumHeader}>
 

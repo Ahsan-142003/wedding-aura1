@@ -42,29 +42,13 @@ const AppointmentPage = () => {
 
   // Theme management
   useEffect(() => {
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    const isDark = savedTheme === 'true';
-    setIsDarkMode(isDark);
-    
-    // Apply theme to body
-    if (isDark) {
-      document.body.classList.add(AppointmentPageStyles.AppointmentPageDarkTheme);
+    const isDarkMode = localStorage.getItem('isDarkMode') === 'true';
+    if (isDarkMode) {
+      document.body.classList.add('vendorDarkMode');
     } else {
-      document.body.classList.remove(AppointmentPageStyles.AppointmentPageDarkTheme);
+      document.body.classList.remove('vendorDarkMode');
     }
   }, []);
-
-  const handleThemeToggle = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    if (newDarkMode) {
-      document.body.classList.add(AppointmentPageStyles.AppointmentPageDarkTheme);
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove(AppointmentPageStyles.AppointmentPageDarkTheme);
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
-  };
 
   // Check URL parameter for initial filter
   useEffect(() => {
@@ -236,7 +220,7 @@ const AppointmentPage = () => {
         <Sidebar />
       </div>
       <main className={AppointmentPageStyles.AppointmentPageMain}>
-        <TopLayout title="Appointments" onRefresh={refreshData} onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode} />
+        <TopLayout />
         
         <div className={AppointmentPageStyles.AppointmentPageHeader}>
           <div className={AppointmentPageStyles.AppointmentPageHeaderLeft}>

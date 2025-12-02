@@ -6,6 +6,106 @@
   background-color: #f8f9fa;
 }
 
+/* Vendor dark theme */
+:global(.vendorDarkMode) .container { background: #1a1a1a; }
+:global(.vendorDarkMode) .sidebarWrapper { background: #1a1a1a; }
+:global(.vendorDarkMode) .mainContent { background: #1a1a1a; }
+:global(.vendorDarkMode) .backButton,
+:global(.vendorDarkMode) .editButton {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  box-shadow: 0 4px 15px rgba(213,28,92,0.3);
+}
+:global(.vendorDarkMode) .backButton:hover,
+:global(.vendorDarkMode) .editButton:hover { filter: brightness(1.05); }
+:global(.vendorDarkMode) .serviceTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .detailCard {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: none;
+}
+:global(.vendorDarkMode) .imageSection { background: #2a2a2a; border-color: #4a4a4a; }
+:global(.vendorDarkMode) .sectionTitle { color: #f1f1f1; border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .sectionIcon { color: #ff7a9d; }
+:global(.vendorDarkMode) .detailItem { border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .detailIcon { color: #ff7a9d; }
+:global(.vendorDarkMode) .detailLabel { color: #c0c0c0; }
+:global(.vendorDarkMode) .detailValue { color: #f1f1f1; }
+:global(.vendorDarkMode) .dateRangeLabel { color: #c0c0c0; }
+:global(.vendorDarkMode) .dateRangeValue { color: #f1f1f1; }
+:global(.vendorDarkMode) .activeDaysLabel { color: #c0c0c0; }
+:global(.vendorDarkMode) .activeDay { 
+  background: #2a2a2a; 
+  color: #87ceeb; 
+  border-color: #4a4a4a; 
+}
+:global(.vendorDarkMode) .slotCard {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+:global(.vendorDarkMode) .slotTime { color: #f1f1f1; }
+:global(.vendorDarkMode) .daySlotTitle { color: #ff7a9d; }
+:global(.vendorDarkMode) .dayNote { color: #c0c0c0; }
+:global(.vendorDarkMode) .thumbnailStrip { background: #2a2a2a; }
+:global(.vendorDarkMode) .thumbnailImage { border-color: #4a4a4a; }
+:global(.vendorDarkMode) .thumbnailImage.active { border-color: #ff7a9d; }
+:global(.vendorDarkMode) .carousel { background: #1a1a1a; }
+:global(.vendorDarkMode) .loading, 
+:global(.vendorDarkMode) .error, 
+:global(.vendorDarkMode) .notFound {
+  background: #3d3d3d;
+  color: #f1f1f1;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .error { background: #4d2a2a; border-color: #6a3a3a; }
+
+/* Additional missing dark theme styles */
+:global(.vendorDarkMode) .dateRange { 
+  background: transparent; 
+}
+:global(.vendorDarkMode) .dateRangeItem {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .activeDaysList { 
+  background: transparent; 
+}
+:global(.vendorDarkMode) .customSlotsContainer { 
+  background: transparent; 
+}
+:global(.vendorDarkMode) .slotsGrid { 
+  background: transparent; 
+}
+:global(.vendorDarkMode) .contentWrapper { 
+  background: transparent; 
+}
+:global(.vendorDarkMode) .leftColumn,
+:global(.vendorDarkMode) .rightColumn { 
+  background: transparent; 
+}
+:global(.vendorDarkMode) .daySlotGroup {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+}
+
+/* Fix image section and carousel dark theme */
+:global(.vendorDarkMode) .carouselItem {
+  background: #1a1a1a !important;
+}
+:global(.vendorDarkMode) .carouselImage {
+  background: #1a1a1a !important;
+}
+:global(.vendorDarkMode) .thumbnailItem {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .thumbnailItem.active {
+  border-color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .thumbnailItem:hover {
+  background: #353535 !important;
+}
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

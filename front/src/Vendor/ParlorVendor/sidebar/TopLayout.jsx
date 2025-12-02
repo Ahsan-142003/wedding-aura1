@@ -1,12 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import { FiRefreshCw } from 'react-icons/fi';
 import styles from './TopLayout.module.css';
 
-const TopLayout = ({ onThemeToggle, isDarkMode, onRefresh, title, subtitle }) => {
+const TopLayout = ({ onRefresh, title, subtitle }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Initialize dark mode from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('vendorDarkMode');
+    const darkMode = saved === 'true';
+    setIsDarkMode(darkMode);
+    if (darkMode) {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+    }
+  }, []);
 
   const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
   const vendorName = vendorInfo.firstName || vendorInfo.lastName
@@ -27,10 +40,15 @@ const TopLayout = ({ onThemeToggle, isDarkMode, onRefresh, title, subtitle }) =>
     }
   }
 
-
   const handleThemeToggle = () => {
-    if (typeof onThemeToggle === 'function') {
-      onThemeToggle();
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    localStorage.setItem('vendorDarkMode', newDarkMode.toString());
+    
+    if (newDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
     }
   };
 
