@@ -35,6 +35,7 @@ function Revenue() {
   const [rentalRevenue, setRentalRevenue] = useState(0);
   const [productRevenue, setProductRevenue] = useState(0);
   const [customizationRevenue, setCustomizationRevenue] = useState(0);
+  const [transactions, setTransactions] = useState([]);
 
   // Sync body class with dark mode on component mount and theme changes
   useEffect(() => {
@@ -113,6 +114,66 @@ function Revenue() {
           }, 0);
         console.log('Customization Total:', customizeTotal);
         setCustomizationRevenue(customizeTotal);
+
+        // Fetch real customer transactions (delivered/completed orders)
+        const allTransactions = [];
+        let txnIdCounter = 1;
+
+        // Add rental transactions (completed)
+        rentalBookings
+          .filter(b => b.status === 'Completed')
+          .forEach(booking => {
+            allTransactions.push({
+              id: `RNT${String(txnIdCounter++).padStart(5, '0')}`,
+              date: new Date(booking.createdAt).toLocaleDateString('en-CA'), // YYYY-MM-DD format
+              customer: booking.customerName || 'N/A',
+              amount: `Rs. ${(booking.price * (booking.duration || 1)).toLocaleString()}`,
+              status: 'Completed',
+              type: 'Rental',
+              orderId: booking._id
+            });
+          });
+
+        // Add product transactions (delivered)
+        productOrders.forEach(order => {
+          order.items.forEach(item => {
+            if (item.vendorStatus === 'Delivered') {
+              const itemAmount = item.lineTotal || (item.price * item.quantity);
+              allTransactions.push({
+                id: `PRD${String(txnIdCounter++).padStart(5, '0')}`,
+                date: new Date(order.createdAt).toLocaleDateString('en-CA'),
+                customer: order.customerName || order.userId?.fullName || order.userId?.email || 'N/A',
+                amount: `Rs. ${itemAmount.toLocaleString()}`,
+                status: 'Completed',
+                type: 'Product',
+                orderId: order._id
+              });
+            }
+          });
+        });
+
+        // Add customization transactions (delivered)
+        customizeOrders
+          .filter(order => order.status === 'Delivered')
+          .forEach(order => {
+            const price = order.details?.price || 0;
+            const quantity = order.details?.quantity || 1;
+            const amount = price * quantity;
+            allTransactions.push({
+              id: `CST${String(txnIdCounter++).padStart(5, '0')}`,
+              date: new Date(order.createdAt).toLocaleDateString('en-CA'),
+              customer: order.userId?.fullName || order.userId?.email || 'N/A',
+              amount: `Rs. ${amount.toLocaleString()}`,
+              status: 'Completed',
+              type: 'Customization',
+              orderId: order._id
+            });
+          });
+
+        // Sort transactions by date (newest first)
+        allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        setTransactions(allTransactions);
       } catch (err) {
         console.error('Error fetching revenues:', err);
         setRentalRevenue(0);
@@ -146,23 +207,6 @@ function Revenue() {
     },
   ];
 
-  const chartData = [
-    { month: 'Jan', revenue: 8000 },
-    { month: 'Feb', revenue: 12000 },
-    { month: 'Mar', revenue: 10000 },
-    { month: 'Apr', revenue: 15200 },
-    { month: 'May', revenue: 18000 },
-    { month: 'Jun', revenue: 22000 },
-  ];
-
-  const transactions = [
-    { id: 'TXN12345', date: '2023-10-28', customer: 'Ayesha Khan', amount: 'Rs. 2,500', status: 'Completed' },
-    { id: 'TXN12346', date: '2023-10-27', customer: 'Fatima Ali', amount: 'Rs. 1,800', status: 'Completed' },
-    { id: 'TXN12347', date: '2023-10-26', customer: 'Sana Ahmed', amount: 'Rs. 3,200', status: 'Completed' },
-    { id: 'TXN12348', date: '2023-10-25', customer: 'Hira Shah', amount: 'Rs. 1,500', status: 'Refunded' },
-    { id: 'TXN12349', date: '2023-10-24', customer: 'Amna Baig', amount: 'Rs. 2,000', status: 'Completed' },
-  ];
-
   return (
     <div className={`${styles.revenuePageContainer} ${isDarkMode ? styles.darkMode : ''}`}>
       <Sidebar isDarkMode={isDarkMode} />
@@ -182,17 +226,6 @@ function Revenue() {
             ))}
           </div>
 
-          <div className={styles.chartContainer}>
-            <h2>Monthly Revenue Overview</h2>
-            <div className={styles.chart}>
-              {chartData.map((data, index) => (
-                <div key={index} className={styles.bar} style={{ height: `${(data.revenue / 25000) * 100}%` }}>
-                  <span className={styles.barLabel}>{data.month}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
           <div className={styles.transactionsContainer}>
             <h2>Recent Transactions</h2>
             <table className={styles.transactionsTable}>
@@ -201,20 +234,30 @@ function Revenue() {
                   <th>Transaction ID</th>
                   <th>Date</th>
                   <th>Customer</th>
+                  <th>Type</th>
                   <th>Amount</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((txn) => (
-                  <tr key={txn.id}>
-                    <td>{txn.id}</td>
-                    <td>{txn.date}</td>
-                    <td>{txn.customer}</td>
-                    <td>{txn.amount}</td>
-                    <td><span className={`${styles.statusBadge} ${styles[txn.status.toLowerCase()]}`}>{txn.status}</span></td>
+                {transactions.length > 0 ? (
+                  transactions.map((txn) => (
+                    <tr key={txn.id}>
+                      <td>{txn.id}</td>
+                      <td>{txn.date}</td>
+                      <td>{txn.customer}</td>
+                      <td><span className={styles.typeBadge}>{txn.type}</span></td>
+                      <td>{txn.amount}</td>
+                      <td><span className={`${styles.statusBadge} ${styles[txn.status.toLowerCase()]}`}>{txn.status}</span></td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                      No completed transactions found
+                    </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
