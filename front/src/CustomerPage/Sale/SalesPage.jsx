@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Container } from 'react-bootstrap';
 import axios from 'axios';
 import SalesStyle from './SalesPage.module.css';
 import { Navbar } from '../MainPage/Navbar';
@@ -12,6 +13,7 @@ import CartSidebar from '../WeddingSide/cart sidebar/cartSidebar';
 import RentalSidebar from '../RentalSide/rental sidebar/RentalSidebar';
 import CustomizeSidebar from '../Customization Side/customize sidebar/CustomizeSidebar';
 import PopUpAddToCart from '../WeddingSide/pop up add  to cart/PopUpAddToCart';
+import Gigs from './Gigs';
 
 export default function SalesPage() {
   const [salesData, setSalesData] = useState({
@@ -53,14 +55,6 @@ export default function SalesPage() {
       return `http://localhost:5000${url}`;
     }
     return url;
-  };
-
-  const toggleWishlist = (id) => {
-    setWishlist(prev => 
-      prev.includes(id) 
-        ? prev.filter(itemId => itemId !== id)
-        : [...prev, id]
-    );
   };
 
   const renderProductCard = (item, type) => {
@@ -145,8 +139,8 @@ export default function SalesPage() {
           <h4 className={SalesStyle.productTitle}>{item.name}</h4>
           
           <div className={SalesStyle.priceWrapper}>
-            <span className={SalesStyle.currentPrice}>Rs.{item.price.toFixed(0)}</span>
-            {item.originalPrice && <span className={SalesStyle.originalPrice}>Rs.{item.originalPrice.toFixed(0)}</span>}
+            <span className={SalesStyle.currentPrice}>Rs.{Math.floor(item.price || 0)}</span>
+            {item.originalPrice && <span className={SalesStyle.originalPrice}>Rs.{Math.floor(item.originalPrice)}</span>}
             <span className={SalesStyle.discountBadge}>{item.salePercentage}% OFF</span>
           </div>
 
@@ -161,6 +155,16 @@ export default function SalesPage() {
       </div>
     );
   };
+
+  const toggleWishlist = (id) => {
+    setWishlist(prev => 
+      prev.includes(id) 
+        ? prev.filter(itemId => itemId !== id)
+        : [...prev, id]
+    );
+  };
+
+
 
   return (
     <>
@@ -178,56 +182,16 @@ export default function SalesPage() {
         {error && <div className={SalesStyle.error}>{error}</div>}
 
         {!loading && !error && (
-          <>
-            {salesData.parlorAppointments && salesData.parlorAppointments.length > 0 && (
-              <section className={SalesStyle.categorySection}>
-                <div className={SalesStyle.categoryHeader}>
-                  <h2 className={SalesStyle.categoryTitle}>Parlor Appointments on Sale</h2>
-                  <p className={SalesStyle.categoryDescription}>Book professional beauty services with our expert stylists at a discount.</p>
-                </div>
-                <div className={SalesStyle.productsGrid}>
-                  {salesData.parlorAppointments.map(item => renderProductCard(item, 'parlor'))}
-                </div>
-              </section>
-            )}
-
-            {salesData.rentalProducts && salesData.rentalProducts.length > 0 && (
-              <section className={SalesStyle.categorySection}>
-                <div className={SalesStyle.categoryHeader}>
-                  <h2 className={SalesStyle.categoryTitle}>Rental Products on Sale</h2>
-                  <p className={SalesStyle.categoryDescription}>Rent premium outfits and accessories for your special occasions.</p>
-                </div>
-                <div className={SalesStyle.productsGrid}>
-                  {salesData.rentalProducts.map(item => renderProductCard(item, 'rental'))}
-                </div>
-              </section>
-            )}
-
-            {salesData.customizeProducts && salesData.customizeProducts.length > 0 && (
-              <section className={SalesStyle.categorySection}>
-                <div className={SalesStyle.categoryHeader}>
-                  <h2 className={SalesStyle.categoryTitle}>Custom Products on Sale</h2>
-                  <p className={SalesStyle.categoryDescription}>Personalized products crafted just for you, now on sale.</p>
-                </div>
-                <div className={SalesStyle.productsGrid}>
-                  {salesData.customizeProducts.map(item => renderProductCard(item, 'customize'))}
-                </div>
-              </section>
-            )}
-
-            {salesData.weddingProducts && salesData.weddingProducts.length > 0 && (
-              <section className={SalesStyle.categorySection}>
-                <div className={SalesStyle.categoryHeader}>
-                  <h2 className={SalesStyle.categoryTitle}>Wedding Products on Sale</h2>
-                  <p className={SalesStyle.categoryDescription}>Complete wedding solutions and packages at discounted prices.</p>
-                </div>
-                <div className={SalesStyle.productsGrid}>
-                  {salesData.weddingProducts.map(item => renderProductCard(item, 'wedding'))}
-                </div>
-              </section>
-            )}
-          </>
+          <Container>
+            <div className={SalesStyle.saleHeader}>
+              <h2 className={SalesStyle.saleTitle}>Sale Items</h2>
+              <p className={SalesStyle.saleSubtitle}>Limited time offers - Don't miss out!</p>
+            </div>
+            <Gigs filters={null} />
+          </Container>
         )}
+
+        
       </div>
       <PopUpAddToCart
         isOpen={showCartPopup}
