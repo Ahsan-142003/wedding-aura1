@@ -90,14 +90,14 @@ router.post('/', verifyToken, async (req, res) => {
 });
 
 
-// Status update endpoint (for Confirm/Cancel buttons)
+// Status update endpoint (for Confirm/Cancel/Complete buttons)
 router.put('/:id/status', async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, updateRevenue, revenueAction } = req.body;
     
-    // Only allow these status changes from the frontend buttons
-    const allowedStatuses = ['Confirmed', 'Cancelled'];
+    // Allow these status changes from the frontend buttons
+    const allowedStatuses = ['Confirmed', 'Cancelled', 'Completed', 'Pending'];
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({ 
         success: false,
@@ -113,11 +113,19 @@ router.put('/:id/status', async (req, res) => {
       });
     }
 
-    // Only allow status change from Pending
-    if (booking.status !== 'Pending') {
+    // Status transition validation
+    const currentStatus = booking.status;
+    const validTransitions = {
+      'Pending': ['Confirmed', 'Cancelled'],
+      'Confirmed': ['Completed', 'Cancelled', 'Pending'], // Allow reverting to pending and cancellation
+      'Completed': ['Confirmed', 'Cancelled'], // Allow reverting completion and cancellation
+      'Cancelled': ['Pending', 'Confirmed'] // Allow reactivating cancelled bookings
+    };
+
+    if (!validTransitions[currentStatus]?.includes(status)) {
       return res.status(400).json({ 
         success: false,
-        message: `Booking is already ${booking.status}`
+        message: `Cannot change status from ${currentStatus} to ${status}`
       });
     }
 
@@ -172,6 +180,32 @@ router.put('/:id/status', async (req, res) => {
       }
     }
 
+    // Handle revenue tracking for completion/cancellation of completed bookings
+    if (updateRevenue && revenueAction) {
+      try {
+        const service = await Service.findById(booking.serviceId);
+        if (service && service.vendorId) {
+          const Vendor = require('../models/Vendor');
+          const vendor = await Vendor.findById(service.vendorId);
+          
+          if (vendor) {
+            const revenueAmount = parseFloat(booking.price) || 0;
+            
+            if (revenueAction === 'add') {
+              vendor.totalRevenue = (vendor.totalRevenue || 0) + revenueAmount;
+            } else if (revenueAction === 'subtract') {
+              vendor.totalRevenue = Math.max(0, (vendor.totalRevenue || 0) - revenueAmount);
+            }
+            
+            await vendor.save();
+          }
+        }
+      } catch (revenueError) {
+        console.error('Error updating revenue:', revenueError);
+        // Continue with status update even if revenue update fails
+      }
+    }
+
     // Update booking status
     booking.status = status;
     await booking.save();
@@ -197,9 +231,14 @@ router.put('/:id/status', async (req, res) => {
       }
     }
 
+    let statusMessage = 'updated';
+    if (status === 'Confirmed') statusMessage = 'confirmed';
+    else if (status === 'Cancelled') statusMessage = 'cancelled';
+    else if (status === 'Completed') statusMessage = 'marked as completed';
+    
     res.json({ 
       success: true,
-      message: `Booking ${status === 'Confirmed' ? 'confirmed' : 'cancelled'} successfully`,
+      message: `Booking ${statusMessage} successfully`,
       booking 
     });
 

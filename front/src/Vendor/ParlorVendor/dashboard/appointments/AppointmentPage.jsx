@@ -54,7 +54,8 @@ const AppointmentPage = () => {
     }
   }, []);
 
-  const handleThemeToggle = (newDarkMode) => {
+  const handleThemeToggle = () => {
+    const newDarkMode = !isDarkMode;
     setIsDarkMode(newDarkMode);
     if (newDarkMode) {
       document.body.classList.add(AppointmentPageStyles.AppointmentPageDarkTheme);
@@ -115,12 +116,20 @@ const AppointmentPage = () => {
   const handleStatusUpdate = async (bookingId, newStatus) => {
     setUpdatingId(bookingId);
     try {
+      const currentBooking = bookings.find(b => b._id === bookingId);
+      const isMarkingCompleted = currentBooking?.status === 'Confirmed' && newStatus === 'Completed';
+      const isCancellingCompleted = currentBooking?.status === 'Completed' && newStatus === 'Confirmed';
+      
       const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({ 
+          status: newStatus,
+          updateRevenue: isMarkingCompleted || isCancellingCompleted,
+          revenueAction: isMarkingCompleted ? 'add' : isCancellingCompleted ? 'subtract' : null
+        })
       });
       
       if (!response.ok) {
@@ -134,6 +143,13 @@ const AppointmentPage = () => {
       setBookings(bookings.map(booking => 
         booking._id === bookingId ? updatedData.booking : booking
       ));
+      
+      // Show success message for revenue updates
+      if (isMarkingCompleted) {
+        alert(`Booking marked as completed! Revenue of Rs. ${currentBooking.price} added.`);
+      } else if (isCancellingCompleted) {
+        alert(`Booking reverted to confirmed. Revenue of Rs. ${currentBooking.price} deducted.`);
+      }
     } catch (error) {
       console.error('Error updating status:', error);
       alert('Network error while updating status');
@@ -155,6 +171,8 @@ const AppointmentPage = () => {
       if (currentAction === 'confirm') newStatus = 'Confirmed';
       else if (currentAction === 'cancel') newStatus = 'Cancelled';
       else if (currentAction === 'pending') newStatus = 'Pending';
+      else if (currentAction === 'complete') newStatus = 'Completed';
+      else if (currentAction === 'cancel-completed') newStatus = 'Confirmed';
       
       if (newStatus) {
         handleStatusUpdate(currentBookingId, newStatus);
@@ -247,24 +265,18 @@ const AppointmentPage = () => {
               >
                 Cancelled
               </button>
+              <button 
+                className={`${AppointmentPageStyles.AppointmentPageFilterTab} ${filter === 'completed' ? AppointmentPageStyles.AppointmentPageFilterTabActive : ''}`}
+                onClick={() => setFilter('completed')}
+              >
+                Completed
+              </button>
             </div>
           </div>
           <div className={AppointmentPageStyles.AppointmentPageHeaderRight}>
             <button className={AppointmentPageStyles.AppointmentPageRefreshBtn} onClick={refreshData}>
               <FaSync /> Refresh
             </button>
-            {/* Vendor profile info */}
-            <div className={AppointmentPageStyles.AppointmentPageUserInfo}>
-              {(() => {
-                const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
-                const profilePic = vendorInfo.profilePicture ? `http://localhost:5000/uploads/vendorProfiles/${vendorInfo.profilePicture}` : 'https://i.pravatar.cc/40';
-                const displayName = (vendorInfo.firstName || vendorInfo.lastName) ? `${vendorInfo.firstName || ''} ${vendorInfo.lastName || ''}`.trim() : 'Vendor';
-                return <>
-                  <img src={profilePic} alt={displayName} className={AppointmentPageStyles.AppointmentPageUserAvatar} />
-                  <span className={AppointmentPageStyles.AppointmentPageUserName}>{displayName}</span>
-                </>;
-              })()}
-            </div>
           </div>
         </div>
 
@@ -336,7 +348,13 @@ const AppointmentPage = () => {
             <p>Loading appointments...</p>
           </div>
         ) : (
-          <div className={AppointmentPageStyles.AppointmentPageTableContainer}>
+          <div 
+            className={AppointmentPageStyles.AppointmentPageTableContainer} 
+            style={{ 
+              overflowX: 'auto', 
+              overflowY: 'hidden'
+            }}
+          >
             <table className={AppointmentPageStyles.AppointmentPageTable}>
               <thead>
                 <tr>
@@ -417,6 +435,32 @@ const AppointmentPage = () => {
                               </button>
                             </>
                           )}
+                          {booking.status === 'Confirmed' && (
+                            <button 
+                              className={AppointmentPageStyles.AppointmentPageCompletedBtn}
+                              onClick={() => initiateStatusChange(booking._id, 'complete')}
+                              disabled={updatingId === booking._id}
+                            >
+                              {updatingId === booking._id ? (
+                                <FaSpinner className={AppointmentPageStyles.AppointmentPageSpinner} />
+                              ) : (
+                                <FaCheck />
+                              )} Mark as Completed
+                            </button>
+                          )}
+                          {booking.status === 'Completed' && (
+                            <button 
+                              className={AppointmentPageStyles.AppointmentPageCancelCompletedBtn}
+                              onClick={() => initiateStatusChange(booking._id, 'cancel-completed')}
+                              disabled={updatingId === booking._id}
+                            >
+                              {updatingId === booking._id ? (
+                                <FaSpinner className={AppointmentPageStyles.AppointmentPageSpinner} />
+                              ) : (
+                                <FaTimes />
+                              )} Cancel Completed
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -482,7 +526,11 @@ const AppointmentPage = () => {
             <div className={AppointmentPageStyles.AppointmentPageDialogContent}>
               <h3 className={AppointmentPageStyles.AppointmentPageDialogTitle}>Confirm Action</h3>
               <p>
-                Are you sure you want to {currentAction} this booking?
+                {currentAction === 'complete' ? 'Mark this booking as completed? This will add the revenue to your account.' :
+                 currentAction === 'cancel-completed' ? 'Cancel completed status? This will revert to confirmed and deduct the revenue.' :
+                 currentAction === 'confirm' ? 'Confirm this booking?' :
+                 currentAction === 'cancel' ? 'Cancel this booking?' :
+                 `Are you sure you want to ${currentAction} this booking?`}
               </p>
               <div className={AppointmentPageStyles.AppointmentPageDialogButtons}>
                 <button 
@@ -495,7 +543,11 @@ const AppointmentPage = () => {
                   className={AppointmentPageStyles.AppointmentPageDialogConfirm}
                   onClick={confirmAction}
                 >
-                  Yes, {currentAction}
+                  {currentAction === 'complete' ? 'Mark as Completed' :
+                   currentAction === 'cancel-completed' ? 'Cancel Completed' :
+                   currentAction === 'confirm' ? 'Confirm Booking' :
+                   currentAction === 'cancel' ? 'Cancel Booking' :
+                   `Yes, ${currentAction}`}
                 </button>
               </div>
             </div>

@@ -231,7 +231,28 @@
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #e91e63 #f1f1f1;
+}
+
+.AppointmentPageTableContainer::-webkit-scrollbar {
+  height: 8px;
+}
+
+.AppointmentPageTableContainer::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.AppointmentPageTableContainer::-webkit-scrollbar-thumb {
+  background: #e91e63;
+  border-radius: 10px;
+}
+
+.AppointmentPageTableContainer::-webkit-scrollbar-thumb:hover {
+  background: #c2185b;
 }
 
 .AppointmentPageTable {
@@ -377,6 +398,46 @@
   background: #f5c6cb;
 }
 
+.AppointmentPageCompletedBtn {
+  background: #38a169;
+  color: white;
+  border: 1px solid #38a169;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.AppointmentPageCompletedBtn:hover {
+  background: #2f855a;
+  border-color: #2f855a;
+}
+
+.AppointmentPageCancelCompletedBtn {
+  background: #f56565;
+  color: white;
+  border: 1px solid #f56565;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.AppointmentPageCancelCompletedBtn:hover {
+  background: #e53e3e;
+  border-color: #e53e3e;
+}
+
 .AppointmentPagePendingBtn {
   background: #fff3cd;
   color: #856404;
@@ -499,6 +560,11 @@
 }
 
 /* Dark Theme Styles */
+.AppointmentPageDarkTheme {
+  background: #0b0b0b !important;
+  color: #e6eef8 !important;
+}
+
 .AppointmentPageDarkTheme .AppointmentPageContainer {
   background: #0b0b0b;
 }
@@ -575,6 +641,19 @@
 .AppointmentPageDarkTheme .AppointmentPageTableContainer {
   background: #0b0b0b;
   box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  scrollbar-color: #e91e63 #2a2a2a;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableContainer::-webkit-scrollbar-track {
+  background: #2a2a2a;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableContainer::-webkit-scrollbar-thumb {
+  background: #e91e63;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageTableContainer::-webkit-scrollbar-thumb:hover {
+  background: #c2185b;
 }
 
 .AppointmentPageDarkTheme .AppointmentPageTableHeader {
@@ -631,6 +710,28 @@
   color: #ffb3b3;
 }
 
+.AppointmentPageDarkTheme .AppointmentPageCompletedBtn {
+  background: rgba(56,161,105,0.2);
+  color: #68d391;
+  border-color: rgba(56,161,105,0.3);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageCompletedBtn:hover {
+  background: rgba(56,161,105,0.3);
+  border-color: rgba(56,161,105,0.5);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageCancelCompletedBtn {
+  background: rgba(245,101,101,0.2);
+  color: #fc8181;
+  border-color: rgba(245,101,101,0.3);
+}
+
+.AppointmentPageDarkTheme .AppointmentPageCancelCompletedBtn:hover {
+  background: rgba(245,101,101,0.3);
+  border-color: rgba(245,101,101,0.5);
+}
+
 .AppointmentPageDarkTheme .AppointmentPageDialogContent {
   background: #0b0b0b;
   color: #dbe9ff;
@@ -652,6 +753,47 @@
 
 .AppointmentPageDarkTheme .AppointmentPageDialogConfirm:hover {
   background: #6a3ce4;
+}
+
+/* Dark Theme Pagination Styles */
+.AppointmentPageDarkTheme .AppointmentPagePagination {
+  color: #e6eef8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPagePageInfo {
+  color: #e6eef8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageRowsPerPage span {
+  color: #e6eef8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageRowsSelect {
+  background: #2a2a2a;
+  color: #e6eef8;
+  border: 1px solid #444;
+}
+
+.AppointmentPageDarkTheme .AppointmentPageRowsSelect option {
+  background: #2a2a2a;
+  color: #e6eef8;
+}
+
+.AppointmentPageDarkTheme .AppointmentPagePageBtn {
+  background: #2a2a2a;
+  color: #e6eef8;
+  border: 1px solid #444;
+}
+
+.AppointmentPageDarkTheme .AppointmentPagePageBtn:hover:not(:disabled) {
+  background: #3a3a3a;
+  border-color: #e91e63;
+}
+
+.AppointmentPageDarkTheme .AppointmentPagePageBtn:disabled {
+  background: #1a1a1a;
+  color: #666;
+  border-color: #333;
 }
 
 /* Responsive Design */

@@ -18,7 +18,10 @@ const vendorSchema = new mongoose.Schema({
   },
   // OTP fields for authentication
   otp: { type: String, default: null },
-  otpExpiry: { type: Date, default: null }
+  otpExpiry: { type: Date, default: null },
+  
+  // Revenue tracking
+  totalRevenue: { type: Number, default: 0 }
 
 }, { timestamps: true });
 

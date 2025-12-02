@@ -137,7 +137,7 @@ router.get('/:id', async (req, res) => {
   try {
     const rental = await Rental.findById(req.params.id);
     if (!rental) return res.status(404).json({ message: 'Rental not found' });
-    console.log('GET /api/rentals/:id - Retrieved rental object:', rental);
+
     res.json(rental);
   } catch (err) {
     console.error(err);

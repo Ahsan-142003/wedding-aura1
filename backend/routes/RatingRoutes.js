@@ -218,17 +218,6 @@ router.post('/', async (req, res) => {
       return res.json({ message: 'Rating updated', rating: existing });
     }
 
-    // Debug logging
-    console.log('Creating rating with:', {
-      originalItemId: itemId,
-      finalItemId,
-      originalVendorId: vendorId,
-      finalVendorId,
-      itemType,
-      orderId,
-      userId
-    });
-
     // Create new rating with orderId if provided
     const rating = new Rating({ itemId: finalItemId, itemType, vendorId: finalVendorId, userId, stars, review, images, orderId });
     await rating.save();
