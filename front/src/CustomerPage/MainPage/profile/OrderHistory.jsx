@@ -71,9 +71,11 @@ const OrderHistory = () => {
       }
 
       // Fetch appointments (service bookings)
-      if (userEmail) {
+      if (token) {
         try {
-          const appointmentsRes = await axios.get(`http://localhost:5000/api/bookings/user/${encodeURIComponent(userEmail)}`);
+          const appointmentsRes = await axios.get('http://localhost:5000/api/bookings/mine', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
           setAppointments(Array.isArray(appointmentsRes.data) ? appointmentsRes.data : []);
         } catch (e) {
           console.warn('Failed to fetch appointments:', e);
@@ -435,7 +437,15 @@ const OrderHistory = () => {
                         <div>
                           <button
                             className={styles.giveRatingPill}
-                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'rental', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                            onClick={() => { 
+                              setRatingTarget({ 
+                                itemId: item.rentalId || item._id, 
+                                itemType: 'rental', 
+                                vendorId: item.vendorId,
+                                orderId: item._id
+                              }); 
+                              setIsRatingOpen(true); 
+                            }}
                           >
                             <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
                             Give Rating
@@ -519,7 +529,15 @@ const OrderHistory = () => {
                         <div>
                           <button
                             className={styles.giveRatingPill}
-                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'service', vendorId: item.vendorId }); setIsRatingOpen(true); }}
+                            onClick={() => { 
+                              setRatingTarget({ 
+                                itemId: item.serviceId || item._id, 
+                                itemType: 'service', 
+                                vendorId: item.vendorId,
+                                orderId: item._id
+                              }); 
+                              setIsRatingOpen(true); 
+                            }}
                           >
                             <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
                             Give Rating

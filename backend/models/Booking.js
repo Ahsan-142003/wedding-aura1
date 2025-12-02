@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const bookingSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   serviceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Service' },
+  vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor' },
   customerName: { type: String, required: true },
   customerEmail: { type: String, required: true },
   customerPhone: { type: String, required: true },

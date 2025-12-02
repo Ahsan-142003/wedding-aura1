@@ -3,12 +3,26 @@ const router = express.Router();
 const Booking = require('../models/Booking');
 const Service = require('../models/Service');
 const User = require('../models/User');
+const jwt = require('jsonwebtoken');
+
+// inline token verifier (reuse pattern from rental routes)
+const SECRET_KEY = process.env.JWT_SECRET || 'weddingAura';
+function verifyToken(req, res, next) {
+  try {
+    const authHeader = req.headers['authorization'] || req.headers['Authorization'];
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Authorization token missing' });
+    const token = authHeader.split(' ')[1];
+    const payload = jwt.verify(token, SECRET_KEY);
+    req.userId = payload.id;
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
 
 // Create a new booking
-router.post('/', async (req, res) => {
+router.post('/', verifyToken, async (req, res) => {
   try {
-    console.log('Incoming booking request:', req.body); // Add this for debugging
-    
     const { 
       serviceId, 
       customerName, 
@@ -45,7 +59,9 @@ router.post('/', async (req, res) => {
     }
 
     const newBooking = new Booking({
+      userId: req.userId,
       serviceId,
+      vendorId: service.vendorId,
       customerName,
       customerEmail,
       customerPhone,
@@ -207,6 +223,44 @@ function getDayName(dateString) {
 
 // ... (keep all your other existing routes like GET, status update, etc.)
 
+
+// Get bookings for logged-in user (JWT protected)
+router.get('/mine', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+    // Populate service to get image and vendor info
+    const bookings = await Booking.find({ userId })
+      .sort({ createdAt: -1 })
+      .populate({ path: 'serviceId', select: 'image price isOnSale salePercentage vendorId' })
+      .lean();
+
+    // Attach additional fields for frontend
+    const bookingsWithImage = bookings.map(b => {
+      let serviceImg = '';
+      let serviceOriginalPrice = null;
+      let serviceIsOnSale = false;
+      let serviceSalePercentage = 0;
+      if (b.serviceId) {
+        if (b.serviceId.image) serviceImg = b.serviceId.image;
+        if (typeof b.serviceId.price !== 'undefined') serviceOriginalPrice = b.serviceId.price;
+        serviceIsOnSale = !!b.serviceId.isOnSale;
+        serviceSalePercentage = Number(b.serviceId.salePercentage) || 0;
+      }
+      return { 
+        ...b, 
+        image: serviceImg, 
+        serviceOriginalPrice,
+        serviceIsOnSale,
+        serviceSalePercentage
+      };
+    });
+
+    res.json(bookingsWithImage || []);
+  } catch (err) {
+    console.error('Booking GET /mine error:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
 
 // Get bookings for a specific user by email
 router.get('/user/:email', async (req, res) => {

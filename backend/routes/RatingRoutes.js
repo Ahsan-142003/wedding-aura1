@@ -58,15 +58,123 @@ router.post('/', async (req, res) => {
         // No orderId means rating from product page - not allowed for customizations
         return res.status(403).json({ message: 'Customization ratings can only be given from order history after delivery' });
       }
+    } else if (itemType === 'rental') {
+      // For rental bookings, only allow rating if status is 'Completed'
+      const BookingRental = require('../models/BookingRental');
+      if (orderId) {
+        const hasCompleted = await BookingRental.findOne({
+          _id: orderId,
+          userId,
+          status: 'Completed'
+        }).lean();
+        if (!hasCompleted) return res.status(403).json({ message: 'Rental booking has not been completed yet' });
+      } else {
+        // Check if rental is completed in any booking
+        const hasCompleted = await BookingRental.findOne({
+          userId,
+          rentalId: itemId,
+          status: 'Completed'
+        }).lean();
+        if (!hasCompleted) return res.status(403).json({ message: 'Rental booking has not been completed yet' });
+      }
+    } else if (itemType === 'service') {
+      // For service bookings, only allow rating if status is 'Completed'
+      const Booking = require('../models/Booking');
+      if (orderId) {
+        const hasCompleted = await Booking.findOne({
+          _id: orderId,
+          userId,
+          status: 'Completed'
+        }).lean();
+        if (!hasCompleted) return res.status(403).json({ message: 'Service booking has not been completed yet' });
+      } else {
+        // Check if service is completed in any booking
+        const hasCompleted = await Booking.findOne({
+          userId,
+          serviceId: itemId,
+          status: 'Completed'
+        }).lean();
+        if (!hasCompleted) return res.status(403).json({ message: 'Service booking has not been completed yet' });
+      }
     }
-    // For rental and service types, we don't need delivery verification
-    // as they are based on booking status completion
 
-    // For customization ratings, ensure itemId points to the original Customize item, not the CustomizeOrder
+    // For customization, rental, and service ratings, ensure proper itemId and vendorId resolution
     let finalItemId = itemId;
     let finalVendorId = vendorId;
     
-    if (itemType === 'customize' && orderId) {
+    if (itemType === 'rental' && orderId) {
+      // For rental ratings, get vendorId from the booking
+      try {
+        const BookingRental = require('../models/BookingRental');
+        const rentalBooking = await BookingRental.findById(orderId).select('vendorId rentalId');
+        if (rentalBooking) {
+          if (rentalBooking.vendorId) {
+            finalVendorId = rentalBooking.vendorId;
+          }
+          if (rentalBooking.rentalId) {
+            finalItemId = rentalBooking.rentalId;
+          }
+          
+          // If vendorId not found in booking, get it from the rental item
+          if (!finalVendorId && rentalBooking.rentalId) {
+            const Rental = require('../models/Rental');
+            const rental = await Rental.findById(rentalBooking.rentalId).select('vendorId');
+            if (rental && rental.vendorId) {
+              finalVendorId = rental.vendorId;
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error resolving rental booking data:', error);
+      }
+    } else if (itemType === 'rental' && !orderId) {
+      // If no orderId, get vendorId from rental item directly
+      try {
+        const Rental = require('../models/Rental');
+        const rental = await Rental.findById(itemId).select('vendorId');
+        if (rental && rental.vendorId) {
+          finalVendorId = rental.vendorId;
+        }
+      } catch (error) {
+        console.error('Error resolving rental data:', error);
+      }
+    } else if (itemType === 'service' && orderId) {
+      // For service ratings, get vendorId from the booking
+      try {
+        const Booking = require('../models/Booking');
+        const serviceBooking = await Booking.findById(orderId).select('vendorId serviceId');
+        if (serviceBooking) {
+          if (serviceBooking.vendorId) {
+            finalVendorId = serviceBooking.vendorId;
+          }
+          if (serviceBooking.serviceId) {
+            finalItemId = serviceBooking.serviceId;
+          }
+          
+          // If vendorId not found in booking, get it from the service item
+          if (!finalVendorId && serviceBooking.serviceId) {
+            const Service = require('../models/Service');
+            const service = await Service.findById(serviceBooking.serviceId).select('vendorId');
+            if (service && service.vendorId) {
+              finalVendorId = service.vendorId;
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error resolving service booking data:', error);
+      }
+    } else if (itemType === 'service' && !orderId) {
+      // If no orderId, get vendorId from service item directly
+      try {
+        const Service = require('../models/Service');
+        const service = await Service.findById(itemId).select('vendorId');
+        if (service && service.vendorId) {
+          finalVendorId = service.vendorId;
+        }
+      } catch (error) {
+        console.error('Error resolving service data:', error);
+      }
+    } else if (itemType === 'customize' && orderId) {
       try {
         const customizeOrder = await CustomizeOrder.findById(orderId).select('vendorId customizeId');
         
@@ -92,11 +200,10 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Check for existing rating - use orderId for products/customizations to allow multiple ratings per item
-    // For products and customizations with orderId, check by orderId+itemId+userId
-    // For rentals/services without orderId, check by itemId+userId (old behavior)
+    // Check for existing rating - use orderId for all types when orderId is provided
+    // This allows multiple ratings per item from different orders/bookings
     let existing;
-    if (orderId && (itemType === 'product' || itemType === 'customize')) {
+    if (orderId) {
       existing = await Rating.findOne({ orderId, itemId: finalItemId, userId });
     } else {
       existing = await Rating.findOne({ itemId: finalItemId, itemType, userId });
@@ -110,6 +217,17 @@ router.post('/', async (req, res) => {
       await existing.save();
       return res.json({ message: 'Rating updated', rating: existing });
     }
+
+    // Debug logging
+    console.log('Creating rating with:', {
+      originalItemId: itemId,
+      finalItemId,
+      originalVendorId: vendorId,
+      finalVendorId,
+      itemType,
+      orderId,
+      userId
+    });
 
     // Create new rating with orderId if provided
     const rating = new Rating({ itemId: finalItemId, itemType, vendorId: finalVendorId, userId, stars, review, images, orderId });

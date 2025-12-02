@@ -4,7 +4,8 @@ import { Navbar as MainNavbar } from '../../MainPage/Navbar';
 import styles from './Confirmation.module.css';
 import AppointmentsSidebar from './AppointmentsSidebar';
 import CartSidebar from '../../WeddingSide/cart sidebar/cartSidebar';
-import RentalSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
+import RentalSidebar from '../../RentalSide/rental sidebar/RentalSidebar';
+import CustomizeSidebar from '../../Customization Side/customize sidebar/CustomizeSidebar';
 
 const Confirmation = () => {
   const { state } = useLocation();
@@ -86,6 +87,7 @@ const Confirmation = () => {
       <AppointmentsSidebar />
       <CartSidebar />
       <RentalSidebar />
+      <CustomizeSidebar />
     </>
   );
 };

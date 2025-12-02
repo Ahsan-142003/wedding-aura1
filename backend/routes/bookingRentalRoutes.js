@@ -165,6 +165,7 @@ router.post('/', verifyToken, async (req, res) => {
     const booking = new BookingRental({
       userId,
       rentalId,
+      vendorId: rental.vendorId,
       rentalName: rental.name,
       rentalCategory: rental.category,
       customerName: trimmedName,
@@ -226,10 +227,10 @@ router.post('/', verifyToken, async (req, res) => {
 router.get('/mine', verifyToken, async (req, res) => {
   try {
     const userId = req.userId;
-    // Populate rental to get image
+    // Populate rental to get image and vendorId
     const bookings = await BookingRental.find({ userId })
       .sort({ createdAt: -1 })
-      .populate({ path: 'rentalId', select: 'image price' })
+      .populate({ path: 'rentalId', select: 'image price vendorId' })
       .lean();
 
     // Attach rental image to each booking for frontend

@@ -774,7 +774,7 @@ const ViewRentalProduct = () => {
           <CartSidebar />
           <RentalSidebar />
           <CustomizeSidebar />
-          <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={rental} />
+          <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={rental} itemType="rental" />
           <Footer />
         </>
       );

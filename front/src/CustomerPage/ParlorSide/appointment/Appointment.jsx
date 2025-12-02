@@ -302,10 +302,17 @@ const handleSubmit = async (e) => {
       timeSlot: selectedSlot.time
     };
 
+    // Get token for authentication
+    const token = localStorage.getItem('token');
+    if (!token) {
+      throw new Error('Authentication token not found. Please login again.');
+    }
+
     const response = await fetch('http://localhost:5000/api/bookings', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify(bookingData)
     });
@@ -581,7 +588,7 @@ const handleSubmit = async (e) => {
   <RentalSidebar />
   <CustomizeSidebar />
   
-      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={service} />
+      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={service} itemType="service" />
     </>
   );
 };

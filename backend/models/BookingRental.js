@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const bookingRentalSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   rentalId: { type: mongoose.Schema.Types.ObjectId, ref: 'Rental' },
+  vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor' },
   rentalName: { type: String },
   rentalCategory: { type: String },
   customerName: { type: String, required: true },
