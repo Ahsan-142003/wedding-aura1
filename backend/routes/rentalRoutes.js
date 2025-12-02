@@ -168,7 +168,6 @@ router.put('/:id', upload.fields([
     allowedUpdates.targetGender = tg;
   }
   if (req.body.location !== undefined) allowedUpdates.location = req.body.location;
-  if (req.body.stock !== undefined) allowedUpdates.stock = Number(req.body.stock);
   if (req.body.maxRentalDuration !== undefined) allowedUpdates.maxRentalDuration = req.body.maxRentalDuration ? Number(req.body.maxRentalDuration) : null;
   if (req.body.color !== undefined) {
     allowedUpdates.color = req.body.color || '';

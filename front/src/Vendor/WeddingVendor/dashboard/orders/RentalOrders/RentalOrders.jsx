@@ -225,7 +225,7 @@ const RentalOrders = () => {
       if (action === 'complete') {
         alert('Booking confirmed successfully!');
       } else if (action === 'confirm') {
-        alert('✅ Advance payment request sent successfully!');
+        alert('Advance payment request sent successfully!');
       }
     } catch (err) {
       console.error('Status update error', err);
@@ -233,7 +233,7 @@ const RentalOrders = () => {
       
       if (err?.response?.status === 409 && action === 'complete') {
         // Confirm booking conflict
-        alert(`❌ Cannot Confirm Booking\n\n${errorMsg}\n\nThis rental is already confirmed for another customer during these dates. Please cancel one of the conflicting bookings first.`);
+        alert(`Cannot Confirm Booking\n\n${errorMsg}\n\nThis rental is already confirmed for another customer during these dates. Please cancel one of the conflicting bookings first.`);
       } else {
         alert(`Action failed: ${errorMsg}`);
       }

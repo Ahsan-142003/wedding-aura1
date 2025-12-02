@@ -52,7 +52,6 @@ const EditRental = () => {
     location: '',
     measurements: '',
     targetGender: 'Both',
-    stock: 0,
     image: null,
     gallery: [],
     maxRentalDuration: ''
@@ -103,7 +102,6 @@ const EditRental = () => {
           location: data.location || '',
           measurements: data.measurements || '',
           targetGender: data.targetGender || 'Both',
-          stock: data.stock ?? 0,
           maxRentalDuration: data.maxRentalDuration || ''
         }));
         setImagePreviewUrl(data.image ? getImageUrl(data.image) : null);
@@ -190,7 +188,6 @@ const EditRental = () => {
       toSend.append('measurements', formData.measurements);
       toSend.append('description', formData.description);
       toSend.append('location', formData.location);
-      toSend.append('stock', formData.stock);
       if (formData.maxRentalDuration) toSend.append('maxRentalDuration', formData.maxRentalDuration);
       if (color) toSend.append('color', color);
 
@@ -297,13 +294,9 @@ const EditRental = () => {
             </div>
 
             <div className={`${styles.formStep} ${currentStep === 2 ? styles.active : ''}`}>
-              <div className={styles.formGroup}>
+                <div className={styles.formGroup}>
                   <label className={styles.label}>Price (Rs per day)*</label>
                   <input type="number" className={styles.input} name="price" value={formData.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
-                </div>
-                <div className={styles.formGroup}>
-                  <label className={styles.label}>Stock*</label>
-                  <input type="number" className={styles.input} name="stock" value={formData.stock} onChange={handleChange} min="0" required placeholder="Available pieces" />
                 </div>
               <div className={styles.formGroup}>
                 <label className={styles.label}>Maximum Rental Duration (Days)</label>

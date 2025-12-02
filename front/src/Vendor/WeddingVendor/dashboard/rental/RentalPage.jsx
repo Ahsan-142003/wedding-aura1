@@ -298,11 +298,11 @@ const RentalPage = () => {
 									<div className={styles.serviceLocation}>
 										<FiMapPin /> {product.location}
 									</div>
-									{product.stock !== undefined && (
+									{product.maxRentalDuration && (
 										<div className={styles.slotInfo}>
 											<div className={styles.slotRow}>
-												<span>Stock:</span>
-												<span>{product.stock}</span>
+												<span>Max Duration:</span>
+												<span>{product.maxRentalDuration} days</span>
 											</div>
 										</div>
 									)}
@@ -340,7 +340,7 @@ const RentalPage = () => {
 									<th>Category</th>
 									<th>Price</th>
 									<th>Location</th>
-									<th>Stock</th>
+									<th>Max Duration</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
@@ -364,7 +364,7 @@ const RentalPage = () => {
 										<td>{product.category}</td>
 										<td>Rs {product.price}</td>
 										<td>{product.location}</td>
-										<td>{product.stock}</td>
+										<td>{product.maxRentalDuration ? `${product.maxRentalDuration} days` : 'No limit'}</td>
 										<td>
 											<div className={styles.tableActions}>
 												<button 

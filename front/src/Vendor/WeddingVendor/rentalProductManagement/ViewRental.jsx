@@ -139,15 +139,6 @@ const ViewRental = () => {
                   <span className={styles.detailValue}>Rs {rental.price}</span>
                 </div>
               </div>
-              {rental.stock !== undefined && (
-                <div className={styles.detailItem}>
-                  <FaInfoCircle className={styles.detailIcon} />
-                  <div>
-                    <span className={styles.detailLabel}>Stock:</span>
-                    <span className={styles.detailValue}>{rental.stock}</span>
-                  </div>
-                </div>
-              )}
               <div className={styles.detailItem}>
                 <FaMapMarkerAlt className={styles.detailIcon} />
                 <div>

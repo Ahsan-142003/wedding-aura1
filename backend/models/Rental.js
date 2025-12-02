@@ -16,7 +16,6 @@ const rentalSchema = new mongoose.Schema({
   location: { type: String, required: true },
   image: { type: String, required: true },
   gallery: [{ type: String }],
-  stock: { type: Number, required: true, default: 0 },
   color: { type: String },
   // Sale fields
   isOnSale: { type: Boolean, default: false },

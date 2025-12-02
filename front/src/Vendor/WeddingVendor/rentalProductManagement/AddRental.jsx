@@ -42,7 +42,6 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
     location: '',
     image: null,
     gallery: [],
-    stock: 0,
     maxRentalDuration: '',
     color: '',
   });
@@ -146,7 +145,6 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       formData.append('description', rental.description);
       formData.append('targetGender', rental.targetGender);
       formData.append('location', rental.location);
-      formData.append('stock', rental.stock);
       if (rental.maxRentalDuration) formData.append('maxRentalDuration', rental.maxRentalDuration);
       if (rental.color) formData.append('color', rental.color);
       formData.append('vendorId', vendorId);
@@ -255,10 +253,6 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
               <div className={style.formGroup}>
                 <label className={style.label}>Price (Rs per day)*</label>
                 <input type="number" className={style.input} name="price" value={rental.price} onChange={handleChange} min="1" required placeholder="e.g. 2500" />
-              </div>
-              <div className={style.formGroup}>
-                <label className={style.label}>Stock Quantity*</label>
-                <input type="number" className={style.input} name="stock" value={rental.stock} onChange={handleChange} min="0" required placeholder="Available pieces" />
               </div>
               <div className={style.formGroup}>
                 <label className={style.label}>Maximum Rental Duration (Days)</label>
