@@ -207,22 +207,6 @@ const AdminRevenue = () => {
         </div>
       </div>
       
-      <div className={styles.chartSection}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Revenue Overview</h2>
-          <div className={styles.periodFilter}>
-            <button className={overviewType === 'Weekly' ? styles.filterActive : ''} onClick={() => setOverviewType('Weekly')}>Weekly</button>
-            <button className={overviewType === 'Monthly' ? styles.filterActive : ''} onClick={() => setOverviewType('Monthly')}>Monthly</button>
-            <button className={overviewType === 'Yearly' ? styles.filterActive : ''} onClick={() => setOverviewType('Yearly')}>Yearly</button>
-          </div>
-        </div>
-        <div className={styles.revenueChart}>
-          <div className={styles.chartContainer}>
-            {renderChartBars()}
-          </div>
-        </div>
-      </div>
-      
       <div className={styles.detailedStats}>
         <div className={styles.recentActivity}>
           <h2 className={styles.sectionTitle}>Recent Transactions</h2>
