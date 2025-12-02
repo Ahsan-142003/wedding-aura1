@@ -477,17 +477,38 @@ const randomSaleProducts = getRandomSaleProductsFromAll(salesData, 5);
 
           <div className={styles.productsGrid}>
             {randomSaleProducts.map((item) => {
-              const isRental = item._type === 'rental' || (item.category && item.category.toLowerCase().includes('rental'));
-              const isCustomize = item._type === 'customize' || (item.category && item.category.toLowerCase().includes('customize'));
-              const isProduct = item._type === 'product' || item._type === 'wedding';
-              const isService = item._type === 'service';
+              // Detect item type from backend sales data structure
+              let itemType = item._type;
+              if (!itemType) {
+                // Determine type based on which sales array the item came from
+                if (item.maxRentalDuration !== undefined || item.rentalPrice !== undefined) {
+                  itemType = 'rental';
+                } else if (item.customizationOptions !== undefined || 
+                          (item.basePrice !== undefined && item.category?.toLowerCase().includes('customize'))) {
+                  itemType = 'customize';
+                } else if (item.duration !== undefined || 
+                          item.category?.toLowerCase().includes('service') ||
+                          item.category?.toLowerCase().includes('parlor') ||
+                          item.category?.toLowerCase().includes('hair') ||
+                          item.category?.toLowerCase().includes('beauty')) {
+                  itemType = 'service';
+                } else {
+                  itemType = 'product';
+                }
+              }
+              
+              const isRental = itemType === 'rental';
+              const isCustomize = itemType === 'customize';
+              const isProduct = itemType === 'product';
+              const isService = itemType === 'service';
+              
               return (
                 <div key={item._id} className={styles.productCard}>
                   {/* Wishlist Button */}
                   <button
                     type="button"
                     className={`${styles.wishlistBtn} ${wishlist.includes(item._id) ? styles.activeWishlist : ''}`}
-                    onClick={() => toggleWithType(item._id, item._type)}
+                    onClick={() => toggleWithType(item._id, itemType)}
                   >
                     <i className="fas fa-heart"></i>
                   </button>
@@ -506,18 +527,18 @@ const randomSaleProducts = getRandomSaleProductsFromAll(salesData, 5);
                         variant="light"
                         className={styles.quickViewBtn}
                         onClick={() => {
-                          if (item._type === 'product') {
+                          if (itemType === 'product') {
                             navigate(`/wedding/view-product/${item._id}`);
-                          } else if (item._type === 'service') {
+                          } else if (itemType === 'service') {
                             if (item._id) {
                               navigate(`/appointment/${item._id}`, { state: { gig: item } });
                             } else {
                               const cat = encodeURIComponent(item.category || item.name || 'service');
                               navigate(`/services/${cat}`);
                             }
-                          } else if (item._type === 'rental') {
+                          } else if (itemType === 'rental') {
                             navigate(`/rental/view-product/${item._id}`);
-                          } else if (item._type === 'customize') {
+                          } else if (itemType === 'customize') {
                             navigate(`/customize-details/${item._id}`);
                           }
                         }}
@@ -533,8 +554,8 @@ const randomSaleProducts = getRandomSaleProductsFromAll(salesData, 5);
 
                     {/* Price Section */}
                     <div className={styles.priceWrapper}>
-                      <span className={styles.currentPrice}>Rs.{item.price || item.salePrice}</span>
-                      {item.originalPrice && <span className={styles.originalPrice}>Rs.{item.originalPrice}</span>}
+                      <span className={styles.currentPrice}>Rs.{Math.floor(item.price || item.salePrice || item.basePrice || 0)}</span>
+                      {item.originalPrice && <span className={styles.originalPrice}>Rs.{Math.floor(item.originalPrice)}</span>}
                       {(item.salePercentage || item.discount) && (
                         <span className={styles.discountBadge}>{item.salePercentage || item.discount}% OFF</span>
                       )}
