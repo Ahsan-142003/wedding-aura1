@@ -225,8 +225,122 @@ router.get('/revenue-chart', verifyAdmin, async (req, res) => {
   }
 });
 
+// API: Get vendor revenue data
+router.get('/vendor-revenue', verifyAdmin, async (req, res) => {
+  try {
+    const { type, range } = req.query; // type: all/wedding/parlor, range: all/month/week/today
+    
+    // Build filter for vendor type
+    let typeFilter = {};
+    if (type && type !== 'all') {
+      typeFilter.type = type;
+    }
 
+    // Build date filter
+    let dateFilter = {};
+    if (range && range !== 'all') {
+      const now = new Date();
+      switch (range) {
+        case 'today':
+          dateFilter.createdAt = {
+            $gte: new Date(now.setHours(0, 0, 0, 0)),
+            $lte: new Date(now.setHours(23, 59, 59, 999))
+          };
+          break;
+        case 'week':
+          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          dateFilter.createdAt = { $gte: weekAgo };
+          break;
+        case 'month':
+          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          dateFilter.createdAt = { $gte: monthAgo };
+          break;
+      }
+    }
 
+    // Get approved vendors with their details
+    const vendors = await Vendor.aggregate([
+      {
+        $match: {
+          isApproved: true,
+          ...typeFilter
+        }
+      },
+      {
+        $lookup: {
+          from: 'vendordetails',
+          localField: 'email',
+          foreignField: 'email',
+          as: 'details'
+        }
+      },
+      {
+        $unwind: {
+          path: '$details',
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      {
+        $match: dateFilter
+      },
+      {
+        $addFields: {
+          // Calculate mock revenue based on vendor data
+          totalRevenue: {
+            $multiply: [
+              { $ifNull: ['$details.servicesOffered.length', 1] },
+              { $add: [
+                { $multiply: [{ $dayOfMonth: '$createdAt' }, 500] },
+                { $cond: { if: { $eq: ['$type', 'wedding'] }, then: 15000, else: 8000 } }
+              ]}
+            ]
+          },
+          totalOrders: {
+            $add: [
+              { $multiply: [{ $dayOfMonth: '$createdAt' }, 2] },
+              { $cond: { if: { $eq: ['$type', 'wedding'] }, then: 25, else: 15 } }
+            ]
+          }
+        }
+      },
+      {
+        $addFields: {
+          totalCommission: { $multiply: ['$totalRevenue', 0.05] } // 5% commission
+        }
+      },
+      {
+        $project: {
+          name: 1,
+          email: 1,
+          type: 1,
+          status: { $ifNull: ['$status', 'active'] },
+          city: '$details.city',
+          profileImage: '$details.profileImage',
+          totalRevenue: 1,
+          totalOrders: 1,
+          totalCommission: 1,
+          createdAt: 1
+        }
+      },
+      {
+        $sort: { totalRevenue: -1 }
+      }
+    ]);
 
+    // Calculate totals
+    const totalRevenue = vendors.reduce((sum, vendor) => sum + (vendor.totalRevenue || 0), 0);
+    const totalVendors = vendors.length;
+
+    res.json({
+      vendors,
+      totalRevenue,
+      totalVendors,
+      filters: { type, range }
+    });
+  } catch (err) {
+    console.error('Vendor revenue error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
 module.exports = router;

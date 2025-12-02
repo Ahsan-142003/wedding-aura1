@@ -115,7 +115,7 @@ const VendorRequests = () => {
         </div>
       ) : pendingVendors.length === 0 ? (
         <div className={styles.emptyState}>
-          <img src="/images/no-requests.svg" alt="No requests" className={styles.emptyImage} />
+          {/* <img src="/images/no-requests.svg" alt="No requests" className={styles.emptyImage} /> */}
           <h3>No Pending Requests</h3>
           <p>All vendor requests have been processed.</p>
         </div>

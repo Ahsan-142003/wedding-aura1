@@ -98,6 +98,7 @@ import AdminLayout from './Admin/dashboard/layout/AdminLayout';
 import { AdminDashboard } from './Admin/dashboard/AdminDashboard';
 import VendorRequests from './Admin/dashboard/vendor requests/VendorRequests';
 import AllVendors from './Admin/dashboard/all vendors/AllVendors';
+import VendorRevenue from './Admin/dashboard/vendor revenue/VendorRevenue';
 
 import AdminRevenue from './Admin/dashboard/revenue/AdminRevenue';
 import AddCategory from './Admin/dashboard/add category/AddCategory';
@@ -383,6 +384,7 @@ const AppContent = () => {
         <Route path="vendors" element={<VendorRequests />} />
         <Route path="all-vendors" element={<AllVendors />} />
         <Route path="revenue" element={<AdminRevenue/>} />
+        <Route path="vendor-revenue" element={<VendorRevenue/>} />
   <Route path="add-category" element={<AddCategory/>} />
       </Route>
 

@@ -1,7 +1,7 @@
 // src/components/AdminSidebar/AdminSidebar.jsx
 import React from 'react';
 import styles from './AdminSidebar.module.css';
-import { FaUserCheck, FaUsers, FaChartLine, FaBars, FaPlus, FaSignOutAlt } from 'react-icons/fa';
+import { FaUserCheck, FaUsers, FaChartLine, FaBars, FaPlus, FaSignOutAlt, FaDollarSign } from 'react-icons/fa';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
@@ -57,6 +57,15 @@ const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
         >
           <FaChartLine className={styles.navIcon} />
           {sidebarOpen && <span>Revenue Report</span>}
+        </NavLink>
+
+        <NavLink 
+          to="vendor-revenue"
+          className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+          end
+        >
+          <FaDollarSign className={styles.navIcon} />
+          {sidebarOpen && <span>Vendor Revenue</span>}
         </NavLink>
 
         <NavLink 
