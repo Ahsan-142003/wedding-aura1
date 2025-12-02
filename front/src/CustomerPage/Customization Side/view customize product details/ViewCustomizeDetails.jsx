@@ -58,6 +58,8 @@ const ViewCustomizeDetails = () => {
   // Image preview state for uploaded images
   const [imagePreviews, setImagePreviews] = useState({});
   const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [ratingSummary, setRatingSummary] = useState({ avgStars: 0, count: 0 });
+  const [hasDeliveredOrder, setHasDeliveredOrder] = useState(false);
 
   // Ensure customizationOptions is always defined, after item is available
   const customizationOptions = item?.customizationOptions || [];
@@ -88,6 +90,16 @@ const ViewCustomizeDetails = () => {
         }
         if (res.data.availableSizes && res.data.availableSizes.length > 0) {
           setSelectedSize(res.data.availableSizes[0]);
+        }
+        
+        // Fetch rating summary for this customization item
+        try {
+          const summaryResponse = await axios.get(`http://localhost:5000/api/ratings/product/customize/${id}/summary`);
+          console.log('Customization Rating Summary:', summaryResponse.data);
+          setRatingSummary(summaryResponse.data || { avgStars: 0, count: 0 });
+        } catch (err) {
+          console.warn('Failed to fetch rating summary for customization:', err);
+          setRatingSummary({ avgStars: 0, count: 0 });
         }
       } catch (err) {
         console.error('Failed to load item', err);
@@ -126,7 +138,7 @@ const ViewCustomizeDetails = () => {
         
         // Try VendorDetails endpoint first
         try {
-          const res = await axios.get(`http://localhost:5000/api/vendor-details/${vid}`);
+          const res = await axios.get(`http://localhost:5000/api/vendor/details/id/${vid}`);
           if (mounted && res.data) {
             setVendorInfo(res.data);
             return;
@@ -137,7 +149,7 @@ const ViewCustomizeDetails = () => {
 
         // Fallback: try Vendor model
         try {
-          const res2 = await axios.get(`http://localhost:5000/api/vendors/${vid}`);
+          const res2 = await axios.get(`http://localhost:5000/api/vendor/${vid}`);
           if (mounted && res2.data) {
             setVendorInfo(res2.data);
           }
@@ -444,7 +456,7 @@ const ViewCustomizeDetails = () => {
                     >
                       <div className={styles.stars}>
                         {(() => {
-                          const ratingVal = Number(item?.rating) || Number(item?.avgRating) || 4;
+                          const ratingVal = ratingSummary.avgStars || 0;
                           const rounded = Math.round(ratingVal);
                           return [1,2,3,4,5].map((star) => (
                             <span key={star} className={star <= rounded ? styles.filledStar : styles.emptyStar}>
@@ -456,7 +468,12 @@ const ViewCustomizeDetails = () => {
                           ));
                         })()}
                       </div>
-                      <span className={styles.ratingText}>{`${Math.round(item?.rating || item?.avgRating || 4)}/5 (${item?.ratedBy || 45} reviews)`}</span>
+                      <span className={styles.ratingText}>
+                        {ratingSummary.count > 0 
+                          ? `${ratingSummary.avgStars}/5 (${ratingSummary.count} reviews)`
+                          : 'No reviews yet'
+                        }
+                      </span>
                     </button>
                   </div>
 
@@ -893,7 +910,23 @@ const ViewCustomizeDetails = () => {
   <CustomizeSidebar />
 
       <Footer />
-      <ViewRating isOpen={isRatingOpen} onClose={() => setIsRatingOpen(false)} product={item} />
+      <ViewRating 
+        isOpen={isRatingOpen} 
+        onClose={() => {
+          setIsRatingOpen(false);
+          // Refresh rating summary after modal closes
+          if (item && item._id) {
+            axios.get(`http://localhost:5000/api/ratings/product/customize/${item._id}/summary`)
+              .then(res => {
+                console.log('Refreshed Customization Rating Summary:', res.data);
+                setRatingSummary(res.data || { avgStars: 0, count: 0 });
+              })
+              .catch(err => console.warn('Failed to refresh rating summary:', err));
+          }
+        }} 
+        product={item}
+        itemType="customize"
+      />
     </>
   );
 };

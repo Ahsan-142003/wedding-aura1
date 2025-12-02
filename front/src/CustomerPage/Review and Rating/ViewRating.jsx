@@ -19,19 +19,30 @@ const ViewRating = ({ isOpen, onClose, product, itemType = 'product', allowGive 
     setLoading(true);
     try {
       const productId = product._id || product.id;
+      console.log('ViewRating - Fetching ratings for:', { productId, itemType, product });
       
       // Fetch ratings for this product
-      const ratingsResponse = await fetch(`http://localhost:5000/api/ratings/product/${itemType}/${productId}`);
+      const ratingsUrl = `http://localhost:5000/api/ratings/product/${itemType}/${productId}`;
+      console.log('ViewRating - Ratings URL:', ratingsUrl);
+      const ratingsResponse = await fetch(ratingsUrl);
       if (ratingsResponse.ok) {
         const ratingsData = await ratingsResponse.json();
+        console.log('ViewRating - Ratings response:', ratingsData);
         setRatings(ratingsData.ratings || []);
+      } else {
+        console.warn('ViewRating - Failed to fetch ratings:', ratingsResponse.status, ratingsResponse.statusText);
       }
 
       // Fetch summary (average stars and count)
-      const summaryResponse = await fetch(`http://localhost:5000/api/ratings/product/${itemType}/${productId}/summary`);
+      const summaryUrl = `http://localhost:5000/api/ratings/product/${itemType}/${productId}/summary`;
+      console.log('ViewRating - Summary URL:', summaryUrl);
+      const summaryResponse = await fetch(summaryUrl);
       if (summaryResponse.ok) {
         const summaryData = await summaryResponse.json();
+        console.log('ViewRating - Summary response:', summaryData);
         setSummary(summaryData);
+      } else {
+        console.warn('ViewRating - Failed to fetch summary:', summaryResponse.status, summaryResponse.statusText);
       }
     } catch (error) {
       console.warn('Failed to fetch ratings:', error);

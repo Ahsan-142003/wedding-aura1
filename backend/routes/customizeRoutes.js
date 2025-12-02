@@ -493,6 +493,7 @@ router.post('/create-order-from-cart', verifyToken, async (req, res) => {
       const order = new CustomizeOrder({
         userId,
         vendorId,
+        customizeId: ci.customizeId, // Store reference to original customize item
         details,
         status: 'Pending'
       });

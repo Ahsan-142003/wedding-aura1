@@ -597,7 +597,7 @@ const OrderHistory = () => {
                         <div>
                           <button
                             className={styles.giveRatingPill}
-                            onClick={() => { setRatingTarget({ itemId: item._id, itemType: 'customize', vendorId: item.vendorId, orderId: item._id }); setIsRatingOpen(true); }}
+                            onClick={() => { setRatingTarget({ itemId: item.customizeId || item._id, itemType: 'customize', vendorId: item.vendorId, orderId: item._id }); setIsRatingOpen(true); }}
                           >
                             <span style={{ marginRight: 8, color: 'var(--ratingAccent, #ffc107)' }}>★</span>
                             Give Rating

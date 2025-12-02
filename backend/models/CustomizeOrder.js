@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const CustomizeOrderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
+  customizeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customize' }, // Reference to original customize item
   details: {
     title: String,
     description: String,
