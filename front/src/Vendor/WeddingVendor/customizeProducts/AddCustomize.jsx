@@ -5,6 +5,7 @@ import { FaArrowLeft, FaPlus, FaImage, FaImages, FaTrash, FaRuler, FaPalette, Fa
 
 import customizeStyles from './AddCustomize.module.css';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 
 const STANDARD_SIZES = [
   'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL', '5XL',
@@ -36,9 +37,26 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   // Ensure vendor dark mode applies based on saved preference
   useEffect(() => {
     const saved = localStorage.getItem('vendorDarkMode');
-    if (saved === 'true') document.body.classList.add('vendorDarkMode');
-    else document.body.classList.remove('vendorDarkMode');
+    const darkModeEnabled = saved === 'true';
+    setIsDarkMode(darkModeEnabled);
+    if (darkModeEnabled) {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+    }
   }, []);
+
+  const handleThemeToggle = () => {
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    if (newDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'true');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+      localStorage.setItem('vendorDarkMode', 'false');
+    }
+  };
   
   // Authentication check
   useEffect(() => {
@@ -57,6 +75,8 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   const [categories, setCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
+  
+  const [isDarkMode, setIsDarkMode] = useState(false);
   
   const [customization, setCustomization] = useState({
     name: '',
@@ -298,10 +318,17 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   return (
     <div className={customizeStyles.customizePageContainer}>
       <div className={customizeStyles.sidebarSection}>
-        <Sidebar />
+        <Sidebar isDarkMode={isDarkMode} />
       </div>
 
       <div className={customizeStyles.mainContentArea}>
+        <TopLayout 
+          title="Add Customizable Product" 
+          subtitle="Create a new customizable product for your customers"
+          onThemeToggle={handleThemeToggle} 
+          isDarkMode={isDarkMode} 
+        />
+        
         <div className={customizeStyles.pageHeader}>
           <button 
             onClick={() => navigate('/wedding/customize')} 
@@ -310,10 +337,6 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
             <FaArrowLeft className={customizeStyles.buttonIcon} /> 
             Back to My Customizations
           </button>
-          <h1 className={customizeStyles.pageTitle}>
-            <FaPlus className={customizeStyles.titleIcon} /> 
-            Add New Customizable Product
-          </h1>
         </div>
 
         <form className={customizeStyles.customizeForm} onSubmit={handleSubmit}>
