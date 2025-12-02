@@ -19,20 +19,38 @@ const VendorRevenue = () => {
       setLoading(true);
       const token = localStorage.getItem('adminToken');
       
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/admin/vendor-revenue?type=${filterType}&range=${dateRange}`, {
+      console.log('Fetching vendor revenue with params:', { filterType, dateRange });
+      
+      // Use localhost:5000 as the API URL
+      const apiUrl = 'http://localhost:5000';
+      const fullUrl = `${apiUrl}/api/admin/vendor-revenue?type=${filterType}&range=${dateRange}`;
+      
+      console.log('Full API URL:', fullUrl);
+      console.log('Auth token:', token ? 'Token exists' : 'No token');
+      
+      const response = await fetch(fullUrl, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
 
+      console.log('Response status:', response.status);
+      
       if (response.ok) {
         const data = await response.json();
+        console.log('API Response data:', data);
+        console.log('Total Revenue:', data.totalRevenue);
+        console.log('Total Vendors:', data.totalVendors);
+        console.log('Vendors array:', data.vendors);
+        
         setVendorRevenueData(data.vendors || []);
         setTotalRevenue(data.totalRevenue || 0);
         setTotalVendors(data.totalVendors || 0);
       } else {
-        console.error('Failed to fetch vendor revenue data');
+        console.error('Failed to fetch vendor revenue data', response.status, response.statusText);
+        const errorText = await response.text();
+        console.error('Error response:', errorText);
       }
     } catch (error) {
       console.error('Error fetching vendor revenue:', error);
@@ -177,7 +195,6 @@ const VendorRevenue = () => {
                   <th>Location</th>
                   <th>Total Orders</th>
                   <th>Revenue</th>
-                  <th>Commission</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -207,11 +224,6 @@ const VendorRevenue = () => {
                     <td className={styles.revenue}>
                       <span className={styles.revenueAmount}>
                         {formatCurrency(vendor.totalRevenue || 0)}
-                      </span>
-                    </td>
-                    <td className={styles.commission}>
-                      <span className={styles.commissionAmount}>
-                        {formatCurrency(vendor.totalCommission || 0)}
                       </span>
                     </td>
                     <td>
