@@ -41,6 +41,224 @@
   color: #f1f1f1;
 }
 
+/* Additional dark theme styles */
+:global(.vendorDarkMode) .serviceTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .categoryBadge {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  color: #ffffff;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .badgeIcon { color: #ffffff; }
+:global(.vendorDarkMode) .imageSection { background: #2a2a2a; border-color: #4a4a4a; }
+:global(.vendorDarkMode) .thumbnailStrip { background: #2a2a2a; }
+:global(.vendorDarkMode) .thumbnailImage { border-color: #4a4a4a; }
+:global(.vendorDarkMode) .thumbnailImage.active { border-color: #ff7a9d; }
+:global(.vendorDarkMode) .loading, 
+:global(.vendorDarkMode) .error, 
+:global(.vendorDarkMode) .notFound {
+  background: #3d3d3d;
+  color: #f1f1f1;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .error { background: #4d2a2a; border-color: #6a3a3a; }
+
+/* Right column dark theme styles */
+:global(.vendorDarkMode) .rightColumn { background: transparent; }
+:global(.vendorDarkMode) .detailCard {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+:global(.vendorDarkMode) .sectionTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .sectionIcon { color: #ff7a9d; }
+:global(.vendorDarkMode) .infoGrid { background: transparent; }
+:global(.vendorDarkMode) .infoItem { border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .infoLabel { color: #c0c0c0; }
+:global(.vendorDarkMode) .infoValue { color: #f1f1f1; }
+:global(.vendorDarkMode) .infoIcon { color: #ff7a9d; }
+:global(.vendorDarkMode) .instructionsText { color: #e0e0e0; }
+:global(.vendorDarkMode) .colorSwatchContainer { background: #2a2a2a; }
+:global(.vendorDarkMode) .sizeChipContainer { background: #2a2a2a; }
+:global(.vendorDarkMode) .customOptionItem { 
+  background: #2a2a2a; 
+  border-color: #4a4a4a; 
+  color: #f1f1f1; 
+}
+
+/* Instructions card dark theme */
+:global(.vendorDarkMode) .instructionsCard {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+}
+:global(.vendorDarkMode) .instructionsTitle {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .instructionsText {
+  color: #e0e0e0 !important;
+}
+
+/* Customization section dark theme */
+:global(.vendorDarkMode) .customizationSection {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+}
+:global(.vendorDarkMode) .customizationTitle {
+  color: #87ceeb !important;
+  background: linear-gradient(135deg, #87ceeb, #b19cd9) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+:global(.vendorDarkMode) .customizationGrid {
+  background: transparent;
+}
+:global(.vendorDarkMode) .optionCard {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .optionTitle {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .optionContent {
+  color: #e0e0e0 !important;
+}
+
+/* Additional missing dark theme styles */
+:global(.vendorDarkMode) .genderBadge {
+  background: rgba(135, 206, 235, 0.2) !important;
+  color: #87ceeb !important;
+}
+:global(.vendorDarkMode) .locationItem {
+  background: #2a2a2a !important;
+  border-left-color: #87ceeb !important;
+}
+:global(.vendorDarkMode) .locationIcon {
+  color: #87ceeb !important;
+}
+:global(.vendorDarkMode) .locationLabel {
+  color: #c0c0c0 !important;
+}
+:global(.vendorDarkMode) .locationValue {
+  color: #f1f1f1 !important;
+}
+:global(.vendorDarkMode) .descriptionText {
+  color: #e0e0e0 !important;
+}
+:global(.vendorDarkMode) .measurementsSection {
+  border-top-color: #4a4a4a !important;
+}
+:global(.vendorDarkMode) .measurementsLabel {
+  color: #c0c0c0 !important;
+}
+:global(.vendorDarkMode) .measurementsText {
+  background: #2a2a2a !important;
+  color: #e0e0e0 !important;
+  border-left-color: #87ceeb !important;
+}
+
+/* Field elements dark theme */
+:global(.vendorDarkMode) .fieldsList {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .fieldItem {
+  background: #1a1a1a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .fieldHeader {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .fieldLabel {
+  color: #f1f1f1 !important;
+}
+:global(.vendorDarkMode) .typeBadge {
+  background: #2a2a2a !important;
+  color: #87ceeb !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .requiredBadge {
+  background: #4d2a2a !important;
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .fieldBadges {
+  background: transparent !important;
+}
+
+/* Color and icon elements dark theme */
+:global(.vendorDarkMode) .optionIcon {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .colorsGrid {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .colorDisplay {
+  background: #1a1a1a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .colorLabel {
+  color: #f1f1f1 !important;
+}
+:global(.vendorDarkMode) .colorCode {
+  color: #c0c0c0 !important;
+}
+:global(.vendorDarkMode) .sizeDisplay {
+  background: #1a1a1a !important;
+  border: 1px solid #4a4a4a !important;
+  color: #f1f1f1 !important;
+}
+
+/* Stats section dark theme */
+:global(.vendorDarkMode) .statsSection {
+  background: transparent;
+}
+:global(.vendorDarkMode) .statItem {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+}
+:global(.vendorDarkMode) .statItem:hover {
+  background: #454545 !important;
+  transform: translateY(-5px);
+}
+:global(.vendorDarkMode) .statNumber {
+  color: #87ceeb !important;
+}
+:global(.vendorDarkMode) .statLabel {
+  color: #c0c0c0 !important;
+}
+
+/* Instructions card dark theme */
+:global(.vendorDarkMode) .instructionsCard {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+}
+:global(.vendorDarkMode) .instructionsTitle {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .instructionsText {
+  color: #e0e0e0 !important;
+}
+
+/* Fix gradient sections in dark mode */
+:global(.vendorDarkMode) .customizationInstructions {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .customizationOptions {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .customizationFields {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .availableColors {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a;
+}
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FiArrowLeft, FiUpload, FiMapPin, FiEdit, FiType } from 'react-icons/fi';
 import { FaTrash, FaPlus, FaRuler, FaPalette } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './EditCustomize.module.css';
 
@@ -341,6 +342,7 @@ const EditCustomize = () => {
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       
       <div className={styles.mainContent}>
+        <TopLayout />
         <div className={styles.header}>
           <button onClick={() => navigate('/wedding/customize')} className={styles.backButton}>
             <FiArrowLeft className={styles.backIcon} /> Back to My Customizations

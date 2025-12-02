@@ -462,7 +462,7 @@ const AddProducts = ({ onProductAdded = () => {} }) => {
       </div>
 
       <div className={style.mainContent}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+        <TopLayout />
         <div className={style.header}>
           <button onClick={() => navigate('/wedding/products')} className={style.backButton}>
             <FaArrowLeft className={style.backIcon} /> Back to Products

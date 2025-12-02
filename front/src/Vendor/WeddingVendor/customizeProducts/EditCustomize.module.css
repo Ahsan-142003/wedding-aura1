@@ -56,6 +56,128 @@
   background: linear-gradient(135deg, #d51c5c, #ff4d7a);
 }
 
+/* Additional missing dark theme styles */
+:global(.vendorDarkMode) .heading { 
+  color: #f1f1f1; 
+}
+:global(.vendorDarkMode) .headingIcon { 
+  color: #ff7a9d; 
+}
+:global(.vendorDarkMode) .formSection {
+  background: #3d3d3d !important;
+  border: 1px solid #4a4a4a !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+}
+:global(.vendorDarkMode) .formSection:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4) !important;
+}
+:global(.vendorDarkMode) .optionTitle {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .optionIcon {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .colorItem {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .removeColorBtn,
+:global(.vendorDarkMode) .removeOptionBtn,
+:global(.vendorDarkMode) .removeSizeBtn {
+  background: #e74c3c !important;
+  border: 1px solid #c0392b !important;
+}
+:global(.vendorDarkMode) .imagePreview {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .fileName,
+:global(.vendorDarkMode) .formHint,
+:global(.vendorDarkMode) .removedWarning {
+  color: #c0c0c0 !important;
+}
+
+/* Option rows and inputs dark theme */
+:global(.vendorDarkMode) .optionRow {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .optionRow:hover {
+  background: #353535 !important;
+}
+:global(.vendorDarkMode) .optionSelect,
+:global(.vendorDarkMode) .optionInput {
+  background: #1a1a1a !important;
+  border: 1px solid #4a4a4a !important;
+  color: #f1f1f1 !important;
+}
+:global(.vendorDarkMode) .optionSelect:focus,
+:global(.vendorDarkMode) .optionInput:focus {
+  border-color: #ff7a9d !important;
+  box-shadow: 0 0 0 2px rgba(255, 122, 157, 0.2) !important;
+}
+:global(.vendorDarkMode) .optionCheckbox {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .optionCheckbox label {
+  color: #c0c0c0 !important;
+}
+:global(.vendorDarkMode) .galleryPreview {
+  background: #2a2a2a !important;
+}
+:global(.vendorDarkMode) .galleryImage {
+  background: #1a1a1a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .galleryDeleteBtn {
+  background: #e74c3c !important;
+}
+
+/* Form layout and customization sections dark theme */
+:global(.vendorDarkMode) .formColumns,
+:global(.vendorDarkMode) .mediaColumns {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .formColumn,
+:global(.vendorDarkMode) .mediaColumn {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .customizationOptions,
+:global(.vendorDarkMode) .colorOptions,
+:global(.vendorDarkMode) .sizeOptions {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .optionHeader {
+  background: transparent !important;
+  border-bottom: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .colorGrid {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .colorInput {
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .removeImageBtn {
+  background: #e74c3c !important;
+}
+:global(.vendorDarkMode) .clearGalleryBtn {
+  background: #6c757d !important;
+  color: #f1f1f1 !important;
+  border: 1px solid #5a6268 !important;
+}
+:global(.vendorDarkMode) .clearGalleryBtn:hover {
+  background: #5a6268 !important;
+}
+:global(.vendorDarkMode) .galleryActionsRow {
+  background: transparent !important;
+}
+:global(.vendorDarkMode) .formFooter {
+  background: transparent !important;
+  border-top: 1px solid #4a4a4a !important;
+}
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;

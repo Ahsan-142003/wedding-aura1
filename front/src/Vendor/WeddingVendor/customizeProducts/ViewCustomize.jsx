@@ -20,6 +20,7 @@ import {
   FaUserTag
 } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import styles from './ViewCustomize.module.css';
 
 const getImageUrl = (path) => {
@@ -80,6 +81,7 @@ const ViewCustomize = () => {
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       
       <div className={styles.mainContent}>
+        <TopLayout />
         {/* Header Section */}
         <div className={styles.header}>
           <button className={styles.backButton} onClick={() => navigate('/wedding/customize')}>

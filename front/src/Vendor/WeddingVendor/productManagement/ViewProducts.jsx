@@ -117,7 +117,7 @@ const ViewProducts = () => {
       </div>
       
       <div className={styles.mainSection}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+        <TopLayout />
         {/* Header */}
         <div className={styles.pageHeader}>
           <div className={styles.headerActions}>

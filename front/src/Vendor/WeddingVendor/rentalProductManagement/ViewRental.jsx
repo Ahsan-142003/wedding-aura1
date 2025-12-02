@@ -57,7 +57,7 @@ const ViewRental = () => {
     <div className={styles.container}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       <div className={styles.mainContent}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+        <TopLayout />
         <div className={styles.header}>
           <button className={styles.backButton} onClick={() => navigate('/wedding/add-rental')}>
             <FaArrowLeft /> Back to Rentals

@@ -174,7 +174,7 @@ const AddRental = ({ onRentalAdded = () => {} }) => {
       </div>
       
       <div className={style.mainContent}>
-        <TopLayout onThemeToggle={() => {}} isDarkMode={false} />
+        <TopLayout />
         <div className={style.header}>
           <div className={style.progressBar}>
             <div className={`${style.step} ${currentStep >= 1 ? style.active : ''}`}>

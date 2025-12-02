@@ -29,6 +29,64 @@
 :global(.vendorDarkMode) .value { color: #f1f1f1; }
 :global(.vendorDarkMode) .price { color: #ff7a9d; }
 
+/* Additional missing dark theme styles */
+:global(.vendorDarkMode) .loading, 
+:global(.vendorDarkMode) .error, 
+:global(.vendorDarkMode) .notFound {
+  background: #3d3d3d !important;
+  color: #f1f1f1 !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .error { 
+  background: #4d2a2a !important; 
+  border-color: #6a3a3a !important; 
+}
+:global(.vendorDarkMode) .header {
+  background: transparent;
+}
+:global(.vendorDarkMode) .contentWrapper {
+  background: transparent;
+}
+:global(.vendorDarkMode) .leftColumn,
+:global(.vendorDarkMode) .rightColumn {
+  background: transparent;
+}
+:global(.vendorDarkMode) .imageSection {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .thumbnailStrip {
+  background: #2a2a2a !important;
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .thumbnailImage {
+  border: 1px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .thumbnailImage.active {
+  border-color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .carousel {
+  background: #1a1a1a !important;
+}
+:global(.vendorDarkMode) .carouselItem {
+  background: #1a1a1a !important;
+}
+
+/* Detail card elements dark theme */
+:global(.vendorDarkMode) .sectionTitle {
+  color: #f1f1f1 !important;
+  border-bottom: 2px solid #4a4a4a !important;
+}
+:global(.vendorDarkMode) .detailIcon {
+  color: #ff7a9d !important;
+}
+:global(.vendorDarkMode) .detailLabel {
+  color: #c0c0c0 !important;
+}
+:global(.vendorDarkMode) .detailValue {
+  color: #f1f1f1 !important;
+}
+
 .sidebarWrapper {
   height: 100vh;
   position: sticky;
