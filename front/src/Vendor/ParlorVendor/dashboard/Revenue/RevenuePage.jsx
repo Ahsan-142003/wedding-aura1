@@ -8,53 +8,192 @@ function RevenuePage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const handleThemeToggle = () => setIsDarkMode((prev) => !prev);
 
-  const stats = [
+  // Fetch service revenue from backend
+  const [serviceRevenue, setServiceRevenue] = useState(0);
+  const [transactions, setTransactions] = useState([]);
+  const [stats, setStats] = useState([]);
+
+  // Sync body class with dark mode on component mount and theme changes
+  useEffect(() => {
+    try {
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [isDarkMode]);
+  
+  useEffect(() => {
+    async function fetchRevenues() {
+      try {
+        // Get vendorId from localStorage (assuming vendorInfo is stored)
+        const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
+        const vendorId = vendorInfo?._id;
+        if (!vendorId) {
+          console.log('No vendorId found');
+          return;
+        }
+        
+        console.log('Fetching service revenues for vendorId:', vendorId);
+        
+        // First, get all services for this vendor
+        const servicesRes = await fetch(`http://localhost:5000/api/services`);
+        const allServices = await servicesRes.json();
+        const vendorServices = allServices.filter(service => service.vendorId === vendorId);
+        const vendorServiceIds = vendorServices.map(service => service._id);
+        
+        console.log('Vendor Services:', vendorServices);
+        console.log('Vendor Service IDs:', vendorServiceIds);
+        
+        // Fetch all bookings and filter for vendor's services
+        const bookingsRes = await fetch(`http://localhost:5000/api/bookings`);
+        const allBookings = await bookingsRes.json();
+        
+        const vendorBookings = allBookings.filter(booking => 
+          vendorServiceIds.includes(booking.serviceId)
+        );
+        
+        console.log('Vendor Bookings:', vendorBookings);
+        
+        const serviceTotal = vendorBookings
+          .filter(b => b.status === 'Confirmed')
+          .reduce((sum, b) => sum + (b.price || 0), 0);
+        console.log('Service Total:', serviceTotal);
+        setServiceRevenue(serviceTotal);
+
+        // Fetch real customer transactions (confirmed services)
+        const allTransactions = [];
+        let txnIdCounter = 1;
+
+        // Add service transactions (confirmed)
+        vendorBookings
+          .filter(b => b.status === 'Confirmed')
+          .forEach(booking => {
+            allTransactions.push({
+              id: `SRV${String(txnIdCounter++).padStart(5, '0')}`,
+              date: new Date(booking.createdAt).toLocaleDateString('en-CA'), // YYYY-MM-DD format
+              customer: booking.customerName || 'N/A',
+              amount: `Rs. ${(booking.price || 0).toLocaleString()}`,
+              status: 'Confirmed',
+              type: 'Service',
+              orderId: booking._id
+            });
+          });
+
+        // Sort transactions by date (newest first)
+        allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        setTransactions(allTransactions);
+
+        // Calculate today, monthly, yearly revenue
+        const today = new Date();
+        const todayStr = today.toLocaleDateString('en-CA'); // YYYY-MM-DD format
+        const currentMonth = today.getMonth();
+        const currentYear = today.getFullYear();
+
+        const todayRevenue = vendorBookings
+          .filter(b => b.status === 'Confirmed' && new Date(b.createdAt).toLocaleDateString('en-CA') === todayStr)
+          .reduce((sum, b) => sum + (b.price || 0), 0);
+
+        const monthlyRevenue = vendorBookings
+          .filter(b => {
+            const bookingDate = new Date(b.createdAt);
+            return b.status === 'Confirmed' && 
+                   bookingDate.getMonth() === currentMonth && 
+                   bookingDate.getFullYear() === currentYear;
+          })
+          .reduce((sum, b) => sum + (b.price || 0), 0);
+
+        const yearlyRevenue = vendorBookings
+          .filter(b => {
+            const bookingDate = new Date(b.createdAt);
+            return b.status === 'Confirmed' && bookingDate.getFullYear() === currentYear;
+          })
+          .reduce((sum, b) => sum + (b.price || 0), 0);
+
+        // Update stats with calculated values
+        setStats([
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Total Revenue',
+            value: serviceTotal.toLocaleString(),
+          },
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Today Revenue',
+            value: todayRevenue.toLocaleString(),
+          },
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Monthly Revenue',
+            value: monthlyRevenue.toLocaleString(),
+          },
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Yearly Revenue',
+            value: yearlyRevenue.toLocaleString(),
+          },
+        ]);
+      } catch (err) {
+        console.error('Error fetching revenues:', err);
+        setServiceRevenue(0);
+        setTransactions([]);
+        setStats([
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Total Revenue',
+            value: '0',
+          },
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Today Revenue',
+            value: '0',
+          },
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Monthly Revenue',
+            value: '0',
+          },
+          {
+            icon: <span className={styles.rsIcon}>Rs</span>,
+            label: 'Yearly Revenue',
+            value: '0',
+          },
+        ]);
+      }
+    }
+    fetchRevenues();
+  }, []);
+
+  // Default stats (will be overridden by real data)
+  const defaultStats = [
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
       label: 'Total Revenue',
-      value: 'Rs. 125,430',
-      change: '+12.5%',
-      changeType: 'increase',
+      value: '0',
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
-      label: 'today Revenue',
-      value: 'Rs. 45,000',
-      change: '+8.2%',
-      changeType: 'increase',
+      label: 'Today Revenue',
+      value: '0',
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
-      label: 'monthly Revenue',
-      value: 'Rs. 55,000',
-      change: '+15.0%',
-      changeType: 'increase',
+      label: 'Monthly Revenue',
+      value: '0',
     },
     {
       icon: <span className={styles.rsIcon}>Rs</span>,
-      label: 'yearly Revenue',
-      value: 'Rs. 25,430',
-      change: '-1.5%',
-      changeType: 'decrease',
+      label: 'Yearly Revenue',
+      value: '0',
     },
   ];
 
-  const chartData = [
-    { month: 'Jan', revenue: 8000 },
-    { month: 'Feb', revenue: 12000 },
-    { month: 'Mar', revenue: 10000 },
-    { month: 'Apr', revenue: 15200 },
-    { month: 'May', revenue: 18000 },
-    { month: 'Jun', revenue: 22000 },
-  ];
-
-  const transactions = [
-    { id: 'TXN12345', date: '2023-10-28', customer: 'Ayesha Khan', amount: 'Rs. 2,500', status: 'Completed' },
-    { id: 'TXN12346', date: '2023-10-27', customer: 'Fatima Ali', amount: 'Rs. 1,800', status: 'Completed' },
-    { id: 'TXN12347', date: '2023-10-26', customer: 'Sana Ahmed', amount: 'Rs. 3,200', status: 'Completed' },
-    { id: 'TXN12348', date: '2023-10-25', customer: 'Hira Shah', amount: 'Rs. 1,500', status: 'Refunded' },
-    { id: 'TXN12349', date: '2023-10-24', customer: 'Amna Baig', amount: 'Rs. 2,000', status: 'Completed' },
-  ];
 
   return (
     <div className={`${styles.revenuePageContainer} ${isDarkMode ? styles.darkMode : ''}`}>
@@ -66,27 +205,15 @@ function RevenuePage() {
           
 
           <div className={styles.statsGrid}>
-            {stats.map((stat, index) => (
+            {(stats.length > 0 ? stats : defaultStats).map((stat, index) => (
               <div key={index} className={styles.statCard}>
                 <div className={styles.statIcon}>{stat.icon}</div>
                 <div className={styles.statInfo}>
                   <p className={styles.statLabel}>{stat.label}</p>
                   <h3 className={styles.statValue}>{stat.value}</h3>
-                  <p className={`${styles.statChange} ${styles[stat.changeType]}`}>{stat.change}</p>
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className={styles.chartContainer}>
-            <h2>Monthly Revenue Overview</h2>
-            <div className={styles.chart}>
-              {chartData.map((data, index) => (
-                <div key={index} className={styles.bar} style={{ height: `${(data.revenue / 25000) * 100}%` }}>
-                  <span className={styles.barLabel}>{data.month}</span>
-                </div>
-              ))}
-            </div>
           </div>
 
           <div className={styles.transactionsContainer}>
@@ -97,20 +224,30 @@ function RevenuePage() {
                   <th>Transaction ID</th>
                   <th>Date</th>
                   <th>Customer</th>
+                  <th>Type</th>
                   <th>Amount</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((txn) => (
-                  <tr key={txn.id}>
-                    <td>{txn.id}</td>
-                    <td>{txn.date}</td>
-                    <td>{txn.customer}</td>
-                    <td>{txn.amount}</td>
-                    <td><span className={`${styles.statusBadge} ${styles[txn.status.toLowerCase()]}`}>{txn.status}</span></td>
+                {transactions.length > 0 ? (
+                  transactions.map((txn) => (
+                    <tr key={txn.id}>
+                      <td>{txn.id}</td>
+                      <td>{txn.date}</td>
+                      <td>{txn.customer}</td>
+                      <td><span className={styles.typeBadge}>{txn.type}</span></td>
+                      <td>{txn.amount}</td>
+                      <td><span className={`${styles.statusBadge} ${styles[txn.status.toLowerCase()]}`}>{txn.status}</span></td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                      No completed transactions found
+                    </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
