@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './AdminLogin.module.css'; // Make sure to create this CSS file
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import '../admin-dark-theme.css'; // Import global admin dark theme styles
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('');
@@ -11,7 +12,7 @@ const AdminLogin = () => {
   const [error, setError] = useState('');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('theme') === 'dark';
+      return localStorage.getItem('adminTheme') === 'dark';
     }
     return false;
   });
@@ -21,10 +22,10 @@ const AdminLogin = () => {
     const body = document.body;
     if (darkMode) {
       body.classList.add('darkMode');
-      localStorage.setItem('theme', 'dark');
+      localStorage.setItem('adminTheme', 'dark');
     } else {
       body.classList.remove('darkMode');
-      localStorage.setItem('theme', 'light');
+      localStorage.setItem('adminTheme', 'light');
     }
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event('themeChange'));

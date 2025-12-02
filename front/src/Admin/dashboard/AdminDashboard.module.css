@@ -3,6 +3,11 @@
   background-color: #f5f7fa;
   min-height: 100vh;
   padding: 20px;
+  transition: background-color 0.3s ease;
+}
+
+:global(body.darkMode) .dashboardContainer {
+  background-color: #0f1419;
 }
 
 .dashboardHeader {
@@ -16,6 +21,11 @@
   color: #2c3e50;
   font-size: 24px;
   font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .dashboardHeader h1 {
+  color: #e2e8f0;
 }
 
 .userProfile {
@@ -27,6 +37,11 @@
 .userProfile span {
   color: #34495e;
   font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .userProfile span {
+  color: #cbd5e0;
 }
 
 .avatar {
@@ -53,9 +68,14 @@
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
   position: relative;
   overflow: hidden;
+}
+
+:global(body.darkMode) .statCard {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .statCard:hover {
@@ -71,6 +91,11 @@
   color: #7f8c8d;
   font-size: 16px;
   margin-bottom: 10px;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .cardContent h3 {
+  color: #a0aec0;
 }
 
 .statValue {
@@ -78,6 +103,11 @@
   font-weight: 700;
   margin: 10px 0;
   color: #2c3e50;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .statValue {
+  color: #e2e8f0;
 }
 
 .cardIcon {
@@ -97,10 +127,20 @@
   color: #3498db;
   font-weight: 500;
   cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .cardFooter {
+  border-top: 1px solid #2d3748;
+  color: #63b3ed;
 }
 
 .cardFooter:hover {
   color: #2980b9;
+}
+
+:global(body.darkMode) .cardFooter:hover {
+  color: #4299e1;
 }
 
 /* Card specific styles */
@@ -135,6 +175,13 @@
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+:global(body.darkMode) .recentActivity,
+:global(body.darkMode) .quickActions {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .recentActivity h2, .quickActions h2 {
@@ -143,6 +190,13 @@
   margin-bottom: 20px;
   padding-bottom: 10px;
   border-bottom: 1px solid #ecf0f1;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .recentActivity h2,
+:global(body.darkMode) .quickActions h2 {
+  color: #e2e8f0;
+  border-bottom: 1px solid #2d3748;
 }
 
 .activityList {
@@ -157,6 +211,11 @@
   gap: 15px;
   padding: 10px 0;
   border-bottom: 1px solid #f5f5f5;
+  transition: border-color 0.3s ease;
+}
+
+:global(body.darkMode) .activityItem {
+  border-bottom: 1px solid #2d3748;
 }
 
 .activityIcon {
@@ -168,12 +227,23 @@
   align-items: center;
   justify-content: center;
   color: #3498db;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .activityIcon {
+  background-color: #2d3748;
+  color: #63b3ed;
 }
 
 .activityDetails p {
   margin: 0;
   color: #34495e;
   font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .activityDetails p {
+  color: #cbd5e0;
 }
 
 .activityTime {
@@ -181,6 +251,11 @@
   font-size: 12px;
   margin-top: 3px;
   display: block;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .activityTime {
+  color: #718096;
 }
 
 .actionButtons {
@@ -205,10 +280,20 @@
   font-weight: 500;
 }
 
+:global(body.darkMode) .actionButton {
+  background-color: #2d3748;
+  color: #cbd5e0;
+}
+
 .actionButton:hover {
   background-color: #3498db;
   color: white;
   transform: translateY(-2px);
+}
+
+:global(body.darkMode) .actionButton:hover {
+  background-color: #4299e1;
+  color: white;
 }
 
 .actionButton i {

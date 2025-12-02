@@ -4,6 +4,11 @@
   min-height: 100vh;
   padding: 24px;
   font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  transition: background 0.3s ease;
+}
+
+:global(body.darkMode) .revenueContainer {
+  background: #0f1419;
 }
 
 .header {
@@ -18,6 +23,11 @@
   font-weight: 700;
   color: #1e293b;
   margin: 0;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .title {
+  color: #e2e8f0;
 }
 
 .headerActions {
@@ -53,6 +63,13 @@
   gap: 0.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .dateFilter {
+  background: #1a1f2e;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color: #e2e8f0;
 }
 
 .overviewCards {
@@ -69,12 +86,21 @@
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+}
+
+:global(body.darkMode) .overviewCard {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .overviewCard:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+:global(body.darkMode) .overviewCard:hover {
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
 }
 
 .cardHeader {
@@ -90,6 +116,11 @@
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .cardTitle {
+  color: #a0aec0;
 }
 
 .growthIndicator {
@@ -113,11 +144,21 @@
   font-weight: 700;
   color: #1e293b;
   margin-bottom: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .mainValue {
+  color: #e2e8f0;
 }
 
 .cardSubtext {
   font-size: 0.85rem;
   color: #64748b;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .cardSubtext {
+  color: #a0aec0;
 }
 
 .cardIcon {
@@ -133,6 +174,12 @@
   justify-content: center;
   color: #4f46e5;
   font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .cardIcon {
+  background: #2d3748;
+  color: #63b3ed;
 }
 
 .chartSection {
@@ -141,6 +188,12 @@
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   margin-bottom: 2rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .chartSection {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .sectionHeader {
@@ -155,6 +208,11 @@
   font-weight: 600;
   color: #1e293b;
   margin: 0;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .sectionTitle {
+  color: #e2e8f0;
 }
 
 .periodFilter {
@@ -162,6 +220,11 @@
   background: #f1f5f9;
   border-radius: 8px;
   padding: 0.25rem;
+  transition: background 0.3s ease;
+}
+
+:global(body.darkMode) .periodFilter {
+  background: #2d3748;
 }
 
 .periodFilter button {
@@ -173,12 +236,23 @@
   font-weight: 500;
   color: #64748b;
   cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .periodFilter button {
+  color: #a0aec0;
 }
 
 .periodFilter .filterActive {
   background: white;
   color: #4f46e5;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+:global(body.darkMode) .periodFilter .filterActive {
+  background: #1a1f2e;
+  color: #63b3ed;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
 
 .revenueChart {
@@ -236,6 +310,11 @@
 .chartLabel {
   font-size: 0.8rem;
   color: #64748b;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .chartLabel {
+  color: #a0aec0;
 }
 
 .detailedStats {
@@ -249,6 +328,13 @@
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .recentActivity,
+:global(body.darkMode) .vendorDistribution {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .activityList {
@@ -260,6 +346,11 @@
   align-items: center;
   padding: 1rem 0;
   border-bottom: 1px solid #f1f5f9;
+  transition: border-color 0.3s ease;
+}
+
+:global(body.darkMode) .activityItem {
+  border-bottom: 1px solid #2d3748;
 }
 
 .activityItem:last-child {
@@ -276,6 +367,12 @@
   justify-content: center;
   color: #4f46e5;
   margin-right: 1rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .activityIcon {
+  background: #2d3748;
+  color: #63b3ed;
 }
 
 .activityDetails {
@@ -286,11 +383,21 @@
   font-weight: 500;
   color: #1e293b;
   margin-bottom: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .activityTitle {
+  color: #e2e8f0;
 }
 
 .activityTime {
   font-size: 0.8rem;
   color: #64748b;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .activityTime {
+  color: #a0aec0;
 }
 
 .activityAmount {
@@ -322,6 +429,17 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.legendItem span {
+  font-size: 0.875rem;
+  color: #1e293b;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .legendItem span {
+  color: #e2e8f0;
 }
 
 .colorIndicator {

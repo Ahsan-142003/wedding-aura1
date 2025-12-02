@@ -3,6 +3,12 @@
 	min-height: 100vh;
 	background: #f6f7fb;
 	font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+	transition: background 0.3s ease;
+}
+
+/* Dark theme for dashboard container */
+:global(body.darkMode) .dashboardContainer {
+	background: #0f1419;
 }
 
 .sidebar {
@@ -95,7 +101,84 @@
 	border-bottom: 1px solid #e0e0e0;
 	display: flex;
 	align-items: center;
-	justify-content: flex-start;
+	justify-content: space-between;
+	transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .contentHeader {
+	background: #1a1f2e;
+	border-bottom: 1px solid #2d3748;
+}
+
+.headerActions {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.themeToggle {
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	color: white;
+	border: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	font-size: 1.1rem;
+	transition: all 0.3s ease;
+	box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.themeToggle:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+:global(body.darkMode) .themeToggle {
+	background: linear-gradient(135deg, #f6ad55, #ed8936);
+	box-shadow: 0 2px 8px rgba(246, 173, 85, 0.3);
+}
+
+:global(body.darkMode) .themeToggle:hover {
+	box-shadow: 0 4px 12px rgba(246, 173, 85, 0.4);
+}
+
+.headerActions {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.themeToggle {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border: none;
+	color: white;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.3s ease;
+	box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+:global(body.darkMode) .themeToggle {
+	background: linear-gradient(135deg, #4299e1 0%, #667eea 100%);
+	box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
+}
+
+.themeToggle:hover {
+	transform: translateY(-2px) scale(1.05);
+	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+:global(body.darkMode) .themeToggle:hover {
+	box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
 }
 .mobileToggle {
 	display: none;
@@ -105,12 +188,22 @@
 	font-size: 1.3rem;
 	cursor: pointer;
 	outline: none;
+	transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .mobileToggle {
+	color: #e2e8f0;
 }
 .content {
 	flex: 1;
 	padding: 36px 40px 30px 40px;
 	background: #f6f7fb;
 	min-height: 0;
+	transition: background 0.3s ease;
+}
+
+:global(body.darkMode) .content {
+	background: #0f1419;
 }
 
 @media (max-width: 900px) {

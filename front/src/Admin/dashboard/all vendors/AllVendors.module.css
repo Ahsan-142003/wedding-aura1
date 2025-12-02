@@ -6,6 +6,12 @@
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .roleBadge {
+  color: #a0aec0;
+  background: #2d3748;
 }
 .docImage {
   width: 60px;
@@ -39,6 +45,12 @@
   box-shadow: 0 8px 32px rgba(0,0,0,0.25);
   background: white;
   padding: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .zoomModalImg {
+  background: #1a1f2e;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
 }
 .modalOverlay {
   position: fixed;
@@ -62,6 +74,12 @@
   position: relative;
   max-height: 90vh;
   overflow-y: auto;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .modal {
+  background: #1a1f2e;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
 }
 .modalHeader {
   display: flex;
@@ -83,6 +101,19 @@
   color: #64748b;
   cursor: pointer;
   margin-left: 1rem;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .closeButton {
+  color: #a0aec0;
+}
+
+.closeButton:hover {
+  color: #ef4444;
+}
+
+:global(body.darkMode) .closeButton:hover {
+  color: #f87171;
 }
 .modalContent {
   display: flex;
@@ -99,6 +130,12 @@
   margin-bottom: 1rem;
   border-bottom: 1px solid #f1f5f9;
   padding-bottom: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .detailSection h3 {
+  color: #e2e8f0;
+  border-bottom: 1px solid #2d3748;
 }
 .detailRow {
   display: flex;
@@ -159,10 +196,21 @@
 }
 .dropdownItem:hover {
   background: #f1f5f9;
+  transition: background 0.3s ease;
+}
+
+:global(body.darkMode) .dropdownItem:hover {
+  background: #2d3748;
 }
 .rejected {
   background-color: #fee2e2;
   color: #b91c1c;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .rejected {
+  background-color: #7f1d1d;
+  color: #f87171;
 }
 .rejected .statusIndicator {
   background-color: #b91c1c;
@@ -182,6 +230,12 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .vendorCard {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .cardHeader {
@@ -190,6 +244,11 @@
   gap: 1rem;
   border-bottom: 1px solid #f1f5f9;
   padding-bottom: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+:global(body.darkMode) .cardHeader {
+  border-bottom: 1px solid #2d3748;
 }
 
 .cardBody {
@@ -211,6 +270,11 @@
   font-weight: 600;
   margin-bottom: 0.25rem;
   letter-spacing: 0.5px;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .cardLabel {
+  color: #a0aec0;
 }
 
 @media (max-width: 900px) {
@@ -227,6 +291,11 @@
   background-color: #f5f7fa;
   min-height: 100vh;
   padding: 2rem;
+  transition: background-color 0.3s ease;
+}
+
+:global(body.darkMode) .dashboard {
+  background-color: #0f1419;
 }
 
 .header {
@@ -238,12 +307,22 @@
   color: #2c3e50;
   margin: 0;
   font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .title {
+  color: #e2e8f0;
 }
 
 .subtitle {
   color: #7f8c8d;
   margin: 0.5rem 0 0;
   font-size: 1rem;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .subtitle {
+  color: #a0aec0;
 }
 
 .content {
@@ -251,6 +330,12 @@
   border-radius: 12px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   padding: 2rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .content {
+  background-color: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .loaderContainer {
@@ -291,11 +376,21 @@
 .emptyState h3 {
   color: #2c3e50;
   margin-bottom: 0.5rem;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .emptyState h3 {
+  color: #e2e8f0;
 }
 
 .emptyState p {
   color: #7f8c8d;
   margin: 0;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .emptyState p {
+  color: #a0aec0;
 }
 
 .tableContainer {
@@ -318,16 +413,33 @@
   font-size: 0.75rem;
   letter-spacing: 0.5px;
   border-bottom: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .vendorTable th {
+  background-color: #2d3748;
+  color: #a0aec0;
+  border-bottom: 1px solid #4a5568;
 }
 
 .vendorTable td {
   padding: 1.5rem;
   border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
+  transition: border-color 0.3s ease;
+}
+
+:global(body.darkMode) .vendorTable td {
+  border-bottom: 1px solid #4a5568;
 }
 
 .tableRow:hover {
   background-color: #f8fafc;
+  transition: background-color 0.3s ease;
+}
+
+:global(body.darkMode) .tableRow:hover {
+  background-color: #2d3748;
 }
 
 .vendorInfo {
@@ -365,6 +477,11 @@
 .name {
   font-weight: 600;
   color: #1e293b;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .name {
+  color: #e2e8f0;
 }
 
 .role {
@@ -375,6 +492,12 @@
   border-radius: 9999px;
   align-self: flex-start;
   margin-top: 0.25rem;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .role {
+  color: #a0aec0;
+  background-color: #2d3748;
 }
 
 .contactInfo {
@@ -403,6 +526,11 @@
 
 .businessItem strong {
   color: #475569;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .businessItem strong {
+  color: #cbd5e0;
 }
 
 .statusBadge {
@@ -424,6 +552,12 @@
 .approved {
   background-color: #ecfdf5;
   color: #059669;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .approved {
+  background-color: #064e3b;
+  color: #34d399;
 }
 
 .approved .statusIndicator {
@@ -433,6 +567,12 @@
 .pending {
   background-color: #fffbeb;
   color: #d97706;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .pending {
+  background-color: #78350f;
+  color: #fbbf24;
 }
 
 .pending .statusIndicator {
@@ -459,9 +599,20 @@
   transition: all 0.2s;
 }
 
+:global(body.darkMode) .actionButton {
+  border: 1px solid #4a5568;
+  background-color: #2d3748;
+  color: #a0aec0;
+}
+
 .actionButton:hover {
   background-color: #f8fafc;
   border-color: #cbd5e1;
+}
+
+:global(body.darkMode) .actionButton:hover {
+  background-color: #4a5568;
+  border-color: #718096;
 }
 
 .actionButton.primary {
@@ -486,6 +637,11 @@
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid #e2e8f0;
+  transition: border-color 0.3s ease;
+}
+
+:global(body.darkMode) .tableFooter {
+  border-top: 1px solid #4a5568;
 }
 
 .pagination {
@@ -505,9 +661,20 @@
   transition: all 0.2s;
 }
 
+:global(body.darkMode) .pageButton {
+  border: 1px solid #4a5568;
+  background-color: #2d3748;
+  color: #a0aec0;
+}
+
 .pageButton:hover:not(:disabled) {
   background-color: #f8fafc;
   border-color: #cbd5e1;
+}
+
+:global(body.darkMode) .pageButton:hover:not(:disabled) {
+  background-color: #4a5568;
+  border-color: #718096;
 }
 
 .pageButton:disabled {
@@ -518,11 +685,21 @@
 .pageInfo {
   font-size: 0.875rem;
   color: #64748b;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .pageInfo {
+  color: #a0aec0;
 }
 
 .resultsInfo {
   font-size: 0.875rem;
   color: #64748b;
+  transition: color 0.3s ease;
+}
+
+:global(body.darkMode) .resultsInfo {
+  color: #a0aec0;
 }
 
 /* Responsive adjustments */
@@ -556,6 +733,12 @@
   padding: 0.75rem 1.5rem;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(60, 60, 120, 0.07);
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .filterBar {
+  background: #1a1f2e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 .filterBtn {
   background: #e2e8f0;
@@ -569,10 +752,23 @@
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
   box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
+
+:global(body.darkMode) .filterBtn {
+  background: #2d3748;
+  color: #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
 .filterBtn:hover {
   background: #3b82f6;
   color: #fff;
   box-shadow: 0 2px 8px rgba(60, 60, 120, 0.12);
+}
+
+:global(body.darkMode) .filterBtn:hover {
+  background: #4299e1;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
 }
 .activeFilter {
   background: linear-gradient(90deg, #3b82f6 60%, #6366f1 100%);
@@ -584,6 +780,12 @@
   font-weight: 600;
   box-shadow: 0 2px 12px rgba(60, 60, 120, 0.18);
   cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+:global(body.darkMode) .activeFilter {
+  background: linear-gradient(90deg, #4299e1 60%, #63b3ed 100%);
+  box-shadow: 0 2px 12px rgba(66, 153, 225, 0.3);
 }
 
 

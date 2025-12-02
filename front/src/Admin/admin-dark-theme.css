@@ -1,0 +1,268 @@
+/* Admin Dark Theme Global Styles */
+
+/* Global Dark Mode Styles */
+:global(body.darkMode) {
+  background: #0f1419 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for all admin cards and containers */
+:global(body.darkMode) .card,
+:global(body.darkMode) [class*="card"],
+:global(body.darkMode) [class*="Card"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Dark theme for all admin containers */
+:global(body.darkMode) [class*="container"],
+:global(body.darkMode) [class*="Container"] {
+  background: #0f1419 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for all admin headers */
+:global(body.darkMode) [class*="header"],
+:global(body.darkMode) [class*="Header"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+/* Dark theme for all admin titles and headings */
+:global(body.darkMode) h1,
+:global(body.darkMode) h2,
+:global(body.darkMode) h3,
+:global(body.darkMode) h4,
+:global(body.darkMode) h5,
+:global(body.darkMode) h6,
+:global(body.darkMode) [class*="title"],
+:global(body.darkMode) [class*="Title"] {
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for all admin content areas */
+:global(body.darkMode) [class*="content"],
+:global(body.darkMode) [class*="Content"] {
+  background: #0f1419 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for all admin tables */
+:global(body.darkMode) table,
+:global(body.darkMode) [class*="table"],
+:global(body.darkMode) [class*="Table"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) table th,
+:global(body.darkMode) [class*="table"] th,
+:global(body.darkMode) [class*="Table"] th {
+  background: #2d3748 !important;
+  color: #a0aec0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) table td,
+:global(body.darkMode) [class*="table"] td,
+:global(body.darkMode) [class*="Table"] td {
+  border-color: #4a5568 !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) table tr:hover,
+:global(body.darkMode) [class*="table"] tr:hover,
+:global(body.darkMode) [class*="Table"] tr:hover,
+:global(body.darkMode) [class*="tableRow"]:hover {
+  background: #2d3748 !important;
+}
+
+/* Dark theme for all admin forms */
+:global(body.darkMode) [class*="form"],
+:global(body.darkMode) [class*="Form"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) input,
+:global(body.darkMode) textarea,
+:global(body.darkMode) select {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) input::placeholder,
+:global(body.darkMode) textarea::placeholder {
+  color: #718096 !important;
+}
+
+:global(body.darkMode) input:focus,
+:global(body.darkMode) textarea:focus,
+:global(body.darkMode) select:focus {
+  border-color: #63b3ed !important;
+  box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.1) !important;
+}
+
+/* Dark theme for all admin modals */
+:global(body.darkMode) [class*="modal"],
+:global(body.darkMode) [class*="Modal"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Dark theme for all admin buttons */
+:global(body.darkMode) [class*="button"]:not([class*="primary"]):not([class*="success"]):not([class*="danger"]):not([class*="warning"]),
+:global(body.darkMode) [class*="Button"]:not([class*="primary"]):not([class*="success"]):not([class*="danger"]):not([class*="warning"]) {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="button"]:not([class*="primary"]):not([class*="success"]):not([class*="danger"]):not([class*="warning"]):hover,
+:global(body.darkMode) [class*="Button"]:not([class*="primary"]):not([class*="success"]):not([class*="danger"]):not([class*="warning"]):hover {
+  background: #4a5568 !important;
+}
+
+/* Dark theme for all admin badges and tags */
+:global(body.darkMode) [class*="badge"],
+:global(body.darkMode) [class*="Badge"],
+:global(body.darkMode) [class*="tag"],
+:global(body.darkMode) [class*="Tag"] {
+  background: #2d3748 !important;
+  color: #a0aec0 !important;
+}
+
+/* Dark theme for all admin borders */
+:global(body.darkMode) [class*="border"],
+:global(body.darkMode) [class*="Border"] {
+  border-color: #2d3748 !important;
+}
+
+/* Dark theme for text colors */
+:global(body.darkMode) [class*="text-muted"],
+:global(body.darkMode) [class*="subtitle"],
+:global(body.darkMode) [class*="description"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="text-secondary"] {
+  color: #718096 !important;
+}
+
+/* Dark theme for status indicators */
+:global(body.darkMode) [class*="status"] {
+  filter: brightness(1.2);
+}
+
+/* Dark theme for icons */
+:global(body.darkMode) [class*="icon"],
+:global(body.darkMode) [class*="Icon"] {
+  color: #a0aec0 !important;
+}
+
+/* Dark theme for loaders */
+:global(body.darkMode) [class*="loader"],
+:global(body.darkMode) [class*="Loader"] {
+  filter: brightness(1.5);
+}
+
+/* Dark theme for charts and graphs */
+:global(body.darkMode) [class*="chart"],
+:global(body.darkMode) [class*="Chart"],
+:global(body.darkMode) [class*="graph"],
+:global(body.darkMode) [class*="Graph"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for activity items */
+:global(body.darkMode) [class*="activity"],
+:global(body.darkMode) [class*="Activity"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+/* Dark theme for stats and metrics */
+:global(body.darkMode) [class*="stat"],
+:global(body.darkMode) [class*="Stat"],
+:global(body.darkMode) [class*="metric"],
+:global(body.darkMode) [class*="Metric"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for navigation */
+:global(body.darkMode) [class*="nav"],
+:global(body.darkMode) [class*="Nav"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+/* Dark theme for vendor-specific components */
+:global(body.darkMode) [class*="vendor"],
+:global(body.darkMode) [class*="Vendor"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for category-specific components */
+:global(body.darkMode) [class*="category"],
+:global(body.darkMode) [class*="Category"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme for admin-specific layouts */
+:global(body.darkMode) [class*="admin"],
+:global(body.darkMode) [class*="Admin"] {
+  background: #0f1419 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Smooth transitions for all elements */
+:global(body.darkMode) * {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+}
+
+/* Override any specific light mode colors */
+:global(body.darkMode) .text-dark {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) .bg-light {
+  background: #2d3748 !important;
+}
+
+:global(body.darkMode) .bg-white {
+  background: #1a1f2e !important;
+}
+
+:global(body.darkMode) .border-light {
+  border-color: #4a5568 !important;
+}
+
+/* Dark theme for scrollbars */
+:global(body.darkMode) ::-webkit-scrollbar {
+  background: #1a1f2e;
+}
+
+:global(body.darkMode) ::-webkit-scrollbar-track {
+  background: #1a1f2e;
+}
+
+:global(body.darkMode) ::-webkit-scrollbar-thumb {
+  background: #4a5568;
+  border-radius: 6px;
+}
+
+:global(body.darkMode) ::-webkit-scrollbar-thumb:hover {
+  background: #718096;
+}
