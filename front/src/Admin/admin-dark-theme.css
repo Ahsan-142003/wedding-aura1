@@ -249,6 +249,423 @@
   border-color: #4a5568 !important;
 }
 
+/* Dark theme for Category Manager specific styles */
+:global(body.darkMode) [class*="categoryManager"] {
+  background: #0f1419 !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="managerHeader"] {
+  background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%) !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="managerTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="managerSubtitle"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="navigationTabs"] {
+  background: #1a1f2e !important;
+  border-color: #2d3748 !important;
+}
+
+:global(body.darkMode) [class*="tab"] {
+  background: #2d3748 !important;
+  color: #a0aec0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="tab"]:hover {
+  background: #4a5568 !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="tabActive"] {
+  background: #63b3ed !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="tabCount"] {
+  background: #4a5568 !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="mainContent"] {
+  background: #0f1419 !important;
+}
+
+:global(body.darkMode) [class*="dashboardView"] {
+  background: #0f1419 !important;
+}
+
+:global(body.darkMode) [class*="statsGrid"] {
+  background: #0f1419 !important;
+}
+
+:global(body.darkMode) [class*="statCard"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+:global(body.darkMode) [class*="statCard"]:hover {
+  background: #2d3748 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+:global(body.darkMode) [class*="statNumber"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="statLabel"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="quickActions"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="actionsTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="actionButton"] {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="actionButton"]:hover {
+  background: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="recentCategories"] {
+  background: #1a1f2e !important;
+}
+
+:global(body.darkMode) [class*="recentTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="recentItem"] {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="recentName"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="recentSubtitle"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="categoryView"] {
+  background: #0f1419 !important;
+}
+
+:global(body.darkMode) [class*="viewHeader"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+:global(body.darkMode) [class*="viewTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="viewSubtitle"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="searchBox"] {
+  background: #2d3748 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="searchInput"] {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="searchInput"]::placeholder {
+  color: #718096 !important;
+}
+
+:global(body.darkMode) [class*="viewToggle"] {
+  background: #2d3748 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="viewOption"] {
+  background: #2d3748 !important;
+  color: #a0aec0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="viewActive"] {
+  background: #63b3ed !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="categoryFormSection"] {
+  background: #1a1f2e !important;
+}
+
+:global(body.darkMode) [class*="formContainer"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+:global(body.darkMode) [class*="formTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="formLabel"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="formInput"] {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="formInput"]:focus {
+  border-color: #63b3ed !important;
+  box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.1) !important;
+}
+
+:global(body.darkMode) [class*="fileUpload"] {
+  background: #2d3748 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="uploadButton"] {
+  background: #4a5568 !important;
+  color: #e2e8f0 !important;
+  border-color: #718096 !important;
+}
+
+:global(body.darkMode) [class*="uploadButton"]:hover {
+  background: #718096 !important;
+}
+
+:global(body.darkMode) [class*="fileName"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="addBtn"],
+:global(body.darkMode) [class*="saveBtn"] {
+  background: #38a169 !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="addBtn"]:hover,
+:global(body.darkMode) [class*="saveBtn"]:hover {
+  background: #2f855a !important;
+}
+
+:global(body.darkMode) [class*="cancelBtn"] {
+  background: #4a5568 !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="cancelBtn"]:hover {
+  background: #718096 !important;
+}
+
+:global(body.darkMode) [class*="previewContainer"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+:global(body.darkMode) [class*="previewTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="previewCard"] {
+  background: #2d3748 !important;
+  color: #e2e8f0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="previewPlaceholder"] {
+  background: #4a5568 !important;
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="previewName"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="previewSubtitle"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="previewBadge"] {
+  background: #63b3ed !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="categoriesList"] {
+  background: #0f1419 !important;
+}
+
+:global(body.darkMode) [class*="listHeader"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="listTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="emptyState"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="emptyTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="emptyText"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="tableContainer"] {
+  background: #1a1f2e !important;
+}
+
+:global(body.darkMode) [class*="categoriesTable"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="categoriesTable"] th {
+  background: #2d3748 !important;
+  color: #a0aec0 !important;
+  border-color: #4a5568 !important;
+}
+
+:global(body.darkMode) [class*="categoriesTable"] td {
+  border-color: #4a5568 !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="categoriesTable"] tr:hover {
+  background: #2d3748 !important;
+}
+
+:global(body.darkMode) [class*="tablePlaceholder"] {
+  background: #4a5568 !important;
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="editAction"] {
+  background: #3182ce !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="editAction"]:hover {
+  background: #2c5282 !important;
+}
+
+:global(body.darkMode) [class*="deleteAction"] {
+  background: #e53e3e !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="deleteAction"]:hover {
+  background: #c53030 !important;
+}
+
+:global(body.darkMode) [class*="gridContainer"] {
+  background: #0f1419 !important;
+}
+
+:global(body.darkMode) [class*="gridCard"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+:global(body.darkMode) [class*="gridCard"]:hover {
+  background: #2d3748 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+:global(body.darkMode) [class*="cardPlaceholder"] {
+  background: #4a5568 !important;
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="cardTitle"] {
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="cardSubtitle"] {
+  color: #a0aec0 !important;
+}
+
+:global(body.darkMode) [class*="cardEdit"] {
+  background: #3182ce !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="cardEdit"]:hover {
+  background: #2c5282 !important;
+}
+
+:global(body.darkMode) [class*="cardDelete"] {
+  background: #e53e3e !important;
+  color: #ffffff !important;
+}
+
+:global(body.darkMode) [class*="cardDelete"]:hover {
+  background: #c53030 !important;
+}
+
+:global(body.darkMode) [class*="loadingOverlay"] {
+  background: rgba(15, 20, 25, 0.9) !important;
+}
+
+:global(body.darkMode) [class*="spinnerContainer"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
+:global(body.darkMode) [class*="messageAlert"] {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: #2d3748 !important;
+}
+
+:global(body.darkMode) [class*="messageAlert"][class*="success"] {
+  background: #065f46 !important;
+  color: #ecfdf5 !important;
+  border-color: #10b981 !important;
+}
+
+:global(body.darkMode) [class*="messageAlert"][class*="error"] {
+  background: #7f1d1d !important;
+  color: #fef2f2 !important;
+  border-color: #ef4444 !important;
+}
+
 /* Dark theme for scrollbars */
 :global(body.darkMode) ::-webkit-scrollbar {
   background: #1a1f2e;

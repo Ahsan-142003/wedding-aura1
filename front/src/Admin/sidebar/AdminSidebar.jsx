@@ -59,14 +59,14 @@ const AdminSidebar = ({ sidebarOpen, toggleSidebar }) => {
           {sidebarOpen && <span>Revenue Report</span>}
         </NavLink>
 
-        <NavLink 
+        {/* <NavLink 
           to="vendor-revenue"
           className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
           end
         >
           <FaDollarSign className={styles.navIcon} />
           {sidebarOpen && <span>Vendor Revenue</span>}
-        </NavLink>
+        </NavLink> */}
 
         <NavLink 
           to="add-category"

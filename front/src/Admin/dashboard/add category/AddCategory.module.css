@@ -1012,6 +1012,11 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
+:global(body.darkMode) .categoriesList {
+  background: #1a1f2e !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
 .listHeader {
   margin-bottom: 1.2rem;
 }
@@ -1023,11 +1028,19 @@
   color: #1e293b;
 }
 
+:global(body.darkMode) .listTitle {
+  color: #e2e8f0 !important;
+}
+
 /* Empty State */
 .emptyState {
   text-align: center;
   padding: 3rem 1.5rem;
   color: #64748b;
+}
+
+:global(body.darkMode) .emptyState {
+  color: #a0aec0 !important;
 }
 
 .emptyIllustration {
@@ -1043,14 +1056,26 @@
   color: #374151;
 }
 
+:global(body.darkMode) .emptyTitle {
+  color: #e2e8f0 !important;
+}
+
 .emptyText {
   margin: 0;
   font-size: 0.9rem;
 }
 
+:global(body.darkMode) .emptyText {
+  color: #a0aec0 !important;
+}
+
 /* Table Styles */
 .tableContainer {
   overflow-x: auto;
+}
+
+:global(body.darkMode) .tableContainer {
+  background: #1a1f2e !important;
 }
 
 .categoriesTable {
@@ -1059,8 +1084,17 @@
   font-size: 0.8rem;
 }
 
+:global(body.darkMode) .categoriesTable {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
 .categoriesTable thead {
   background: #f8fafc;
+}
+
+:global(body.darkMode) .categoriesTable thead {
+  background: #2d3748 !important;
 }
 
 .categoriesTable th {
@@ -1072,14 +1106,29 @@
   font-size: 0.75rem;
 }
 
+:global(body.darkMode) .categoriesTable th {
+  background: #2d3748 !important;
+  color: #a0aec0 !important;
+  border-bottom: 1px solid #4a5568 !important;
+}
+
 .categoriesTable td {
   padding: 0.8rem;
   border-bottom: 1px solid #f1f5f9;
   vertical-align: middle;
 }
 
+:global(body.darkMode) .categoriesTable td {
+  border-bottom: 1px solid #4a5568 !important;
+  color: #e2e8f0 !important;
+}
+
 .categoriesTable tbody tr:hover {
   background: #f8fafc;
+}
+
+:global(body.darkMode) .categoriesTable tbody tr:hover {
+  background: #2d3748 !important;
 }
 
 .tableImage {
@@ -1105,16 +1154,29 @@
   font-size: 1rem;
 }
 
+:global(body.darkMode) .tablePlaceholder {
+  background: #4a5568 !important;
+  color: #a0aec0 !important;
+}
+
 .tableName {
   font-weight: 600;
   color: #1e293b;
   font-size: 0.85rem;
 }
 
+:global(body.darkMode) .tableName {
+  color: #e2e8f0 !important;
+}
+
 .tableSubtitle {
   color: #64748b;
   max-width: 250px;
   font-size: 0.8rem;
+}
+
+:global(body.darkMode) .tableSubtitle {
+  color: #a0aec0 !important;
 }
 
 .tableActions {
@@ -1137,8 +1199,17 @@
   color: #1e40af;
 }
 
+:global(body.darkMode) .editAction {
+  background: #3182ce !important;
+  color: #ffffff !important;
+}
+
 .editAction:hover {
   background: #bfdbfe;
+}
+
+:global(body.darkMode) .editAction:hover {
+  background: #2c5282 !important;
 }
 
 .deleteAction {
@@ -1146,8 +1217,17 @@
   color: #dc2626;
 }
 
+:global(body.darkMode) .deleteAction {
+  background: #e53e3e !important;
+  color: #ffffff !important;
+}
+
 .deleteAction:hover {
   background: #fecaca;
+}
+
+:global(body.darkMode) .deleteAction:hover {
+  background: #c53030 !important;
 }
 
 /* Grid Styles */
@@ -1156,6 +1236,10 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1.5rem;
   align-items: stretch;
+}
+
+:global(body.darkMode) .gridContainer {
+  background: #0f1419 !important;
 }
 
 .gridCard {
@@ -1168,6 +1252,12 @@
   border: 1px solid rgba(99, 102, 241, 0.15);
   box-shadow: 0 20px 35px -22px rgba(79, 70, 229, 0.35);
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+:global(body.darkMode) .gridCard {
+  background: #1a1f2e !important;
+  border: 1px solid #2d3748 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
 }
 
 .gridCard::before {
@@ -1186,6 +1276,11 @@
   border-color: rgba(99, 102, 241, 0.35);
 }
 
+:global(body.darkMode) .gridCard:hover {
+  background: #2d3748 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
 .gridCard:hover::before {
   opacity: 1;
 }
@@ -1195,6 +1290,10 @@
   background: linear-gradient(135deg, #eef2ff, #f8fafc);
   overflow: hidden;
   position: relative;
+}
+
+:global(body.darkMode) .cardImage {
+  background: linear-gradient(135deg, #2d3748, #4a5568) !important;
 }
 
 .cardImage img {
@@ -1214,6 +1313,11 @@
   color: #94a3b8;
 }
 
+:global(body.darkMode) .cardPlaceholder {
+  background: #4a5568 !important;
+  color: #a0aec0 !important;
+}
+
 
 .gridCard:hover .cardImage img {
   transform: scale(1.05);
@@ -1227,11 +1331,20 @@
   flex: 1;
 }
 
+:global(body.darkMode) .cardContent {
+  background: #1a1f2e !important;
+  color: #e2e8f0 !important;
+}
+
 .cardTitle {
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 0.4rem;
   color: #111827;
+}
+
+:global(body.darkMode) .cardTitle {
+  color: #e2e8f0 !important;
 }
 
 .cardSubtitle {
@@ -1245,6 +1358,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+:global(body.darkMode) .cardSubtitle {
+  color: #a0aec0 !important;
 }
 
 .cardActions {
@@ -1274,9 +1391,18 @@
   box-shadow: 0 10px 20px -12px rgba(99, 102, 241, 0.6);
 }
 
+:global(body.darkMode) .cardEdit {
+  background: linear-gradient(135deg, #3182ce, #6366f1) !important;
+  color: #ffffff !important;
+}
+
 .cardEdit:hover {
   transform: translateY(-1px);
   box-shadow: 0 16px 30px -12px rgba(99, 102, 241, 0.55);
+}
+
+:global(body.darkMode) .cardEdit:hover {
+  background: linear-gradient(135deg, #2c5282, #4f46e5) !important;
 }
 
 .cardDelete {
@@ -1285,7 +1411,19 @@
   border: 1px solid rgba(254, 202, 202, 0.7);
 }
 
+:global(body.darkMode) .cardDelete {
+  background: rgba(229, 62, 62, 0.9) !important;
+  color: #ffffff !important;
+  border: 1px solid #c53030 !important;
+}
+
 .cardDelete:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.1);
+}
+
+:global(body.darkMode) .cardDelete:hover {
+  background: rgba(197, 48, 48, 0.9) !important;
   transform: translateY(-1px);
   filter: saturate(1.1);
 }
