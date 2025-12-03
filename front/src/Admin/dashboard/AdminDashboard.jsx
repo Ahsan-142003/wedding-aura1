@@ -39,10 +39,7 @@ export const AdminDashboard = () => {
     <div className={styles.dashboardContainer}>
       <header className={styles.dashboardHeader}>
         <h1>Vendor Management Dashboard</h1>
-        <div className={styles.userProfile}>
-          <span>Admin</span>
-          <div className={styles.avatar}></div>
-        </div>
+        
       </header>
 
       <div className={styles.statsContainer}>
@@ -125,63 +122,7 @@ export const AdminDashboard = () => {
         
       </div>
 
-      <div className={styles.dashboardContent}>
-        <div className={styles.recentActivity}>
-          <h2>Recent Vendor Activities</h2>
-          <div className={styles.activityList}>
-            {/* Activity items would be mapped here */}
-            <div className={styles.activityItem}>
-              <div className={styles.activityIcon}>
-                <i className="fas fa-user-plus"></i>
-              </div>
-              <div className={styles.activityDetails}>
-                <p>New vendor registration: ABC Suppliers</p>
-                <span className={styles.activityTime}>2 hours ago</span>
-              </div>
-            </div>
-            <div className={styles.activityItem}>
-              <div className={styles.activityIcon}>
-                <i className="fas fa-check"></i>
-              </div>
-              <div className={styles.activityDetails}>
-                <p>Approved vendor: XYZ Distributors</p>
-                <span className={styles.activityTime}>5 hours ago</span>
-              </div>
-            </div>
-            <div className={styles.activityItem}>
-              <div className={styles.activityIcon}>
-                <i className="fas fa-times"></i>
-              </div>
-              <div className={styles.activityDetails}>
-                <p>Rejected vendor: PQR Enterprises</p>
-                <span className={styles.activityTime}>1 day ago</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.quickActions}>
-          <h2>Quick Actions</h2>
-          <div className={styles.actionButtons}>
-            <button className={styles.actionButton}>
-              <i className="fas fa-user-plus"></i>
-              Add New Vendor
-            </button>
-            <button className={styles.actionButton}>
-              <i className="fas fa-file-export"></i>
-              Export Data
-            </button>
-            <button className={styles.actionButton}>
-              <i className="fas fa-cog"></i>
-              Settings
-            </button>
-            <button className={styles.actionButton}>
-              <i className="fas fa-bell"></i>
-              Notifications
-            </button>
-          </div>
-        </div>
-      </div>
+      
     </div>
   );
 };

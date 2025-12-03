@@ -33,37 +33,116 @@
   border: 1px solid #4a4a4a;
   box-shadow: none;
 }
-:global(.vendorDarkMode) .formSectionHeading { color: #f1f1f1; border-bottom-color: #4a4a4a; }
+:global(.vendorDarkMode) .formSection {
+  background: #3d3d3d;
+  border: 1px solid #4a4a4a;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+:global(.vendorDarkMode) .sectionHeading { color: #f1f1f1; border-bottom-color: #4a4a4a; }
 :global(.vendorDarkMode) .inputLabel { color: #cfcfcf; }
-:global(.vendorDarkMode) .textInput,
-:global(.vendorDarkMode) .selectInput,
-:global(.vendorDarkMode) .textareaInput {
+:global(.vendorDarkMode) .formInput,
+:global(.vendorDarkMode) .formSelect,
+:global(.vendorDarkMode) .formTextarea {
   background: #2a2a2a;
   border-color: #4a4a4a;
   color: #f1f1f1;
 }
-:global(.vendorDarkMode) .textInput:focus,
-:global(.vendorDarkMode) .selectInput:focus,
-:global(.vendorDarkMode) .textareaInput:focus {
+:global(.vendorDarkMode) .formInput:focus,
+:global(.vendorDarkMode) .formSelect:focus,
+:global(.vendorDarkMode) .formTextarea:focus {
   border-color: #d51c5c;
   box-shadow: 0 0 0 3px rgba(213,28,92,0.15);
 }
-:global(.vendorDarkMode) .imageUploadZone {
-  background: #2a2a2a;
-  border-color: #4a4a4a;
-  color: #c0c0c0;
+:global(.vendorDarkMode) .formInput::placeholder,
+:global(.vendorDarkMode) .formTextarea::placeholder {
+  color: #888;
 }
-:global(.vendorDarkMode) .imagePlaceholder { background: #2a2a2a; color: #888888; }
-:global(.vendorDarkMode) .colorSwatch { border-color: #4a4a4a; }
-:global(.vendorDarkMode) .sizeTag {
+
+/* Dark theme for customization options */
+:global(.vendorDarkMode) .customizationOptions {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .optionHeader { background: transparent; }
+:global(.vendorDarkMode) .optionTitle { color: #f1f1f1; }
+:global(.vendorDarkMode) .optionIcon { color: #d51c5c; }
+:global(.vendorDarkMode) .optionRow {
+  background: #1a1a1a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .optionSelect,
+:global(.vendorDarkMode) .optionInput {
   background: #2a2a2a;
   border-color: #4a4a4a;
   color: #f1f1f1;
 }
-:global(.vendorDarkMode) .sizeTag.activeSizeTag {
-  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
-  border-color: #ff4d7a;
+:global(.vendorDarkMode) .optionCheckbox label { color: #cfcfcf; }
+:global(.vendorDarkMode) .removeOptionButton {
+  background: linear-gradient(135deg, #ff4d6d, #ff6b7a);
 }
+
+/* Dark theme for color options */
+:global(.vendorDarkMode) .colorOptions {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .colorItem {
+  background: #1a1a1a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .colorInput {
+  border: 2px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .removeColorButton {
+  background: linear-gradient(135deg, #ff4d6d, #ff6b7a);
+}
+
+/* Dark theme for media section */
+:global(.vendorDarkMode) .fileUploadLabel {
+  background: linear-gradient(135deg, #d51c5c, #ff4d7a);
+  color: #fff;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .fileName { color: #cfcfcf; }
+:global(.vendorDarkMode) .imagePreviewContainer {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .removeImageButton,
+:global(.vendorDarkMode) .removeGalleryImageButton {
+  background: linear-gradient(135deg, #ff4d6d, #ff6b7a);
+}
+:global(.vendorDarkMode) .galleryPreviewArea {
+  background: #2a2a2a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .galleryItem {
+  background: #1a1a1a;
+  border: 1px solid #4a4a4a;
+}
+:global(.vendorDarkMode) .clearGalleryButton {
+  background: linear-gradient(135deg, #ff4d6d, #ff6b7a);
+  color: #fff;
+}
+
+/* Dark theme for form actions */
+:global(.vendorDarkMode) .submitButton {
+  background: linear-gradient(135deg, #00b894, #00cec9);
+  box-shadow: 0 4px 15px rgba(0,184,148,0.3);
+}
+:global(.vendorDarkMode) .submitButton:hover {
+  box-shadow: 0 6px 20px rgba(0,184,148,0.4);
+  filter: brightness(1.05);
+}
+:global(.vendorDarkMode) .submitButton:disabled {
+  background: #4a4a4a;
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* Dark theme for additional elements */
+:global(.vendorDarkMode) .labelIcon { color: #d51c5c; }
+:global(.vendorDarkMode) .buttonIcon { color: #fff; }
 
 .sidebarSection {
   height: 100vh;

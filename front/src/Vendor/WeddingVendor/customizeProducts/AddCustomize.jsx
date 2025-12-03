@@ -34,29 +34,36 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
     }, []);
   const navigate = useNavigate();
   
-  // Ensure vendor dark mode applies based on saved preference
+  // Use standard isDarkMode from localStorage
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem('isDarkMode') === 'true';
+  });
+
+  // Theme toggle handler
+  const handleThemeToggle = () => {
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    localStorage.setItem('isDarkMode', newDarkMode.toString());
+    
+    // Also update vendorDarkMode for backward compatibility
+    localStorage.setItem('vendorDarkMode', newDarkMode.toString());
+    
+    if (newDarkMode) {
+      document.body.classList.add('vendorDarkMode');
+    } else {
+      document.body.classList.remove('vendorDarkMode');
+    }
+  };
+
+  // Apply theme on component mount
   useEffect(() => {
-    const saved = localStorage.getItem('vendorDarkMode');
-    const darkModeEnabled = saved === 'true';
-    setIsDarkMode(darkModeEnabled);
+    const darkModeEnabled = localStorage.getItem('isDarkMode') === 'true';
     if (darkModeEnabled) {
       document.body.classList.add('vendorDarkMode');
     } else {
       document.body.classList.remove('vendorDarkMode');
     }
   }, []);
-
-  const handleThemeToggle = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    if (newDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
-  };
   
   // Authentication check
   useEffect(() => {
@@ -75,8 +82,6 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   const [categories, setCategories] = useState([]);
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError] = useState('');
-  
-  const [isDarkMode, setIsDarkMode] = useState(false);
   
   const [customization, setCustomization] = useState({
     name: '',
@@ -316,7 +321,7 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
   };
 
   return (
-    <div className={customizeStyles.customizePageContainer}>
+    <div className={`${customizeStyles.customizePageContainer} ${isDarkMode ? 'vendorDarkMode' : ''}`}>
       <div className={customizeStyles.sidebarSection}>
         <Sidebar isDarkMode={isDarkMode} />
       </div>
@@ -325,8 +330,8 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
         <TopLayout 
           title="Add Customizable Product" 
           subtitle="Create a new customizable product for your customers"
-          onThemeToggle={handleThemeToggle} 
-          isDarkMode={isDarkMode} 
+          isDarkMode={isDarkMode}
+          onThemeToggle={handleThemeToggle}
         />
         
         <div className={customizeStyles.pageHeader}>
