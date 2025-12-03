@@ -34,18 +34,19 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
     }, []);
   const navigate = useNavigate();
   
-  // Use standard isDarkMode from localStorage
+  // Use standard vendorDarkMode from localStorage for consistency
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('isDarkMode') === 'true';
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
   });
 
   // Theme toggle handler
   const handleThemeToggle = () => {
     const newDarkMode = !isDarkMode;
     setIsDarkMode(newDarkMode);
-    localStorage.setItem('isDarkMode', newDarkMode.toString());
-    
-    // Also update vendorDarkMode for backward compatibility
     localStorage.setItem('vendorDarkMode', newDarkMode.toString());
     
     if (newDarkMode) {
@@ -55,13 +56,18 @@ const CustomizeProductForm = ({ onCustomizeAdded = () => {} }) => {
     }
   };
 
-  // Apply theme on component mount
+  // Apply theme on component mount and sync with localStorage
   useEffect(() => {
-    const darkModeEnabled = localStorage.getItem('isDarkMode') === 'true';
-    if (darkModeEnabled) {
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
+    try {
+      const darkModeEnabled = localStorage.getItem('vendorDarkMode') === 'true';
+      setIsDarkMode(darkModeEnabled);
+      if (darkModeEnabled) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    } catch (error) {
+      console.error("Failed to sync theme:", error);
     }
   }, []);
   

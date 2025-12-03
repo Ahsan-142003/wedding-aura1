@@ -38,11 +38,45 @@ const ViewCustomize = () => {
   const [error, setError] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
+  // Standardized theme management
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+
+  // Theme toggle handler
+  const handleThemeToggle = () => {
+    setIsDarkMode(prevMode => {
+      const newMode = !prevMode;
+      try {
+        localStorage.setItem('vendorDarkMode', newMode.toString());
+        if (newMode) {
+          document.body.classList.add('vendorDarkMode');
+        } else {
+          document.body.classList.remove('vendorDarkMode');
+        }
+      } catch (error) {
+        console.error('Failed to toggle theme:', error);
+      }
+      return newMode;
+    });
+  };
+
   useEffect(() => {
-    // Apply vendor dark mode preference
-    const saved = localStorage.getItem('vendorDarkMode');
-    if (saved === 'true') document.body.classList.add('vendorDarkMode');
-    else document.body.classList.remove('vendorDarkMode');
+    // Apply theme on component mount
+    try {
+      const saved = localStorage.getItem('vendorDarkMode') === 'true';
+      if (saved) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    } catch (error) {
+      console.error('Failed to apply theme:', error);
+    }
 
     const fetchItem = async () => {
       try {
@@ -77,11 +111,16 @@ const ViewCustomize = () => {
   const deliveryFee = item.deliveryFee || 0;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.sidebarWrapper}><Sidebar /></div>
+    <div className={`${styles.container} ${isDarkMode ? 'vendorDarkMode' : ''}`}>
+      <div className={styles.sidebarWrapper}><Sidebar isDarkMode={isDarkMode} /></div>
       
       <div className={styles.mainContent}>
-        <TopLayout />
+        <TopLayout 
+          title="View Customization"
+          subtitle="Review customizable product details"
+          isDarkMode={isDarkMode}
+          onThemeToggle={handleThemeToggle}
+        />
         {/* Header Section */}
         <div className={styles.header}>
           <button className={styles.backButton} onClick={() => navigate('/wedding/customize')}>

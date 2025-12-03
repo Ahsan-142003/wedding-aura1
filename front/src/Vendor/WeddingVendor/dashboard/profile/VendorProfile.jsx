@@ -29,7 +29,13 @@ import { MdVerified, MdBusiness } from 'react-icons/md';
 const VendorProfile = () => {
   const [vendor, setVendor] = useState(null);
   const [vendorDetails, setVendorDetails] = useState(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -61,10 +67,15 @@ const VendorProfile = () => {
     }
 
     // Load dark mode preference from localStorage
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    if (savedTheme === 'true') {
-      setIsDarkMode(true);
-      document.body.classList.add('vendorDarkMode');
+    try {
+      const savedTheme = localStorage.getItem('vendorDarkMode') === 'true';
+      if (savedTheme) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    } catch (error) {
+      console.error('Failed to apply theme:', error);
     }
   }, [navigate]);
 
@@ -81,14 +92,20 @@ const VendorProfile = () => {
   };
 
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
+    setIsDarkMode(prevMode => {
+      const newMode = !prevMode;
+      try {
+        localStorage.setItem('vendorDarkMode', newMode.toString());
+        if (newMode) {
+          document.body.classList.add('vendorDarkMode');
+        } else {
+          document.body.classList.remove('vendorDarkMode');
+        }
+      } catch (error) {
+        console.error('Failed to toggle theme:', error);
+      }
+      return newMode;
+    });
   };
 
   const handleUpdateClick = () => navigate('/vendor/update-profile');

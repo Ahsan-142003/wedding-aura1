@@ -5,8 +5,18 @@ import styles from './RevenuePage.module.css';
 import { FaDollarSign, FaCalendarAlt, FaClipboardList, FaRegChartBar, FaMoneyBillWave } from 'react-icons/fa';
 
 function RevenuePage() {
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const handleThemeToggle = () => setIsDarkMode((prev) => !prev);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    // Initialize from localStorage immediately to prevent flashing
+    const saved = localStorage.getItem('vendorDarkMode');
+    return saved === 'true';
+  });
+  const handleThemeToggle = () => {
+    setIsDarkMode((prev) => {
+      const newMode = !prev;
+      console.log('Revenue theme toggled:', newMode ? 'dark' : 'light');
+      return newMode;
+    });
+  };
 
   // Fetch service revenue from backend
   const [serviceRevenue, setServiceRevenue] = useState(0);
@@ -15,17 +25,25 @@ function RevenuePage() {
 
   // Sync body class with dark mode on component mount and theme changes
   useEffect(() => {
-    try {
+    console.log('RevenuePage mounted with theme:', isDarkMode ? 'dark' : 'light');
+    
+    const applyTheme = () => {
+      // Remove both possible classes first to ensure clean state
+      document.body.classList.remove('vendorDarkMode', 'darkMode');
+      
       if (isDarkMode) {
         document.body.classList.add('vendorDarkMode');
         localStorage.setItem('vendorDarkMode', 'true');
       } else {
-        document.body.classList.remove('vendorDarkMode');
         localStorage.setItem('vendorDarkMode', 'false');
       }
-    } catch (e) {
-      // ignore
-    }
+    };
+    applyTheme();
+    
+    // Cleanup function
+    return () => {
+      // Leave theme classes as they might be needed by other pages
+    };
   }, [isDarkMode]);
   
   useEffect(() => {

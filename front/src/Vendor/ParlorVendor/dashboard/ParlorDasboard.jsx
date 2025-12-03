@@ -21,7 +21,11 @@ const ParlorDashboard = () => {
   const [uniqueClients, setUniqueClients] = useState(0);
   const [vendor, setVendor] = useState({});
   const [vendorDetails, setVendorDetails] = useState(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    // Initialize from localStorage immediately
+    const saved = localStorage.getItem('vendorDarkMode');
+    return saved === 'true';
+  });
   const navigate = useNavigate();
   
   // State for counts - Parlor specific
@@ -33,16 +37,34 @@ const ParlorDashboard = () => {
     revenue: 0
   });
 
-  // Theme management
+  // Theme management - apply immediately on mount and when state changes
   useEffect(() => {
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    setIsDarkMode(savedTheme === 'true');
-  }, []);
+    const applyTheme = () => {
+      // Remove both possible classes first to ensure clean state
+      document.body.classList.remove('vendorDarkMode', 'darkMode');
+      
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    };
+    applyTheme();
+
+    // Cleanup function to remove theme classes when component unmounts
+    return () => {
+      // Note: Only remove if we're sure no other components need it
+      // For now, we'll leave the classes as they might be needed by other pages
+    };
+  }, [isDarkMode]);
 
   const handleThemeToggle = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    localStorage.setItem('vendorDarkMode', newDarkMode);
+    setIsDarkMode(prev => {
+      const newMode = !prev;
+      console.log('Theme toggled:', newMode ? 'dark' : 'light');
+      return newMode;
+    });
   };
 
   // Helper to get display name
@@ -60,6 +82,8 @@ const ParlorDashboard = () => {
   };
 
   useEffect(() => {
+    console.log('ParlorDashboard mounted with theme:', isDarkMode ? 'dark' : 'light');
+    
     const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo'));
       if (!vendorInfo) {
         navigate('/vendor/login', { replace: true });
@@ -185,9 +209,14 @@ const ParlorDashboard = () => {
 
   return (
     <div className={`${styles.dashboardContainer} ${isDarkMode ? styles.darkMode : ''}`}>
-      <Sidebar isDarkMode={isDarkMode} />
+      <Sidebar isDarkMode={isDarkMode} onThemeToggle={handleThemeToggle} />
       <main className={styles.mainContent}>
-        <TopLayout title="Parlor Dashboard" onThemeToggle={handleThemeToggle} isDarkMode={isDarkMode} />
+        <TopLayout 
+          title="Parlor Dashboard" 
+          subtitle="Overview of your parlor business performance"
+          onThemeToggle={handleThemeToggle} 
+          isDarkMode={isDarkMode} 
+        />
 
         {/* Premium Stats Dashboard */}
         <div className={styles.premiumStats}>
@@ -222,7 +251,7 @@ const ParlorDashboard = () => {
                 <p>Completed Bookings</p>
               </div>
             </div>
-            <div className={`${styles.statCard} ${styles.warning}`}>
+            {/* <div className={`${styles.statCard} ${styles.warning}`}>
               <div className={styles.statIcon}>
                 <FaDollarSign />
               </div>
@@ -230,7 +259,7 @@ const ParlorDashboard = () => {
                 <h3>Rs. {counts.revenue.toLocaleString()}</h3>
                 <p>Total Revenue</p>
               </div>
-            </div>
+            </div> */}
             <div className={`${styles.statCard} ${styles.info}`}>
               <div className={styles.statIcon}>
                 <FaUsers />

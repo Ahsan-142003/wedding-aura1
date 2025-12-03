@@ -19,7 +19,13 @@ import { IoStatsChart } from 'react-icons/io5';
 
 const WeddingDashboard = () => {
   const [vendor, setVendor] = useState({});
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
   const [vendorDetails, setVendorDetails] = useState(null);
   const [products, setProducts] = useState([]);
   const [rentals, setRentals] = useState([]);
@@ -117,11 +123,16 @@ const WeddingDashboard = () => {
         }));
       });
     
-    // Load dark mode preference from localStorage
-    const savedTheme = localStorage.getItem('vendorDarkMode');
-    if (savedTheme === 'true') {
-      setIsDarkMode(true);
-      document.body.classList.add('vendorDarkMode');
+    // Apply theme on component mount
+    try {
+      const savedTheme = localStorage.getItem('vendorDarkMode') === 'true';
+      if (savedTheme) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    } catch (error) {
+      console.error('Failed to apply theme:', error);
     }
   }, [navigate]);
 
@@ -144,14 +155,20 @@ const WeddingDashboard = () => {
   };
 
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
+    setIsDarkMode(prevMode => {
+      const newMode = !prevMode;
+      try {
+        localStorage.setItem('vendorDarkMode', newMode.toString());
+        if (newMode) {
+          document.body.classList.add('vendorDarkMode');
+        } else {
+          document.body.classList.remove('vendorDarkMode');
+        }
+      } catch (error) {
+        console.error('Failed to toggle theme:', error);
+      }
+      return newMode;
+    });
   };
 
   return (

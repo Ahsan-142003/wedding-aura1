@@ -4,22 +4,27 @@ import { FaMoon, FaSun } from 'react-icons/fa';
 import { FiRefreshCw } from 'react-icons/fi';
 import styles from './TopLayout.module.css';
 
-const TopLayout = ({ onRefresh, title, subtitle }) => {
+const TopLayout = ({ onRefresh, title, subtitle, onThemeToggle, isDarkMode }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [internalDarkMode, setInternalDarkMode] = useState(false);
 
-  // Initialize dark mode from localStorage
+  // Use props if available, otherwise manage internally
+  const currentDarkMode = typeof isDarkMode === 'boolean' ? isDarkMode : internalDarkMode;
+
+  // Initialize dark mode from localStorage only if no props provided
   useEffect(() => {
-    const saved = localStorage.getItem('vendorDarkMode');
-    const darkMode = saved === 'true';
-    setIsDarkMode(darkMode);
-    if (darkMode) {
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
+    if (typeof isDarkMode !== 'boolean') {
+      const saved = localStorage.getItem('vendorDarkMode');
+      const darkMode = saved === 'true';
+      setInternalDarkMode(darkMode);
+      if (darkMode) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
     }
-  }, []);
+  }, [isDarkMode]);
 
   const vendorInfo = JSON.parse(localStorage.getItem('vendorInfo')) || {};
   const vendorName = vendorInfo.firstName || vendorInfo.lastName
@@ -41,14 +46,20 @@ const TopLayout = ({ onRefresh, title, subtitle }) => {
   }
 
   const handleThemeToggle = () => {
-    const newDarkMode = !isDarkMode;
-    setIsDarkMode(newDarkMode);
-    localStorage.setItem('vendorDarkMode', newDarkMode.toString());
-    
-    if (newDarkMode) {
-      document.body.classList.add('vendorDarkMode');
+    if (typeof onThemeToggle === 'function') {
+      // Use parent's theme toggle if provided
+      onThemeToggle();
     } else {
-      document.body.classList.remove('vendorDarkMode');
+      // Fallback to internal theme management
+      const newDarkMode = !currentDarkMode;
+      setInternalDarkMode(newDarkMode);
+      localStorage.setItem('vendorDarkMode', newDarkMode.toString());
+      
+      if (newDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
     }
   };
 
@@ -59,7 +70,7 @@ const TopLayout = ({ onRefresh, title, subtitle }) => {
   };
 
   return (
-    <div className={`${styles.topLayout} ${isDarkMode ? styles.darkMode : ''}`}>
+    <div className={`${styles.topLayout} ${currentDarkMode ? styles.darkMode : ''}`}>
       <div className={styles.headerLeft}>
         <h1 className={styles.pageTitle}>{currentPage}</h1>
         <p className={styles.pageSubtitle}>
@@ -74,6 +85,9 @@ const TopLayout = ({ onRefresh, title, subtitle }) => {
               {currentPage === 'View Product' && 'View product details'}
               {currentPage === 'Update Profile' && 'Edit your vendor profile information'}
               {currentPage === 'Dashboard' && 'Overview of your business'}
+              {currentPage === 'Parlor Dashboard' && 'Overview of your parlor business performance'}
+              {currentPage === 'Manage Services' && 'Add, edit and manage your services'}
+              {currentPage === 'View Appointments' && 'Manage customer appointments and bookings'}
             </>
           )}
         </p>
@@ -102,9 +116,9 @@ const TopLayout = ({ onRefresh, title, subtitle }) => {
         <button 
           className={styles.themeToggle}
              onClick={handleThemeToggle}
-             title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+             title={currentDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-             {isDarkMode ? <FaSun /> : <FaMoon />}
+             {currentDarkMode ? <FaSun /> : <FaMoon />}
         </button>
         
         <div className={styles.userDropdown}>

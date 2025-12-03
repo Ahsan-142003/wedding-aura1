@@ -66,7 +66,13 @@ const RentalOrders = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [detailsModal, setDetailsModal] = useState(null); // booking object to show in modal
   const [imageModal, setImageModal] = useState(null); // full-size image URL
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
 
   // Statistics calculation
   const getOrderStatistics = () => {
@@ -115,13 +121,15 @@ const RentalOrders = () => {
 
   useEffect(() => {
     // Apply vendor dark mode
-    const saved = localStorage.getItem('vendorDarkMode');
-    if (saved === 'true') {
-      setIsDarkMode(true);
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      setIsDarkMode(false);
-      document.body.classList.remove('vendorDarkMode');
+    try {
+      const saved = localStorage.getItem('vendorDarkMode') === 'true';
+      if (saved) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    } catch (error) {
+      console.error('Failed to apply theme:', error);
     }
 
     fetchVendorRentalBookings();
@@ -141,14 +149,20 @@ const RentalOrders = () => {
   }, [fetchVendorRentalBookings]);
 
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
+    setIsDarkMode(prevMode => {
+      const newMode = !prevMode;
+      try {
+        localStorage.setItem('vendorDarkMode', newMode.toString());
+        if (newMode) {
+          document.body.classList.add('vendorDarkMode');
+        } else {
+          document.body.classList.remove('vendorDarkMode');
+        }
+      } catch (error) {
+        console.error('Failed to toggle theme:', error);
+      }
+      return newMode;
+    });
   };
 
   // Filter bookings as before

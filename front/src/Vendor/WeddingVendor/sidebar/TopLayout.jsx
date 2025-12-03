@@ -33,6 +33,8 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       setCurrentPage('Customize Products');
     } else if (path.includes('/vendor/update-profile') || path === '/vendor/profile' || path.includes('/update-profile')) {
       setCurrentPage('Update Profile');
+    } else if (path.includes('/add-rental')) {
+      setCurrentPage('Add Rental Product');
     } else if (path.includes('/add-product')) {
       setCurrentPage('Add Product');
     } else if (path.includes('/edit-product')) {
@@ -89,6 +91,7 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
               {currentPage === 'My Products' && 'Manage your product inventory'}
               {currentPage === 'Customize Products' && 'Manage your customizations'}
               {currentPage === 'Add Product' && 'Add a new product to your inventory'}
+              {currentPage === 'Add Rental Product' && 'Create a new rental item for your inventory'}
               {currentPage === 'Edit Product' && 'Edit product details'}
               {currentPage === 'View Product' && 'View product details'}
               {currentPage === 'Update Profile' && 'Edit your vendor profile information'}

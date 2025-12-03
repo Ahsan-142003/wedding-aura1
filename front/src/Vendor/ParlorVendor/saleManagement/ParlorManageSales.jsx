@@ -9,29 +9,36 @@ const ParlorManageSales = () => {
   const location = useLocation();
   const [page, setPage] = useState(null); // null or 'service'
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        return localStorage.getItem('vendorDarkMode') === 'true' || document.body.classList.contains('vendorDarkMode');
-      }
-    } catch (e) {}
-    return false;
+    // Initialize from localStorage immediately to prevent flashing
+    const saved = localStorage.getItem('vendorDarkMode');
+    return saved === 'true';
   });
 
+  // Theme management - consistent with other components
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        if (isDarkMode) {
-          document.body.classList.add('vendorDarkMode');
-          localStorage.setItem('vendorDarkMode', 'true');
-        } else {
-          document.body.classList.remove('vendorDarkMode');
-          localStorage.setItem('vendorDarkMode', 'false');
-        }
+    console.log('ParlorManageSales mounted with theme:', isDarkMode ? 'dark' : 'light');
+    
+    const applyTheme = () => {
+      // Remove both possible classes first to ensure clean state
+      document.body.classList.remove('vendorDarkMode', 'darkMode');
+      
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        localStorage.setItem('vendorDarkMode', 'false');
       }
-    } catch (e) {}
+    };
+    applyTheme();
   }, [isDarkMode]);
 
-  const toggleTheme = () => setIsDarkMode(prev => !prev);
+  const handleThemeToggle = () => {
+    setIsDarkMode(prev => {
+      const newMode = !prev;
+      console.log('ParlorManageSales theme toggled:', newMode ? 'dark' : 'light');
+      return newMode;
+    });
+  };
 
   useEffect(() => {
     if (location && location.state && Object.prototype.hasOwnProperty.call(location.state, 'page')) {
@@ -40,10 +47,16 @@ const ParlorManageSales = () => {
   }, [location]);
 
   return (
-    <div className={styles.salesDashboard}>
-      <Sidebar />
+    <div className={`${styles.salesDashboard} ${isDarkMode ? styles.darkMode : ''}`}>
+      <Sidebar isDarkMode={isDarkMode} />
       <div className={styles.salesContent}>
-        <TopLayout onThemeToggle={toggleTheme} isDarkMode={isDarkMode} onRefresh={() => window.location.reload()} title={page === 'service' ? 'Service Sales' : 'Manage Sales'} subtitle="" />
+        <TopLayout 
+          onThemeToggle={handleThemeToggle} 
+          isDarkMode={isDarkMode} 
+          onRefresh={() => window.location.reload()} 
+          title={page === 'service' ? 'Service Sales' : 'Manage Sales'} 
+          subtitle={page === 'service' ? 'Apply sales and discounts to your services' : 'Manage sales and promotions'} 
+        />
 
         {!page && (
           <div className={styles.salesTabs}>

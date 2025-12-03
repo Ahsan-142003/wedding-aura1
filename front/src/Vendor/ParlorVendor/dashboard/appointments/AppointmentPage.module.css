@@ -8,15 +8,34 @@
   background: #f8f9fa;
 }
 
+/* Force light theme colors for this page */
+.AppointmentPageContainer {
+  background: #ffffff !important;
+}
+
+.AppointmentPageContainer.darkMode {
+  background: #1a1a1a !important;
+}
+
 .AppointmentPageSidebar {
   background: #fff;
   box-shadow: 2px 0 8px rgba(0,0,0,0.04);
   min-height: 100vh;
 }
 
+.AppointmentPageContainer.darkMode .AppointmentPageSidebar {
+  background: #2d2d2d;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+}
+
 .AppointmentPageMain {
   padding: 2rem;
   overflow-x: auto;
+  background: #ffffff;
+}
+
+.AppointmentPageContainer.darkMode .AppointmentPageMain {
+  background: #1a1a1a;
 }
 
 /* Header Styles */
@@ -74,22 +93,42 @@
 
 .AppointmentPageFilterTab {
   padding: 0.5rem 1rem;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #ddd;
   border-radius: 20px;
   cursor: pointer;
   font-size: 0.9rem;
   transition: all 0.2s ease;
+  color: #495057;
 }
 
 .AppointmentPageFilterTab:hover {
-  background: #f0f0f0;
+  background: #f8f9fa;
+  border-color: #007bff;
 }
 
 .AppointmentPageFilterTabActive {
-  background: #5649c0;
+  background: #007bff;
   color: white;
-  border-color: #5649c0;
+  border-color: #007bff;
+}
+
+/* Dark mode overrides for filter tabs */
+.AppointmentPageContainer.darkMode .AppointmentPageFilterTab {
+  background: #3a3a3a;
+  border: 1px solid #555;
+  color: #e0e0e0;
+}
+
+.AppointmentPageContainer.darkMode .AppointmentPageFilterTab:hover {
+  background: #4a4a4a;
+  border-color: #5a67d8;
+}
+
+.AppointmentPageContainer.darkMode .AppointmentPageFilterTabActive {
+  background: #5a67d8;
+  color: white;
+  border-color: #5a67d8;
 }
 
 /* User Info */
@@ -258,12 +297,16 @@
 .AppointmentPageTable {
   width: 100%;
   border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 .AppointmentPageTableHeader {
   text-align: left;
   padding: 1rem;
-  background: #f5f6fa;
+  background: #f8f9fa;
   font-weight: 600;
   color: #495057;
   border-bottom: 2px solid #e9ecef;
@@ -273,6 +316,25 @@
   padding: 1rem;
   border-bottom: 1px solid #e9ecef;
   vertical-align: middle;
+  background: #ffffff;
+}
+
+/* Dark mode overrides */
+.AppointmentPageContainer.darkMode .AppointmentPageTable {
+  background: #2d2d2d;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.AppointmentPageContainer.darkMode .AppointmentPageTableHeader {
+  background: #3a3a3a;
+  color: #e0e0e0;
+  border-bottom: 2px solid #555;
+}
+
+.AppointmentPageContainer.darkMode .AppointmentPageTableCell {
+  background: #2d2d2d;
+  color: #e0e0e0;
+  border-bottom: 1px solid #555;
 }
 
 .AppointmentPageTableRow:last-child .AppointmentPageTableCell {

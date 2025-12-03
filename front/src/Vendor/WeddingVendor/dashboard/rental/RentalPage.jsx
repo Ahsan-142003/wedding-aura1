@@ -76,8 +76,8 @@ const RentalPage = () => {
 	};
 
 	useEffect(() => {
-		// Dark theme initialization
-		const isDarkMode = localStorage.getItem('isDarkMode') === 'true';
+		// Dark theme initialization - use consistent vendorDarkMode key
+		const isDarkMode = localStorage.getItem('vendorDarkMode') === 'true';
 		if (isDarkMode) {
 			document.body.classList.add('vendorDarkMode');
 		} else {

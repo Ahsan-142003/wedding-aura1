@@ -29,7 +29,11 @@ const ParlorService = () => {
   const [maximumPrice, setMaximumPrice] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [currentView, setCurrentView] = useState('card');
-  const [darkTheme, setDarkTheme] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    // Initialize from localStorage immediately to match other components
+    const saved = localStorage.getItem('vendorDarkMode');
+    return saved === 'true';
+  });
 
   const [serviceTypeCategories, setServiceTypeCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(false);
@@ -37,15 +41,30 @@ const ParlorService = () => {
 
   const navigate = useNavigate();
 
+  // Theme management - consistent with other components
   useEffect(() => {
-    const savedTheme = localStorage.getItem('vendorDarkTheme');
-    setDarkTheme(savedTheme === 'true');
-  }, []);
+    console.log('MyService mounted with theme:', isDarkMode ? 'dark' : 'light');
+    
+    const applyTheme = () => {
+      // Remove both possible classes first to ensure clean state
+      document.body.classList.remove('vendorDarkMode', 'darkMode');
+      
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    };
+    applyTheme();
+  }, [isDarkMode]);
 
-  const toggleTheme = () => {
-    const newTheme = !darkTheme;
-    setDarkTheme(newTheme);
-    localStorage.setItem('vendorDarkTheme', newTheme);
+  const handleThemeToggle = () => {
+    setIsDarkMode(prev => {
+      const newMode = !prev;
+      console.log('MyService theme toggled:', newMode ? 'dark' : 'light');
+      return newMode;
+    });
   };
 
   const loadServiceCategories = async () => {
@@ -172,13 +191,19 @@ const ParlorService = () => {
   const vendorDisplayName = (vendorData.firstName || vendorData.lastName) ? `${vendorData.firstName || ''} ${vendorData.lastName || ''}`.trim() : 'Vendor';
 
   return (
-    <div className={`${parlorServiceStyles.parlorServiceContainer} ${darkTheme ? parlorServiceStyles.darkTheme : ''}`}>
+    <div className={`${parlorServiceStyles.parlorServiceContainer} ${isDarkMode ? parlorServiceStyles.darkTheme : ''}`}>
       <div className={parlorServiceStyles.sidebarSection}>
-        <Sidebar darkTheme={darkTheme}/>
+        <Sidebar isDarkMode={isDarkMode}/>
       </div>
       
       <main className={parlorServiceStyles.mainSection}>
-        <TopLayout title="My Services" onRefresh={loadServices} onThemeToggle={toggleTheme} isDarkMode={darkTheme} />
+        <TopLayout 
+          title="My Services" 
+          subtitle="Manage your parlor services and appointments"
+          onRefresh={loadServices} 
+          onThemeToggle={handleThemeToggle} 
+          isDarkMode={isDarkMode} 
+        />
 
         <div className={parlorServiceStyles.filterContainer}>
           <button 

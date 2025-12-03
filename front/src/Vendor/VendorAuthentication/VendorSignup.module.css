@@ -246,8 +246,28 @@
 
 :global(.darkMode) :global(.form-check-label),
 :global(.vendorDarkMode) :global(.form-check-label) { color: #cbd5e1; }
+
+/* Checkbox styling for dark mode */
 :global(.darkMode) :global(.form-check-input),
-:global(.vendorDarkMode) :global(.form-check-input) { accent-color: var(--vendor-focus); }
+:global(.vendorDarkMode) :global(.form-check-input) { 
+  accent-color: var(--vendor-focus);
+  background-color: #3a4653;
+  border: 1px solid #5a6b7a;
+}
+
+:global(.darkMode) :global(.form-check-input:checked),
+:global(.vendorDarkMode) :global(.form-check-input:checked) {
+  background-color: var(--vendor-focus);
+  border-color: var(--vendor-focus);
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+:global(.darkMode) :global(.form-check-input:focus),
+:global(.vendorDarkMode) :global(.form-check-input:focus) {
+  border-color: var(--vendor-focus);
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgba(213, 28, 92, 0.25);
+}
 
 /* Progress and helper text */
 :global(.darkMode) :global(.progress),

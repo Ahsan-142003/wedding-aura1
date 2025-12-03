@@ -31,7 +31,11 @@ const AppointmentPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    // Initialize from localStorage immediately to prevent flashing
+    const saved = localStorage.getItem('vendorDarkMode');
+    return saved === 'true';
+  });
 
   const categories = [
     'Henna', 'Hair Treatment', 'Facial', 'Bridal Makeup',
@@ -40,15 +44,31 @@ const AppointmentPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Theme management
+  // Theme management - consistent with other components
   useEffect(() => {
-    const isDarkMode = localStorage.getItem('isDarkMode') === 'true';
-    if (isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-    }
-  }, []);
+    console.log('AppointmentPage mounted with theme:', isDarkMode ? 'dark' : 'light');
+    
+    const applyTheme = () => {
+      // Remove both possible classes first to ensure clean state
+      document.body.classList.remove('vendorDarkMode', 'darkMode');
+      
+      if (isDarkMode) {
+        document.body.classList.add('vendorDarkMode');
+        localStorage.setItem('vendorDarkMode', 'true');
+      } else {
+        localStorage.setItem('vendorDarkMode', 'false');
+      }
+    };
+    applyTheme();
+  }, [isDarkMode]);
+
+  const handleThemeToggle = () => {
+    setIsDarkMode(prev => {
+      const newMode = !prev;
+      console.log('AppointmentPage theme toggled:', newMode ? 'dark' : 'light');
+      return newMode;
+    });
+  };
 
   // Check URL parameter for initial filter
   useEffect(() => {
@@ -215,12 +235,18 @@ const AppointmentPage = () => {
   };
 
   return (
-    <div className={AppointmentPageStyles.AppointmentPageContainer}>
+    <div className={`${AppointmentPageStyles.AppointmentPageContainer} ${isDarkMode ? AppointmentPageStyles.darkMode : ''}`}>
       <div className={AppointmentPageStyles.AppointmentPageSidebar}>
-        <Sidebar />
+        <Sidebar isDarkMode={isDarkMode} />
       </div>
       <main className={AppointmentPageStyles.AppointmentPageMain}>
-        <TopLayout />
+        <TopLayout 
+          title="View Appointments" 
+          subtitle="Manage customer appointments and bookings"
+          onRefresh={refreshData}
+          onThemeToggle={handleThemeToggle} 
+          isDarkMode={isDarkMode} 
+        />
         
         <div className={AppointmentPageStyles.AppointmentPageHeader}>
           <div className={AppointmentPageStyles.AppointmentPageHeaderLeft}>

@@ -80,7 +80,13 @@ const MyProducts = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('card');
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('vendorDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   
@@ -89,25 +95,33 @@ const MyProducts = () => {
   const [catError, setCatError] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem('vendorDarkMode');
-    if (saved === 'true') {
-      setIsDarkMode(true);
-      document.body.classList.add('vendorDarkMode');
-    } else {
-      setIsDarkMode(false);
-      document.body.classList.remove('vendorDarkMode');
+    try {
+      const saved = localStorage.getItem('vendorDarkMode') === 'true';
+      if (saved) {
+        document.body.classList.add('vendorDarkMode');
+      } else {
+        document.body.classList.remove('vendorDarkMode');
+      }
+    } catch (error) {
+      console.error('Failed to apply theme:', error);
     }
   }, []);
 
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.body.classList.add('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'true');
-    } else {
-      document.body.classList.remove('vendorDarkMode');
-      localStorage.setItem('vendorDarkMode', 'false');
-    }
+    setIsDarkMode(prevMode => {
+      const newMode = !prevMode;
+      try {
+        localStorage.setItem('vendorDarkMode', newMode.toString());
+        if (newMode) {
+          document.body.classList.add('vendorDarkMode');
+        } else {
+          document.body.classList.remove('vendorDarkMode');
+        }
+      } catch (error) {
+        console.error('Failed to toggle theme:', error);
+      }
+      return newMode;
+    });
   };
 
   const fetchProductCategories = async () => {
