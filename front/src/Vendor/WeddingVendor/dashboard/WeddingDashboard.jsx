@@ -210,15 +210,7 @@ const WeddingDashboard = () => {
                 <p>Customize Orders</p>
               </div>
             </div>
-            <div className={`${style.statCard} ${style.warning}`}>
-              <div className={style.statIcon}>
-                <FaDollarSign />
-              </div>
-              <div className={style.statContent}>
-                <h3>Rs. {counts.revenue.toLocaleString()}</h3>
-                <p>Total Revenue</p>
-              </div>
-            </div>
+            
             <div className={`${style.statCard} ${style.info}`}>
               <div className={style.statIcon}>
                 <FaUsers />

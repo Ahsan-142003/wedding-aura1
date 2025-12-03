@@ -386,9 +386,7 @@ const EditCustomize = () => {
           <button onClick={() => navigate('/wedding/customize')} className={styles.backButton}>
             <FiArrowLeft className={styles.backIcon} /> Back to My Customizations
           </button>
-          <h1 className={styles.heading}>
-            <FiEdit className={styles.headingIcon} /> Edit Customization
-          </h1>
+         
         </div>
 
         <form className={styles.editForm} onSubmit={handleSubmit}>

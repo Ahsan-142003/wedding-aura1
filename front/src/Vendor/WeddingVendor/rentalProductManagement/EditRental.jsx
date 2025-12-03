@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FiArrowLeft, FiUpload, FiMapPin, FiEdit } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
 import Sidebar from '../sidebar/Sidebar';
+import TopLayout from '../sidebar/TopLayout';
 import { useNavigate, useParams } from 'react-router-dom';
 import styles from './AddRentalModern.module.css';
 
@@ -222,6 +223,7 @@ const EditRental = () => {
     <div className={styles.container}>
       <div className={styles.sidebarWrapper}><Sidebar /></div>
       <div className={styles.mainContent}>
+        <TopLayout />
         <div className={styles.formContainer}>
         <div className={styles.progressBar}>
             <div className={`${styles.step} ${currentStep >= 1 ? styles.active : ''}`}>

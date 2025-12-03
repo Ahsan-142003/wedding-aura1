@@ -260,6 +260,29 @@ const RentalOrders = () => {
     <div className={`${ProductOrderStyle.productDashboardContainer} ${isDarkMode ? ProductOrderStyle.darkTheme : ''}`}>
       <div className={ProductOrderStyle.productSidebarSection}><Sidebar /></div>
       <main className={ProductOrderStyle.productMainSection}>
+        {/* Back Button */}
+        <button
+          style={{
+            marginBottom: '1.2rem',
+            background: '#6f42c1',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '0.5rem 1.2rem',
+            fontWeight: 600,
+            fontSize: '1rem',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(111,66,193,0.08)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+          onClick={() => window.history.back()}
+        >
+          <span style={{fontSize: '1.2rem', lineHeight: 1, display: 'inline-block', transform: 'translateY(1px)'}}>&larr;</span>
+          Back to Orders
+        </button>
+
         <TopLayout onThemeToggle={toggleDarkMode} isDarkMode={isDarkMode} />
 
         {/* Statistics Section */}

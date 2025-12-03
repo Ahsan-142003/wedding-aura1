@@ -35,6 +35,8 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       setCurrentPage('Update Profile');
     } else if (path.includes('/add-rental')) {
       setCurrentPage('Add Rental Product');
+    } else if (path.includes('/edit-rental')) {
+      setCurrentPage('Edit Rental Product');
     } else if (path.includes('/add-product')) {
       setCurrentPage('Add Product');
     } else if (path.includes('/edit-product')) {
@@ -45,6 +47,10 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
       setCurrentPage('Rental Bookings');
     } else if (path.includes('/rental') || path.includes('/rentals')) {
       setCurrentPage('Rental Products');
+    } else if (path.includes('/product-orders') || path.includes('/orders/product')) {
+      setCurrentPage('Product Orders');
+    } else if (path.includes('/customization-orders') || path.includes('/orders/customization')) {
+      setCurrentPage('Customization Orders');
     } else if (path.includes('/profile')) {
       // fallback for any other profile routes
       setCurrentPage('Update Profile');
@@ -92,8 +98,11 @@ const TopLayout = ({ onThemeToggle, isDarkMode, title, subtitle }) => {
               {currentPage === 'Customize Products' && 'Manage your customizations'}
               {currentPage === 'Add Product' && 'Add a new product to your inventory'}
               {currentPage === 'Add Rental Product' && 'Create a new rental item for your inventory'}
+              {currentPage === 'Edit Rental Product' && 'Update your rental item details'}
               {currentPage === 'Edit Product' && 'Edit product details'}
               {currentPage === 'View Product' && 'View product details'}
+              {currentPage === 'Product Orders' && 'Manage your product orders and deliveries'}
+              {currentPage === 'Customization Orders' && 'Manage your customization requests and orders'}
               {currentPage === 'Update Profile' && 'Edit your vendor profile information'}
               {currentPage === 'Dashboard' && 'Overview of your business'}
             </>
