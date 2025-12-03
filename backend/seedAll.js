@@ -12,32 +12,32 @@ const MONGO_URI = 'mongodb+srv://mehak27:%40Mongo27@weddingaura.ln0rvld.mongodb.
 const DATA_PATH = path.join(__dirname, 'utils', 'dummyVendors.json');
 
 const productImages = [
-  'https://dummyimage.com/300x300/cccccc/000000&text=Product1',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Product2',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Product3',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Product4',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Product5'
+  '/uploads/products/bridal-lehenga1.jpg',
+  '/uploads/products/groom-sherwani1.jpg',
+  '/uploads/products/wedding-jewelry1.jpg',
+  '/uploads/products/bridal-shoes1.jpg',
+  '/uploads/products/wedding-ring1.jpg'
 ];
 const serviceImages = [
-  'https://dummyimage.com/300x300/cccccc/000000&text=Service1',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Service2',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Service3',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Service4',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Service5'
+  '/uploads/services/bridal-makeup1.jpg',
+  '/uploads/services/facial-treatment1.jpg',
+  '/uploads/services/mehndi-design1.jpg',
+  '/uploads/services/hair-styling1.jpg',
+  '/uploads/services/party-makeup1.jpg'
 ];
 const rentalImages = [
-  'https://dummyimage.com/300x300/cccccc/000000&text=Rental1',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Rental2',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Rental3',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Rental4',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Rental5'
+  '/uploads/rentals/lehenga-rental1.jpg',
+  '/uploads/rentals/sherwani-rental1.jpg',
+  '/uploads/rentals/jewelry-rental1.jpg',
+  '/uploads/rentals/wedding-stage1.jpg',
+  '/uploads/rentals/car-decoration1.jpg'
 ];
 const customizeImages = [
-  'https://dummyimage.com/300x300/cccccc/000000&text=Customize1',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Customize2',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Customize3',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Customize4',
-  'https://dummyimage.com/300x300/cccccc/000000&text=Customize5'
+  '/uploads/customize/custom-lehenga1.jpg',
+  '/uploads/customize/custom-cards1.jpg',
+  '/uploads/customize/custom-jewelry1.jpg',
+  '/uploads/customize/custom-sherwani1.jpg',
+  '/uploads/customize/custom-decoration1.jpg'
 ];
 
 function getCategory(role) {
@@ -65,137 +65,200 @@ function getCustomDaySlots() {
 async function seedAll() {
   try {
     await mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true });
-    const vendors = JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8'));
-    await Vendor.deleteMany({});
-    await Product.deleteMany({});
-    await Service.deleteMany({});
-    await Rental.deleteMany({});
-    await Customize.deleteMany({});
+    console.log('Connected to MongoDB');
+    
+    // Don't clear existing data - only add new data
+    console.log('Adding new data without clearing existing records');
+    
     const categories = await Category.find({});
-    const insertedVendors = await Vendor.insertMany(vendors);
+    const vendors = await Vendor.find({});
+    
+    console.log(`Found ${vendors.length} vendors and ${categories.length} categories`);
+    
+    if (vendors.length === 0) {
+      console.log('No vendors found. Please create vendors first.');
+      return;
+    }
+    
     let products = [];
     let services = [];
     let rentals = [];
     let customizes = [];
-    // Realistic names and actual categories
-    const productNames = [
-      'Bridal Lehenga', 'Groom Sherwani', 'Wedding Jewelry', 'Bridal Handbag', 'Wedding Shoes',
-      'Wedding Gifts', 'Wedding Decoration', 'Wedding Invitation Card', 'Bridal Bangles', 'Bridal Footwear',
-      'Kids Wedding Outfits', 'Men Formal Suits', 'Men Fancy Dresses', 'Men Formal Shoes', 'Women Long Frocks',
-      'Bridal Makeup Kit', 'Bridal Dupatta', 'Bridal Mehndi', 'Bridal Facial Kit', 'Bridal Hair Accessories'
+    // Realistic Pakistani wedding products
+    const weddingProductNames = [
+      'Bridal Red Lehenga', 'Groom Golden Sherwani', 'Kundan Jewelry Set', 'Bridal Maang Tikka', 
+      'Wedding Khussa Shoes', 'Bridal Dupatta', 'Groom Sehra', 'Wedding Ring Set',
+      'Bridal Bangles Set', 'Mehndi Outfit', 'Baraat Horse Decoration', 'Wedding Garland',
+      'Bridal Nose Ring', 'Groom Turban', 'Wedding Invitation Cards', 'Bridal Clutch Bag',
+      'Traditional Kalira', 'Wedding Chair Covers', 'Bridal Anklets', 'Groom Watch'
+    ];
+
+    const weddingRentalNames = [
+      'Bridal Lehenga Rental', 'Groom Sherwani Rental', 'Heavy Jewelry Rental', 'Wedding Stage Rental',
+      'Bridal Car Decoration', 'Wedding Photography Setup', 'Sound System Rental', 'Lighting Equipment',
+      'Wedding Tent Rental', 'Catering Equipment', 'Wedding Furniture', 'Decoration Items',
+      'PA System', 'Wedding Backdrop', 'Flower Arrangements', 'Table Settings',
+      'Wedding Arch', 'Red Carpet', 'Wedding Entrance Gate', 'Traditional Dholki'
+    ];
+
+    const weddingCustomizeNames = [
+      'Custom Bridal Lehenga', 'Personalized Wedding Cards', 'Custom Jewelry Design', 'Tailored Sherwani',
+      'Custom Wedding Cake', 'Personalized Mehndi Design', 'Custom Photo Album', 'Wedding Favor Boxes',
+      'Custom Stage Decoration', 'Personalized Wedding Video', 'Custom Flower Arrangements', 'Tailored Suits',
+      'Custom Wedding Banner', 'Personalized Invitations', 'Custom Bridal Makeup', 'Wedding Theme Decoration',
+      'Custom Table Settings', 'Personalized Wedding Favors', 'Custom Lighting Design', 'Bespoke Wedding Planning'
+    ];
+
+    // Realistic Pakistani parlor services
+    const parlorServiceNames = [
+      'Bridal Makeup', 'Party Makeup', 'Facial Treatment', 'Mehndi Application', 'Hair Styling',
+      'Manicure & Pedicure', 'Threading & Waxing', 'Skin Whitening Treatment', 'Hair Cut & Blow Dry', 'Eye Makeup',
+      'Engagement Makeup', 'Nikah Makeup', 'Walima Makeup', 'Pre-Bridal Treatment', 'Groom Grooming',
+      'Hair Coloring', 'Hair Spa Treatment', 'Nail Art', 'Eyebrow Shaping', 'Lip Treatment',
+      'Anti-Aging Facial', 'Acne Treatment', 'Hair Straightening', 'Keratin Treatment', 'Bridal Package',
+      'Party Package', 'Saree Draping', 'Dupatta Setting', 'Hair Extensions', 'Makeup Trial'
     ];
     // Define categories for products, rentals, and customizes
     const productCategories = categories.filter(c => c.type === 'product').map(c => c.name);
     const rentalCategories = categories.filter(c => c.type === 'rental').map(c => c.name);
     const customizeCategories = categories.filter(c => c.type === 'customize').map(c => c.name);
-    const rentalNames = [
-      'Lehenga Rental', 'Sherwani Rental', 'Jewelry Rental', 'Handbag Rental', 'Shoes Rental',
-      'Gift Rental', 'Decoration Rental', 'Invitation Card Rental', 'Bangles Rental', 'Footwear Rental',
-      'Kids Outfit Rental', 'Men Suit Rental', 'Fancy Dress Rental', 'Formal Shoes Rental', 'Long Frock Rental',
-      'Makeup Kit Rental', 'Dupatta Rental', 'Mehndi Rental', 'Facial Kit Rental', 'Hair Accessories Rental'
-    ];
-    const customizeNames = [
-      'Custom Lehenga', 'Custom Sherwani', 'Custom Jewelry', 'Custom Handbag', 'Custom Shoes',
-      'Custom Gift', 'Custom Decoration', 'Custom Invitation Card', 'Custom Bangles', 'Custom Footwear',
-      'Custom Kids Outfit', 'Custom Men Suit', 'Custom Fancy Dress', 'Custom Formal Shoes', 'Custom Long Frock',
-      'Custom Makeup Kit', 'Custom Dupatta', 'Custom Mehndi', 'Custom Facial Kit', 'Custom Hair Accessories'
-    ];
-    const serviceNames = [
-      'Bridal Makeup', 'Facial', 'Mehndi', 'Hairstyling', 'Manicure', 'Pedicure', 'Waxing', 'Threading', 'Massage', 'Bleach',
-      'Party Makeup', 'Engagement Makeup', 'Reception Makeup', 'Saree Draping', 'Nail Art', 'Hair Coloring', 'Hair Cut', 'Hair Spa', 'Body Polishing', 'Skin Treatment',
-      'Bridal Package', 'Pre-Bridal Package', 'Post-Bridal Package', 'Groom Makeup', 'Kids Makeup', 'Eye Makeup', 'Lip Makeup', 'Contouring', 'Makeup Consultation', 'Makeup Classes',
-      'Hair Extensions', 'Hair Smoothening', 'Hair Rebonding', 'Hair Keratin', 'Hair Botox', 'Hair Highlights', 'Hair Perming', 'Hair Straightening', 'Hair Volumizing', 'Hair Care',
-      'Skin Care', 'Acne Treatment', 'Anti-Aging Treatment', 'Tan Removal', 'Pigmentation Treatment', 'Hydra Facial', 'Gold Facial', 'Diamond Facial', 'Fruit Facial', 'Glow Facial'
-    ];
-      const serviceCategories = categories.filter(c => c.type === 'service').map(c => c.name);
-    for (const vendor of insertedVendors) {
+    const serviceCategories = categories.filter(c => c.type === 'service').map(c => c.name);
+
+    for (const vendor of vendors) {
+      console.log(`Processing vendor: ${vendor.firstName} ${vendor.lastName} - ${vendor.role}`);
+      
       if (vendor.role === 'Wedding Shop') {
-        for (let i = 0; i < 20; i++) {
+        // Add 10 wedding products
+        for (let i = 0; i < 10; i++) {
           products.push({
             vendorId: vendor._id,
-            name: productNames[i % productNames.length],
-            category: productCategories[i % productCategories.length] || 'General',
-            basePrice: 1000 + i * 100,
-            description: `High quality ${productNames[i % productNames.length]}`,
-            careInstructions: 'Standard care instructions',
+            name: weddingProductNames[i % weddingProductNames.length],
+            category: productCategories[i % productCategories.length] || 'Wedding Accessories',
+            basePrice: 5000 + i * 500,
+            description: `Premium quality ${weddingProductNames[i % weddingProductNames.length]} for your special day`,
+            careInstructions: 'Handle with care, dry clean only',
             image: productImages[i % productImages.length],
             gallery: [],
             stockType: 'simple',
-            simpleColors: [{ name: 'Red', code: '#ff0000', stock: 10, price: 1000 + i * 100 }],
-            materials: ['Cotton', 'Silk'],
-            productionType: 'Not Applicable',
-            brand: vendor.firstName + ' Brand',
+            simpleColors: [
+              { name: 'Red', code: '#dc2626', stock: 15, price: 5000 + i * 500 },
+              { name: 'Gold', code: '#fbbf24', stock: 12, price: 5200 + i * 500 },
+              { name: 'Maroon', code: '#7f1d1d', stock: 10, price: 5100 + i * 500 }
+            ],
+            materials: ['Silk', 'Cotton', 'Chiffon', 'Velvet'],
+            productionType: 'Ready Made',
+            brand: vendor.firstName + ' Collection',
             isAvailable: true,
-            location: 'Wah Cantt',
-            rating: 4.5,
-            ratedBy: 120,
-            isOnSale: false,
-            salePercentage: 0
-          });
-          rentals.push({
-            vendorId: vendor._id,
-            name: rentalNames[i % rentalNames.length],
-            category: rentalCategories[i % rentalCategories.length] || 'General',
-            price: 2000 + i * 200,
-            description: `Rental for ${rentalNames[i % rentalNames.length]}`,
-            measurements: 'Standard measurements',
-            targetGender: 'Both',
-            location: 'Wah Cantt',
-            image: rentalImages[i % rentalImages.length],
-            gallery: [],
-            stock: 5,
-            isOnSale: false,
-            salePercentage: 0
-          });
-          customizes.push({
-            vendorId: vendor._id,
-            name: customizeNames[i % customizeNames.length],
-            category: customizeCategories[i % customizeCategories.length] || 'General',
-            price: 1500 + i * 150,
-            description: `Customization for ${customizeNames[i % customizeNames.length]}`,
-            image: '',
-            gallery: [],
-            location: 'Wah Cantt',
-            isOnSale: false,
-            salePercentage: 0
+            location: vendor.address || 'Wah Cantt',
+            rating: 4.2 + (i % 8) * 0.1,
+            ratedBy: 50 + i * 5,
+            isOnSale: i % 4 === 0,
+            salePercentage: i % 4 === 0 ? 10 + (i % 3) * 5 : 0
           });
         }
+
+        // Add 10 rental items
+        for (let i = 0; i < 10; i++) {
+          rentals.push({
+            vendorId: vendor._id,
+            name: weddingRentalNames[i % weddingRentalNames.length],
+            category: rentalCategories[i % rentalCategories.length] || 'Wedding Equipment',
+            price: 3000 + i * 300,
+            description: `High quality rental service for ${weddingRentalNames[i % weddingRentalNames.length]}`,
+            measurements: 'Standard size available, custom fitting on request',
+            targetGender: i % 3 === 0 ? 'Male' : i % 3 === 1 ? 'Female' : 'Both',
+            location: vendor.address || 'Wah Cantt',
+            image: rentalImages[i % rentalImages.length],
+            gallery: [],
+            stock: 3 + (i % 5),
+            isOnSale: i % 5 === 0,
+            salePercentage: i % 5 === 0 ? 15 + (i % 2) * 5 : 0
+          });
+        }
+
+        // Add 10 customization items
+        for (let i = 0; i < 10; i++) {
+          customizes.push({
+            vendorId: vendor._id,
+            name: weddingCustomizeNames[i % weddingCustomizeNames.length],
+            category: customizeCategories[i % customizeCategories.length] || 'Custom Wedding',
+            price: 8000 + i * 800,
+            description: `Bespoke ${weddingCustomizeNames[i % weddingCustomizeNames.length]} tailored to your preferences`,
+            image: customizeImages[i % customizeImages.length],
+            gallery: [],
+            location: vendor.address || 'Wah Cantt',
+            isOnSale: i % 6 === 0,
+            salePercentage: i % 6 === 0 ? 12 + (i % 3) * 3 : 0
+          });
+        }
+
       } else if (vendor.role === 'Parlor') {
-        for (let i = 0; i < 50; i++) {
+        // Add 10 parlor services
+        for (let i = 0; i < 10; i++) {
           services.push({
             vendorId: vendor._id,
-            name: serviceNames[i % serviceNames.length],
-            category: serviceCategories[i % serviceCategories.length] || 'General',
-            price: 500 + i * 50,
-            duration: `${30 + i * 10} min`,
-            description: `Service: ${serviceNames[i % serviceNames.length]}`,
-            location: 'Wah Cantt',
+            name: parlorServiceNames[i % parlorServiceNames.length],
+            category: serviceCategories[i % serviceCategories.length] || 'Beauty Services',
+            price: 1000 + i * 100,
+            duration: `${60 + i * 15} min`,
+            description: `Professional ${parlorServiceNames[i % parlorServiceNames.length]} service by experienced beauticians`,
+            location: vendor.address || 'Wah Cantt',
             image: serviceImages[i % serviceImages.length],
             gallery: [],
-            isOnSale: false,
-            salePercentage: 0,
-            startDate: '2025-11-01',
-            endDate: '2025-12-31',
-            commonDays: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false },
-            commonSlots: [ { time: '10:00' }, { time: '12:00' }, { time: '14:00' } ],
+            isOnSale: i % 7 === 0,
+            salePercentage: i % 7 === 0 ? 20 + (i % 2) * 5 : 0,
+            startDate: '2025-12-01',
+            endDate: '2026-12-31',
+            commonDays: { 
+              mon: true, tue: true, wed: true, thu: true, fri: true, 
+              sat: i % 2 === 0, sun: false 
+            },
+            commonSlots: [ 
+              { time: '09:00' }, { time: '11:00' }, { time: '13:00' }, 
+              { time: '15:00' }, { time: '17:00' } 
+            ],
             customDaySlots: {
-              mon: [{ time: '10:00' }],
-              tue: [{ time: '12:00' }],
-              wed: [{ time: '14:00' }],
-              thu: [{ time: '16:00' }],
-              fri: [{ time: '18:00' }],
-              sat: [],
+              mon: [{ time: '09:00' }, { time: '11:00' }, { time: '15:00' }],
+              tue: [{ time: '10:00' }, { time: '13:00' }, { time: '17:00' }],
+              wed: [{ time: '09:00' }, { time: '14:00' }, { time: '16:00' }],
+              thu: [{ time: '11:00' }, { time: '13:00' }, { time: '17:00' }],
+              fri: [{ time: '09:00' }, { time: '15:00' }, { time: '17:00' }],
+              sat: i % 2 === 0 ? [{ time: '10:00' }, { time: '14:00' }] : [],
               sun: []
             }
           });
         }
       }
     }
-    await Product.insertMany(products);
-    await Service.insertMany(services);
-    await Rental.insertMany(rentals);
-    await Customize.insertMany(customizes);
-    console.log('Vendors, products, services, rentals, and customizes seeded successfully!');
+    // Insert all data into database
+    if (products.length > 0) {
+      await Product.insertMany(products);
+      console.log(`Inserted ${products.length} products`);
+    }
+    
+    if (services.length > 0) {
+      await Service.insertMany(services);
+      console.log(`Inserted ${services.length} services`);
+    }
+    
+    if (rentals.length > 0) {
+      await Rental.insertMany(rentals);
+      console.log(`Inserted ${rentals.length} rentals`);
+    }
+    
+    if (customizes.length > 0) {
+      await Customize.insertMany(customizes);
+      console.log(`Inserted ${customizes.length} customizations`);
+    }
+    
+    console.log('\n✅ All data seeded successfully!');
+    console.log(`📊 Summary:`);
+    console.log(`   Products: ${products.length}`);
+    console.log(`   Services: ${services.length}`);
+    console.log(`   Rentals: ${rentals.length}`);
+    console.log(`   Customizations: ${customizes.length}`);
+    console.log(`   Total items: ${products.length + services.length + rentals.length + customizes.length}`);
+    
     mongoose.disconnect();
   } catch (err) {
     console.error('Error seeding all:', err);
